@@ -49,7 +49,7 @@
   function bbox(p) { var b = { x0: 1e9, y0: 1e9, x1: -1e9, y1: -1e9 }; p.forEach(function (q) { b.x0 = Math.min(b.x0, q[0]); b.y0 = Math.min(b.y0, q[1]); b.x1 = Math.max(b.x1, q[0]); b.y1 = Math.max(b.y1, q[1]); }); return b; }
   /* bump when the map changes shape: a saved position from an older map
      means nothing on this one, so that player starts at the spawn */
-  var VERSION = 7;
+  var VERSION = 8;
   var T = { DEEP: 0, SHALLOW: 1, SAND: 2, GROUND: 3, ROAD: 4, BUILDING: 5, TREE: 6, BRIDGE: 7,
             GRASS: 8, LANDMARK: 9, MAINLAND: 10, STALL: 11, FLOOR: 12, WALL: 13, MAT: 14, CHECK: 15 };
   var SOLID = {}; SOLID[T.DEEP] = SOLID[T.SHALLOW] = SOLID[T.BUILDING] = SOLID[T.TREE] = SOLID[T.LANDMARK] = SOLID[T.MAINLAND] = SOLID[T.STALL] = SOLID[T.WALL] = 1;
@@ -362,10 +362,10 @@
         for (oy = -1; oy <= 1; oy++) for (ox = -1; ox <= 1; ox++) if (get(x + ox, y + oy) === T.ROAD) { tile[k] = T.GROUND; free[k] = 0; }
       }
       /* the headland: lawn and trees round noorborj, a wide path up to its door */
-      for (y = top; y < T0 - 1; y++) for (x = tipX - 10; x <= tipX + 10; x++) {
+      for (y = top; y < T0 - 1; y++) for (x = tipX - 14; x <= tipX + 14; x++) {
         if (!mine(x, y) || !free[at(x, y)]) continue;
         free[at(x, y)] = 0;
-        tile[at(x, y)] = Math.abs(x - tipX) <= 1 && y >= top + 5 ? T.GROUND : hash(x * 5, y) < 0.12 && Math.abs(x - tipX) > 2 ? T.TREE : T.GRASS;
+        tile[at(x, y)] = Math.abs(x - tipX) <= 2 && y >= top + 5 ? T.GROUND : hash(x * 5, y) < 0.12 && Math.abs(x - tipX) > 3 ? T.TREE : T.GRASS;
       }
       /* the plaza: the block north-west of the crossroads, paved, trees down
          both sides and a stall under each; the arcade on it facing south,
@@ -637,7 +637,7 @@
     /* the tip is wherever redrum reaches furthest north, not always above its centre */
     var top = R0.cy, tipX = R0.cx;
     for (var ty = 0; ty < H && top === R0.cy; ty++) for (var tx = 0; tx < W; tx++) if (dist[at(tx, ty)] === R0.index) { top = ty; tipX = tx; break; }
-    landmark(R0, 'noorborj', 'noorborj', tipX - R0.cx - 1, top - R0.cy + 1, 3, 4, 'NOORBORJ\na lighthouse. the door does not have a handle on this side.', true);
+    landmark(R0, 'noorborj', 'noorborj', tipX - R0.cx - 2, top - R0.cy + 1, 5, 8, 'NOORBORJ\na lighthouse. the door does not have a handle on this side.', true);
     marks[marks.length - 1].shut = 'no handle. no keyhole.\nyou knock anyway. nothing knocks back.';
 
     /* shops: a front the size of the place, the keeper outside the door.

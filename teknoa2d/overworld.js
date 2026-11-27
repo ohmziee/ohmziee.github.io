@@ -15,6 +15,7 @@
   var TS = 16, VW = 20, VH = 12;                       /* tile size in game units, view in tiles */
   var ART = window.MFArt ? window.MFArt.ART : 1;        /* canvas pixels per game unit (art.js) */
   var T = M.T, D = M.DISTRICTS;
+  D.forEach(function (d) { var i = new Image(); i.src = 'places/' + d.id + '.jpg'; });
   var world = null, ctx = null, canvas = null, tiles = {}, frame = 0;
   var api = null, s = null, active = false, raf = 0;
   var $ = function (id) { return document.getElementById(id); };
@@ -538,11 +539,13 @@
     },
     noorborj: function (g, w, h) {
       px(g, '#2a1014', 0, 0, w, h);
-      px(g, '#3a2a40', 10, 10, w - 20, h - 10); px(g, '#4a3a58', 12, 10, 4, h - 10);
-      px(g, '#ff2a4a', 8, 6, w - 16, 6); px(g, '#ffe97c', 14, 2, w - 28, 6);
-      px(g, '#1a080c', (w >> 1) - 1, 0, 2, 3);
-      for (var y = 18; y < h - 6; y += 10) px(g, '#ff4f6a', (w >> 1) - 2, y, 4, 5);
-      px(g, '#0b0d1a', (w >> 1) - 4, h - 8, 8, 8);
+      px(g, '#3a2a40', 12, 16, w - 24, h - 16); px(g, '#4a3a58', 14, 16, 6, h - 16);
+      px(g, '#3a2a40', 6, h - 36, w - 12, 36); px(g, '#4a3a58', 8, h - 36, 6, 36);
+      px(g, '#ff2a4a', 6, 8, w - 12, 10); px(g, '#ffe97c', 14, 2, w - 28, 12);
+      px(g, '#fff3b0', 18, 4, w - 36, 8);
+      px(g, '#1a080c', (w >> 1) - 2, 0, 4, 4);
+      for (var y = 30; y < h - 16; y += 16) px(g, '#ff4f6a', (w >> 1) - 4, y, 8, 7);
+      px(g, '#0b0d1a', (w >> 1) - 6, h - 14, 12, 14);
     }
   };
   /* a barber's front: the striped pole, the big window, the chair */
@@ -1011,6 +1014,69 @@
     }
     edge.forEach(function (e) { px(g, OUT, e[0], e[1]); });
   }
+  /* step 4: a small animal shape for the encounter (coat + eyes, species silhouette) */
+  var encCache = {};
+  function drawEncAnimal(ctx, e, sx, sy, now) {
+    var CO = window.MFCompanions, sp = CO && CO.SPECIES[e.species];
+    if (!sp) return;
+    var col = sp.traits.coat[e.look.coat] || '#888';
+    var eye = sp.traits.eyes[e.look.eyes] || '#222';
+    var flip = e.dir === 'left' || e.dir === 'up';
+    var key = e.species + ':' + col + ':' + eye + ':' + (flip ? 'L' : 'R');
+    var img = encCache[key];
+    if (!img) {
+      img = document.createElement('canvas'); img.width = TS; img.height = TS;
+      var g = img.getContext('2d');
+      if (e.species === 'cat') {
+        g.fillStyle = col;
+        g.fillRect(flip ? 12 : 10, 20, 10, 6);
+        g.fillRect(flip ? 14 : 12, 18, 6, 3);
+        g.fillRect(flip ? 14 : 12, 16, 2, 2);
+        g.fillRect(flip ? 18 : 18, 16, 2, 2);
+        g.fillStyle = eye;
+        g.fillRect(flip ? 15 : 14, 19, 1, 1);
+        g.fillRect(flip ? 18 : 17, 19, 1, 1);
+        g.fillStyle = col;
+        if (flip) { g.fillRect(22, 20, 2, 1); g.fillRect(24, 19, 2, 1); }
+        else { g.fillRect(8, 20, 2, 1); g.fillRect(6, 19, 2, 1); }
+      } else if (e.species === 'dog') {
+        g.fillStyle = col;
+        g.fillRect(flip ? 10 : 9, 19, 13, 7);
+        g.fillRect(flip ? 12 : 11, 16, 8, 4);
+        g.fillRect(flip ? 12 : 11, 14, 3, 3);
+        g.fillRect(flip ? 18 : 17, 14, 3, 3);
+        g.fillStyle = eye;
+        g.fillRect(flip ? 14 : 13, 17, 1, 1);
+        g.fillRect(flip ? 17 : 16, 17, 1, 1);
+        g.fillStyle = col;
+        if (flip) { g.fillRect(23, 19, 2, 1); g.fillRect(25, 18, 1, 2); }
+        else { g.fillRect(7, 19, 2, 1); g.fillRect(6, 18, 1, 2); }
+      } else {
+        g.fillStyle = col;
+        g.fillRect(12, 19, 8, 7);
+        g.fillRect(13, 16, 6, 4);
+        var fc = sp.traits.face ? sp.traits.face[e.look.face] || col : col;
+        g.fillStyle = fc;
+        g.fillRect(14, 17, 4, 3);
+        g.fillStyle = eye;
+        g.fillRect(15, 18, 1, 1);
+        g.fillRect(17, 18, 1, 1);
+        g.fillStyle = col;
+        if (flip) { g.fillRect(20, 22, 1, 1); g.fillRect(21, 23, 1, 1); g.fillRect(22, 24, 1, 1); g.fillRect(23, 23, 1, 1); }
+        else { g.fillRect(11, 22, 1, 1); g.fillRect(10, 23, 1, 1); g.fillRect(9, 24, 1, 1); g.fillRect(8, 23, 1, 1); }
+      }
+      encCache[key] = img;
+    }
+    ctx.drawImage(footShadow(), sx + 2, sy + 12, 12, 4);
+    if (e.state === 'flee') { var blink = Math.floor(now / 80) % 2; if (blink) { ctx.globalAlpha = 0.5; } }
+    ctx.drawImage(img, sx, sy, TS, TS);
+    ctx.globalAlpha = 1;
+    if (e.state === 'ready' && Math.floor(now / 800) % 2) {
+      px(ctx, '#ffe97c', sx + 13, sy + 10, 5, 5);
+      px(ctx, '#fff', sx + 15, sy + 11, 1, 2);
+      px(ctx, '#fff', sx + 15, sy + 14, 1, 1);
+    }
+  }
   /* the oval under someone's feet: a darker core in a softer rim, at the
      canvas's full resolution (12 x 4 units) */
   var footCv = null;
@@ -1249,6 +1315,13 @@
     var d = DIRS[me.dir], tx = me.x + d[0], ty = me.y + d[1], i;
     var fallen = !inside && (bodyAt(tx, ty) || bodyAt(me.x, me.y));
     if (fallen) return searchBody(fallen);
+    var ea = encAt(tx, ty);
+    if (ea) {
+      var CO = window.MFCompanions, sp = CO && CO.SPECIES[ea.species];
+      if (ea.state === 'ready') return say(['you crouch and hold out a hand.\nthe ' + sp.name + ' sniffs it, then nudges your palm.'], '');
+      if (ea.state === 'watch') return say(['the ' + sp.name + ' tenses. not yet.'], '');
+      return;
+    }
     for (i = 0; i < npcs.length; i++) {
       var n = npcs[i];
       if (n.x !== tx || n.y !== ty) continue;
@@ -1772,7 +1845,8 @@
   function feltNow() {
     var c = novaNow(), wx = weatherAt(c);
     var fire = !inside && world.marks.some(function (m) { return m.fire && Math.abs(m.x - me.x) + Math.abs(m.y - me.y) <= FIRE_NEAR; });
-    return Math.round(window.MF.feels(tempNow(), { indoors: !!inside, weather: wx, sun: wx === 'clear' && c.hour >= 11 && c.hour < 16, fire: fire }));
+    var fx = window.MF.originFx(s);
+    return Math.round(window.MF.feels(tempNow(), { indoors: !!inside, weather: wx, sun: wx === 'clear' && c.hour >= 11 && c.hour < 16, fire: fire, sunMul: fx.sunMul }));
   }
   /* a line when your body crosses into a worse stage, never when it's getting better */
   var climateWas = '';
@@ -2207,6 +2281,22 @@
     var C = window.MFCombat, arm = C && C.isWeapon(k);
     var note = arm ? C.usesLeft(s, k) + '/' + C.WEAPONS[k].dur + ' uses left' + (C.wielded(s) === k ? ' · in hand' : '') : SH.TOOLS[k] ? SH.rodLeft(s, k) + '/' + SH.TOOLS[k].dur + ' uses left' : SH.GEAR[k] && SH.GEAR[k].secs ? 'battery ' + Math.round(100 * (s.torch || 0) / SH.GEAR[k].secs) + '%' : MF.LAYERS[k] ? layerNote(MF.LAYERS[k]) + (MF.worn(s) === k ? ' · wearing it' : '') : '';
     if (SH.FOODS[k]) acts.push([SH.FOODS[k].food ? 'EAT' : 'DRINK', function () { var r = SH.eat(MF, s, k); return r.ok ? 'down it goes.' : r.why; }]);
+    var CO = window.MFCompanions, lsp = CO && CO.lureFor(k);
+    if (lsp) acts.push(['LURE', function () {
+      var zn = zoneNow(), tile = world.tile[me.y * world.W + me.x];
+      var adj = [[1,0],[-1,0],[0,1],[0,-1]].map(function (d) {
+        var nx = me.x + d[0], ny = me.y + d[1];
+        return (nx >= 0 && ny >= 0 && nx < world.W && ny < world.H) ? world.tile[ny * world.W + nx] : -1;
+      });
+      if (!CO.habitatOk(lsp, zn, tile, adj, T)) {
+        var hint = CO.habitatHint(lsp);
+        return 'this won\'t work here.' + (hint ? '\n' + CO.SPECIES[lsp].name + 's like ' + hint + '.' : '');
+      }
+      var r = CO.useLure(s, k, novaNow().mins);
+      if (!r.ok) return r.why;
+      lureTold = false;
+      return 'you set the ' + (g ? g.name : k) + ' down and step back.\na ' + CO.SPECIES[lsp].name + ' might come looking. stay close.';
+    }]);
     if (arm) acts.push([C.wielded(s) === k ? 'UNEQUIP' : 'EQUIP', function () { var on = C.wielded(s) !== k, r = C.equip(s, on ? k : 'fists'); return !r.ok ? r.why : on ? 'in hand: ' + C.WEAPONS[k].name + '.' : 'back to your fists.'; }]);
     if (MF.LAYERS[k]) acts.push([MF.worn(s) === k ? 'TAKE OFF' : 'WEAR', function () { var on = MF.worn(s) !== k, r = MF.putOn(s, on ? k : ''); return !r.ok ? r.why : on ? 'you put on ' + SH.GEAR[k].name + '.' : 'you take it off.'; }]);
     if (k === 'flashlight') acts.push([s.torchOff ? 'TURN ON' : 'TURN OFF', function () { toggleTorch(); return s.torchOff ? 'flashlight off.' : 'flashlight on. it shines whenever it\'s dark outside.'; }]);
@@ -2613,20 +2703,48 @@
   /* drawn once, the first time it is opened (the font has loaded by then) */
   function regionCanvas() {
     if (!regionCv) { regionCv = document.createElement('canvas'); window.MFRegion.draw(regionCv); }
-    var copy = document.createElement('canvas'); copy.width = regionCv.width; copy.height = regionCv.height; copy.getContext('2d').drawImage(regionCv, 0, 0);
+    var copy = document.createElement('canvas'); copy.width = regionCv.width; copy.height = regionCv.height;
+    var g = copy.getContext('2d');
+    g.drawImage(regionCv, 0, 0);
+    var seen = s ? s.mapSeen : {}, G = window.MFRegion;
+    var allSeen = D.every(function (d) { return seen[d.id]; });
+    if (!allSeen) {
+      var fog = document.createElement('canvas'); fog.width = G.W; fog.height = G.H;
+      var fg = fog.getContext('2d');
+      fg.fillStyle = '#05060b'; fg.fillRect(0, 0, G.W, G.H);
+      fg.globalCompositeOperation = 'destination-out';
+      var REVEAL = [
+        { ids: ['redrum'], mx: 957, my: 757, r: 55 },
+        { ids: ['worldwood', 'yucayeque', 'naturia', 'haven', 'majinryu'], mx: 1037, my: 729, r: 55 }
+      ];
+      REVEAL.forEach(function (rv) {
+        if (!rv.ids.some(function (id) { return seen[id]; })) return;
+        var px = G.toPx([rv.mx, rv.my]), pr = rv.r * G.P;
+        var gr = fg.createRadialGradient(px[0], px[1], pr * 0.6, px[0], px[1], pr);
+        gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+        fg.fillStyle = gr; fg.beginPath(); fg.arc(px[0], px[1], pr, 0, Math.PI * 2); fg.fill();
+      });
+      g.drawImage(fog, 0, 0);
+    }
     return copy;
   }
   function cityCanvas() {
     if (!cityCv) {
       cityCv = document.createElement('canvas'); cityCv.width = city.W; cityCv.height = city.H;
       var g = cityCv.getContext('2d'), img = g.createImageData(city.W, city.H);
+      var seen = s ? s.mapSeen : {};
       for (var k = 0; k < city.W * city.H; k++) {
+        var di = city.dist[k], vis = di < 0 ? (di === -2 ? !!seen.vistadelsol : true) : !!seen[D[di].id];
         var c = parseInt(tileColour(city, k).slice(1), 16);
-        img.data[k * 4] = c >> 16; img.data[k * 4 + 1] = (c >> 8) & 255; img.data[k * 4 + 2] = c & 255; img.data[k * 4 + 3] = 255;
+        var fog = vis ? 1 : 0.15;
+        img.data[k * 4] = (c >> 16) * fog; img.data[k * 4 + 1] = ((c >> 8) & 255) * fog; img.data[k * 4 + 2] = (c & 255) * fog; img.data[k * 4 + 3] = 255;
       }
       g.putImageData(img, 0, 0);
       g.font = 'bold 9px monospace'; g.textAlign = 'center';
-      D.forEach(function (d) { g.fillStyle = 'rgba(0,0,0,.6)'; g.fillText(d.name, d.cx + 1, d.cy + 1); g.fillStyle = '#f4f6ff'; g.fillText(d.name, d.cx, d.cy); });
+      D.forEach(function (d) {
+        if (!(s && s.mapSeen[d.id])) return;
+        g.fillStyle = 'rgba(0,0,0,.6)'; g.fillText(d.name, d.cx + 1, d.cy + 1); g.fillStyle = '#f4f6ff'; g.fillText(d.name, d.cx, d.cy);
+      });
     }
     var copy = document.createElement('canvas'); copy.width = cityCv.width; copy.height = cityCv.height; copy.getContext('2d').drawImage(cityCv, 0, 0);
     return copy;
@@ -2911,6 +3029,7 @@
     if ((di < 0 && di !== -2) || di === district) return;
     district = di;
     var d = di === -2 ? VDS : D[di], c = $('wCard');
+    if (s && d.id) { s.mapSeen[d.id] = 1; regionCv = null; cityCv = null; }
     if (L) L.setRoom(d.id);
     $('wCardImg').hidden = di === -2;
     if (di !== -2) $('wCardImg').setAttribute('src', 'places/' + d.id + '.jpg');
@@ -3018,6 +3137,7 @@
       var dir = held.up ? 'up' : held.down ? 'down' : held.left ? 'left' : held.right ? 'right' : '';
       if (!dir) { pressAt = 0; walking = false; }
       else if (walking) tryMove(dir);
+      else if (me.dir === dir && (!pressAt || now - pressAt >= TURN_MS)) { walking = true; tryMove(dir); }
       else {
         if (!pressAt) pressAt = now;
         face(dir);
@@ -3025,6 +3145,8 @@
       }
     }
     tickTalk(now);
+    tickLure();
+    tickEncounter(dt, now);
     tickLaw(dt, now);
     tickMobs(dt, now);
     tickCombo(now);
@@ -3051,6 +3173,8 @@
      whoever's next to you (it turns you to face them first). lose to a
      robber and you wake up with empty pockets, all but the safe slots ── */
   var mobs = [], spawnClock = -45, lastA = 0, swingFx = 0, hurtUntil = 0, floats = [], lostTo = null;
+  var lureTold = false;
+  var encounter = null, encClock = 0;
   /* the feel of a hit: a beat of freeze, a shake, sparks; a KO blinks out in a puff */
   var freezeUntil = 0, shake = { until: 0, amp: 0 }, sparks = [], downs = [];
   function jolt(ms, amp) { var t = performance.now(); if (t + ms > shake.until) { shake.until = t + ms; shake.amp = amp; } }
@@ -3299,6 +3423,102 @@
     if (M.solid(world, nx, ny) || occupied(nx, ny) || (nx === me.x && ny === me.y)) return;
     m.fx = m.x; m.fy = m.y; m.x = nx; m.y = ny; m.moving = true; m.t = 0; m.step ^= 1;
   }
+  function tickLure() {
+    var CO = window.MFCompanions; if (!CO) return;
+    var active = CO.lureActive(s, novaNow().mins);
+    if (active) { lureTold = false; return; }
+    if (!lureTold && s.lure && s.lure.species) {
+      lureTold = true;
+      sayLater('lure:off', ['the scent faded.\nwhatever was drawn to it has moved on.']);
+    }
+  }
+  /* ── step 4: a wild animal drawn by the lure ── */
+  function spawnEncounter(species) {
+    var CO = window.MFCompanions, ST = window.MFStreets;
+    if (!CO || !ST) return null;
+    var enc = CO.makeEncounter(species);
+    if (!enc) return null;
+    for (var tries = 0; tries < 80; tries++) {
+      var dx = Math.floor(Math.random() * 15) - 7, dy = Math.floor(Math.random() * 11) - 5;
+      var d = Math.abs(dx) + Math.abs(dy), x = me.x + dx, y = me.y + dy;
+      if (d < 5 || d > 9 || x < 0 || y < 0 || x >= world.W || y >= world.H || occupied(x, y)) continue;
+      var zn = ST.zone(world, x, y, false, false);
+      var tile = world.tile[y * world.W + x];
+      var adj = [[1,0],[-1,0],[0,1],[0,-1]].map(function (dd) {
+        var nx = x + dd[0], ny = y + dd[1];
+        return (nx >= 0 && ny >= 0 && nx < world.W && ny < world.H) ? world.tile[ny * world.W + nx] : -1;
+      });
+      if (!CO.habitatOk(species, zn, tile, adj, T)) continue;
+      enc.x = x; enc.y = y; enc.fx = x; enc.fy = y;
+      enc.t = 0; enc.moving = false; enc.dir = faceTo(me.x - x, me.y - y);
+      enc.state = 'approach'; enc.cd = 1; enc.patience = 0;
+      sayLater('enc:arrive', ['something rustles nearby.']);
+      return enc;
+    }
+    return null;
+  }
+  function tickEncounter(dt, now) {
+    var CO = window.MFCompanions; if (!CO) return;
+    var ENC = CO.ENCOUNTER, active = CO.lureActive(s, novaNow().mins);
+    if (!encounter && !active) { encClock = 0; return; }
+    if (encounter && encounter.state === 'gone') { encounter = null; return; }
+    if (!encounter && active) {
+      encClock += dt;
+      if (encClock >= ENC.CHECK) {
+        encClock = 0;
+        if (!mobs.length && Math.random() < ENC.CHANCE) encounter = spawnEncounter(active);
+      }
+      return;
+    }
+    if (!encounter) return;
+    var e = encounter;
+    var dist = Math.abs(e.x - me.x) + Math.abs(e.y - me.y);
+    if (dist > ENC.GIVE_UP) { e.state = 'gone'; sayLater('enc:left', ['whatever was there slipped away.']); return; }
+    if (swingFx && now - swingFx < 500 && dist <= ENC.SCARE) { e.state = 'flee'; e.fleeT = now; sayLater('enc:scare', ['it bolts.']); return; }
+    for (var i = 0; i < mobs.length; i++) {
+      if (Math.abs(mobs[i].x - e.x) + Math.abs(mobs[i].y - e.y) <= 3) { e.state = 'flee'; e.fleeT = now; sayLater('enc:scare', ['something spooked it.']); return; }
+    }
+    if (e.moving) { e.t += dt * (e.state === 'flee' ? 3 : 1.2); if (e.t >= 1) { e.moving = false; e.t = 0; } }
+    if (e.state === 'flee') {
+      if (now - e.fleeT > 2000) { e.state = 'gone'; return; }
+      if (e.cd > 0) { e.cd -= dt; return; }
+      if (!e.moving) {
+        e.cd = 0.4;
+        var fdx = e.x - me.x, fdy = e.y - me.y;
+        var fd = Math.abs(fdx) >= Math.abs(fdy) ? [fdx > 0 ? 1 : -1, 0] : [0, fdy > 0 ? 1 : -1];
+        var nx = e.x + fd[0], ny = e.y + fd[1];
+        if (nx >= 0 && ny >= 0 && nx < world.W && ny < world.H && !M.solid(world, nx, ny)) {
+          e.fx = e.x; e.fy = e.y; e.x = nx; e.y = ny; e.moving = true; e.t = 0; e.dir = faceTo(fd[0], fd[1]);
+        }
+      }
+      return;
+    }
+    if (e.state === 'approach') {
+      if (dist <= ENC.WATCH_DIST) {
+        e.state = 'watch'; e.patience = 0; e.dir = faceTo(me.x - e.x, me.y - e.y);
+        sayLater('enc:watch', ['a ' + CO.SPECIES[e.species].name + ' watches you from a few steps away.']);
+        return;
+      }
+      if (dist <= 1) { e.state = 'flee'; e.fleeT = now; sayLater('enc:scare', ['too close! it bolts.']); return; }
+      if (e.cd > 0) { e.cd -= dt; return; }
+      if (!e.moving) {
+        e.cd = ENC.APPROACH;
+        var o = chaseStep(e, me.x, me.y);
+        if (o) { e.fx = e.x; e.fy = e.y; e.x += o[0]; e.y += o[1]; e.moving = true; e.t = 0; e.dir = faceTo(o[0], o[1]); }
+      }
+      return;
+    }
+    if (e.state === 'watch' || e.state === 'ready') {
+      e.dir = faceTo(me.x - e.x, me.y - e.y);
+      if (e.state === 'watch') {
+        e.patience += dt;
+        if (e.patience >= ENC.PATIENCE) { e.state = 'ready'; sayLater('enc:ready', ['it settles. it\'s not going anywhere.']); }
+      }
+      if (dist > ENC.WATCH_DIST + 2) { e.state = 'approach'; e.cd = 0.5; }
+    }
+  }
+  function encAt(x, y) { return encounter && encounter.state !== 'gone' && encounter.x === x && encounter.y === y ? encounter : null; }
+  function scareEncounter(now) { if (encounter && encounter.state !== 'flee' && encounter.state !== 'gone') { encounter.state = 'flee'; encounter.fleeT = now; } }
   function tickMobs(dt, now) {
     var zn = zoneNow();
     tickBodies(now);
@@ -3713,7 +3933,7 @@
   }
   /* they gave up, or you went somewhere they can't follow: back in the crowd where they stand */
   function backToCrowd(m) { var n = m.civ; n.f = m.f; n.x = m.x; n.y = m.y; n.fx = m.x; n.fy = m.y; n.moving = false; n.t = 0; n.dir = m.dir; cityNpcs.push(n); }
-  function dropMobs() { mobs.forEach(function (m) { if (m.civ) backToCrowd(m); }); mobs = []; helis = []; charges = []; }
+  function dropMobs() { mobs.forEach(function (m) { if (m.civ) backToCrowd(m); }); mobs = []; helis = []; charges = []; encounter = null; }
   function civFalls(m, weapon, unseen) {
     var LAW = window.MFLaw, now = performance.now();
     var dead = LAW.fall(weapon, Math.random) === 'dead';
@@ -4429,6 +4649,11 @@
       if (now < m.lunge) { var ld = DIRS[m.dir]; mx += ld[0] * 3; my += ld[1] * 3; }
       who.push({ x: mx, y: my, img: sprite(m.look, m.dir, walkFrame(m.moving, m.t, m.step)), mob: m });
     });
+    if (encounter && encounter.state !== 'gone') {
+      var ex = (encounter.moving ? encounter.fx + (encounter.x - encounter.fx) * encounter.t : encounter.x) * TS;
+      var ey = (encounter.moving ? encounter.fy + (encounter.y - encounter.fy) * encounter.t : encounter.y) * TS;
+      if (onScreen(ex, ey)) who.push({ x: ex, y: ey, enc: encounter });
+    }
     /* trees, so you walk behind a canopy and in front of a trunk */
     for (y = y0; y <= y0 + VH + 1 && y < world.H; y++) for (x = Math.max(0, x0 - 1); x <= x0 + VW + 1 && x < world.W; x++) {
       var tk = y * world.W + x;
@@ -4458,6 +4683,7 @@
         ctx.drawImage(tc, Math.round(p.x - cx) - (tc.ox != null ? tc.ox : 2), Math.round(p.y + 0.5 - cy) + TS - thh + 1, tw, thh);
         return;
       }
+      if (p.enc) { drawEncAnimal(ctx, p.enc, Math.round(p.x - cx), Math.round(p.y - cy), now); return; }
       var bob = p.boat ? Math.floor(now / 450) % 2 : 0;
       if (!p.boat) {
         /* a small oval under the feet */

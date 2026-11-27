@@ -74,6 +74,20 @@
     starspawn: { name: 'starspawn', what: 'its coat holds a whole night sky.' }
   };
 
+  /* how long a lure lasts: nova minutes (~7.5 real minutes) */
+  var LURE_MINS = 90;
+
+  /* step 4: encounter tuning (real seconds unless noted) */
+  var ENCOUNTER = {
+    CHECK: 8,        // seconds between spawn rolls
+    CHANCE: 0.15,    // probability per roll (while lure active, in habitat)
+    APPROACH: 1.8,   // seconds between steps toward the player
+    WATCH_DIST: 2,   // manhattan distance to stop at
+    PATIENCE: 30,    // seconds of watching before "ready"
+    SCARE: 3,        // swinging within this manhattan distance scares it
+    GIVE_UP: 12      // farther than this, the animal wanders off
+  };
+
   /* stats roll up to STAT_ROLL above or below the species' base */
   var STAT_ROLL = 0.15;
   var NAME_MAX = 16;
@@ -171,8 +185,52 @@
     return { item: sp ? o.item : '', species: sp, until: sp ? Math.max(0, +o.until || 0) : 0 };
   }
 
+  /* is this position right for luring this species?
+     zone: 'city'|'wilds'|'deep'|'', tileNum: the numeric tile type,
+     nearNums: an array of adjacent tile numbers, T: the tile constants object */
+  function habitatOk(species, zone, tileNum, nearNums, T) {
+    var sp = SPECIES[species];
+    if (!sp) return false;
+    var h = HABITATS[sp.habitat];
+    if (!h) return false;
+    if (h.zones.indexOf(zone) < 0) return false;
+    if (!h.tiles.some(function (tn) { return T[tn] === tileNum; })) return false;
+    if (h.near && (!nearNums || !nearNums.some(function (n) { return n === T[h.near]; }))) return false;
+    return true;
+  }
+  function habitatHint(species) {
+    var sp = SPECIES[species]; if (!sp) return '';
+    var h = HABITATS[sp.habitat]; return h ? h.name : '';
+  }
+
+  /* use a lure item: consumes 1, sets the timer. novaMins from MF.clock().mins */
+  function useLure(s, item, novaMins) {
+    var species = LURES[item];
+    if (!species) return { ok: false, why: 'that\'s not a lure.' };
+    if (!s.items || !s.items[item]) return { ok: false, why: 'you don\'t have one.' };
+    if (s.lure && s.lure.species && s.lure.until > novaMins) return { ok: false, why: 'you already have a lure going.' };
+    s.items[item]--;
+    if (s.items[item] <= 0) delete s.items[item];
+    s.lure = { item: item, species: species, until: novaMins + LURE_MINS };
+    return { ok: true, species: species, until: s.lure.until };
+  }
+
+  function makeEncounter(species) {
+    if (!SPECIES[species]) return null;
+    var seed = newSeed();
+    return { species: species, seed: seed, look: rollLook(species, seed) };
+  }
+
+  /* is a lure active right now? returns the species or '' */
+  function lureActive(s, novaMins) {
+    if (!s.lure || !s.lure.species) return '';
+    return s.lure.until > novaMins ? s.lure.species : '';
+  }
+
   root.MFCompanions = { FAMILIES: FAMILIES, HABITATS: HABITATS, SPECIES: SPECIES, LURES: LURES, VARIANTS: VARIANTS, VARIANT_ODDS: VARIANT_ODDS,
-                        STAT_ROLL: STAT_ROLL, NAME_MAX: NAME_MAX, rng: rng, rollLook: rollLook, rollStats: rollStats, cleanName: cleanName,
-                        make: make, familyOf: familyOf, lureFor: lureFor, describe: describe, companion: companion, inTheWay: inTheWay,
-                        adopt: adopt, release: release, rename: rename, tidy: tidy, tidyLure: tidyLure };
+                        STAT_ROLL: STAT_ROLL, NAME_MAX: NAME_MAX, LURE_MINS: LURE_MINS, ENCOUNTER: ENCOUNTER,
+                        rng: rng, rollLook: rollLook, rollStats: rollStats, cleanName: cleanName,
+                        make: make, makeEncounter: makeEncounter, familyOf: familyOf, lureFor: lureFor, describe: describe, companion: companion, inTheWay: inTheWay,
+                        adopt: adopt, release: release, rename: rename, tidy: tidy, tidyLure: tidyLure,
+                        habitatOk: habitatOk, habitatHint: habitatHint, useLure: useLure, lureActive: lureActive };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -21,7 +21,7 @@
 
   function newState() {
     return { v: VERSION, scene: null, beat: 0, player: { handle: '', origin: '', look: {}, power: '', side: '' },
-             flags: {}, items: {}, traits: {}, aff: {}, met: {}, seen: {},
+             flags: {}, items: {}, traits: {}, aff: {}, met: {}, seen: {}, mapSeen: {},
              world: { x: -1, y: -1, d: 'down' },            /* where they stand in nova city (in: the apartment they're inside) */
              homes: {}, wake: '',                            /* the apartments they hold keys to; the one whose bed they last slept in */
              res: {}, boat: 0, gathered: { day: '', got: {} },  /* materials in hand, the boat, the piles picked up today */
@@ -348,7 +348,7 @@
   function feels(air, ctx) {
     ctx = ctx || {};
     if (ctx.indoors) return air;
-    return air + (WX_C[ctx.weather] || 0) + (ctx.sun ? SUN_C : 0) + (ctx.fire ? FIRE_C : 0);
+    return air + (WX_C[ctx.weather] || 0) + (ctx.sun ? SUN_C * (ctx.sunMul || 1) : 0) + (ctx.fire ? FIRE_C : 0);
   }
   function bodyTemp(s) { var t = +s.body.temp; return isFinite(t) ? t : NORMAL_C; }
   function warmTo(s, felt, mins) {
@@ -381,7 +381,8 @@
     simian:    { start: { atk: 5 }, carry: 15, warm: 3 },
     ai:        { cold: 1, max: { int: 10 }, power: ['ade', 'ibc'] },
     novan:     { start: { stl: 5, prs: 10 }, train: { stl: 1.25, prs: 1.25 } },
-    product:   { max: { hp: -20 }, joules: 600, side: ['defector', 'loyal'] }
+    product:   { max: { hp: -20 }, joules: 600, side: ['defector', 'loyal'] },
+    vampire:   { start: { atk: 5, stl: 5 }, sunMul: 2 }
   };
   /* an AI's power: an artificial digestive engine eats like anyone, an
      internal battery core runs on charge (homes, hospital, police) */
@@ -424,13 +425,15 @@
   function originFx(s) { return ORIGINS[s.player && s.player.origin] || {}; }
   function ibc(s) { return !!(s.player && s.player.origin === 'ai' && s.player.power === 'ibc'); }
   /* where people can tell you come from: an ape or an android body shows,
-     sapiens and novans give themselves away the moment they talk, and a
-     product passes for human unless the barcode shows (A is MFAvatar) */
+     sapiens and novans give themselves away the moment they talk, a product
+     passes for human unless the barcode shows, and a vampire is a day
+     walker — indistinguishable from sapiens (A is MFAvatar) */
   function knownOrigin(s, A) {
     var o = s.player && s.player.origin;
     if (!ORIGINS[o]) return '';
-    if (o !== 'product') return o;
-    return A && A.stampShows && A.stampShows(s.player.look) ? 'product' : '';
+    if (o === 'product') return A && A.stampShows && A.stampShows(s.player.look) ? 'product' : '';
+    if (o === 'vampire') return '';
+    return o;
   }
 
   /* ── the three core vitals. every level-up the player picks one and its

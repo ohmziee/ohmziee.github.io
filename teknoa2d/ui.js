@@ -73,19 +73,19 @@
       paint(); box.appendChild(row);
     });
   }
+  function isOwner() { try { return store && !!store.getItem('exiled.owner'); } catch (e) { return false; } }
   function drawOrigins() {
-    var box = $('origins'); box.innerHTML = '';
+    var box = $('origins'); box.innerHTML = '', owner = isOwner();
     Object.keys(D.origins).forEach(function (id) {
-      var o = D.origins[id], b = document.createElement('button'), t = document.createElement('b'), d = document.createElement('span');
-      b.type = 'button'; b.className = 'origin'; b.setAttribute('role', 'radio');
+      var o = D.origins[id], locked = id !== 'sapien' && !owner;
+      var b = document.createElement('button'), t = document.createElement('b'), d = document.createElement('span');
+      b.type = 'button'; b.className = 'origin' + (locked ? ' locked' : ''); b.setAttribute('role', 'radio');
       b.setAttribute('aria-checked', String(origin === id));
-      t.textContent = o.title; d.textContent = o.blurb; b.appendChild(t); b.appendChild(d);
-      b.addEventListener('click', function () {
+      if (locked) b.setAttribute('aria-disabled', 'true');
+      t.textContent = o.title + (locked ? ' 🔒' : ''); d.textContent = locked ? 'locked' : o.blurb; b.appendChild(t); b.appendChild(d);
+      if (!locked) b.addEventListener('click', function () {
         var was = origin, untouched = JSON.stringify(look) === dealt;
         origin = id;
-        /* the origin decides the body: an ape, an android, a human; a product comes stamped */
-        /* a look nobody touched yet is dealt fresh for that body; after
-           that, a change of origin keeps what it can of the one they made */
         look = was && !untouched ? A.normalize(look, id) : A.random(null, id);
         if (untouched) dealt = JSON.stringify(look);
         if (id === 'product' && was !== 'product' && look.marks === 'none') look.marks = 'barcode';
