@@ -2,13 +2,14 @@
    draws it, moves the player a tile at a time, and hands a conversation to
    ui.js when they talk to someone with a scene.
 
-   Everything is drawn in code for now: tiles and people are little pixel
-   templates coloured per district, so there is something to walk around
-   before there is art. Swap a template for a drawn sprite later and nothing
-   else changes.
+   Art at 32px: tiles.js paints every tile at ART scale, art.js (MFArt)
+   draws sprites from PNG sheets, trees.js draws trees. This file still
+   carries the 16px legacy art as a fallback (drawTile) and handles the
+   camera, lighting, weather, shadows, props, puddles, ambient particles,
+   colour grade, vignette, and the textured void around indoor rooms.
 
    Keys: arrows / WASD move, Z / Enter / Space is A (talk, read), X / Shift
-   held is B (run). Touch: the pad under the screen. */
+   held is B (run), tap direction to turn. Touch: the pad under the screen. */
 (function () {
   var M = window.MFWorldMap, A = window.MFAvatar, L = window.MFLobby;
   if (!M) return;
@@ -4723,7 +4724,20 @@
     var cy = world.H <= VH ? -Math.floor((VH - world.H) * TS / 2) : Math.round(Math.max(0, Math.min(world.H * TS - VH * TS, cam.y - (VH * TS) / 2 + TS / 2)));
     if (now < shake.until) { cx += Math.round((Math.random() * 2 - 1) * shake.amp); cy += Math.round((Math.random() * 2 - 1) * shake.amp); }
     lastCam = [cx, cy];
-    if (inside) { ctx.fillStyle = '#05060b'; ctx.fillRect(0, 0, VW * TS, VH * TS); }
+    if (inside) {
+      if (!tiles._void) {
+        var vc = document.createElement('canvas'); vc.width = vc.height = 16;
+        var vg = vc.getContext('2d');
+        vg.fillStyle = '#05060b'; vg.fillRect(0, 0, 16, 16);
+        vg.fillStyle = '#080a12';
+        for (var vy = 0; vy < 16; vy++) for (var vx = 0; vx < 16; vx++) if (hash(vx, vy + 100) < 0.15) vg.fillRect(vx, vy, 1, 1);
+        vg.fillStyle = '#030408';
+        for (vy = 0; vy < 16; vy++) for (vx = 0; vx < 16; vx++) if (hash(vx + 50, vy + 150) < 0.1) vg.fillRect(vx, vy, 1, 1);
+        tiles._void = vc;
+      }
+      ctx.fillStyle = ctx.createPattern(tiles._void, 'repeat');
+      ctx.fillRect(0, 0, VW * TS, VH * TS);
+    }
     var x0 = Math.max(0, Math.floor(cx / TS)), y0 = Math.max(0, Math.floor(cy / TS)), x, y;
     function at(xx, yy) { return xx < 0 || yy < 0 || xx >= world.W || yy >= world.H ? T.DEEP : world.tile[yy * world.W + xx]; }
     function wet(tt) { return tt === T.DEEP || tt === T.SHALLOW; }

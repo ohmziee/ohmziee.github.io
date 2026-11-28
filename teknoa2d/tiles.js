@@ -1,19 +1,24 @@
-/* Teknoa 2D: the street tiles at 32px (the art revamp, phase 5).
+/* Teknoa 2D: every tile at 32px.
 
-   overworld.js still decides what goes where: which tile, its district,
-   its variant v and its mask m (1 N, 2 E, 4 S, 8 W: that side matches;
-   16-128 inside corners; 256 an upper storey; 512 under a storey; 1024-8192
-   lane and zebra marks; 16384 keep a wide road plain). This only paints a
-   tile at 32 x 32. draw() returns false for a kind it doesn't do yet, and
-   overworld.js falls back to its 16px art, doubled.
+   overworld.js decides what goes where: tile type, district, variant v,
+   mask m (1 N, 2 E, 4 S, 8 W: that side matches; 16-128 inside corners;
+   256 upper storey; 512 under a storey; 1024-8192 lane/zebra marks;
+   16384 keep a wide road plain). draw() paints a 32x32 tile and returns
+   true, or false to let overworld.js fall back to its 16px art doubled.
 
-   Windows sit where the old art had them (glass at units 3-6 / 10-13 across,
-   6-10 down; 5-10 on an upper storey): overworld.js night() repaints the
-   glass there as windows go on and off.
+   Outdoors: ROAD (asphalt, cracks, puddles, lane marks, kerbs with chips
+   and gutter grit), GROUND (city pavement with slab grid and wear — oil
+   stains, scuffs, gum, cracks, weeds, litter — or wild dirt/forest floor),
+   BUILDING (walls, roofs, doors per district), GRASS, STALL.
+   Coast: DEEP, SHALLOW, SAND, MAINLAND (bush), BRIDGE.
+   Indoors: FLOOR (planks with grain, knots, scuffs, stains), CHECK
+   (glossy two-tone tiles with scuffs), WALL (plaster face with picture
+   frames, hairline cracks, water stains above wainscot panels; wall-top
+   seen from above), MAT (rug with border and fringe).
 
-   MATS: each district's materials. Redrum is the first one done; the rest
-   are worked out from their old palette until they get their own.
-   PLACEHOLDER colours, all of them. */
+   MATS: per-district materials (wall kind, roof kind, colours).
+   Windows sit where the old art had glass: overworld.js night() repaints
+   them as windows go on and off. */
 (function (root) {
   'use strict';
   var C = 32;
@@ -88,6 +93,21 @@
       if (m & 32) { px(k[1], 27, 27, 5, 5); px(k[3], 29, 29, 3, 3); }
       if (m & 64) { px(k[1], 0, 27, 5, 5); px(k[3], 0, 29, 3, 3); }
       if (m & 128) { px(k[1], 0, 0, 6, 6); px(k[4], 0, 0, 3, 2); }
+      /* kerb wear: chips in the stone, gutter grit at the base */
+      if (hash(v, 99) < 0.2) {
+        var chp = 8 + ((hash(v, 101) * 14) | 0);
+        if (!N) { px(r[2], chp, 2, 3, 3); px(r[1], chp, 1, 3, 1); }
+        else if (!S) { px(r[2], chp, 29, 3, 2); px(r[1], chp, 28, 3, 1); }
+        else if (!W) { px(r[2], 1, chp, 3, 3); px(r[1], 0, chp, 1, 3); }
+        else if (!E) { px(r[2], 28, chp, 3, 3); px(r[1], 31, chp, 1, 3); }
+      }
+      var gut = tone(r[0], 0.75);
+      for (i = 2; i < C - 2; i++) {
+        if (!N && hash(v, i + 55) < 0.25) px(gut, i, 7);
+        if (!S && hash(v, i + 57) < 0.25) px(gut, i, 27);
+        if (!W && hash(v, i + 59) < 0.25) px(gut, 5, i);
+        if (!E && hash(v, i + 61) < 0.25) px(gut, 26, i);
+      }
       return true;
     }
 
@@ -145,7 +165,20 @@
       }
       for (i = 0; i < 14; i++) px(hash(v + 3, i) < 0.6 ? q[1] : q[3], (hash(i, v) * C) | 0, (hash(v, i + 9) * C) | 0);
       var gk = v % 8;
-      if (gk === 2) [[4, 5], [5, 5], [6, 6], [7, 7], [8, 7], [9, 8], [9, 9], [10, 10]].forEach(function (c) { px(q[0], c[0], c[1]); });
+      if (gk === 0) {
+        var ox = 8 + (v % 11), oy = 8 + (v % 9);
+        px(q[0], ox, oy, 5, 3); px(q[0], ox - 1, oy + 1, 7, 1); px(tone(q[0], 0.85), ox + 1, oy + 1, 3, 1);
+      }
+      else if (gk === 1) {
+        var scx = 5 + (v % 10);
+        for (i = 0; i < 6; i++) px(q[3], scx + ((hash(v, i + 60) * 4) | 0), 12 + i, 2, 1);
+      }
+      else if (gk === 2) [[4, 5], [5, 5], [6, 6], [7, 7], [8, 7], [9, 8], [9, 9], [10, 10]].forEach(function (c) { px(q[0], c[0], c[1]); });
+      else if (gk === 3) {
+        var spx = 7 + (v % 13), spy = 4 + (v % 11);
+        px(q[0], spx, spy); px(q[0], spx + 3, spy + 1); px(q[0], spx + 1, spy + 3);
+        if (hash(v, 71) < 0.5) px(q[0], spx + 4, spy + 3);
+      }
       else if (gk === 5) { px(p.leaf, off + 13, 12, 1, 3); px(p.leaf, off + 12, 13); px(p.leaf, off + 14, 12); px(tone(p.leaf, 0.7), off + 13, 14, 2, 1); }
       else if (gk === 6 && t === T.GROUND) { px(p.glow[v % p.glow.length], 21, 22, 3, 2); px(q[0], 21, 24, 3, 1); }
       if (t === T.STALL) {
@@ -174,6 +207,12 @@
         for (i = 0; i < 3; i++) px(wd[1], (hash(i + y, v) * 30) | 0, y + 2 + i * 2, 4, 1);
       }
       if (v % 9 === 4) { px(wd[0], 20, 12, 3, 2); px(wd[1], 19, 11, 5, 1); }
+      if (hash(v, 44) < 0.14) {
+        var sx = 4 + (v % 12); for (i = 0; i < 5; i++) px(wd[3], sx + ((hash(v, i + 60) * 3) | 0), 10 + i * 2, 3, 1);
+      } else if (hash(v, 44) < 0.28) {
+        var stx = 10 + (v % 8), sty = 12 + (v % 6);
+        px(wd[0], stx, sty, 5, 4); px(wd[0], stx - 1, sty + 1, 7, 2); px(tone(wd[0], 0.9), stx + 1, sty + 1, 3, 2);
+      }
       return true;
     }
     if (t === T.CHECK) {
@@ -182,6 +221,8 @@
       px(ta, 0, 0, C, C); px(tb, 0, 0, 16, 16); px(tb, 16, 16, 16, 16);
       px(tone(ta, 1.2), 17, 1, 4, 1); px(tone(ta, 1.2), 17, 1, 1, 3); px(tone(ta, 1.2), 1, 17, 4, 1); px(tone(ta, 1.2), 1, 17, 1, 3);
       px(tone(tb, 0.8), 0, 15, 16, 1); px(tone(tb, 0.8), 16, 31, 16, 1);
+      if (v % 5 === 1) { var sc2 = tone(ta, 0.92); px(sc2, 18, 20, 6, 1); px(sc2, 19, 21, 4, 1); px(sc2, 20, 22, 2, 1); }
+      else if (v % 5 === 3) { px(tone(tb, 1.08), 3, 5, 4, 1); px(tone(tb, 1.08), 4, 6, 3, 1); }
       return true;
     }
     if (t === T.WALL) {
@@ -193,6 +234,10 @@
       px(pl[2], 0, 0, C, 18);
       for (i = 0; i < 18; i++) px(hash(i, v) < 0.5 ? pl[1] : pl[3], (hash(v, i) * C) | 0, (hash(i * 3, v) * 16) | 0);
       px(pl[3], 0, 0, C, 2); px(tone(M.trim, 1.1), 0, 17, C, 2);
+      var wk = v % 7;
+      if (wk === 0) { px(wn[0], 10, 4, 12, 10); px(wn[2], 11, 5, 10, 8); px(tone(M.trim, 0.5), 12, 6, 8, 6); px(tone(M.trim, 0.7), 13, 7, 6, 2); }
+      else if (wk === 2) { for (i = 2; i < 16; i++) px(pl[0], 18 + Math.round(Math.sin(i * 0.8 + v) * 1.2), i); }
+      else if (wk === 4) { px(pl[1], 20, 8, 6, 5); px(pl[0], 21, 9, 4, 3); }
       px(wn[2], 0, 19, C, 9); for (x = 0; x < C; x += 8) { px(wn[1], x, 19, 1, 9); px(wn[3], x + 1, 20, 6, 1); }
       px(wn[0], 0, 28, C, 2); px('#0b0d1a', 0, 30, C, 2);
       return true;

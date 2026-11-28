@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ivjEIaAqIsHYm56baF8yrrI6v53OmkBuSdNi+0WWCTk=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gFCj1doC41iPGMxRHOirPDPpmPQlSWQv3aMJrY2n64s=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -115,6 +115,7 @@ main{position:relative;z-index:3}
   align-items:center;
   padding:clamp(.6rem,2.5vh,2rem) 4vw 0;
   position:relative;
+  will-change:transform;
 }
 .signal{
   width:min(92vw,max(1100px,66vw),168vh);   /* 168vh keeps the whole banner on short screens */
@@ -168,7 +169,7 @@ main{position:relative;z-index:3}
 
 /* ── recovered fragments ticker ────────────────────── */
 .fragments{
-  position:relative;z-index:3;
+  position:relative;z-index:3;will-change:transform;
   margin:clamp(2rem,6vh,4rem) auto 0;
   max-width:var(--chat-w);
   border-top:1px solid rgba(42,29,94,.7);
@@ -284,53 +285,65 @@ main{position:relative;z-index:3}
   .chat-say .m{flex:1 1 100%;order:3}
 }
 
-/* chat window — on a wide screen the chat leaves the page flow and docks
-   bottom-right, mirroring the radio on the left. ghostie moves for it.
-   narrow screens keep it inline. the script moves the node between the
-   two places; this only styles it. */
+/* chat window — always docked, mirroring the radio. starts folded to
+   its bar; "max" opens the full feed and composer. a ghost preview of
+   recent lines stays inline on the landing page. */
 .chat-min,.chat-new{display:none}
-#chatDock{display:none}
-@media (min-width:1100px) and (min-height:640px){
-  #chatDock{
-    display:block;position:fixed;z-index:30;
-    right:clamp(.6rem,2vw,1.6rem);bottom:clamp(.6rem,2vh,1.4rem);
-    width:clamp(300px,24vw,420px);
-  }
-  #chatDock .chat{max-width:none;margin:0;padding:0}
-  #chatDock .chat-inner{background:#0B0D1A;box-shadow:0 0 40px -12px rgba(159,140,255,.45)}
-  #chatDock .chat-feed{height:clamp(12rem,34vh,24rem);font-size:.8rem}
-  #chatDock .chat-say{flex-wrap:wrap}
-  #chatDock .chat-say .h{flex:1 1 100%}
-  #chatDock .chat-say .m{flex:1 1 auto;order:3}
-  #chatDock .chat-say button{order:4}
-  #chatDock .chat-min{
-    display:inline-block;margin-left:.2rem;padding:.15rem .35rem;cursor:pointer;
-    font:inherit;letter-spacing:.1em;color:var(--ice);background:none;border:1px solid rgba(74,80,104,.7);
-  }
-  #chatDock .chat-min:hover,#chatDock .chat-min:focus-visible{border-color:var(--lavender)}
-  #chatDock .chat.mini .chat-feed,#chatDock .chat.mini .chat-say{display:none}
-  #chatDock .chat.mini .chat-bar{border-bottom:0}
-  #chatDock .chat.mini .chat-new{display:inline;color:#7CFFB2}
-  #chatDock .chat.mini .chat-new:empty{display:none}
-  #term.open ~ #chatDock{z-index:39}
+#chatDock{
+  display:block;position:fixed;z-index:30;
+  right:clamp(.6rem,2vw,1.6rem);bottom:clamp(.6rem,2vh,1.4rem);
+  width:clamp(300px,24vw,420px);
 }
-/* narrower screens with a page in the frame (the mindscape, the wiki): the
-   chat docks too, as a bar that opens over the page. it starts folded so
-   it doesn't sit on the game; "max" opens it. */
-@media not all and (min-width:1100px) and (min-height:640px){
-  body.page-open #chatDock{display:block;position:fixed;z-index:30;right:clamp(.6rem,2vw,1.6rem);bottom:clamp(.6rem,2vh,1.4rem);
-    width:min(360px,calc(100vw - 2rem))}
-  body.page-open #chatDock .chat{max-width:none;margin:0;padding:0}
-  body.page-open #chatDock .chat-inner{background:#0B0D1A;box-shadow:0 0 40px -12px rgba(159,140,255,.45)}
-  body.page-open #chatDock .chat-feed{height:min(16rem,38vh);font-size:.8rem}
-  body.page-open #chatDock .chat-min{display:inline-block;margin-left:.2rem;padding:.15rem .35rem;cursor:pointer;
-    font:inherit;letter-spacing:.1em;color:var(--ice);background:none;border:1px solid rgba(74,80,104,.7)}
-  body.page-open #chatDock .chat.mini .chat-feed,body.page-open #chatDock .chat.mini .chat-say{display:none}
-  body.page-open #chatDock .chat.mini .chat-bar{border-bottom:0;cursor:pointer}
-  body.page-open #chatDock .chat.mini .chat-new{display:inline;color:#7CFFB2}
-  body.page-open #chatDock .chat.mini .chat-new:empty{display:none}
-  body.page-open #term.open ~ #chatDock{z-index:39}
+#chatDock .chat{max-width:none;margin:0;padding:0}
+#chatDock .chat-inner{background:#0B0D1A;box-shadow:0 0 40px -12px rgba(159,140,255,.45)}
+#chatDock .chat-feed{height:clamp(12rem,34vh,24rem);font-size:.8rem}
+#chatDock .chat-say{flex-wrap:wrap}
+#chatDock .chat-say .h{flex:1 1 100%}
+#chatDock .chat-say .m{flex:1 1 auto;order:3}
+#chatDock .chat-say button{order:4}
+#chatDock .chat-min{
+  display:inline-block;margin-left:.2rem;padding:.15rem .35rem;cursor:pointer;
+  font:inherit;letter-spacing:.1em;color:var(--ice);background:none;border:1px solid rgba(74,80,104,.7);
 }
+#chatDock .chat-min:hover,#chatDock .chat-min:focus-visible{border-color:var(--lavender)}
+#chatDock .chat.mini .chat-feed,#chatDock .chat.mini .chat-say{display:none}
+#chatDock .chat.mini .chat-bar{border-bottom:0;cursor:pointer}
+#chatDock .chat.mini .chat-new{display:inline;color:#7CFFB2}
+#chatDock .chat.mini .chat-new:empty{display:none}
+#term.open ~ #chatDock{z-index:39}
+@media (max-width:900px){#chatDock{width:min(360px,calc(100vw - 2rem))}}
+@media (max-width:900px){#chatDock .chat-feed{height:min(16rem,38vh)}}
+/* game in the frame: the chat starts folded so it doesn't cover the pad */
+body.page-game #chatDock .chat.mini .chat-bar{cursor:pointer}
+
+/* ── chat ghost preview (inline on the landing page) ── */
+#chatGhost{
+  position:relative;z-index:3;max-width:var(--chat-w);
+  margin:clamp(1.4rem,3.5vh,2.4rem) auto 0;padding:0 6vw;cursor:pointer;
+}
+#chatGhost .cg-inner{
+  border:1px solid var(--violet);background:rgba(11,13,26,.5);
+  padding:.5rem .8rem;display:flex;align-items:center;gap:.5rem;
+  transition:border-color .2s,background .2s;
+}
+#chatGhost:hover .cg-inner{border-color:var(--lavender);background:rgba(42,29,94,.25)}
+#chatGhost .cg-dot{
+  width:.5rem;height:.5rem;border-radius:50%;background:#FF3B5C;flex:0 0 auto;
+  box-shadow:0 0 8px #FF3B5C;animation:livepulse 2.2s ease-in-out infinite;
+}
+#chatGhost .cg-title{font-size:.66rem;letter-spacing:.2em;color:#FF3B5C;font-weight:700}
+#chatGhost .cg-feed{
+  flex:1 1 auto;min-width:0;display:flex;gap:1.5rem;overflow:hidden;
+  font-size:clamp(.7rem,.5rem + .22vw,.82rem);color:var(--rain);
+  mask-image:linear-gradient(90deg,#000 70%,transparent);
+  -webkit-mask-image:linear-gradient(90deg,#000 70%,transparent);
+}
+#chatGhost .cg-feed .u{font-weight:700}
+#chatGhost .cg-feed .t{color:var(--ice)}
+#chatGhost .cg-open{margin-left:auto;flex:0 0 auto;font-size:.64rem;letter-spacing:.14em;color:var(--lavender)}
+body.page-open #chatGhost{display:none}
+@media (max-width:560px){#chatGhost{padding:0 5vw;margin-top:1.2rem}#chatGhost .cg-feed{display:none}}
+@media (prefers-reduced-motion:reduce){#chatGhost .cg-dot{animation:none}}
 
 /* ── directory ─────────────────────────────────────── */
 .directory{
@@ -354,6 +367,7 @@ main{position:relative;z-index:3}
   max-width:72ch;
 }
 .nodes{list-style:none;display:grid;gap:.6rem;max-width:var(--btn-w)}
+@media (min-width:900px){.directory .nodes{max-width:none;grid-template-columns:1fr 1fr;gap:.7rem}}
 .node{
   display:grid;
   grid-template-columns:1.6rem 1fr auto;
@@ -361,9 +375,19 @@ main{position:relative;z-index:3}
   padding:1rem 1.1rem;
   border:1px solid var(--violet);
   background:linear-gradient(90deg,rgba(42,29,94,.22),transparent 70%);
-  position:relative;
+  position:relative;overflow:hidden;
   transition:border-color .2s,background .2s;
 }
+.node.live::after{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(90deg,transparent 0%,rgba(159,140,255,.18) 42%,rgba(220,227,255,.32) 50%,rgba(159,140,255,.18) 58%,transparent 100%);
+  transform:translateX(-110%);
+}
+.node.live:hover::after,.node.live:focus-visible::after{
+  animation:nodescan .55s ease-out forwards;
+}
+@keyframes nodescan{to{transform:translateX(110%)}}
+@media (prefers-reduced-motion:reduce){.node.live::after{display:none}}
 .node.live:hover,.node.live:focus-visible{
   border-color:var(--lavender);
   background:linear-gradient(90deg,rgba(159,140,255,.14),transparent 70%);
@@ -824,8 +848,22 @@ body.stormmax #radioPanel,body.stormmax #radioTab{border-color:var(--storm-accen
   body #term.open ~ #ghostie{z-index:41}
   #bytes .b-main{padding-bottom:calc(var(--bar-h) + 3rem)}
   #pageView{bottom:var(--bar-h)}
-  /* the chat bar sits on the radio bar, full width, and the page stops above it */
-  body.page-open #chatDock{left:0;right:0;width:auto;bottom:var(--bar-h)}
+  /* phone: the chat tab sits in the dock strip as a pill to the left of
+     ghostie, mirroring the game-mode behaviour at all times */
+  #chatDock{right:auto;left:auto;bottom:0;width:auto;
+    right:calc(var(--perch) + 3rem);height:var(--bar-h);z-index:31}
+  #chatDock .chat.mini{height:100%}
+  #chatDock .chat.mini .chat-inner{height:100%;border:0;border-left:1px solid rgba(42,29,94,.7);border-top:1px solid var(--violet);
+    background:#0B0D1A;box-shadow:none}
+  #chatDock .chat.mini .chat-bar{height:100%;padding:0 .7rem env(safe-area-inset-bottom,0px);gap:.4rem;letter-spacing:.12em}
+  #chatDock .chat.mini .chat-count,#chatDock .chat.mini .chat-min{display:none}
+  #chatDock .chat.mini .chat-title{font-size:.62rem}
+  /* open (not mini): overlay from the bottom, above the dock strip */
+  #chatDock:not(:has(.chat.mini)){right:0;left:0;width:auto;height:auto;bottom:var(--bar-h)}
+  #chatDock .chat:not(.mini) .chat-inner{border-left:0;border-right:0;box-shadow:none}
+  #chatDock .chat:not(.mini) .chat-feed{height:min(16rem,38vh)}
+  /* with a page open the bar sits on the radio bar */
+  body.page-open #chatDock{left:0;right:0;width:auto;height:auto;bottom:var(--bar-h)}
   body.page-open #chatDock .chat-inner{border-left:0;border-right:0;box-shadow:none}
   body.page-open #pageView{bottom:calc(var(--bar-h) + var(--chat-bar,2.3rem))}
   /* socials: two to a row, name and handle only */
@@ -1047,6 +1085,16 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
        edit the text inside <span> to change the ticker. it's duplicated once for the loop. -->
   <div class="fragments" aria-hidden="true"><div class="track"><span id="frag"></span><span id="frag2"></span></div></div>
 
+  <!-- ═══ CHAT GHOST (preview; the real feed lives in the dock) ═══ -->
+  <div id="chatGhost" role="button" tabindex="0" aria-label="open chat">
+    <div class="cg-inner">
+      <span class="cg-dot" aria-hidden="true"></span>
+      <span class="cg-title">LIVE CHAT</span>
+      <span class="cg-feed" id="cgFeed" aria-hidden="true"></span>
+      <span class="cg-open">open &rsaquo;</span>
+    </div>
+  </div>
+
   <!-- ═══ CHAT ═══
        lines and handles live in the script below. add to CHAT_LINES freely. -->
   <section class="chat" aria-label="chat">
@@ -1118,7 +1166,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
         <a class="node live" href="teknoa2d/" id="t2dOpen">
           <span class="dot" aria-hidden="true"></span>
           <span class="name">TEKNOA 2D<small>nova city, from above // walk it, meet who lives there</small></span>
-          <span class="state">OPEN</span>
+          <span class="state">EARLY ACCESS</span>
         </a>
       </li>
       <li>
@@ -1313,7 +1361,6 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
         <span class="a-all">ALL</span><input type="range" id="ambMaster" min="0" max="100" value="50" aria-label="ambience volume">
         <button type="button" id="ambOn-rain" aria-pressed="false" title="rain, as heavy as the sky above the page: no rain, no sound">RAIN</button><input type="range" id="ambVol-rain" min="0" max="100" value="50" aria-label="rain volume">
         <button type="button" id="ambOn-crickets" aria-pressed="false">CRICKETS</button><input type="range" id="ambVol-crickets" min="0" max="100" value="50" aria-label="crickets volume">
-        <button type="button" id="ambOn-waves" aria-pressed="false">WAVES</button><input type="range" id="ambVol-waves" min="0" max="100" value="50" aria-label="waves volume">
         <button type="button" id="ambOn-loons" aria-pressed="false">LOONS</button><input type="range" id="ambVol-loons" min="0" max="100" value="50" aria-label="loons volume">
         <button type="button" id="ambOn-frogs" aria-pressed="false">FROGS</button><input type="range" id="ambVol-frogs" min="0" max="100" value="50" aria-label="frogs volume">
         <button type="button" id="ambOn-ocean" aria-pressed="false">OCEAN</button><input type="range" id="ambVol-ocean" min="0" max="100" value="50" aria-label="ocean volume">
@@ -1459,11 +1506,37 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     speak('louder. make it storm.', 3200);
     setTimeout(function(){ heroCopy.innerHTML = origCopy; locked = false; }, 5400);
   }
+  var glyphSet = '▓░▒█#@%&?!~^*=+<>/\\|{}[]';
+  function glitchReveal(el, html, done){
+    var tmp = document.createElement('span'); tmp.innerHTML = html;
+    var plain = tmp.textContent || tmp.innerText || '';
+    var len = plain.length, resolved = 0, steps = Math.min(len, 18), perStep = Math.max(1, Math.ceil(len / steps));
+    var chars = plain.split('').map(function(ch){ return { ch: ch, done: ch === ' ' || ch === '/' }; });
+    function render(){
+      var out = '';
+      for(var i = 0; i < chars.length; i++){
+        if(chars[i].done) out += chars[i].ch;
+        else out += '<span class="x">' + glyphSet[Math.floor(Math.random()*glyphSet.length)] + '</span>';
+      }
+      el.innerHTML = out;
+    }
+    render();
+    el.style.opacity = 1;
+    var iv = setInterval(function(){
+      for(var k = 0; k < perStep && resolved < len; k++){
+        var tries = 0, idx;
+        do { idx = Math.floor(Math.random()*len); tries++; } while(chars[idx].done && tries < len*2);
+        if(!chars[idx].done){ chars[idx].done = true; resolved++; }
+      }
+      render();
+      if(resolved >= len){ clearInterval(iv); el.innerHTML = html; if(done) done(); }
+    }, 50);
+  }
   if(!reduce) setInterval(function(){
     if(locked || covered()) return;
     tl = (tl + 1) % taglines.length;
     heroCopy.style.opacity = 0;
-    setTimeout(function(){ heroCopy.innerHTML = taglines[tl]; heroCopy.style.opacity = 1; }, 320);
+    setTimeout(function(){ glitchReveal(heroCopy, taglines[tl]); }, 320);
   }, 7500);
   document.addEventListener('keydown', function(e){
     if(e.key.length !== 1 || e.target.tagName === 'INPUT') return;
@@ -1720,6 +1793,23 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     if(hitsBaby(r.left, r.top, r.width, r.height)) wander();
   }
   window.addEventListener('scroll', function(){ clearTimeout(nudgeT); nudgeT = setTimeout(nudgeGhostie, 150); }, { passive: true });
+
+  /* ── parallax depth ── */
+  var pxHero = document.querySelector('.hero'), pxFrag = document.querySelector('.fragments');
+  var pxRain = document.getElementById('rain');
+  if(!reduce){
+    var pxLast = -1;
+    function parallax(){
+      var y = window.pageYOffset;
+      if(y === pxLast) return;
+      pxLast = y;
+      if(pxHero) pxHero.style.transform = 'translateY(' + (y * .18) + 'px)';
+      if(pxFrag) pxFrag.style.transform = 'translateY(' + (y * .07) + 'px)';
+      if(pxRain) pxRain.style.transform = 'translateY(' + (y * .06) + 'px)';
+    }
+    window.addEventListener('scroll', parallax, { passive: true });
+  }
+
   /* wander: drift to a random haunt every so often */
   function onPhone(){ return !!(window.matchMedia && window.matchMedia('(max-width:560px)').matches); }
   function haunts(){
@@ -2171,7 +2261,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
      starts then. It sits lower while the radio plays and keeps going in a
      background tab. Remembered: exiled.ambience (ALL on/off), exiled.ambVol
      (the master level) and exiled.ambMix (each layer's switch and level). */
-  var ambKinds = ['rain', 'crickets', 'waves', 'loons', 'frogs', 'ocean', 'birds'];
+  var ambKinds = ['rain', 'crickets', 'loons', 'frogs', 'ocean', 'birds'];
   /* base: the gain that puts a layer at its half-way level on a par with
      the rest. room: how much of the mix it takes when on, so a busy layer
      pulls the others back more than a sparse one. send: how much goes to
@@ -2182,7 +2272,6 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
   var ambSpec = {
     rain:     { base: 1,   room: 1,   send: 0,   on: true },
     crickets: { base: 1,   room: .6,  send: .05, duck: true, file: 'crickets', seam: 2 },
-    waves:    { base: 1.2, room: 1,   send: 0,   file: 'waves', seam: 2.5 },
     loons:    { base: .6,  room: .3,  send: .25, file: 'loon' },
     frogs:    { base: 1,   room: .7,  send: .08, duck: true, file: 'frogs', seam: 2 },
     ocean:    { base: 1.8, room: 1,   send: 0,   file: 'ocean', seam: 3 },
@@ -3127,6 +3216,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     chatFeed.appendChild(row);
     while(chatFeed.children.length > CHAT_KEEP) chatFeed.removeChild(chatFeed.firstChild);
     if(animate) chatBump();
+    if(typeof cgUpdate === 'function') cgUpdate(m.u, m.c, m.t);
     return row;
   }
 
@@ -4956,23 +5046,17 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
   rMini.addEventListener('click', function(){ radioMini(!rEl.classList.contains('mini')); });
 
   /* ── chat window ──────────────────────────────────────────
-     Wide screens: the chat section is moved (not copied, so the feed and
-     composer keep their listeners) into #chatDock, outside #stage, so it
-     does not shake with the jolt and sits above ghostie. Narrow screens:
-     it goes back to its place in the page. "min" folds it to its bar;
-     lines that arrive while folded are counted on the bar. */
+     The chat always lives in #chatDock (like the radio). It starts
+     folded to its title bar; "max" opens the full feed and composer.
+     A ghost preview on the landing page shows the last few messages. */
   var chatSec = document.querySelector('section.chat'), chatSpot = chatSec && chatSec.nextSibling;
   var chatDock = document.getElementById('chatDock'), chatMinB = document.getElementById('chatMin'), chatNew = document.getElementById('chatNew');
   var chatUnread = 0, chatWide = window.matchMedia ? window.matchMedia('(min-width:1100px) and (min-height:640px)') : null;
-  /* a narrow screen with a page framed docks the chat too (see the CSS),
-     folded so it doesn't sit on the page. that fold isn't saved: closing
-     the page puts back whatever the visitor chose. */
   var chatNarrowDock = false;
   function chatPlace(){
-    if(!chatSec || !chatDock || !chatWide || !chatSpot) return;
-    var framed = document.body.classList.contains('page-open'), narrow = framed && (!chatWide.matches || document.body.classList.contains('page-game'));
-    if(chatWide.matches || framed){ if(chatSec.parentNode !== chatDock) chatDock.appendChild(chatSec); }
-    else if(chatSec.parentNode === chatDock) chatSpot.parentNode.insertBefore(chatSec, chatSpot);
+    if(!chatSec || !chatDock) return;
+    if(chatSec.parentNode !== chatDock) chatDock.appendChild(chatSec);
+    var framed = document.body.classList.contains('page-open'), narrow = framed && (!chatWide || !chatWide.matches || document.body.classList.contains('page-game'));
     if(narrow && !chatNarrowDock) chatMini(true, true);
     else if(!narrow && chatNarrowDock){
       var keep = false; try { keep = !!localStorage.getItem('exiled.chatMini'); } catch(e){}
@@ -4984,22 +5068,22 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
   /* phones: the radio is a bar, or a taller sheet while it plays, so the
      chat bar sits on whatever height it is now, and the page stops above both */
   function chatLift(){
-    if(!chatDock || !rEl.getBoundingClientRect) return;
+    if(!chatDock || !rEl || !rEl.getBoundingClientRect) return;
     var pv = document.getElementById('pageView');
-    if(!chatNarrowDock || !onPhone()){ chatDock.style.bottom = ''; if(pv) pv.style.bottom = ''; rEl.style.removeProperty('--chat-over'); document.body.classList.remove('chat-folded'); return; }
+    if(!chatNarrowDock || !onPhone()){ chatDock.style.bottom = ''; if(pv) pv.style.bottom = ''; if(rEl && rEl.style.removeProperty) rEl.style.removeProperty('--chat-over'); document.body.classList.remove('chat-folded'); return; }
     var game = document.body.classList.contains('page-game'), folded = chatSec.classList.contains('mini');
     document.body.classList.toggle('chat-folded', game && folded);
     if(game && folded){
       chatDock.style.bottom = '0px';
-      rEl.style.setProperty('--chat-pill', chatDock.offsetWidth + 'px');
-      rEl.style.removeProperty('--chat-over');
+      if(rEl.style.setProperty) rEl.style.setProperty('--chat-pill', chatDock.offsetWidth + 'px');
+      if(rEl.style.removeProperty) rEl.style.removeProperty('--chat-over');
       if(pv) pv.style.bottom = Math.round(rEl.getBoundingClientRect().height) + 'px';
       return;
     }
     var rh = Math.round(rEl.getBoundingClientRect().height);
     chatDock.style.bottom = rh + 'px';
     /* the rain rides above the open sheet; with the chat bar on it too, above that */
-    rEl.style.setProperty('--chat-over', (getComputedStyle(chatDock).display === 'none' ? 0 : chatDock.offsetHeight) + 'px');
+    if(rEl.style.setProperty) rEl.style.setProperty('--chat-over', (getComputedStyle(chatDock).display === 'none' ? 0 : chatDock.offsetHeight) + 'px');
     if(pv && chatSec.classList.contains('mini')) pv.style.bottom = (rh + chatDock.offsetHeight) + 'px';
   }
   function chatMini(on, nosave){
@@ -5022,8 +5106,29 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
   if(chatBarEl) chatBarEl.addEventListener('click', function(){
     if(chatSec.classList.contains('mini') && chatSec.parentNode === chatDock) chatMini(false, chatNarrowDock);
   });
-  try { if(localStorage.getItem('exiled.chatMini')) chatMini(true); } catch(e){}
+  /* start mini unless visitor explicitly opened it last time */
+  var chatStartOpen = false;
+  try { chatStartOpen = localStorage.getItem('exiled.chatMini') === ''; } catch(e){}
+  if(!chatStartOpen) chatMini(true, true);
   chatPlace();
+
+  /* ── chat ghost preview ── */
+  var cgFeed = document.getElementById('cgFeed'), cgEl = document.getElementById('chatGhost');
+  var cgLines = [];
+  function cgUpdate(handle, col, text){
+    if(!cgLines) return;
+    cgLines.push({ u: handle, c: col, t: text });
+    if(cgLines.length > 3) cgLines.shift();
+    if(!cgFeed) return;
+    cgFeed.innerHTML = '';
+    cgLines.forEach(function(m){
+      var s = document.createElement('span');
+      s.innerHTML = '<span class="u" style="color:' + m.c + '">' + m.u + '</span> <span class="t">' + m.t + '</span>';
+      cgFeed.appendChild(s);
+    });
+  }
+  if(cgEl) cgEl.addEventListener('click', function(){ chatMini(false); });
+  if(cgEl) cgEl.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); chatMini(false); } });
   if(window.ResizeObserver){
     var dockWatch = new ResizeObserver(function(){ chatLift(); dodgeDocks(); });
     ['radio', 'chatDock'].forEach(function(id){ var el = document.getElementById(id); if(el) dockWatch.observe(el); });
