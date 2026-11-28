@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gFCj1doC41iPGMxRHOirPDPpmPQlSWQv3aMJrY2n64s=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-uw3KzLVcckcPDrYmzdX7UYkbzrKBGyVkIXrT6VDqLLw=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -335,8 +335,8 @@ body.page-game #chatDock .chat.mini .chat-bar{cursor:pointer}
 #chatGhost .cg-feed{
   flex:1 1 auto;min-width:0;display:flex;gap:1.5rem;overflow:hidden;
   font-size:clamp(.7rem,.5rem + .22vw,.82rem);color:var(--rain);
-  mask-image:linear-gradient(90deg,#000 70%,transparent);
-  -webkit-mask-image:linear-gradient(90deg,#000 70%,transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 30%);
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 30%);
 }
 #chatGhost .cg-feed .u{font-weight:700}
 #chatGhost .cg-feed .t{color:var(--ice)}
@@ -5106,10 +5106,8 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
   if(chatBarEl) chatBarEl.addEventListener('click', function(){
     if(chatSec.classList.contains('mini') && chatSec.parentNode === chatDock) chatMini(false, chatNarrowDock);
   });
-  /* start mini unless visitor explicitly opened it last time */
-  var chatStartOpen = false;
-  try { chatStartOpen = localStorage.getItem('exiled.chatMini') === ''; } catch(e){}
-  if(!chatStartOpen) chatMini(true, true);
+  /* always start mini — the ghost preview already shows recent lines */
+  chatMini(true, true);
   chatPlace();
 
   /* ── chat ghost preview ── */
