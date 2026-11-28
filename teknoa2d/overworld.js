@@ -443,18 +443,47 @@
        side: which way the road is, so the post stands at the kerb.
        the city only; rooms have their own light */
     var lamps = [], near = {};
+    function nearMark(x, y) { return (w.marks || []).some(function (m) { return x >= m.x - 1 && x <= m.x + m.w && y >= m.y - 1 && y <= m.y + m.h; }); }
+    function roadSide(k) { return w.tile[k + w.W] === T.ROAD ? 'down' : w.tile[k - w.W] === T.ROAD ? 'up' : w.tile[k + 1] === T.ROAD ? 'right' : w.tile[k - 1] === T.ROAD ? 'left' : ''; }
     if (w.dist && w.W > 60) for (var ly = 1; ly < w.H - 1; ly++) for (var lx = 1; lx < w.W - 1; lx++) {
       var lk = ly * w.W + lx;
       if (w.tile[lk] !== T.GROUND || w.dist[lk] < 0 || hash(lx, ly + 991) > 0.22 || under[lk]) continue;
-      if ((w.marks || []).some(function (m) { return lx >= m.x - 1 && lx <= m.x + m.w && ly >= m.y - 1 && ly <= m.y + m.h; })) continue;
-      var side = w.tile[lk + w.W] === T.ROAD ? 'down' : w.tile[lk - w.W] === T.ROAD ? 'up' : w.tile[lk + 1] === T.ROAD ? 'right' : w.tile[lk - 1] === T.ROAD ? 'left' : '';
+      if (nearMark(lx, ly)) continue;
+      var side = roadSide(lk);
       if (!side) continue;
       var cell = Math.floor(lx / 4) + ',' + Math.floor(ly / 4);
       if (near[cell]) continue;
       near[cell] = 1;
       lamps.push({ x: lx, y: ly, side: side });
     }
-    return { roof: roof, door: door, under: under, lamps: lamps };
+    /* street props: bins, hydrants, benches on sidewalks; cars on the road.
+       same spacing grid as lamps so they never share a cell */
+    var props = [];
+    if (w.dist && w.W > 60) {
+      lamps.forEach(function (l) { near[Math.floor(l.x / 3) + ':' + Math.floor(l.y / 3)] = 1; });
+      for (var py = 1; py < w.H - 1; py++) for (var px = 1; px < w.W - 1; px++) {
+        var pk = py * w.W + px;
+        if (w.dist[pk] < 0) continue;
+        var ph = hash(px + 777, py + 333);
+        if (w.tile[pk] === T.GROUND && !under[pk] && ph < 0.10) {
+          if (nearMark(px, py)) continue;
+          var ps = roadSide(pk);
+          if (!ps) continue;
+          var pc = Math.floor(px / 3) + ':' + Math.floor(py / 3);
+          if (near[pc]) continue;
+          near[pc] = 1;
+          props.push({ x: px, y: py, kind: ph < 0.033 ? 'bin' : ph < 0.065 ? 'hydrant' : 'bench', side: ps, d: w.dist[pk] });
+        } else if (w.tile[pk] === T.ROAD && ph < 0.025) {
+          var cs = w.tile[pk + w.W] === T.GROUND ? 'down' : w.tile[pk - w.W] === T.GROUND ? 'up' : w.tile[pk + 1] === T.GROUND ? 'right' : w.tile[pk - 1] === T.GROUND ? 'left' : '';
+          if (!cs) continue;
+          var cc = Math.floor(px / 3) + ':' + Math.floor(py / 3);
+          if (near[cc]) continue;
+          near[cc] = 1;
+          props.push({ x: px, y: py, kind: 'car', side: cs, d: w.dist[pk] });
+        }
+      }
+    }
+    return { roof: roof, door: door, under: under, lamps: lamps, props: props };
   }
 
   /* landmarks: one picture across their whole footprint */
@@ -4081,7 +4110,7 @@
   /* each landmark's neon; the rest take their district's first glow */
   var MARK_GLOW = { tower: '#9f8cff', ncpd: '#2a6aff', hospital: '#ff4f6a', pagoda: '#ffd36a', greattree: '#3affc8', market: '#ffd36a', arcade: '#ff4fd8',
                     casino: '#f2c94c', sapphire: '#7cf5ff', noorborj: '#ffe97c', noodlebar: '#ffd36a', teahouse: '#ff6a3a', greasepit: '#ffd36a', fountain: '#7cf5ff', boatyard: '#ffd36a' };
-  /* a streetlamp: a post at the kerb, a head leaning over the road */
+  /* a streetlamp: a post at the kerb, with a bracket arm and housing */
   var LAMP_AT = { down: [7, 9], up: [7, 0], right: [12, 4], left: [2, 4] };
   function lampHead(l, cx, cy) { var o = LAMP_AT[l.side]; return [l.x * TS - cx + o[0] + 1, l.y * TS - cy + o[1] - 6]; }
   function drawLamps(cx, cy) {
@@ -4091,12 +4120,123 @@
       if (sx < -TS || sy < -2 * TS || sx > VW * TS || sy > VH * TS + TS) return;
       var o = LAMP_AT[l.side], bx = sx + o[0], by = sy + o[1];
       px(ctx, 'rgba(0,0,0,.35)', bx - 1, by + 5, 5, 2);
-      /* the pole's shadow, off to the bottom right with everything else's */
       var ps = 'rgba(0,0,0,' + (SHADE * (1 - darkness(novaNow()))).toFixed(3) + ')';
       for (var i = 0; i < SH_X + 3; i++) px(ctx, ps, bx + 3 + i, by + 5 + Math.floor(i * 0.75), 1, 1);
-      px(ctx, OUT, bx, by - 8, 3, 14); px(ctx, '#5a6070', bx + 1, by - 7, 1, 12);
-      px(ctx, OUT, bx - 2, by - 10, 7, 4); px(ctx, lit ? '#fff3b0' : '#8a92a6', bx - 1, by - 9, 5, 2);
+      /* pole */
+      px(ctx, OUT, bx, by - 9, 3, 15); px(ctx, '#5a6070', bx + 1, by - 8, 1, 13);
+      px(ctx, '#4a5060', bx, by + 3, 1, 3); px(ctx, '#6a7080', bx + 2, by - 2, 1, 2);
+      /* bracket arm: curves out toward the road */
+      var arm = l.side === 'down' || l.side === 'up' ? 0 : l.side === 'right' ? 1 : -1;
+      if (!arm) {
+        px(ctx, OUT, bx - 2, by - 11, 7, 2); px(ctx, '#5a6070', bx - 1, by - 10, 5, 1);
+      } else {
+        px(ctx, OUT, bx + arm, by - 11, arm > 0 ? 4 : 1, 2); px(ctx, OUT, bx - (arm < 0 ? 3 : 0), by - 11, arm < 0 ? 4 : 1, 2);
+        px(ctx, '#5a6070', bx + arm, by - 10, arm > 0 ? 3 : 1, 1); px(ctx, '#5a6070', bx - (arm < 0 ? 2 : 0), by - 10, arm < 0 ? 3 : 1, 1);
+      }
+      /* housing */
+      px(ctx, OUT, bx - 3, by - 13, 9, 4); px(ctx, '#6a7080', bx - 2, by - 12, 7, 2);
+      px(ctx, lit ? '#fff3b0' : '#8a92a6', bx - 2, by - 10, 7, 1);
+      if (lit) px(ctx, 'rgba(255,243,176,.3)', bx - 3, by - 9, 9, 1);
     });
+  }
+  /* street props: bins, hydrants, benches, parked cars */
+  function drawProps(cx, cy) {
+    var dk = darkness(novaNow()), sa = SHADE * (1 - dk);
+    (deco.props || []).forEach(function (q) {
+      var sx = q.x * TS - cx, sy = q.y * TS - cy;
+      if (sx < -TS || sy < -TS || sx > VW * TS || sy > VH * TS) return;
+      var p = pal(q.d), ps = 'rgba(0,0,0,' + sa.toFixed(3) + ')';
+      if (q.kind === 'bin') {
+        px(ctx, ps, sx + 5 + SH_X, sy + 11 + SH_Y, 7, 2);
+        px(ctx, OUT, sx + 5, sy + 4, 7, 9);
+        px(ctx, '#5a5a62', sx + 6, sy + 5, 5, 7);
+        px(ctx, '#6a6a72', sx + 6, sy + 5, 5, 2);
+        px(ctx, '#4a4a52', sx + 6, sy + 10, 5, 1);
+        px(ctx, OUT, sx + 5, sy + 3, 7, 2); px(ctx, '#6a6a72', sx + 6, sy + 3, 5, 1);
+        px(ctx, p.glow[0], sx + 7, sy + 7, 3, 1);
+      } else if (q.kind === 'hydrant') {
+        px(ctx, ps, sx + 6 + SH_X, sy + 11 + SH_Y, 5, 2);
+        px(ctx, OUT, sx + 6, sy + 5, 5, 8);
+        px(ctx, '#c83030', sx + 7, sy + 6, 3, 6);
+        px(ctx, '#e84040', sx + 7, sy + 6, 3, 2);
+        px(ctx, '#a82020', sx + 7, sy + 10, 3, 1);
+        px(ctx, OUT, sx + 7, sy + 3, 3, 3); px(ctx, '#d83838', sx + 8, sy + 4, 1, 1);
+        px(ctx, OUT, sx + 5, sy + 7, 1, 2); px(ctx, OUT, sx + 11, sy + 7, 1, 2);
+        px(ctx, '#c83030', sx + 5, sy + 7, 1, 1); px(ctx, '#c83030', sx + 11, sy + 7, 1, 1);
+      } else if (q.kind === 'bench') {
+        px(ctx, ps, sx + 3 + SH_X, sy + 11 + SH_Y, 10, 2);
+        var horiz = q.side === 'up' || q.side === 'down';
+        if (horiz) {
+          px(ctx, OUT, sx + 3, sy + 8, 10, 5);
+          px(ctx, '#7a5a3a', sx + 4, sy + 9, 8, 3);
+          px(ctx, '#8a6a4a', sx + 4, sy + 9, 8, 1);
+          px(ctx, '#6a4a2a', sx + 4, sy + 11, 8, 1);
+          px(ctx, OUT, sx + 4, sy + 11, 1, 2); px(ctx, OUT, sx + 11, sy + 11, 1, 2);
+          px(ctx, '#4a4a4a', sx + 4, sy + 12, 1, 1); px(ctx, '#4a4a4a', sx + 11, sy + 12, 1, 1);
+        } else {
+          px(ctx, OUT, sx + 5, sy + 6, 6, 7);
+          px(ctx, '#7a5a3a', sx + 6, sy + 7, 4, 5);
+          px(ctx, '#8a6a4a', sx + 6, sy + 7, 4, 2);
+          px(ctx, '#6a4a2a', sx + 6, sy + 10, 4, 1);
+          px(ctx, OUT, sx + 6, sy + 11, 1, 2); px(ctx, OUT, sx + 9, sy + 11, 1, 2);
+          px(ctx, '#4a4a4a', sx + 6, sy + 12, 1, 1); px(ctx, '#4a4a4a', sx + 9, sy + 12, 1, 1);
+        }
+      } else if (q.kind === 'car') {
+        var horiz2 = q.side === 'up' || q.side === 'down';
+        if (horiz2) {
+          px(ctx, ps, sx + 1 + SH_X, sy + 3 + SH_Y, 14, 11);
+          px(ctx, OUT, sx + 1, sy + 2, 14, 12);
+          var cc = shade(p.roof, 0.9);
+          px(ctx, cc, sx + 2, sy + 3, 12, 10);
+          px(ctx, shade(cc, 0.85), sx + 2, sy + 10, 12, 3);
+          px(ctx, shade(cc, 1.15), sx + 2, sy + 3, 12, 3);
+          px(ctx, '#1a2030', sx + 3, sy + 5, 10, 4);
+          px(ctx, '#2a3a50', sx + 3, sy + 5, 10, 1);
+          px(ctx, OUT, sx + 2, sy + 2, 1, 1); px(ctx, OUT, sx + 13, sy + 2, 1, 1);
+          px(ctx, OUT, sx + 2, sy + 13, 1, 1); px(ctx, OUT, sx + 13, sy + 13, 1, 1);
+          px(ctx, '#ff4f4f', sx + 3, sy + 11, 3, 1); px(ctx, '#ff4f4f', sx + 10, sy + 11, 3, 1);
+        } else {
+          px(ctx, ps, sx + 3 + SH_X, sy + 1 + SH_Y, 11, 14);
+          px(ctx, OUT, sx + 2, sy + 1, 12, 14);
+          var cc2 = shade(p.roof, 0.9);
+          px(ctx, cc2, sx + 3, sy + 2, 10, 12);
+          px(ctx, shade(cc2, 0.85), sx + 10, sy + 2, 3, 12);
+          px(ctx, shade(cc2, 1.15), sx + 3, sy + 2, 3, 12);
+          px(ctx, '#1a2030', sx + 5, sy + 3, 4, 10);
+          px(ctx, '#2a3a50', sx + 5, sy + 3, 1, 10);
+          px(ctx, OUT, sx + 2, sy + 1, 1, 1); px(ctx, OUT, sx + 13, sy + 1, 1, 1);
+          px(ctx, OUT, sx + 2, sy + 14, 1, 1); px(ctx, OUT, sx + 13, sy + 14, 1, 1);
+          px(ctx, '#ff4f4f', sx + 11, sy + 3, 1, 3); px(ctx, '#ff4f4f', sx + 11, sy + 10, 1, 3);
+        }
+      }
+    });
+  }
+  /* puddles: deterministic spots on roads, visible during rain */
+  function drawPuddles(cx, cy, now) {
+    if (sky.rain < 0.1) return;
+    var x0 = Math.max(0, Math.floor(cx / TS) - 1), y0 = Math.max(0, Math.floor(cy / TS) - 1);
+    var a = Math.min(1, sky.rain * 1.2), dk = darkness(novaNow());
+    for (var y = y0; y <= y0 + VH + 1 && y < world.H; y++) for (var x = x0; x <= x0 + VW + 1 && x < world.W; x++) {
+      var k = y * world.W + x;
+      if (world.tile[k] !== T.ROAD || !world.dist || world.dist[k] < 0) continue;
+      var h = hash(x + 2003, y + 1997);
+      if (h > 0.14) continue;
+      var sx = x * TS - cx, sy = y * TS - cy;
+      var pw = 4 + Math.floor(h * 30) % 5, ph = 2 + Math.floor(h * 70) % 3;
+      var px0 = Math.floor(h * 50) % (TS - pw), py0 = Math.floor(h * 130) % (TS - ph);
+      ctx.fillStyle = 'rgba(30,40,60,' + (0.3 * a).toFixed(3) + ')';
+      ctx.fillRect(sx + px0, sy + py0, pw, ph);
+      if (dk > 0.3) {
+        var p = pal(world.dist[k]), gc = p.glow[Math.floor(h * 100) % p.glow.length];
+        ctx.fillStyle = rgba(gc, (0.08 * a * dk).toFixed(3));
+        ctx.fillRect(sx + px0, sy + py0, pw, 1);
+      }
+      var ripple = Math.floor(now / 300 + h * 20) % 3;
+      if (ripple === 0 && sky.rain > 0.4) {
+        ctx.fillStyle = 'rgba(180,190,220,' + (0.4 * a).toFixed(3) + ')';
+        ctx.fillRect(sx + px0 + Math.floor(pw / 2), sy + py0, 1, 1);
+      }
+    }
   }
   /* ── light as pixel art: a light is a disc in bands (bright core, a
      middle ring, a faint edge) with the edges between bands dithered, made
@@ -4624,7 +4764,7 @@
       px(ctx, OUT, sx + 2, sy + 2, 12, 8); px(ctx, '#c8a878', sx + 3, sy + 3, 10, 6);
       px(ctx, '#8a6a48', sx + 4, sy + 5, 8, 1); px(ctx, '#8a6a48', sx + 4, sy + 7, 6, 1);
     });
-    if (!inside) { drawLamps(cx, cy); drawLoose(cx, cy, now); drawPiles(cx, cy, now); }
+    if (!inside) { drawLamps(cx, cy); drawProps(cx, cy); drawPuddles(cx, cy, now); drawLoose(cx, cy, now); drawPiles(cx, cy, now); }
     /* the boat's wake: pairs of foam flecks spreading and fading */
     wakes = wakes.filter(function (k) { return now - k.t0 < 1100; });
     wakes.forEach(function (k) {
