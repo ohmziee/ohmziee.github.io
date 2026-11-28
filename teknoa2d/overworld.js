@@ -283,6 +283,25 @@
           px(g, rDark, 0, i, TS, 1);
           for (var tx = (i >> 2) % 2 ? 2 : 6; tx < TS; tx += 8) px(g, rDark, tx, i - 2, 1, 2);
         }
+        /* roof details: one per tile, picked by variation */
+        var rd = v % 11;
+        if (rd < 2 && N && E) {
+          /* vent: a small box with slats */
+          px(g, OUT, 2, 3, 5, 4); px(g, '#5a5a62', 3, 4, 3, 2); px(g, '#4a4a52', 3, 5, 3, 1);
+        } else if (rd === 2 && N) {
+          /* satellite dish: a disc on a post */
+          px(g, '#6a6a72', 9, 7, 1, 3); px(g, OUT, 7, 4, 5, 4); px(g, '#8a8a92', 8, 5, 3, 2); px(g, '#aaa', 8, 5, 1, 1);
+        } else if (rd === 3) {
+          /* AC unit: a chunky box */
+          px(g, OUT, 8, 2, 6, 5); px(g, '#6a7080', 9, 3, 4, 3); px(g, '#5a6070', 9, 5, 4, 1); px(g, '#8a92a6', 9, 3, 4, 1);
+        } else if (rd === 4 && Wd && E) {
+          /* clothesline: a wire with rectangles */
+          px(g, '#5a5a5a', 1, 5, 14, 1);
+          for (i = 2; i < 14; i += 3) { px(g, p.glow[i % p.glow.length], i, 6, 2, 3); }
+        } else if (rd === 5) {
+          /* pipe: runs across the tile */
+          px(g, '#5a6070', 0, 10, TS, 1); px(g, '#6a7080', 0, 9, TS, 1);
+        }
         if (!N) { px(g, OUT, 0, 0, TS, 1); px(g, rLit, 0, 1, TS, 1); }
         if (!E) px(g, OUT, 15, 0, 1, TS);
         if (!Wd) px(g, OUT, 0, 0, 1, TS);
@@ -829,7 +848,7 @@
     px(g, '#5a3c26', 1, 7, w - 2, 8); px(g, '#7a5638', 1, 7, w - 2, 1);
     px(g, '#ff8a6b', 4, 9, 3, 3); px(g, '#7cffb2', 11, 9, 3, 3); px(g, '#ffd36a', 18, 9, 3, 3); px(g, '#ff8a6b', 25, 9, 3, 3);
   };
-  var markArt = {}, UNFRAMED = { tower: 1, chest: 1, drumfire: 1, campfire: 1, grill: 1, slot: 1, plant: 1, tv: 1, sofa: 1, cabinet: 1, lantern: 1, bell: 1, roots: 1, shrooms: 1, bench: 1, fork: 1, glass: 1 };
+  var markArt = {}, UNFRAMED = { tower: 1, noorborj: 1, pagoda: 1, greattree: 1, fountain: 1, chest: 1, drumfire: 1, campfire: 1, grill: 1, slot: 1, plant: 1, tv: 1, sofa: 1, cabinet: 1, lantern: 1, bell: 1, roots: 1, shrooms: 1, bench: 1, fork: 1, glass: 1 };
   /* at the canvas's full resolution: the 32px landmark (marks.js) where
      there is one, the tower's own art drawn at that size, else the old
      16px art doubled. drawn at m.w x m.h tiles either way */
