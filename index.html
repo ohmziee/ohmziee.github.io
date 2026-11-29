@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-bbBHb4drO10E0juNP5N0MyMdJyezttxR02jAqYseCNI=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-LioJG9dASIeud7z9Yf/LnEFa33mIyfPRM2fZAGFKBoc=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -748,20 +748,20 @@ body.stormmax .socials h3{color:var(--storm-accent)}
 /* the jukebox screen: a record that turns while it plays */
 #radio .r-screen.r-juke{aspect-ratio:auto;min-height:0;height:16rem;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;
   background:#000}
-#radio .r-screen.r-juke canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#radio .r-screen.r-juke canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 /* the display:flex above outranks the tab rule, so restate it here */
 #radio.src-yt .r-screen.r-juke,#radio.src-da .r-screen.r-juke{display:none}
 #radio.src-yt .r-screen.r-da,#radio.src-juke .r-screen.r-da{display:none}
-@keyframes jspin{to{transform:rotate(360deg)}}
+@keyframes jspin{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(360deg)}}
 #radio .r-screen.r-da{aspect-ratio:auto;min-height:0;height:9.5rem;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,rgba(20,8,40,.9),rgba(5,6,11,.95))}
-#radio .da-vinyl{position:relative;z-index:3;inset:auto;width:7.6rem;height:7.6rem;aspect-ratio:1;flex-shrink:0;border-radius:50%;display:flex;align-items:center;justify-content:center;
+#radio .da-vinyl{position:absolute;top:50%;left:50%;z-index:3;width:7.6rem;height:7.6rem;aspect-ratio:1/1;border-radius:50%;display:flex;align-items:center;justify-content:center;
   background:conic-gradient(from 30deg,rgba(255,255,255,.07),transparent 18%,transparent 50%,rgba(255,255,255,.06) 62%,transparent 80%),
     repeating-radial-gradient(circle,#0c0e1a 0 2px,#161929 2px 3px);
-  box-shadow:0 0 0 1px rgba(124,255,178,.4),0 0 34px -8px rgba(124,255,178,.35)}
+  box-shadow:0 0 0 1px rgba(124,255,178,.4),0 0 34px -8px rgba(124,255,178,.35);transform:translate(-50%,-50%)}
 #radio .da-vlabel{width:2.7rem;height:2.7rem;border-radius:50%;display:flex;align-items:center;justify-content:center;
   background:radial-gradient(circle,#05060B 0 3px,#7CFFB2 4px);color:#05060B;font:700 .38rem/1.15 var(--font-display);letter-spacing:.08em;text-align:center;padding-top:.15rem}
 #radio.on.src-da .da-vinyl{animation:jspin 3.6s linear infinite;box-shadow:0 0 0 1px rgba(124,255,178,.7),0 0 34px -8px rgba(124,255,178,.55)}
-@media (prefers-reduced-motion:reduce){#radio.on.src-da .da-vinyl{animation:none}}
+@media (prefers-reduced-motion:reduce){#radio.on.src-da .da-vinyl{animation:none;transform:translate(-50%,-50%)}}
 #radio .da-phase{position:absolute;top:.4rem;right:.6rem;z-index:2;font:600 .55rem/1 var(--font-mono);letter-spacing:.12em;color:rgba(124,255,178,.5);text-shadow:0 0 4px rgba(124,255,178,.12)}
 /* DA screen: static grain overlay */
 #radio .r-screen.r-da::before{content:'';position:absolute;inset:-4px;z-index:1;pointer-events:none;
@@ -4721,7 +4721,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
       c.beginPath(); c.moveTo(Math.cos(ang)*4, Math.sin(ang)*4); c.lineTo(Math.cos(ang)*(r-5), Math.sin(ang)*(r-5)); c.stroke();
       c.restore();
     }
-    var WY0 = 226, WY1 = 56;
+    var WY0 = 634, WY1 = 200;
     function wisps(c, u, ghost){
       c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
       for(var i = 0; i < 3; i++){
@@ -4915,7 +4915,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
       bg.addColorStop(0,'rgba(20,8,40,.9)'); bg.addColorStop(1,'rgba(5,6,11,.98)');
       c.fillStyle = bg; c.fillRect(0,0,W,H);
       wisps(c, u, ghost);
-      c.setTransform(1.05,0,0,1.05,-66,154.4);
+      c.setTransform(1.4,0,0,1.4,-178,63);
       c.fillStyle = 'rgba(255,170,70,'+(0.2*Math.min(1,glow))+')'; c.beginPath(); c.ellipse(320, 548, 175, 10, 0, 0, TAU); c.fill();
       c.fillStyle = 'rgba(0,0,0,.6)'; c.beginPath(); c.ellipse(320, 552, 200, 13, 0, 0, TAU); c.fill();
       c.fillStyle = '#1a0d06'; c.fillRect(170, 538, 42, 14); c.fillRect(428, 538, 42, 14);
@@ -5204,100 +5204,100 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     { t: 'Let It Fall', f: 'deadair/songs/let-it-fall.mp3', d: 200 }
   ];
   var RADIO_DA_TX = [
-    { t: 'Are We On', f: 'Cold Open _ Are We On [PRE].m4a', cat: 'cold_open', tag: 'PRE' },
-    { t: 'Late Arrival', f: 'Cold Open _ Late Arrival [PRE].m4a', cat: 'cold_open', tag: 'PRE' },
-    { t: 'Mid-Argument', f: 'Cold Open _ Mid-Argument [PRE].m4a', cat: 'cold_open', tag: 'PRE' },
-    { t: 'Mid-Situation', f: 'Cold Open _ Mid-Situation.m4a', cat: 'cold_open', tag: 'ANY' },
-    { t: 'Soup', f: 'Cold Open _ Soup [PRE].m4a', cat: 'cold_open', tag: 'PRE' },
-    { t: "They're Gone", f: "Cold Open _ They're Gone [PRE].m4a", cat: 'cold_open', tag: 'PRE' },
-    { t: 'Wrong Frequency', f: 'Cold Open _ Wrong Frequency [PRE].m4a', cat: 'cold_open', tag: 'PRE' },
-    { t: 'Wrong Meeting', f: 'Cold Open _ Wrong Meeting [PRE].m4a', cat: 'cold_open', tag: 'PRE' },
-    { t: 'Wrong Planet', f: 'Cold Open _ Wrong Planet [PRE].m4a', cat: 'cold_open', tag: 'PRE' },
-    { t: 'The Almost Joke', f: 'Dead Air _ The Almost Joke [ANY].m4a', cat: 'dead_air', tag: 'ANY' },
-    { t: 'The Cough', f: 'Dead Air _ The Cough [ANY].m4a', cat: 'dead_air', tag: 'ANY' },
-    { t: 'The Countdown', f: 'Dead Air _ The Countdown [ANY].m4a', cat: 'dead_air', tag: 'ANY' },
-    { t: 'The Distant Sound', f: 'Dead Air _ The Distant Sound [ANY].m4a', cat: 'dead_air', tag: 'ANY' },
-    { t: 'The False Start', f: 'Dead Air _ The False Start [ANY].m4a', cat: 'dead_air', tag: 'ANY' },
-    { t: 'The Long One', f: 'Dead Air _ The Long One [ANY].m4a', cat: 'dead_air', tag: 'ANY' },
-    { t: 'The Sigh', f: 'Dead Air _ The Sigh [ANY].m4a', cat: 'dead_air', tag: 'ANY' },
-    { t: 'Dedication', f: 'DJ Break _ Dedication [PRE].m4a', cat: 'dj_break', tag: 'PRE' },
-    { t: 'Exchange Rate', f: 'DJ Break _ Exchange Rate [POST].m4a', cat: 'dj_break', tag: 'POST' },
-    { t: 'Fine Print', f: 'DJ Break _ Fine Print [PRE].m4a', cat: 'dj_break', tag: 'PRE' },
-    { t: 'Haven', f: 'DJ Break _ Haven [POST].m4a', cat: 'dj_break', tag: 'POST' },
-    { t: 'Inventory', f: 'DJ Break _ Inventory [POST].m4a', cat: 'dj_break', tag: 'POST' },
-    { t: 'Lost and Found', f: 'DJ Break _ Lost and Found [POST].m4a', cat: 'dj_break', tag: 'POST' },
-    { t: 'Mild Panic', f: 'DJ Break _ Mild Panic [ANY].m4a', cat: 'dj_break', tag: 'ANY' },
-    { t: 'Post-Song Transition', f: 'DJ Break _ Post-Song Transition [POST].m4a', cat: 'dj_break', tag: 'POST' },
-    { t: 'Ratings', f: 'DJ Break _ Ratings [POST].m4a', cat: 'dj_break', tag: 'POST' },
-    { t: 'Redrum Market', f: 'DJ Break _ Redrum Market [ANY].m4a', cat: 'dj_break', tag: 'ANY' },
-    { t: 'Request Line', f: 'DJ Break _ Request Line [PRE].m4a', cat: 'dj_break', tag: 'PRE' },
-    { t: 'Short and Weird', f: 'DJ Break _ Short and Weird [ANY].m4a', cat: 'dj_break', tag: 'ANY' },
-    { t: 'Technical Difficulties', f: 'DJ Break _ Technical Difficulties [PRE].m4a', cat: 'dj_break', tag: 'PRE' },
-    { t: 'The Apes', f: 'DJ Break _ The Apes [POST].m4a', cat: 'dj_break', tag: 'POST' },
-    { t: 'The Coffee Situation', f: 'DJ Break _ The Coffee Situation [POST].m4a', cat: 'dj_break', tag: 'POST' },
-    { t: 'The Dog', f: 'DJ Break _ The Dog [ANY].m4a', cat: 'dj_break', tag: 'ANY' },
-    { t: 'The Intern', f: 'DJ Break _ The Intern [PRE].m4a', cat: 'dj_break', tag: 'PRE' },
-    { t: 'The Landlord', f: 'DJ Break _ The Landlord [POST].m4a', cat: 'dj_break', tag: 'POST' },
-    { t: 'The Lighthouse', f: 'DJ Break _ The Lighthouse [ANY].m4a', cat: 'dj_break', tag: 'ANY' },
-    { t: 'The Neighbor', f: 'DJ Break _ The Neighbor [POST].m4a', cat: 'dj_break', tag: 'POST' },
-    { t: 'The Ocean', f: 'DJ Break _ The Ocean [PRE].m4a', cat: 'dj_break', tag: 'PRE' },
-    { t: 'The Pigeon', f: 'DJ Break _ The Pigeon [ANY].m4a', cat: 'dj_break', tag: 'ANY' },
-    { t: 'The Receipt', f: 'DJ Break _ The Receipt [POST].m4a', cat: 'dj_break', tag: 'POST' },
-    { t: 'The Rumor', f: 'DJ Break _ The Rumor [PRE].m4a', cat: 'dj_break', tag: 'PRE' },
-    { t: 'The Sky', f: 'DJ Break _ The Sky [PRE].m4a', cat: 'dj_break', tag: 'PRE' },
-    { t: 'The Stairs', f: 'DJ Break _ The Stairs [ANY].m4a', cat: 'dj_break', tag: 'ANY' },
-    { t: 'The Voicemail', f: 'DJ Break _ The Voicemail [POST].m4a', cat: 'dj_break', tag: 'POST' },
-    { t: 'The Warning', f: 'DJ Break _ The Warning [PRE].m4a', cat: 'dj_break', tag: 'PRE' },
-    { t: 'Time Check', f: 'DJ Break _ Time Check [ANY].m4a', cat: 'dj_break', tag: 'ANY' },
-    { t: 'Weather Report', f: 'DJ Break _ Weather Report [POST].m4a', cat: 'dj_break', tag: 'POST' },
-    { t: 'Majinryu', f: 'Field Report _ Majinryu_ [ANY].m4a', cat: 'field_report', tag: 'ANY' },
-    { t: 'Nowhere', f: 'Field Report _ Nowhere [ANY].m4a', cat: 'field_report', tag: 'ANY' },
-    { t: 'Redrum', f: 'Field Report _ Redrum [ANY].m4a', cat: 'field_report', tag: 'ANY' },
-    { t: 'Teknoa', f: 'Field Report _ Teknoa [ANY].m4a', cat: 'field_report', tag: 'ANY' },
-    { t: 'Worldwood', f: 'Field Report _ Worldwood [ANY].m4a', cat: 'field_report', tag: 'ANY' },
-    { t: 'Yucayeque', f: 'Field Report _ Yucayeque [ANY].m4a', cat: 'field_report', tag: 'ANY' },
-    { t: 'Free Samples', f: 'Long Monologue _ Free Samples [ANY].m4a', cat: 'long_monologue', tag: 'ANY' },
-    { t: 'Gas Station at 3 A.M.', f: 'Long Monologue _ Gas Station at 3 A.M. [ANY].m4a', cat: 'long_monologue', tag: 'ANY' },
-    { t: 'Houseplants', f: 'Long Monologue _ Houseplants [ANY].m4a', cat: 'long_monologue', tag: 'ANY' },
-    { t: 'The Group Project', f: 'Long Monologue _ The Group Project [ANY].m4a', cat: 'long_monologue', tag: 'ANY' },
-    { t: 'The Spare Key', f: 'Long Monologue _ The Spare Key [ANY].m4a', cat: 'long_monologue', tag: 'ANY' },
-    { t: 'The Wave', f: 'Long Monologue _ The Wave [ANY].m4a', cat: 'long_monologue', tag: 'ANY' },
-    { t: 'Bless You', f: 'Monologue _ Bless You [ANY].m4a', cat: 'monologue', tag: 'ANY' },
-    { t: 'Ceiling Fans', f: 'Monologue _ Ceiling Fans [ANY].m4a', cat: 'monologue', tag: 'ANY' },
-    { t: 'Doorbells', f: 'Monologue _ Doorbells [ANY].m4a', cat: 'monologue', tag: 'ANY' },
-    { t: 'Escalators', f: 'Monologue _ Escalators [ANY].m4a', cat: 'monologue', tag: 'ANY' },
-    { t: 'Group Chats', f: 'Monologue _ Group Chats [ANY].m4a', cat: 'monologue', tag: 'ANY' },
-    { t: 'Handshakes', f: 'Monologue _ Handshakes [ANY].m4a', cat: 'monologue', tag: 'ANY' },
-    { t: 'Ice Machines', f: 'Monologue _ Ice Machines [ANY].m4a', cat: 'monologue', tag: 'ANY' },
-    { t: 'Leftovers', f: 'Monologue _ Leftovers [ANY].m4a', cat: 'monologue', tag: 'ANY' },
-    { t: 'Lost Socks', f: 'Monologue _ Lost Socks [ANY].m4a', cat: 'monologue', tag: 'ANY' },
-    { t: 'Mundane Crisis', f: 'Monologue _ Mundane Crisis.m4a', cat: 'monologue', tag: 'ANY' },
-    { t: 'Parking Lots', f: 'Monologue _ Parking Lots [ANY].m4a', cat: 'monologue', tag: 'ANY' },
-    { t: 'Passwords', f: 'Monologue _ Passwords [ANY].m4a', cat: 'monologue', tag: 'ANY' },
-    { t: 'Self-Checkout', f: 'Monologue _ Self-Checkout [ANY].m4a', cat: 'monologue', tag: 'ANY' },
-    { t: 'Seven Percent', f: 'Monologue _ Seven Percent [ANY].m4a', cat: 'monologue', tag: 'ANY' },
-    { t: 'Shoelaces', f: 'Monologue _ Shoelaces [ANY].m4a', cat: 'monologue', tag: 'ANY' },
-    { t: 'The Fridge Light', f: 'Monologue _ The Fridge Light [ANY].m4a', cat: 'monologue', tag: 'ANY' },
-    { t: 'The Last Slice', f: 'Monologue _ The Last Slice [ANY].m4a', cat: 'monologue', tag: 'ANY' },
-    { t: 'The Snooze Button', f: 'Monologue _ The Snooze Button [ANY].m4a', cat: 'monologue', tag: 'ANY' },
-    { t: 'Thermostats', f: 'Monologue _ Thermostats [ANY].m4a', cat: 'monologue', tag: 'ANY' },
-    { t: 'Umbrellas', f: 'Monologue _ Umbrellas [ANY].m4a', cat: 'monologue', tag: 'ANY' },
-    { t: 'Waiting Rooms', f: 'Monologue _ Waiting Rooms [ANY].m4a', cat: 'monologue', tag: 'ANY' },
-    { t: 'Apology', f: 'Stinger _ Apology [ANY].m4a', cat: 'stinger', tag: 'ANY' },
-    { t: 'Complaints', f: 'Stinger _ Complaints [ANY] Recording 2.m4a', cat: 'stinger', tag: 'ANY' },
-    { t: 'Disclaimer', f: 'Stinger _ Disclaimer [ANY].m4a', cat: 'stinger', tag: 'ANY' },
-    { t: 'Elevator', f: 'Stinger _ Elevator [ANY].m4a', cat: 'stinger', tag: 'ANY' },
-    { t: 'Frequency', f: 'Stinger _ Frequency [ANY].m4a', cat: 'stinger', tag: 'ANY' },
-    { t: 'Mic Check', f: 'Stinger _ Mic Check [ANY].m4a', cat: 'stinger', tag: 'ANY' },
-    { t: 'Planet Wide', f: 'Stinger _ Planet Wide [ANY].m4a', cat: 'stinger', tag: 'ANY' },
-    { t: 'Signal Check', f: 'Stinger _ Signal Check [ANY].m4a', cat: 'stinger', tag: 'ANY' },
-    { t: 'Sponsor', f: 'Stinger _ Sponsor [ANY].m4a', cat: 'stinger', tag: 'ANY' },
-    { t: 'Static Drop', f: 'Stinger _ Static Drop [ANY].m4a', cat: 'stinger', tag: 'ANY' },
-    { t: 'Station ID', f: 'Stinger _ Station ID [ANY].m4a', cat: 'stinger', tag: 'ANY' },
-    { t: 'Time Stamp', f: 'Stinger _ Time Stamp [ANY].m4a', cat: 'stinger', tag: 'ANY' },
-    { t: 'Verdict', f: 'Stinger _ Verdict [POST].m4a', cat: 'stinger', tag: 'POST' },
-    { t: 'Weather Update', f: 'Stinger _ Weather Update [ANY].m4a', cat: 'stinger', tag: 'ANY' },
-    { t: 'Whisper', f: 'Stinger _ Whisper [ANY].m4a', cat: 'stinger', tag: 'ANY' }
+{ t: 'Are We On', f: 'Cold Open _ Are We On [PRE].m4a', cat: 'cold_open', tag: 'PRE', d: 26 },
+    { t: 'Late Arrival', f: 'Cold Open _ Late Arrival [PRE].m4a', cat: 'cold_open', tag: 'PRE', d: 19 },
+    { t: 'Mid-Argument', f: 'Cold Open _ Mid-Argument [PRE].m4a', cat: 'cold_open', tag: 'PRE', d: 20 },
+    { t: 'Mid-Situation', f: 'Cold Open _ Mid-Situation.m4a', cat: 'cold_open', tag: 'ANY', d: 27 },
+    { t: 'Soup', f: 'Cold Open _ Soup [PRE].m4a', cat: 'cold_open', tag: 'PRE', d: 18 },
+    { t: "They're Gone", f: "Cold Open _ They're Gone [PRE].m4a", cat: 'cold_open', tag: 'PRE', d: 13 },
+    { t: 'Wrong Frequency', f: 'Cold Open _ Wrong Frequency [PRE].m4a', cat: 'cold_open', tag: 'PRE', d: 18 },
+    { t: 'Wrong Meeting', f: 'Cold Open _ Wrong Meeting [PRE].m4a', cat: 'cold_open', tag: 'PRE', d: 23 },
+    { t: 'Wrong Planet', f: 'Cold Open _ Wrong Planet [PRE].m4a', cat: 'cold_open', tag: 'PRE', d: 18 },
+    { t: 'The Almost Joke', f: 'Dead Air _ The Almost Joke [ANY].m4a', cat: 'dead_air', tag: 'ANY', d: 12 },
+    { t: 'The Cough', f: 'Dead Air _ The Cough [ANY].m4a', cat: 'dead_air', tag: 'ANY', d: 14 },
+    { t: 'The Countdown', f: 'Dead Air _ The Countdown [ANY].m4a', cat: 'dead_air', tag: 'ANY', d: 12 },
+    { t: 'The Distant Sound', f: 'Dead Air _ The Distant Sound [ANY].m4a', cat: 'dead_air', tag: 'ANY', d: 9 },
+    { t: 'The False Start', f: 'Dead Air _ The False Start [ANY].m4a', cat: 'dead_air', tag: 'ANY', d: 6 },
+    { t: 'The Long One', f: 'Dead Air _ The Long One [ANY].m4a', cat: 'dead_air', tag: 'ANY', d: 10 },
+    { t: 'The Sigh', f: 'Dead Air _ The Sigh [ANY].m4a', cat: 'dead_air', tag: 'ANY', d: 8 },
+    { t: 'Dedication', f: 'DJ Break _ Dedication [PRE].m4a', cat: 'dj_break', tag: 'PRE', d: 24 },
+    { t: 'Exchange Rate', f: 'DJ Break _ Exchange Rate [POST].m4a', cat: 'dj_break', tag: 'POST', d: 21 },
+    { t: 'Fine Print', f: 'DJ Break _ Fine Print [PRE].m4a', cat: 'dj_break', tag: 'PRE', d: 22 },
+    { t: 'Haven', f: 'DJ Break _ Haven [POST].m4a', cat: 'dj_break', tag: 'POST', d: 23 },
+    { t: 'Inventory', f: 'DJ Break _ Inventory [POST].m4a', cat: 'dj_break', tag: 'POST', d: 17 },
+    { t: 'Lost and Found', f: 'DJ Break _ Lost and Found [POST].m4a', cat: 'dj_break', tag: 'POST', d: 18 },
+    { t: 'Mild Panic', f: 'DJ Break _ Mild Panic [ANY].m4a', cat: 'dj_break', tag: 'ANY', d: 18 },
+    { t: 'Post-Song Transition', f: 'DJ Break _ Post-Song Transition [POST].m4a', cat: 'dj_break', tag: 'POST', d: 36 },
+    { t: 'Ratings', f: 'DJ Break _ Ratings [POST].m4a', cat: 'dj_break', tag: 'POST', d: 17 },
+    { t: 'Redrum Market', f: 'DJ Break _ Redrum Market [ANY].m4a', cat: 'dj_break', tag: 'ANY', d: 20 },
+    { t: 'Request Line', f: 'DJ Break _ Request Line [PRE].m4a', cat: 'dj_break', tag: 'PRE', d: 24 },
+    { t: 'Short and Weird', f: 'DJ Break _ Short and Weird [ANY].m4a', cat: 'dj_break', tag: 'ANY', d: 21 },
+    { t: 'Technical Difficulties', f: 'DJ Break _ Technical Difficulties [PRE].m4a', cat: 'dj_break', tag: 'PRE', d: 15 },
+    { t: 'The Apes', f: 'DJ Break _ The Apes [POST].m4a', cat: 'dj_break', tag: 'POST', d: 20 },
+    { t: 'The Coffee Situation', f: 'DJ Break _ The Coffee Situation [POST].m4a', cat: 'dj_break', tag: 'POST', d: 21 },
+    { t: 'The Dog', f: 'DJ Break _ The Dog [ANY].m4a', cat: 'dj_break', tag: 'ANY', d: 22 },
+    { t: 'The Intern', f: 'DJ Break _ The Intern [PRE].m4a', cat: 'dj_break', tag: 'PRE', d: 23 },
+    { t: 'The Landlord', f: 'DJ Break _ The Landlord [POST].m4a', cat: 'dj_break', tag: 'POST', d: 21 },
+    { t: 'The Lighthouse', f: 'DJ Break _ The Lighthouse [ANY].m4a', cat: 'dj_break', tag: 'ANY', d: 20 },
+    { t: 'The Neighbor', f: 'DJ Break _ The Neighbor [POST].m4a', cat: 'dj_break', tag: 'POST', d: 23 },
+    { t: 'The Ocean', f: 'DJ Break _ The Ocean [PRE].m4a', cat: 'dj_break', tag: 'PRE', d: 18 },
+    { t: 'The Pigeon', f: 'DJ Break _ The Pigeon [ANY].m4a', cat: 'dj_break', tag: 'ANY', d: 14 },
+    { t: 'The Receipt', f: 'DJ Break _ The Receipt [POST].m4a', cat: 'dj_break', tag: 'POST', d: 20 },
+    { t: 'The Rumor', f: 'DJ Break _ The Rumor [PRE].m4a', cat: 'dj_break', tag: 'PRE', d: 23 },
+    { t: 'The Sky', f: 'DJ Break _ The Sky [PRE].m4a', cat: 'dj_break', tag: 'PRE', d: 20 },
+    { t: 'The Stairs', f: 'DJ Break _ The Stairs [ANY].m4a', cat: 'dj_break', tag: 'ANY', d: 20 },
+    { t: 'The Voicemail', f: 'DJ Break _ The Voicemail [POST].m4a', cat: 'dj_break', tag: 'POST', d: 22 },
+    { t: 'The Warning', f: 'DJ Break _ The Warning [PRE].m4a', cat: 'dj_break', tag: 'PRE', d: 18 },
+    { t: 'Time Check', f: 'DJ Break _ Time Check [ANY].m4a', cat: 'dj_break', tag: 'ANY', d: 16 },
+    { t: 'Weather Report', f: 'DJ Break _ Weather Report [POST].m4a', cat: 'dj_break', tag: 'POST', d: 25 },
+    { t: 'Majinryu', f: 'Field Report _ Majinryu_ [ANY].m4a', cat: 'field_report', tag: 'ANY', d: 27 },
+    { t: 'Nowhere', f: 'Field Report _ Nowhere [ANY].m4a', cat: 'field_report', tag: 'ANY', d: 34 },
+    { t: 'Redrum', f: 'Field Report _ Redrum [ANY].m4a', cat: 'field_report', tag: 'ANY', d: 30 },
+    { t: 'Teknoa', f: 'Field Report _ Teknoa [ANY].m4a', cat: 'field_report', tag: 'ANY', d: 27 },
+    { t: 'Worldwood', f: 'Field Report _ Worldwood [ANY].m4a', cat: 'field_report', tag: 'ANY', d: 27 },
+    { t: 'Yucayeque', f: 'Field Report _ Yucayeque [ANY].m4a', cat: 'field_report', tag: 'ANY', d: 27 },
+    { t: 'Free Samples', f: 'Long Monologue _ Free Samples [ANY].m4a', cat: 'long_monologue', tag: 'ANY', d: 70 },
+    { t: 'Gas Station at 3 A.M.', f: 'Long Monologue _ Gas Station at 3 A.M. [ANY].m4a', cat: 'long_monologue', tag: 'ANY', d: 77 },
+    { t: 'Houseplants', f: 'Long Monologue _ Houseplants [ANY].m4a', cat: 'long_monologue', tag: 'ANY', d: 68 },
+    { t: 'The Group Project', f: 'Long Monologue _ The Group Project [ANY].m4a', cat: 'long_monologue', tag: 'ANY', d: 68 },
+    { t: 'The Spare Key', f: 'Long Monologue _ The Spare Key [ANY].m4a', cat: 'long_monologue', tag: 'ANY', d: 70 },
+    { t: 'The Wave', f: 'Long Monologue _ The Wave [ANY].m4a', cat: 'long_monologue', tag: 'ANY', d: 63 },
+    { t: 'Bless You', f: 'Monologue _ Bless You [ANY].m4a', cat: 'monologue', tag: 'ANY', d: 28 },
+    { t: 'Ceiling Fans', f: 'Monologue _ Ceiling Fans [ANY].m4a', cat: 'monologue', tag: 'ANY', d: 28 },
+    { t: 'Doorbells', f: 'Monologue _ Doorbells [ANY].m4a', cat: 'monologue', tag: 'ANY', d: 26 },
+    { t: 'Escalators', f: 'Monologue _ Escalators [ANY].m4a', cat: 'monologue', tag: 'ANY', d: 29 },
+    { t: 'Group Chats', f: 'Monologue _ Group Chats [ANY].m4a', cat: 'monologue', tag: 'ANY', d: 28 },
+    { t: 'Handshakes', f: 'Monologue _ Handshakes [ANY].m4a', cat: 'monologue', tag: 'ANY', d: 36 },
+    { t: 'Ice Machines', f: 'Monologue _ Ice Machines [ANY].m4a', cat: 'monologue', tag: 'ANY', d: 30 },
+    { t: 'Leftovers', f: 'Monologue _ Leftovers [ANY].m4a', cat: 'monologue', tag: 'ANY', d: 26 },
+    { t: 'Lost Socks', f: 'Monologue _ Lost Socks [ANY].m4a', cat: 'monologue', tag: 'ANY', d: 24 },
+    { t: 'Mundane Crisis', f: 'Monologue _ Mundane Crisis.m4a', cat: 'monologue', tag: 'ANY', d: 48 },
+    { t: 'Parking Lots', f: 'Monologue _ Parking Lots [ANY].m4a', cat: 'monologue', tag: 'ANY', d: 35 },
+    { t: 'Passwords', f: 'Monologue _ Passwords [ANY].m4a', cat: 'monologue', tag: 'ANY', d: 26 },
+    { t: 'Self-Checkout', f: 'Monologue _ Self-Checkout [ANY].m4a', cat: 'monologue', tag: 'ANY', d: 32 },
+    { t: 'Seven Percent', f: 'Monologue _ Seven Percent [ANY].m4a', cat: 'monologue', tag: 'ANY', d: 26 },
+    { t: 'Shoelaces', f: 'Monologue _ Shoelaces [ANY].m4a', cat: 'monologue', tag: 'ANY', d: 28 },
+    { t: 'The Fridge Light', f: 'Monologue _ The Fridge Light [ANY].m4a', cat: 'monologue', tag: 'ANY', d: 28 },
+    { t: 'The Last Slice', f: 'Monologue _ The Last Slice [ANY].m4a', cat: 'monologue', tag: 'ANY', d: 31 },
+    { t: 'The Snooze Button', f: 'Monologue _ The Snooze Button [ANY].m4a', cat: 'monologue', tag: 'ANY', d: 21 },
+    { t: 'Thermostats', f: 'Monologue _ Thermostats [ANY].m4a', cat: 'monologue', tag: 'ANY', d: 26 },
+    { t: 'Umbrellas', f: 'Monologue _ Umbrellas [ANY].m4a', cat: 'monologue', tag: 'ANY', d: 20 },
+    { t: 'Waiting Rooms', f: 'Monologue _ Waiting Rooms [ANY].m4a', cat: 'monologue', tag: 'ANY', d: 27 },
+    { t: 'Apology', f: 'Stinger _ Apology [ANY].m4a', cat: 'stinger', tag: 'ANY', d: 9 },
+    { t: 'Complaints', f: 'Stinger _ Complaints [ANY] Recording 2.m4a', cat: 'stinger', tag: 'ANY', d: 12 },
+    { t: 'Disclaimer', f: 'Stinger _ Disclaimer [ANY].m4a', cat: 'stinger', tag: 'ANY', d: 8 },
+    { t: 'Elevator', f: 'Stinger _ Elevator [ANY].m4a', cat: 'stinger', tag: 'ANY', d: 6 },
+    { t: 'Frequency', f: 'Stinger _ Frequency [ANY].m4a', cat: 'stinger', tag: 'ANY', d: 8 },
+    { t: 'Mic Check', f: 'Stinger _ Mic Check [ANY].m4a', cat: 'stinger', tag: 'ANY', d: 10 },
+    { t: 'Planet Wide', f: 'Stinger _ Planet Wide [ANY].m4a', cat: 'stinger', tag: 'ANY', d: 7 },
+    { t: 'Signal Check', f: 'Stinger _ Signal Check [ANY].m4a', cat: 'stinger', tag: 'ANY', d: 9 },
+    { t: 'Sponsor', f: 'Stinger _ Sponsor [ANY].m4a', cat: 'stinger', tag: 'ANY', d: 7 },
+    { t: 'Static Drop', f: 'Stinger _ Static Drop [ANY].m4a', cat: 'stinger', tag: 'ANY', d: 8 },
+    { t: 'Station ID', f: 'Stinger _ Station ID [ANY].m4a', cat: 'stinger', tag: 'ANY', d: 7 },
+    { t: 'Time Stamp', f: 'Stinger _ Time Stamp [ANY].m4a', cat: 'stinger', tag: 'ANY', d: 9 },
+    { t: 'Verdict', f: 'Stinger _ Verdict [POST].m4a', cat: 'stinger', tag: 'POST', d: 8 },
+    { t: 'Weather Update', f: 'Stinger _ Weather Update [ANY].m4a', cat: 'stinger', tag: 'ANY', d: 6 },
+    { t: 'Whisper', f: 'Stinger _ Whisper [ANY].m4a', cat: 'stinger', tag: 'ANY', d: 7 }
   ];
   var da = { el: null, queue: [], idx: -1, started: false, phase: 'off', errs: 0, ac: null, analyser: null, src: null, raf: 0 };
   var daPhaseEl = document.getElementById('daPhase');
@@ -5327,7 +5327,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     }
     return queue;
   }
-  function daDur(item){ return item.type === 'song' ? (item.item.d || 200) : DA_TX_DUR; }
+  function daDur(item){ return item.item.d || (item.type === 'tx' ? DA_TX_DUR : 200); }
   function daTotalDur(q){ var s = 0; for(var i = 0; i < q.length; i++) s += daDur(q[i]); return s; }
   var DA_PASS_DUR = (function(){ return daTotalDur(daBuild(1)); })();
   function daSync(){
