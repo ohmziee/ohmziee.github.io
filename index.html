@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-KFl5ak9zwDSpuMWISoX8YtKSs6hBeIeLS/LZqxsOnQA=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-UCJJk0pxmuZ6DoAm0832SeWX/v0W0BUMPF+ucqMNzLE=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -714,7 +714,7 @@ body.stormmax .socials h3{color:var(--storm-accent)}
 /* 200px tall at the narrowest, the minimum youtube allows */
 #radio .r-screen{position:relative;aspect-ratio:16/9;min-height:200px;background:#000;border-bottom:1px solid var(--violet);overflow:hidden}
 #radio .r-screen iframe,#radio .r-screen > div{position:absolute;inset:0;width:100%;height:100%;border:0}
-#radio .r-screen::after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px)}
+#radio .r-screen::after{content:'';position:absolute;inset:0;z-index:4;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px)}
 #radio .r-now{padding:.6rem .75rem .2rem;font-size:.78rem;color:var(--ice);min-height:2.4rem;word-break:break-word}
 #radioNow{transition:opacity .3s}
 #radio .r-now small{display:block;font-size:.62rem;letter-spacing:.16em;color:var(--rain);margin-bottom:.15rem}
@@ -760,7 +760,7 @@ body.stormmax .socials h3{color:var(--storm-accent)}
 #radio.on.src-juke .j-disc{animation:jspin 3.6s linear infinite}
 @media (prefers-reduced-motion:reduce){#radio.on.src-juke .j-disc{animation:none}}
 #radio .r-screen.r-da{aspect-ratio:auto;min-height:0;height:9.5rem;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,rgba(20,8,40,.9),rgba(5,6,11,.95))}
-#radio .da-disc{position:relative;inset:auto;width:7.6rem;height:7.6rem;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:conic-gradient(from 0deg,#1a0a2e,#0d0d1a 25%,#1a0a2e 50%,#0d0d1a 75%,#1a0a2e);border:2px solid #4A5068;box-shadow:0 0 20px rgba(124,255,178,.08)}
+#radio .da-disc{position:relative;z-index:3;inset:auto;width:7.6rem;height:7.6rem;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:conic-gradient(from 0deg,#1a0a2e,#0d0d1a 25%,#1a0a2e 50%,#0d0d1a 75%,#1a0a2e);border:2px solid #4A5068;box-shadow:0 0 20px rgba(124,255,178,.08)}
 #radio .da-label{font:700 .75rem/1.1 var(--font-display);letter-spacing:.22em;color:#7CFFB2;text-align:center;text-shadow:0 0 8px rgba(124,255,178,.4)}
 #radio .da-phase{font-size:.55rem;letter-spacing:.16em;color:var(--rain);margin-top:.2rem}
 #radio.on.src-da .da-disc{animation:jspin 8s linear infinite;border-color:#7CFFB2;box-shadow:0 0 20px rgba(124,255,178,.2)}
@@ -777,17 +777,11 @@ body.stormmax .socials h3{color:var(--storm-accent)}
 #radio.on.src-da .da-freq{color:rgba(124,255,178,.7);animation:dafreqblink 4s ease-in-out infinite}
 @keyframes dafreqblink{0%,80%,100%{opacity:1}86%{opacity:.25}92%{opacity:1}96%{opacity:.35}}
 @media (prefers-reduced-motion:reduce){#radio.on.src-da .da-freq{animation:none}}
-/* DA VU meter bars */
-#radio .da-vu{display:flex;gap:2px;align-items:flex-end;height:1.4rem;position:absolute;bottom:.5rem;right:.7rem;z-index:2}
-#radio .da-vu span{display:block;width:3px;background:#7CFFB2;border-radius:1px 1px 0 0;height:20%;opacity:.3}
-#radio.on.src-da .da-vu span{opacity:1;animation:dabar .6s ease-in-out infinite alternate}
-#radio.on.src-da .da-vu span:nth-child(1){animation-duration:.5s}
-#radio.on.src-da .da-vu span:nth-child(2){animation-duration:.7s;animation-delay:.05s}
-#radio.on.src-da .da-vu span:nth-child(3){animation-duration:.45s;animation-delay:.1s}
-#radio.on.src-da .da-vu span:nth-child(4){animation-duration:.65s;animation-delay:.15s}
-#radio.on.src-da .da-vu span:nth-child(5){animation-duration:.55s;animation-delay:.08s}
-@keyframes dabar{0%{height:15%}100%{height:85%}}
-@media (prefers-reduced-motion:reduce){#radio.on.src-da .da-vu span{animation:none;height:50%;opacity:.7}}
+/* DA waveform canvas */
+#radio .da-wave{position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit}
+/* DA embers layer */
+#radio .da-embers{position:absolute;inset:0;z-index:0;pointer-events:none;border-radius:inherit;overflow:hidden}
+@media (prefers-reduced-motion:reduce){#radio .da-embers{display:none}}
 /* DA LIVE indicator — THE SHOW phase */
 #radio.on.src-da.da-live .r-dot{background:#FF3B5C;border-color:#FF3B5C;box-shadow:0 0 12px #FF3B5C;animation:livepulse 1.2s ease-in-out infinite}
 #radio.on.src-da.da-live .r-state{color:#FF3B5C}
@@ -1385,7 +1379,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
       <button type="button" role="tab" id="srcYT" aria-selected="false" aria-controls="radioPanel">YOUTUBE</button>
     </div>
     <div class="r-screen r-yt"><div id="radioYT"></div></div>
-    <div class="r-screen r-da" aria-hidden="true"><span class="da-freq">FRQ 000.0</span><div class="da-disc"><span class="da-label">DEAD<br>AIR</span><span class="da-phase" id="daPhase"></span></div><div class="da-vu" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div></div>
+    <div class="r-screen r-da" aria-hidden="true"><div class="da-embers" id="daEmbers"></div><canvas class="da-wave" id="daWave"></canvas><span class="da-freq">FRQ 000.0</span><div class="da-disc"><span class="da-label">DEAD<br>AIR</span><span class="da-phase" id="daPhase"></span></div></div>
     <div class="r-screen r-juke" aria-hidden="true"><div class="j-disc"><span class="j-label">EXiLED</span></div></div>
     <div class="r-now"><small>NOW PLAYING</small><span id="radioNow">dead air // press tune in</span></div>
     <div class="r-ctl">
@@ -4891,18 +4885,24 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     { t: 'Weather Update', f: 'Stinger _ Weather Update [ANY].m4a', cat: 'stinger', tag: 'ANY' },
     { t: 'Whisper', f: 'Stinger _ Whisper [ANY].m4a', cat: 'stinger', tag: 'ANY' }
   ];
-  var da = { el: null, queue: [], idx: -1, started: false, phase: 'off', errs: 0 };
+  var da = { el: null, queue: [], idx: -1, started: false, phase: 'off', errs: 0, ac: null, analyser: null, src: null, raf: 0 };
   var daPhaseEl = document.getElementById('daPhase');
-  function daShuffle(a){ a = a.slice(); for(var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var tmp = a[i]; a[i] = a[j]; a[j] = tmp; } return a; }
+  var daWaveEl = document.getElementById('daWave');
+  var daEmbersEl = document.getElementById('daEmbers');
+  var DA_TX_DUR = 45;
+  var DA_EPOCH = 1732838400;
+  function daMul32(s){ return function(){ s |= 0; s = Math.imul(s ^ (s >>> 16), 0x45d9f3b); s = Math.imul(s ^ (s >>> 13), 0x45d9f3b); return ((s ^= s >>> 16) >>> 0) / 4294967296; }; }
+  function daShuffle(a, rng){ a = a.slice(); for(var i = a.length - 1; i > 0; i--){ var j = Math.floor(rng() * (i + 1)); var tmp = a[i]; a[i] = a[j]; a[j] = tmp; } return a; }
   function daPick(a){ return a[Math.floor(Math.random() * a.length)]; }
-  function daBuild(){
-    var songs = daShuffle(RADIO_DA_SONGS);
-    var rare = daShuffle(RADIO_DA_RARE).slice(0, 2);
+  function daBuild(seed){
+    var rng = daMul32(seed);
+    var songs = daShuffle(RADIO_DA_SONGS, rng);
+    var rare = daShuffle(RADIO_DA_RARE, rng).slice(0, 2);
     var rareSlots = {};
     for(var r = 0; r < rare.length; r++){
-      rareSlots[Math.floor(Math.random() * songs.length)] = rare[r];
+      rareSlots[Math.floor(rng() * songs.length)] = rare[r];
     }
-    var tx = daShuffle(RADIO_DA_TX);
+    var tx = daShuffle(RADIO_DA_TX, rng);
     var txIdx = 0;
     var queue = [];
     for(var i = 0; i < songs.length; i++){
@@ -4912,21 +4912,122 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     }
     return queue;
   }
+  function daDur(item){ return item.type === 'song' ? (item.item.d || 200) : DA_TX_DUR; }
+  function daTotalDur(q){ var s = 0; for(var i = 0; i < q.length; i++) s += daDur(q[i]); return s; }
+  var DA_PASS_DUR = (function(){ return daTotalDur(daBuild(1)); })();
+  function daSync(){
+    var now = Date.now() / 1000;
+    var elapsed = now - DA_EPOCH;
+    if(elapsed < 0) elapsed = 0;
+    var pass = Math.floor(elapsed / DA_PASS_DUR);
+    var offset = elapsed - pass * DA_PASS_DUR;
+    var q = daBuild(pass + 1);
+    var acc = 0;
+    for(var i = 0; i < q.length; i++){
+      var d = daDur(q[i]);
+      if(acc + d > offset) return { queue: q, idx: i, seek: offset - acc, pass: pass };
+      acc += d;
+    }
+    return { queue: q, idx: q.length - 1, seek: 0, pass: pass };
+  }
+  function daInitAnalyser(){
+    if(da.analyser) return;
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    if(!Ctx) return;
+    try {
+      da.ac = new Ctx();
+      da.analyser = da.ac.createAnalyser();
+      da.analyser.fftSize = 128;
+      da.analyser.smoothingTimeConstant = 0.75;
+      da.src = da.ac.createMediaElementSource(da.el);
+      da.src.connect(da.analyser);
+      da.analyser.connect(da.ac.destination);
+    } catch(e){ da.analyser = null; }
+  }
+  function daDrawWave(){
+    if(!da.analyser || radio.src !== 'da'){ da.raf = 0; return; }
+    da.raf = requestAnimationFrame(daDrawWave);
+    var cvs = daWaveEl, ctx = cvs.getContext('2d');
+    var w = cvs.offsetWidth, h = cvs.offsetHeight;
+    if(cvs.width !== w || cvs.height !== h){ cvs.width = w; cvs.height = h; }
+    ctx.clearRect(0, 0, w, h);
+    var bins = da.analyser.frequencyBinCount;
+    var data = new Uint8Array(bins);
+    da.analyser.getByteFrequencyData(data);
+    var barW = Math.max(2, Math.floor(w / bins) - 1);
+    var gap = 1;
+    var x = (w - bins * (barW + gap)) / 2;
+    for(var i = 0; i < bins; i++){
+      var v = data[i] / 255;
+      var bh = v * h * 0.85;
+      ctx.fillStyle = 'rgba(124,255,178,' + (0.15 + v * 0.5) + ')';
+      ctx.shadowColor = '#7CFFB2';
+      ctx.shadowBlur = 6 + v * 10;
+      ctx.fillRect(x, h - bh, barW, bh);
+      x += barW + gap;
+    }
+    ctx.shadowBlur = 0;
+  }
+  function daStartViz(){
+    if(!da.el) return;
+    daInitAnalyser();
+    if(da.ac && da.ac.state === 'suspended') da.ac.resume();
+    if(!da.raf) da.raf = requestAnimationFrame(daDrawWave);
+    daEmbersStart();
+  }
+  function daStopViz(){
+    if(da.raf){ cancelAnimationFrame(da.raf); da.raf = 0; }
+    if(daWaveEl){ var c = daWaveEl.getContext('2d'); c.clearRect(0, 0, daWaveEl.width, daWaveEl.height); }
+  }
+  var daEmberPool = [];
+  var daEmberRaf = 0;
+  function daEmbersStart(){
+    if(daEmberRaf) return;
+    if(window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    daEmberRaf = requestAnimationFrame(daEmberTick);
+  }
+  function daEmberTick(){
+    if(radio.src !== 'da' || !radio.playing){ daEmberRaf = 0; return; }
+    daEmberRaf = requestAnimationFrame(daEmberTick);
+    if(daEmberPool.length < 12 && Math.random() < 0.08){
+      var em = document.createElement('span');
+      var sz = 1.5 + Math.random() * 2.5;
+      em.style.cssText = 'position:absolute;bottom:-4px;left:' + (Math.random() * 100) + '%;width:' + sz + 'px;height:' + sz + 'px;border-radius:50%;background:#7CFFB2;opacity:0;pointer-events:none;filter:blur(1px);transition:none';
+      daEmbersEl.appendChild(em);
+      var dur = 2500 + Math.random() * 3500;
+      var drift = -20 - Math.random() * 40;
+      var sway = (Math.random() - 0.5) * 30;
+      var start = performance.now();
+      daEmberPool.push({ el: em, start: start, dur: dur, drift: drift, sway: sway });
+    }
+    var now = performance.now();
+    for(var i = daEmberPool.length - 1; i >= 0; i--){
+      var p = daEmberPool[i];
+      var t = (now - p.start) / p.dur;
+      if(t >= 1){ p.el.remove(); daEmberPool.splice(i, 1); continue; }
+      var opacity = t < 0.15 ? t / 0.15 : t > 0.7 ? (1 - t) / 0.3 : 1;
+      p.el.style.opacity = (opacity * 0.6).toFixed(2);
+      p.el.style.transform = 'translateY(' + (p.drift * t) + 'px) translateX(' + (p.sway * Math.sin(t * 3.14)) + 'px)';
+    }
+  }
   function daAudio(){
     if(da.el) return da.el;
     var a = da.el = new Audio();
     a.preload = 'none'; a.volume = radio.fade ? 0 : +rVol.value / 100;
+    a.crossOrigin = 'anonymous';
     a.addEventListener('playing', function(){
       da.errs = 0;
       if(radio.src !== 'da') return;
       radio.playing = true; radioRemember('on');
       if(radio.fade){ radio.fade = false; radioFadeIn(); }
+      daStartViz();
       daShow();
     });
     a.addEventListener('pause', function(){
       if(radio.src !== 'da') return;
       radio.playing = false;
       if(!a.ended) radioRemember('off');
+      daStopViz();
       daShow();
     });
     a.addEventListener('ended', function(){ daNext(); });
@@ -4937,7 +5038,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     });
     return a;
   }
-  function daGo(idx, play){
+  function daGo(idx, play, seek){
     if(idx < 0 || idx >= da.queue.length) return;
     var a = daAudio();
     da.idx = idx; da.started = true;
@@ -4945,19 +5046,26 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     da.phase = item.phase;
     var base = item.type === 'tx' ? 'deadair/live/' : '';
     a.src = base + item.item.f;
+    if(seek > 0){
+      var doSeek = function(){ a.currentTime = seek; a.removeEventListener('loadedmetadata', doSeek); };
+      a.addEventListener('loadedmetadata', doSeek);
+    }
     if(play){ radio.want = true; var p = a.play(); if(p && p.catch) p.catch(function(){}); }
     daShow();
   }
   function daNext(){
     var next = da.idx + 1;
     if(next >= da.queue.length){
-      da.queue = daBuild(); da.idx = -1; next = 0;
+      var s = daSync();
+      da.queue = s.queue; da.idx = -1; next = s.idx;
+      return daGo(next, true, s.seek);
     }
     daGo(next, true);
   }
   function daPlay(){
-    if(!da.started){ da.queue = daBuild(); return daGo(0, true); }
-    var p = daAudio().play(); if(p && p.catch) p.catch(function(){});
+    var s = daSync();
+    da.queue = s.queue;
+    return daGo(s.idx, true, s.seek);
   }
   /* ── tagline rotation (idle DA state) ── */
   var DA_TAGLINES = [
@@ -5014,7 +5122,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
   function radioSource(s){
     if(s === radio.src) return;
     var was = radio.playing;
-    if(radio.src === 'da' && da.el) da.el.pause();
+    if(radio.src === 'da'){ if(da.el) da.el.pause(); daStopViz(); }
     if(radio.src === 'juke' && juke.el) juke.el.pause();
     if(radio.src === 'yt' && radio.ready) radio.yt.pauseVideo();
     radio.src = s; radio.playing = false; radio.want = was;
@@ -5179,6 +5287,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     if(radio.ready) radio.yt.pauseVideo();
     if(juke.el) juke.el.pause();
     if(da.el) da.el.pause();
+    daStopViz();
     radio.want = false; radio.playing = false;
     rPanel.hidden = true; rTab.hidden = false; rTab.setAttribute('aria-expanded', 'false'); rEl.classList.remove('open');
     radioRemember('off');
