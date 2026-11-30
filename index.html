@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-LioJG9dASIeud7z9Yf/LnEFa33mIyfPRM2fZAGFKBoc=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-hI9AYz/kJszTruCVNhpquDY8EojSAbWu7b3BPlsgsWg=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -752,16 +752,16 @@ body.stormmax .socials h3{color:var(--storm-accent)}
 /* the display:flex above outranks the tab rule, so restate it here */
 #radio.src-yt .r-screen.r-juke,#radio.src-da .r-screen.r-juke{display:none}
 #radio.src-yt .r-screen.r-da,#radio.src-juke .r-screen.r-da{display:none}
-@keyframes jspin{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+@keyframes jspin{to{transform:rotate(360deg)}}
 #radio .r-screen.r-da{aspect-ratio:auto;min-height:0;height:9.5rem;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,rgba(20,8,40,.9),rgba(5,6,11,.95))}
-#radio .da-vinyl{position:absolute;top:50%;left:50%;z-index:3;width:7.6rem;height:7.6rem;aspect-ratio:1/1;border-radius:50%;display:flex;align-items:center;justify-content:center;
+#radio .da-vinyl{position:relative;z-index:3;width:7.6rem;height:7.6rem;min-width:7.6rem;min-height:7.6rem;max-width:7.6rem;max-height:7.6rem;flex:0 0 7.6rem;border-radius:50%;display:flex;align-items:center;justify-content:center;
   background:conic-gradient(from 30deg,rgba(255,255,255,.07),transparent 18%,transparent 50%,rgba(255,255,255,.06) 62%,transparent 80%),
     repeating-radial-gradient(circle,#0c0e1a 0 2px,#161929 2px 3px);
-  box-shadow:0 0 0 1px rgba(124,255,178,.4),0 0 34px -8px rgba(124,255,178,.35);transform:translate(-50%,-50%)}
+  box-shadow:0 0 0 1px rgba(124,255,178,.4),0 0 34px -8px rgba(124,255,178,.35)}
 #radio .da-vlabel{width:2.7rem;height:2.7rem;border-radius:50%;display:flex;align-items:center;justify-content:center;
   background:radial-gradient(circle,#05060B 0 3px,#7CFFB2 4px);color:#05060B;font:700 .38rem/1.15 var(--font-display);letter-spacing:.08em;text-align:center;padding-top:.15rem}
 #radio.on.src-da .da-vinyl{animation:jspin 3.6s linear infinite;box-shadow:0 0 0 1px rgba(124,255,178,.7),0 0 34px -8px rgba(124,255,178,.55)}
-@media (prefers-reduced-motion:reduce){#radio.on.src-da .da-vinyl{animation:none;transform:translate(-50%,-50%)}}
+@media (prefers-reduced-motion:reduce){#radio.on.src-da .da-vinyl{animation:none}}
 #radio .da-phase{position:absolute;top:.4rem;right:.6rem;z-index:2;font:600 .55rem/1 var(--font-mono);letter-spacing:.12em;color:rgba(124,255,178,.5);text-shadow:0 0 4px rgba(124,255,178,.12)}
 /* DA screen: static grain overlay */
 #radio .r-screen.r-da::before{content:'';position:absolute;inset:-4px;z-index:1;pointer-events:none;
@@ -775,7 +775,8 @@ body.stormmax .socials h3{color:var(--storm-accent)}
 @keyframes dafreqblink{0%,80%,100%{opacity:1}86%{opacity:.25}92%{opacity:1}96%{opacity:.35}}
 @media (prefers-reduced-motion:reduce){#radio.on.src-da .da-freq{animation:none}}
 /* DA waveform canvases */
-#radio .da-wave,#radio .da-line{position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:inherit}
+#radio .da-wave{position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:inherit}
+#radio .da-line{position:absolute;inset:0;z-index:4;pointer-events:none;border-radius:inherit}
 /* DA embers layer */
 #radio .da-embers{position:absolute;inset:0;z-index:0;pointer-events:none;border-radius:inherit;overflow:hidden}
 @media (prefers-reduced-motion:reduce){#radio .da-embers{display:none}}
@@ -4721,7 +4722,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
       c.beginPath(); c.moveTo(Math.cos(ang)*4, Math.sin(ang)*4); c.lineTo(Math.cos(ang)*(r-5), Math.sin(ang)*(r-5)); c.stroke();
       c.restore();
     }
-    var WY0 = 634, WY1 = 200;
+    var WY0 = 577, WY1 = 200;
     function wisps(c, u, ghost){
       c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
       for(var i = 0; i < 3; i++){
@@ -4911,11 +4912,9 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
       var glow = dialGlow(u, f, g);
       var neonL = 0.85 + 0.15*Math.sin(TAU*3*u);
       if(g > 0.15 && hh(f*2.2) < 0.3) neonL *= 0.4;
-      var bg = c.createRadialGradient(W/2,H*0.45,10,W/2,H*0.45,H*0.6);
-      bg.addColorStop(0,'rgba(20,8,40,.9)'); bg.addColorStop(1,'rgba(5,6,11,.98)');
-      c.fillStyle = bg; c.fillRect(0,0,W,H);
+      c.fillStyle = '#05060B'; c.fillRect(0,0,W,H);
       wisps(c, u, ghost);
-      c.setTransform(1.4,0,0,1.4,-178,63);
+      c.setTransform(0.88,0,0,0.88,-12,218);
       c.fillStyle = 'rgba(255,170,70,'+(0.2*Math.min(1,glow))+')'; c.beginPath(); c.ellipse(320, 548, 175, 10, 0, 0, TAU); c.fill();
       c.fillStyle = 'rgba(0,0,0,.6)'; c.beginPath(); c.ellipse(320, 552, 200, 13, 0, 0, TAU); c.fill();
       c.fillStyle = '#1a0d06'; c.fillRect(170, 538, 42, 14); c.fillRect(428, 538, 42, 14);
@@ -5368,7 +5367,8 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     var hide = mode === 'tx' ? daWaveEl : daLineEl;
     cvs.style.display = ''; hide.style.display = 'none';
     var ctx = cvs.getContext('2d');
-    var w = cvs.offsetWidth, h = cvs.offsetHeight;
+    var pr = cvs.parentElement;
+    var w = pr.clientWidth, h = pr.clientHeight;
     if(cvs.width !== w || cvs.height !== h){ cvs.width = w; cvs.height = h; }
     ctx.clearRect(0, 0, w, h);
     if(mode === 'tx'){
@@ -5382,25 +5382,23 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
         var y = (0.5 + v * 0.42) * h;
         if(i === 0) ctx.moveTo(0, y); else ctx.lineTo(i * step, y);
       }
-      ctx.shadowColor = '#7CFFB2'; ctx.shadowBlur = 12;
-      ctx.strokeStyle = 'rgba(124,255,178,.85)'; ctx.lineWidth = 2.5; ctx.lineJoin = 'round'; ctx.stroke();
-      ctx.shadowBlur = 6; ctx.strokeStyle = 'rgba(124,255,178,.3)'; ctx.lineWidth = 6; ctx.stroke();
+      ctx.shadowColor = '#5B8CFF'; ctx.shadowBlur = 16;
+      ctx.strokeStyle = 'rgba(120,170,255,.9)'; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.stroke();
+      ctx.shadowBlur = 10; ctx.strokeStyle = 'rgba(90,140,255,.35)'; ctx.lineWidth = 7; ctx.stroke();
       ctx.shadowBlur = 0;
     } else {
       var bins = da.analyser.frequencyBinCount;
       var data = new Uint8Array(bins);
       da.analyser.getByteFrequencyData(data);
-      var barW = Math.max(2, Math.floor(w / bins) - 1);
-      var gap = 1;
-      var x = (w - bins * (barW + gap)) / 2;
+      var step = w / bins;
+      var barW = Math.max(1.5, step * 0.7);
       for(var i = 0; i < bins; i++){
         var v = data[i] / 255;
         var bh = v * h * 0.85;
         ctx.fillStyle = 'rgba(124,255,178,' + (0.15 + v * 0.5) + ')';
         ctx.shadowColor = '#7CFFB2';
         ctx.shadowBlur = 6 + v * 10;
-        ctx.fillRect(x, h - bh, barW, bh);
-        x += barW + gap;
+        ctx.fillRect(i * step, h - bh, barW, bh);
       }
       ctx.shadowBlur = 0;
     }
