@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-hI9AYz/kJszTruCVNhpquDY8EojSAbWu7b3BPlsgsWg=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/a1Q/1MTxfvJzBZfzZBn+gFNVlFvj84Vs+qHFUeTtZw=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -754,7 +754,7 @@ body.stormmax .socials h3{color:var(--storm-accent)}
 #radio.src-yt .r-screen.r-da,#radio.src-juke .r-screen.r-da{display:none}
 @keyframes jspin{to{transform:rotate(360deg)}}
 #radio .r-screen.r-da{aspect-ratio:auto;min-height:0;height:9.5rem;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,rgba(20,8,40,.9),rgba(5,6,11,.95))}
-#radio .da-vinyl{position:relative;z-index:3;width:7.6rem;height:7.6rem;min-width:7.6rem;min-height:7.6rem;max-width:7.6rem;max-height:7.6rem;flex:0 0 7.6rem;border-radius:50%;display:flex;align-items:center;justify-content:center;
+#radio .r-da .da-vinyl{position:relative;z-index:3;width:7.6rem;height:7.6rem;min-width:7.6rem;min-height:7.6rem;max-width:7.6rem;max-height:7.6rem;flex:0 0 7.6rem;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:opacity .6s,transform .6s;
   background:conic-gradient(from 30deg,rgba(255,255,255,.07),transparent 18%,transparent 50%,rgba(255,255,255,.06) 62%,transparent 80%),
     repeating-radial-gradient(circle,#0c0e1a 0 2px,#161929 2px 3px);
   box-shadow:0 0 0 1px rgba(124,255,178,.4),0 0 34px -8px rgba(124,255,178,.35)}
@@ -775,8 +775,8 @@ body.stormmax .socials h3{color:var(--storm-accent)}
 @keyframes dafreqblink{0%,80%,100%{opacity:1}86%{opacity:.25}92%{opacity:1}96%{opacity:.35}}
 @media (prefers-reduced-motion:reduce){#radio.on.src-da .da-freq{animation:none}}
 /* DA waveform canvases */
-#radio .da-wave{position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:inherit}
-#radio .da-line{position:absolute;inset:0;z-index:4;pointer-events:none;border-radius:inherit}
+#radio .da-wave{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+#radio .da-line{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none}
 /* DA embers layer */
 #radio .da-embers{position:absolute;inset:0;z-index:0;pointer-events:none;border-radius:inherit;overflow:hidden}
 @media (prefers-reduced-motion:reduce){#radio .da-embers{display:none}}
@@ -5298,11 +5298,12 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     { t: 'Weather Update', f: 'Stinger _ Weather Update [ANY].m4a', cat: 'stinger', tag: 'ANY', d: 6 },
     { t: 'Whisper', f: 'Stinger _ Whisper [ANY].m4a', cat: 'stinger', tag: 'ANY', d: 7 }
   ];
-  var da = { el: null, queue: [], idx: -1, started: false, phase: 'off', errs: 0, ac: null, analyser: null, src: null, raf: 0 };
+  var da = { el: null, queue: [], idx: -1, started: false, phase: 'off', errs: 0, ac: null, analyser: null, src: null, raf: 0, morph: 0 };
   var daPhaseEl = document.getElementById('daPhase');
   var daWaveEl = document.getElementById('daWave');
   var daLineEl = document.getElementById('daLine');
   var daEmbersEl = document.getElementById('daEmbers');
+  var daVinylEl = document.querySelector('#radio .da-vinyl');
   var DA_TX_DUR = 45;
   var DA_EPOCH = 1732838400;
   function daMul32(s){ return function(){ s |= 0; s = Math.imul(s ^ (s >>> 16), 0x45d9f3b); s = Math.imul(s ^ (s >>> 13), 0x45d9f3b); return ((s ^= s >>> 16) >>> 0) / 4294967296; }; }
@@ -5363,45 +5364,54 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     if(!da.analyser || radio.src !== 'da'){ da.raf = 0; return; }
     da.raf = requestAnimationFrame(daDrawWave);
     var mode = daVizMode();
-    var cvs = mode === 'tx' ? daLineEl : daWaveEl;
-    var hide = mode === 'tx' ? daWaveEl : daLineEl;
-    cvs.style.display = ''; hide.style.display = 'none';
-    var ctx = cvs.getContext('2d');
-    var pr = cvs.parentElement;
+    var target = mode === 'tx' ? 1 : 0;
+    da.morph += (target - da.morph) * 0.045;
+    if(Math.abs(da.morph - target) < 0.004) da.morph = target;
+    var m = da.morph;
+    if(daVinylEl) daVinylEl.style.opacity = 1 - m;
+    var pr = daLineEl.parentElement;
     var w = pr.clientWidth, h = pr.clientHeight;
-    if(cvs.width !== w || cvs.height !== h){ cvs.width = w; cvs.height = h; }
-    ctx.clearRect(0, 0, w, h);
-    if(mode === 'tx'){
+    if(m > 0){
+      daLineEl.style.display = '';
+      daLineEl.style.opacity = m;
+      if(daLineEl.width !== w || daLineEl.height !== h){ daLineEl.width = w; daLineEl.height = h; }
+      var lc = daLineEl.getContext('2d');
+      lc.clearRect(0,0,w,h);
       var bins = da.analyser.fftSize;
-      var data = new Uint8Array(bins);
-      da.analyser.getByteTimeDomainData(data);
-      ctx.beginPath();
+      var td = new Uint8Array(bins);
+      da.analyser.getByteTimeDomainData(td);
+      lc.beginPath();
       var step = w / bins;
       for(var i = 0; i < bins; i++){
-        var v = data[i] / 128.0 - 1.0;
+        var v = td[i] / 128.0 - 1.0;
         var y = (0.5 + v * 0.42) * h;
-        if(i === 0) ctx.moveTo(0, y); else ctx.lineTo(i * step, y);
+        if(i === 0) lc.moveTo(0, y); else lc.lineTo(i * step, y);
       }
-      ctx.shadowColor = '#5B8CFF'; ctx.shadowBlur = 16;
-      ctx.strokeStyle = 'rgba(120,170,255,.9)'; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.stroke();
-      ctx.shadowBlur = 10; ctx.strokeStyle = 'rgba(90,140,255,.35)'; ctx.lineWidth = 7; ctx.stroke();
-      ctx.shadowBlur = 0;
-    } else {
-      var bins = da.analyser.frequencyBinCount;
-      var data = new Uint8Array(bins);
-      da.analyser.getByteFrequencyData(data);
-      var step = w / bins;
-      var barW = Math.max(1.5, step * 0.7);
-      for(var i = 0; i < bins; i++){
-        var v = data[i] / 255;
+      lc.shadowColor = '#5B8CFF'; lc.shadowBlur = 16;
+      lc.strokeStyle = 'rgba(120,170,255,.9)'; lc.lineWidth = 2; lc.lineJoin = 'round'; lc.stroke();
+      lc.shadowBlur = 10; lc.strokeStyle = 'rgba(90,140,255,.35)'; lc.lineWidth = 7; lc.stroke();
+      lc.shadowBlur = 0;
+    } else { daLineEl.style.display = 'none'; }
+    if(m < 1){
+      daWaveEl.style.display = '';
+      if(daWaveEl.width !== w || daWaveEl.height !== h){ daWaveEl.width = w; daWaveEl.height = h; }
+      var bc = daWaveEl.getContext('2d');
+      bc.clearRect(0,0,w,h);
+      var bins2 = da.analyser.frequencyBinCount;
+      var fd = new Uint8Array(bins2);
+      da.analyser.getByteFrequencyData(fd);
+      var step2 = w / bins2;
+      var barW = Math.max(1.5, step2 * 0.7);
+      for(var i = 0; i < bins2; i++){
+        var v = fd[i] / 255;
         var bh = v * h * 0.85;
-        ctx.fillStyle = 'rgba(124,255,178,' + (0.15 + v * 0.5) + ')';
-        ctx.shadowColor = '#7CFFB2';
-        ctx.shadowBlur = 6 + v * 10;
-        ctx.fillRect(i * step, h - bh, barW, bh);
+        bc.fillStyle = 'rgba(124,255,178,' + (0.15 + v * 0.5) + ')';
+        bc.shadowColor = '#7CFFB2';
+        bc.shadowBlur = 6 + v * 10;
+        bc.fillRect(i * step2, h - bh, barW, bh);
       }
-      ctx.shadowBlur = 0;
-    }
+      bc.shadowBlur = 0;
+    } else { daWaveEl.style.display = 'none'; }
   }
   function daStartViz(){
     if(!da.el) return;
