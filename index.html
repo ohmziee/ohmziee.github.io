@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-eQYlIFHSk4brXFw9QuyGrRmwOCfpsYEioF500xhjRTk=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-7LtHLFYg/V6LKO7/+94d/wUw8RZ5zhrv1gavQYwcVfY=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -1220,20 +1220,6 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     <ul class="nodes">
 
       <li>
-        <a class="node live" href="#terminal" id="termOpen">
-          <span class="dot" aria-hidden="true"></span>
-          <span class="name">TERMINAL<small>remnant shell // type help // rain lives here now</small></span>
-          <span class="state">OPEN</span>
-        </a>
-      </li>
-      <li>
-        <a class="node live" href="databytes.html" id="bytesOpen">
-          <span class="dot" aria-hidden="true"></span>
-          <span class="name">DATABYTES<small>case files, stills, footage, transmissions</small></span>
-          <span class="state">RECOVERING</span>
-        </a>
-      </li>
-      <li>
         <a class="node live" href="#deadair" data-focus="da">
           <span class="dot" aria-hidden="true"></span>
           <span class="name">DEAD AIR<small>the radio and nothing else // lighter on your phone</small></span>
@@ -1245,6 +1231,20 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
           <span class="dot" aria-hidden="true"></span>
           <span class="name">LIVE CHAT<small>the chat and nothing else // lighter on your phone</small></span>
           <span class="state">OPEN</span>
+        </a>
+      </li>
+      <li>
+        <a class="node live" href="#terminal" id="termOpen">
+          <span class="dot" aria-hidden="true"></span>
+          <span class="name">TERMINAL<small>remnant shell // type help // rain lives here now</small></span>
+          <span class="state">OPEN</span>
+        </a>
+      </li>
+      <li>
+        <a class="node live" href="databytes.html" id="bytesOpen">
+          <span class="dot" aria-hidden="true"></span>
+          <span class="name">DATABYTES<small>case files, stills, footage, transmissions</small></span>
+          <span class="state">RECOVERING</span>
         </a>
       </li>
       <li>
@@ -4760,15 +4760,15 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
 
   /* ── Haunted Radio — jukebox scene canvas ── */
   var HR = (function(){
-    var TAU = Math.PI * 2, W = 540, H = 960, LOOP = 8, FPS = 30;
+    /* the canvas takes the shape of its box, so the room runs edge to edge
+       with no bars; the radio is drawn in its own 540-wide coordinates and
+       scaled to fill the box's height (VS/VX/VY) without clipping */
+    var TAU = Math.PI * 2, W = 540, H = 360, LOOP = 8, FPS = 30, VS = 1, VX = 0, VY = 0;
     var cv = document.getElementById('jukeScene');
     if(!cv) return { start: function(){}, stop: function(){} };
-    cv.width = W; cv.height = H;
     var out = cv.getContext('2d');
     var mk = function(){ var c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
-    var sceneC = mk(), sc = sceneC.getContext('2d');
-    var chC = mk(), chx = chC.getContext('2d');
-    var baseC = mk(), bx = baseC.getContext('2d');
+    var sceneC, sc, chC, chx, baseC, bx, scanC, vigC;
     var hh = function(n){ var s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
     var clamp = function(v, a, b){ return Math.max(a, Math.min(b, v)); };
     var bump = function(t, c, w){ var x = (t - c) / w; return Math.exp(-x * x); };
@@ -4776,10 +4776,27 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     var noiseC = document.createElement('canvas'); noiseC.width = noiseC.height = 192;
     (function(){ var n = noiseC.getContext('2d'), id = n.createImageData(192, 192); for(var i = 0; i < id.data.length; i += 4){ var v = (Math.random() * 255) | 0; id.data[i] = id.data[i+1] = id.data[i+2] = v; id.data[i+3] = 255; } n.putImageData(id, 0, 0); })();
     var noisePat = out.createPattern(noiseC, 'repeat');
-    var scanC = mk();
-    (function(){ var s = scanC.getContext('2d'); s.fillStyle = 'rgba(0,0,0,0.30)'; for(var y = 0; y < H; y += 3) s.fillRect(0, y, W, 1); })();
-    var vigC = mk();
-    (function(){ var v = vigC.getContext('2d'); var g = v.createRadialGradient(W/2, H/2, H*0.25, W/2, H/2, H*0.6); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.8)'); v.fillStyle = g; v.fillRect(0, 0, W, H); })();
+    /* the radio, wisps included, spans x 120..420 and y 200..704 in scene units */
+    function build(w, h){
+      W = cv.width = w; H = cv.height = h;
+      VS = Math.min(H * 0.9 / 504, W * 0.9 / 300); VX = W / 2 - VS * 270; VY = H / 2 - VS * 452;
+      sceneC = mk(); sc = sceneC.getContext('2d');
+      chC = mk(); chx = chC.getContext('2d');
+      baseC = mk(); bx = baseC.getContext('2d');
+      scanC = mk();
+      var s2 = scanC.getContext('2d'); s2.fillStyle = 'rgba(0,0,0,0.30)'; for(var y = 0; y < H; y += 3) s2.fillRect(0, y, W, 1);
+      vigC = mk();
+      var v = vigC.getContext('2d'), r1 = Math.sqrt(W * W + H * H) / 2;
+      var vg = v.createRadialGradient(W/2, H/2, r1 * 0.35, W/2, H/2, r1); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.8)'); v.fillStyle = vg; v.fillRect(0, 0, W, H);
+    }
+    /* follow the box: rebuild only when its size really changed */
+    function fit(){
+      var d = Math.min(1.5, window.devicePixelRatio || 1);
+      var w = Math.round((cv.clientWidth || 0) * d), h = Math.round((cv.clientHeight || 0) * d);
+      if(w < 40 || h < 40){ if(!sceneC) build(540, 360); return; }
+      if(!sceneC || Math.abs(w - W) > 2 || Math.abs(h - H) > 2) build(w, h);
+    }
+    fit();
     var BURSTS = [[1.2,.35,.7],[2.9,.5,.9],[3.15,.18,1],[4.5,.9,1],[6.05,.25,.8],[6.95,.45,.9]];
     function glitchEnv(t, f){ var g = 0; for(var b = 0; b < BURSTS.length; b++){ var s = BURSTS[b][0], d = BURSTS[b][1], a = BURSTS[b][2]; if(t >= s && t < s+d){ var k = (t - s)/d; g = Math.max(g, a * Math.pow(1-k, 0.55)); } } if(g > 0) g *= 0.4 + 0.6 * hh(f*3.1+1.3); var micro = hh(f*2.17+9) > 0.945 ? 0.28 : 0; return Math.max(g, micro); }
     function ghostLevel(t, u){ return clamp(0.12 + 0.08*Math.sin(TAU*3*u) + 0.85*bump(t,4.9,0.55) + 0.35*bump(t,2.95,0.2) + 0.3*bump(t,6.95,0.2), 0, 1); }
@@ -4824,12 +4841,12 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     function motes(c, u){
       for(var i = 0; i < 20; i++){
         var sp = 1 + Math.floor(hh(i*5.3)*2);
-        var x = 270 + (hh(i*3.1)-.5)*500 + 18*Math.sin(TAU*(1+i%3)*u+i);
+        var x = W/2 + (hh(i*3.1)-.5)*W*.96 + 18*VS*Math.sin(TAU*(1+i%3)*u+i);
         var fr = (hh(i*7.7) + u*sp) % 1;
         var y = H - fr*H;
         var a = (0.12 + 0.3*hh(i*9.1))*Math.sin(Math.PI*fr)*(0.6 + 0.4*Math.sin(TAU*(2+i%4)*u+i*2));
         c.fillStyle = 'rgba(170,255,225,'+a+')';
-        c.beginPath(); c.arc(x, y, 1+hh(i*2.2)*1.8, 0, TAU); c.fill();
+        c.beginPath(); c.arc(x, y, (1+hh(i*2.2)*1.8)*Math.max(.6, VS), 0, TAU); c.fill();
       }
     }
     function chrome(c, y, hh2){ var g = c.createLinearGradient(0, y, 0, y+hh2); g.addColorStop(0, '#e6f1ee'); g.addColorStop(.45, '#7d908c'); g.addColorStop(1, '#26312f'); c.fillStyle = g; c.fillRect(0, y, W, hh2); }
@@ -4990,8 +5007,9 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
       var neonL = 0.85 + 0.15*Math.sin(TAU*3*u);
       if(g > 0.15 && hh(f*2.2) < 0.3) neonL *= 0.4;
       c.fillStyle = '#05060B'; c.fillRect(0,0,W,H);
+      c.setTransform(VS,0,0,VS,VX,VY);
       wisps(c, u, ghost);
-      c.setTransform(0.88,0,0,0.88,-12,218);
+      c.setTransform(0.88*VS,0,0,0.88*VS,VX-12*VS,VY+218*VS);
       c.fillStyle = 'rgba(255,170,70,'+(0.2*Math.min(1,glow))+')'; c.beginPath(); c.ellipse(320, 548, 175, 10, 0, 0, TAU); c.fill();
       c.fillStyle = 'rgba(0,0,0,.6)'; c.beginPath(); c.ellipse(320, 552, 200, 13, 0, 0, TAU); c.fill();
       c.fillStyle = '#1a0d06'; c.fillRect(170, 538, 42, 14); c.fillRect(428, 538, 42, 14);
@@ -5096,6 +5114,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     }
     var CHANNELS = [['#ff0000',-1],['#00ff00',0],['#0000ff',1]];
     function render(t){
+      fit();
       var u = t/LOOP, f = Math.floor(t*FPS);
       var g = glitchEnv(t, f), ghost = ghostLevel(t, u);
       drawScene(t, u, f, g, ghost);
@@ -5131,14 +5150,15 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
       }
       out.globalCompositeOperation = 'lighter';
       out.globalAlpha = 0.05 + g*0.3;
-      out.save(); out.translate(hh(f*1.1)*192, hh(f*1.7)*192);
-      out.fillStyle = noisePat; out.fillRect(-192, -192, W+192, H+192); out.restore();
+      var ns = Math.min(1, VS * .5);
+      out.save(); out.scale(ns, ns); out.translate(hh(f*1.1)*192, hh(f*1.7)*192);
+      out.fillStyle = noisePat; out.fillRect(-192, -192, W/ns+192, H/ns+192); out.restore();
       if(g > 0.35){
         out.globalAlpha = 0.45;
         for(var k = 0; k < 3; k++){
-          out.save(); out.translate(hh(f*2.1+k)*192, hh(f*3.3+k)*192);
+          out.save(); out.scale(ns, ns); out.translate(hh(f*2.1+k)*192, hh(f*3.3+k)*192);
           out.fillStyle = noisePat;
-          out.fillRect(-192, hh(f*1.9+k*4)*H, W+192, 4+hh(f+k*2.2)*26);
+          out.fillRect(-192, hh(f*1.9+k*4)*H/ns, W/ns+192, (4+hh(f+k*2.2)*26)*VS/ns);
           out.restore();
         }
       }
