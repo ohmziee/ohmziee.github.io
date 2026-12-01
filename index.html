@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-U9cM2TaNbdttM3mvRvtnZUfQsV9s5fczBJzfBKSy+DA=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-pyksHGI2IrUbAfu9O4EfCQQC111vElAn76iwd0z/l08=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -311,6 +311,39 @@ main{position:relative;z-index:3}
 #chatDock .chat.mini .chat-new{display:inline;color:#7CFFB2}
 #chatDock .chat.mini .chat-new:empty{display:none}
 #term.open ~ #chatDock{z-index:39}
+
+/* ── focus menu ── ALL / DEAD AIR / LIVE CHAT. a focus hides the page and
+   the sky effects (rain, stars, bolts, trail, scanlines) and their loops
+   idle through covered(), so a phone playing the radio runs cool */
+#focusNav{position:fixed;z-index:24;top:calc(.55rem + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);
+  display:flex;align-items:center;gap:.15rem;padding:.2rem;font-family:var(--font-mono);font-size:.62rem;letter-spacing:.14em;
+  background:rgba(11,13,26,.82);border:1px solid rgba(42,29,94,.9);box-shadow:0 0 24px -10px rgba(159,140,255,.5)}
+#focusNav .f-lbl{padding:0 .45rem 0 .35rem;color:var(--rain)}
+#focusNav button{font:inherit;letter-spacing:inherit;color:var(--ice);background:none;border:1px solid transparent;padding:.3rem .55rem;cursor:pointer;white-space:nowrap}
+#focusNav button:hover,#focusNav button:focus-visible{border-color:var(--lavender)}
+#focusNav button[aria-pressed=true]{color:#05060B;background:#7CFFB2;border-color:#7CFFB2}
+body.page-open #focusNav,#bytes.open ~ #focusNav{display:none}
+.focus-card{display:none}
+body.focus-da main > *:not(.focus-card),body.focus-chat main > *:not(.focus-card),
+body.focus-da #stage > :not(main),body.focus-chat #stage > :not(main),
+body.focus-da #rain,body.focus-da #bolt,body.focus-da #flash,body.focus-da #glow,body.focus-da #aura,body.focus-da .scanlines,body.focus-da .vignette,body.focus-da #trail,body.focus-da #static,body.focus-da #sky,
+body.focus-chat #rain,body.focus-chat #bolt,body.focus-chat #flash,body.focus-chat #glow,body.focus-chat #aura,body.focus-chat .scanlines,body.focus-chat .vignette,body.focus-chat #trail,body.focus-chat #static,body.focus-chat #sky{display:none !important}
+body.focus-da .focus-card,body.focus-chat .focus-card{display:block;max-width:34rem;margin:0 auto;padding:calc(4.5rem + env(safe-area-inset-top,0px)) 1rem 2rem;text-align:center;font-family:var(--font-mono)}
+.focus-card h2{margin:0 0 .5rem;font-size:1.1rem;letter-spacing:.3em;color:#7CFFB2}
+.focus-card p{margin:0;font-size:.72rem;letter-spacing:.08em;color:var(--rain)}
+body.focus-chat .focus-card h2{color:#FF3B5C}
+body.focus-da #chatDock,body.focus-da #chatGhost{display:none}
+@media (min-width:561px){
+  body.focus-da #radio{left:50%;bottom:50%;transform:translate(-50%,50%)}
+  /* right of the radio, below the title */
+  body.focus-chat #chatDock{left:auto;width:min(44rem,calc(100vw - 28rem))}
+  body.focus-chat #chatDock .chat-feed{height:calc(100dvh - 17rem)}
+}
+@media (max-width:560px){
+  #focusNav{font-size:.58rem;letter-spacing:.1em}
+  #focusNav .f-lbl{display:none}
+  body.focus-chat #chatDock .chat:not(.mini) .chat-feed{height:calc(100dvh - var(--bar-h) - 17.5rem)}
+}
 @media (max-width:900px){#chatDock{width:min(360px,calc(100vw - 2rem))}}
 @media (max-width:900px){#chatDock .chat-feed{height:min(16rem,38vh)}}
 /* game in the frame: the chat starts folded so it doesn't cover the pad */
@@ -1074,6 +1107,11 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
   #termIn,#termLine{font-size:16px}
   #boot{font-size:.8rem}
 }
+/* a phone zooms the page in when a text box under 16px takes focus, and
+   leaves it zoomed. every box people type into stays at 16px on touch */
+@media (pointer:coarse){
+  .chat-say input,#radio .r-find input,#termIn,#termLine{font-size:16px}
+}
 @media (max-width:400px){
   .hero-copy{letter-spacing:.08em;font-size:.68rem}
   .node{grid-template-columns:1rem 1fr;gap:.6rem}
@@ -1113,9 +1151,12 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
 <!-- ═══ BOOT SEQUENCE (runs once per page load) ═══ -->
 <div id="boot" aria-hidden="true"><pre id="bootText"></pre></div>
 
+<nav id="focusNav" aria-label="focus the site"><span class="f-lbl">FOCUS</span><button type="button" data-focus="all" aria-pressed="true">ALL</button><button type="button" data-focus="da" aria-pressed="false">DEAD AIR</button><button type="button" data-focus="chat" aria-pressed="false">LIVE CHAT</button></nav>
+
 <div id="stage">
 <main>
   <h1 class="sr-only">EXiLED // high-tech / low-life. remnant protocol.</h1>
+  <div class="focus-card" id="focusCard" aria-live="polite"><h2 id="focusTitle"></h2><p>effects off. lighter on your battery. tap ALL for the full signal.</p></div>
 
   <!-- ═══ HERO / SIGNAL ═══ -->
   <section class="hero" aria-label="EXiLED">
@@ -1464,7 +1505,15 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   /* nobody sees the landing in a hidden tab or under an open page (the wiki
      and the game cover it edge to edge), so its effects sit those out */
-  function covered(){ return document.hidden || document.body.classList.contains('page-open'); }
+  /* iOS Safari also zooms on focus regardless of the font in some cases.
+     maximum-scale stops that auto zoom, and iOS still lets people pinch
+     to zoom with it set. Android would lose pinch zoom, so iOS only. */
+  (function(){
+    var ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    var vp = document.querySelector('meta[name=viewport]');
+    if(ios && vp && !/maximum-scale/.test(vp.content)) vp.content += ', maximum-scale=1';
+  })();
+  function covered(){ var c = document.body.classList; return document.hidden || c.contains('page-open') || c.contains('focus-da') || c.contains('focus-chat'); }
   document.getElementById('yr').textContent = new Date().getFullYear();
 
   var signal = document.getElementById('signal');
@@ -3708,6 +3757,11 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
         hEl.value = h;
         if(k){ ownerKey = k; try{ localStorage.setItem('exiled.owner', k); }catch(e){} }
       }
+      /* same cleaning chat-post does (cleanUsername in wards.js), so the
+         row that comes back matches the local echo instead of showing twice */
+      var hc = h.replace(/[​-‏‪-‮⁠-⁤﻿\x00-\x1f\x7f]/g, '')
+                .replace(/[^A-Za-z0-9_.\-]/g, '').slice(0, 25);
+      if(hc !== h){ h = hc; hEl.value = h; }
       if(!h || !b) return;
       if(inRoom[h.toLowerCase()] || regs[h.toLowerCase()]){ taken(); return; }
       note.hidden = true;
@@ -5093,12 +5147,13 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
       out.fillStyle = 'rgba(0,0,0,'+dark+')'; out.fillRect(0,0,W,H);
       out.globalAlpha = 1; out.globalCompositeOperation = 'source-over';
     }
-    var raf = 0, clock = 0, last = 0;
+    var raf = 0, clock = 0, last = 0, since = 1;
     var reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches);
     function tick(now){
       var dt = Math.min((now - last) / 1000, 0.25); last = now;
-      clock = (clock + dt) % LOOP;
-      render(clock);
+      clock = (clock + dt) % LOOP; since += dt;
+      /* FPS cap, and nothing at all while the radio is tucked away */
+      if(since >= 1 / FPS && !rPanel.hidden){ since = 0; render(clock); }
       raf = requestAnimationFrame(tick);
     }
     function start(){
@@ -5254,14 +5309,12 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     { t: 'Confession Booth', f: 'jukebox/deadair/confession-booth-1.mp3', d: 240 },
     { t: 'Dark Room', f: 'jukebox/deadair/confession-booth-2.mp3', d: 240 },
     { t: 'Horn Section', f: 'jukebox/deadair/horn-section-1.mp3', d: 185 },
-    { t: 'Full Brass', f: 'jukebox/deadair/horn-section-2.mp3', d: 185 },
     { t: 'Last Dance Floor', f: 'jukebox/deadair/afterparty-1.mp3', d: 210 },
     { t: 'Bass Cannon', f: 'jukebox/deadair/bass-cannon-1.mp3', d: 185 },
     { t: 'Subwoofer', f: 'jukebox/deadair/bass-cannon-2.mp3', d: 185 },
     { t: 'Bounce House', f: 'jukebox/deadair/bounce-house-1.mp3', d: 190 },
     { t: 'Rubber Room', f: 'jukebox/deadair/bounce-house-2.mp3', d: 190 },
     { t: 'Crowd Surge', f: 'jukebox/deadair/crowd-surge-1.mp3', d: 180 },
-    { t: 'Front Row', f: 'jukebox/deadair/crowd-surge-2.mp3', d: 180 },
     { t: 'Floor Filler', f: 'jukebox/deadair/floor-filler-1.mp3', d: 190 },
     { t: 'Pack the House', f: 'jukebox/deadair/floor-filler-2.mp3', d: 190 },
     { t: 'Neon Blur', f: 'jukebox/deadair/neon-rush-1.mp3', d: 180 },
@@ -5386,10 +5439,6 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     { t: 'The Almost Joke', f: 'Dead Air _ The Almost Joke [ANY].m4a', cat: 'dead_air', tag: 'ANY', d: 12 },
     { t: 'The Cough', f: 'Dead Air _ The Cough [ANY].m4a', cat: 'dead_air', tag: 'ANY', d: 14 },
     { t: 'The Countdown', f: 'Dead Air _ The Countdown [ANY].m4a', cat: 'dead_air', tag: 'ANY', d: 12 },
-    { t: 'The Distant Sound', f: 'Dead Air _ The Distant Sound [ANY].m4a', cat: 'dead_air', tag: 'ANY', d: 9 },
-    { t: 'The False Start', f: 'Dead Air _ The False Start [ANY].m4a', cat: 'dead_air', tag: 'ANY', d: 6 },
-    { t: 'The Long One', f: 'Dead Air _ The Long One [ANY].m4a', cat: 'dead_air', tag: 'ANY', d: 10 },
-    { t: 'The Sigh', f: 'Dead Air _ The Sigh [ANY].m4a', cat: 'dead_air', tag: 'ANY', d: 8 },
     { t: 'Dedication', f: 'DJ Break _ Dedication [PRE].m4a', cat: 'dj_break', tag: 'PRE', d: 24 },
     { t: 'Exchange Rate', f: 'DJ Break _ Exchange Rate [POST].m4a', cat: 'dj_break', tag: 'POST', d: 21 },
     { t: 'Fine Print', f: 'DJ Break _ Fine Print [PRE].m4a', cat: 'dj_break', tag: 'PRE', d: 22 },
@@ -5536,8 +5585,18 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     { t: 'The Junk Mail', f: 'Monologue _ The Junk Mail [ANY].m4a', cat: 'monologue', tag: 'ANY', d: 42 },
     { t: 'The Notification', f: 'Monologue _ The Notification [ANY].m4a', cat: 'monologue', tag: 'ANY', d: 24 },
     { t: 'Tupperware Lids', f: 'Monologue _ Tupperware Lids [ANY].m4a', cat: 'monologue', tag: 'ANY', d: 29 },
-    { t: 'The List', f: 'Sign-Off _ The List [POST].m4a', cat: 'sign_off', tag: 'POST', d: 38 },
-    { t: 'The Promise', f: 'Sign-Off _ The Promise [POST].m4a', cat: 'sign_off', tag: 'POST', d: 28 },
+    { t: 'The 4 AM Crowd', f: 'Short Segment _ The 4 AM Crowd [ANY].m4a', cat: 'short_segment', tag: 'ANY', d: 123 },
+    { t: 'The Campfire', f: 'Short Segment _ The Campfire [ANY].m4a', cat: 'short_segment', tag: 'ANY', d: 118 },
+    { t: 'The Frequency', f: 'Short Segment _ The Frequency [ANY].m4a', cat: 'short_segment', tag: 'ANY', d: 113 },
+    { t: 'The Listener Count', f: 'Short Segment _ The Listener Count [ANY].m4a', cat: 'short_segment', tag: 'ANY', d: 97 },
+    { t: 'The Microwave Timer', f: 'Short Segment _ The Microwave Timer [ANY].m4a', cat: 'short_segment', tag: 'ANY', d: 129 },
+    { t: 'The One Listener', f: 'Short Segment _ The One Listener [ANY].m4a', cat: 'short_segment', tag: 'ANY', d: 101 },
+    { t: 'The Reply Draft', f: 'Short Segment _ The Reply Draft [ANY].m4a', cat: 'short_segment', tag: 'ANY', d: 112 },
+    { t: 'The Shower Thought', f: 'Short Segment _ The Shower Thought [ANY].m4a', cat: 'short_segment', tag: 'ANY', d: 137 },
+    { t: 'The Source', f: 'Short Segment _ The Source [ANY].m4a', cat: 'short_segment', tag: 'ANY', d: 121 },
+    { t: 'The Spare Charger', f: 'Short Segment _ The Spare Charger [ANY].m4a', cat: 'short_segment', tag: 'ANY', d: 117 },
+    { t: 'The Spreadsheet', f: 'Short Segment _ The Spreadsheet [ANY].m4a', cat: 'short_segment', tag: 'ANY', d: 126 },
+    { t: 'The Upload', f: 'Short Segment _ The Upload [ANY].m4a', cat: 'short_segment', tag: 'ANY', d: 121 },
     { t: 'Copyright Notice', f: 'Stinger _ Copyright Notice [ANY].m4a', cat: 'stinger', tag: 'ANY', d: 6 },
     { t: 'Dead Air PSA', f: 'Stinger _ Dead Air PSA [ANY].m4a', cat: 'stinger', tag: 'ANY', d: 10 },
     { t: 'Frequency Drift', f: 'Stinger _ Frequency Drift [ANY].m4a', cat: 'stinger', tag: 'ANY', d: 5 },
@@ -5568,18 +5627,26 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
       rareSlots[slot] = rare[r];
       used.push(slot);
     }
-    var tx = daShuffle(RADIO_DA_TX, rng);
-    var txIdx = 0;
-    var txRate = songs.length > 0 ? tx.length / songs.length : 1;
-    var txAcc = 0;
-    var queue = [];
+    var order = [];
     for(var i = 0; i < songs.length; i++){
-      if(rareSlots[i]) queue.push({ type: 'song', item: rareSlots[i], phase: 'show' });
-      queue.push({ type: 'song', item: songs[i], phase: 'show' });
-      txAcc += txRate;
-      while(txAcc >= 1 && txIdx < tx.length){ queue.push({ type: 'tx', item: tx[txIdx++], phase: 'show' }); txAcc -= 1; }
+      if(rareSlots[i]) order.push(rareSlots[i]);
+      order.push(songs[i]);
     }
-    while(txIdx < tx.length) queue.push({ type: 'tx', item: tx[txIdx++], phase: 'show' });
+    /* every song is followed by exactly one transition, so two songs never
+       run back to back. there are more songs than transitions, so the pool
+       reshuffles when it runs dry (never repeating the one just played) */
+    var tx = daShuffle(RADIO_DA_TX, rng), txIdx = 0;
+    var queue = [];
+    for(var k = 0; k < order.length; k++){
+      queue.push({ type: 'song', item: order[k], phase: 'show' });
+      if(!tx.length) continue;
+      if(txIdx >= tx.length){
+        var last = tx[tx.length - 1];
+        tx = daShuffle(RADIO_DA_TX, rng); txIdx = 0;
+        if(tx.length > 1 && tx[0] === last){ tx[0] = tx[1]; tx[1] = last; }
+      }
+      queue.push({ type: 'tx', item: tx[txIdx++], phase: 'show' });
+    }
     return queue;
   }
   function daDur(item){ return item.item.d || (item.type === 'tx' ? DA_TX_DUR : 200); }
@@ -5618,14 +5685,26 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
   function daDrawWave(){
     if(!da.analyser || radio.src !== 'da'){ da.raf = 0; return; }
     da.raf = requestAnimationFrame(daDrawWave);
+    /* phones: half the frames, and the glow is the expensive part */
+    if(LOWPOWER){ da.odd = !da.odd; if(da.odd) return; }
+    /* tucked away: draw nothing. the canvases keep their size, so opening
+       the radio again has nothing to rebuild in the same instant as the tap
+       (a phone can stutter the music on that spike) */
+    if(rPanel.hidden){ da.lastT = 0; return; }
     var mode = daVizMode();
     var target = mode === 'tx' ? 1 : 0;
-    da.morph += (target - da.morph) * 0.02;
-    if(Math.abs(da.morph - target) < 0.004) da.morph = target;
-    var m = da.morph;
+    /* time based, so a phone dropping frames morphs at the same speed:
+       a straight 1.6s ramp, eased in and out, no long crawl at the end */
+    var now = performance.now();
+    var dt = da.lastT ? Math.min(0.1, (now - da.lastT) / 1000) : 0;
+    da.lastT = now;
+    var stepM = dt / 1.6;
+    if(da.morph < target) da.morph = Math.min(target, da.morph + stepM);
+    else if(da.morph > target) da.morph = Math.max(target, da.morph - stepM);
+    var m = da.morph * da.morph * (3 - 2 * da.morph);
     var pr = daLineEl.parentElement;
     var w = pr.clientWidth, h = pr.clientHeight;
-    if(m > 0.005 && !da.morphing){
+    if(da.morph > 0 && !da.morphing){
       da.morphing = true;
       var cs = getComputedStyle(daVinylEl);
       var tr = cs.transform;
@@ -5634,11 +5713,16 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
         var v = tr.match(/matrix\(([^)]+)\)/);
         if(v){ var p = v[1].split(',').map(Number); da.spinAngle = Math.atan2(p[1], p[0]); }
       }
-      daVinylEl.style.animationPlayState = 'paused';
+      /* a paused CSS spin still owns transform and would swallow the
+         stretch below, so take the spin off while morphing */
+      daVinylEl.style.animation = 'none';
     }
-    if(m < 0.005 && da.morphing){
+    if(da.morph <= 0 && da.morphing){
       da.morphing = false;
-      daVinylEl.style.animationPlayState = '';
+      /* pick the spin back up at the angle it left off, not from zero */
+      var ang = ((da.spinAngle % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+      daVinylEl.style.animation = '';
+      daVinylEl.style.animationDelay = (-(ang / (2 * Math.PI)) * 3.6).toFixed(3) + 's';
       daVinylEl.style.transform = '';
       daVinylEl.style.borderRadius = '';
       daVinylEl.style.boxShadow = '';
@@ -5688,7 +5772,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
         var y = (0.5 + v * ampScale) * h - 3 - peak * 6;
         if(i === 0) lc.moveTo(0, y); else lc.lineTo(i * step, y);
       }
-      lc.shadowColor = '#8B6BFF'; lc.shadowBlur = 6 + peak * 8;
+      lc.shadowColor = '#8B6BFF'; lc.shadowBlur = LOWPOWER ? 0 : 6 + peak * 8;
       lc.strokeStyle = 'rgba(160,120,255,' + (0.15 + peak * 0.2).toFixed(2) + ')'; lc.lineWidth = 1.5 + peak; lc.lineJoin = 'round'; lc.stroke();
       /* main wave */
       lc.beginPath();
@@ -5697,10 +5781,10 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
         var y = (0.5 + v * ampScale) * h;
         if(i === 0) lc.moveTo(0, y); else lc.lineTo(i * step, y);
       }
-      lc.shadowColor = '#6B4EFF'; lc.shadowBlur = 20 + peak * 12;
+      lc.shadowColor = '#6B4EFF'; lc.shadowBlur = LOWPOWER ? 8 : 20 + peak * 12;
       lc.strokeStyle = 'rgba(' + wr + ',' + wg + ',255,.9)'; lc.lineWidth = lw; lc.lineJoin = 'round'; lc.stroke();
-      lc.shadowBlur = 12 + peak * 8; lc.strokeStyle = 'rgba(' + Math.round(wr * .83) + ',' + Math.round(wg * .63) + ',255,.4)'; lc.lineWidth = lw + 4; lc.stroke();
-      lc.shadowBlur = 24 + peak * 16; lc.strokeStyle = 'rgba(80,40,200,.15)'; lc.lineWidth = lw + 12; lc.stroke();
+      lc.shadowBlur = LOWPOWER ? 0 : 12 + peak * 8; lc.strokeStyle = 'rgba(' + Math.round(wr * .83) + ',' + Math.round(wg * .63) + ',255,.4)'; lc.lineWidth = lw + 4; lc.stroke();
+      lc.shadowBlur = LOWPOWER ? 0 : 24 + peak * 16; lc.strokeStyle = 'rgba(80,40,200,.15)'; lc.lineWidth = lw + 12; lc.stroke();
       lc.shadowBlur = 0;
       if(peak > 0.08) daTxLightning(lc, w, h, lineAlpha, peak);
       daTxEmitParticles(w, h, td, bins, ampScale);
@@ -5723,7 +5807,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
         var bh = v * h * 0.85;
         bc.fillStyle = 'rgba(124,255,178,' + (0.15 + v * 0.5) + ')';
         bc.shadowColor = '#7CFFB2';
-        bc.shadowBlur = 6 + v * 10;
+        bc.shadowBlur = LOWPOWER ? 0 : 6 + v * 10;
         bc.fillRect(i * step2, h - bh, barW, bh);
       }
       bc.shadowBlur = 0;
@@ -5751,6 +5835,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
   function daEmberTick(){
     if(radio.src !== 'da' || !radio.playing){ daEmberRaf = 0; return; }
     daEmberRaf = requestAnimationFrame(daEmberTick);
+    if(rPanel.hidden) return;
     if(daEmberPool.length < 12 && Math.random() < 0.08){
       var em = document.createElement('span');
       var sz = 1.5 + Math.random() * 2.5;
@@ -5871,7 +5956,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     var a = da.el = new Audio();
     a.preload = 'none'; a.volume = radio.fade ? 0 : +rVol.value / 100;
     a.addEventListener('playing', function(){
-      da.errs = 0;
+      da.errs = 0; da.retry = 0; da.advancing = false;
       if(radio.src !== 'da') return;
       radio.playing = true; radioRemember('on');
       if(radio.fade){ radio.fade = false; radioFadeIn(); }
@@ -5880,6 +5965,10 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     });
     a.addEventListener('pause', function(){
       if(radio.src !== 'da') return;
+      /* a clip ending (or the next one loading) also fires pause. that is
+         the station moving on, not the listener stopping it: keep the
+         visuals running so the hand-off doesn't blink */
+      if(a.ended || da.advancing) return;
       radio.playing = false;
       if(!a.ended) radioRemember('off');
       daStopViz();
@@ -5897,8 +5986,13 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     });
     a.addEventListener('error', function(){
       if(radio.src !== 'da' || !da.started) return;
+      /* a flaky mobile connection drops a load now and then. try the same
+         clip once more before giving up on it, or a dropped transition
+         turns into two songs back to back */
+      if(!da.retry){ da.retry = 1; setTimeout(function(){ daGo(da.idx, true); }, 800); return; }
+      da.retry = 0;
       if(++da.errs < da.queue.length) setTimeout(function(){ daNext(); }, 800);
-      else { radio.playing = false; radioPaint('NO SIGNAL'); }
+      else { da.advancing = false; radio.playing = false; radioPaint('NO SIGNAL'); }
     });
     return a;
   }
@@ -5918,6 +6012,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     daShow();
   }
   function daNext(){
+    da.advancing = true; da.retry = 0;
     var next = da.idx + 1;
     if(next >= da.queue.length){
       var s = daSync();
@@ -6000,7 +6095,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
   function radioSource(s){
     if(s === radio.src) return;
     var was = radio.playing;
-    if(radio.src === 'da'){ if(da.el) da.el.pause(); daStopViz(); }
+    if(radio.src === 'da'){ if(da.el){ da.advancing = false; da.el.pause(); } daStopViz(); }
     if(radio.src === 'juke'){ if(juke.el) juke.el.pause(); HR.stop(); }
     if(radio.src === 'yt' && radio.ready) radio.yt.pauseVideo();
     radio.src = s; radio.playing = false; radio.want = was;
@@ -6162,7 +6257,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
   function radioClose(){
     if(radio.ready) radio.yt.pauseVideo();
     if(juke.el) juke.el.pause();
-    if(da.el) da.el.pause();
+    if(da.el){ da.advancing = false; da.el.pause(); }
     daStopViz();
     radio.want = false; radio.playing = false;
     rPanel.hidden = true; rTab.hidden = false; rTab.setAttribute('aria-expanded', 'false'); rEl.classList.remove('open');
@@ -6474,6 +6569,27 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
   chatMini(true, true);
   chatPlace();
 
+  /* ── focus menu ── remembered per visitor. DEAD AIR opens the radio on
+     its station (it doesn't start playing by itself); LIVE CHAT opens the
+     chat. ALL puts the whole page and its effects back. */
+  var focusBtns = [].slice.call(document.querySelectorAll('#focusNav button'));
+  function setFocus(f, nosave){
+    if(f !== 'da' && f !== 'chat') f = 'all';
+    var c = document.body.classList;
+    c.toggle('focus-da', f === 'da'); c.toggle('focus-chat', f === 'chat');
+    focusBtns.forEach(function(b){ b.setAttribute('aria-pressed', String(b.getAttribute('data-focus') === f)); });
+    var ft = document.getElementById('focusTitle');
+    if(ft) ft.textContent = f === 'da' ? 'DEAD AIR' : f === 'chat' ? 'LIVE CHAT' : '';
+    if(f === 'da'){ if(radio.src !== 'da') radioSource('da'); radioOpen(false); }
+    if(f === 'chat') chatMini(false, true);
+    if(f !== 'all') window.scrollTo(0, 0);
+    chatLift();
+    if(nosave) return;
+    try { localStorage.setItem('exiled.focus', f); } catch(e){}
+  }
+  focusBtns.forEach(function(b){ b.addEventListener('click', function(){ setFocus(b.getAttribute('data-focus')); }); });
+  try { var fSaved = localStorage.getItem('exiled.focus'); if(fSaved && fSaved !== 'all') setFocus(fSaved, true); } catch(e){}
+
   /* ── chat ghost preview ── */
   var cgFeed = document.getElementById('cgFeed'), cgEl = document.getElementById('chatGhost');
   var cgLines = [];
@@ -6505,7 +6621,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
   document.getElementById('radioHide').addEventListener('click', radioHide);
   rPower.addEventListener('click', radioPower);
   rPlay.addEventListener('click', function(){
-    if(radio.src === 'da'){ if(radio.playing) da.el.pause(); else daPlay(); return; }
+    if(radio.src === 'da'){ if(radio.playing){ da.advancing = false; da.el.pause(); } else daPlay(); return; }
     if(radio.src === 'juke'){ if(radio.playing) juke.el.pause(); else jukePlay(); return; }
     if(!radio.ready){ radio.want = true; return radioLoad(); }
     if(radio.playing) radio.yt.pauseVideo(); else radio.yt.playVideo();
