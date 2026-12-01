@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-N65jOK92DWHfo08l7ihAM/8vloWVdCGizfGfDDHJ1p4=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0VOum6RP2LWMS5xxYIKiH7G25hT2G2uc+9jhlMQNRwU=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -372,6 +372,7 @@ body.page-open #chatGhost{display:none}
   display:grid;
   grid-template-columns:1.6rem 1fr auto;
   align-items:center;gap:1rem;
+  min-height:3.8rem;
   padding:1rem 1.1rem;
   border:1px solid var(--violet);
   background:linear-gradient(90deg,rgba(42,29,94,.22),transparent 70%);
@@ -653,6 +654,8 @@ body.bytes-open{overflow:hidden}
 }
 .wanted .creed span::before{content:'// ';color:var(--violet)}
 .socials{margin-top:clamp(2.6rem,7vh,4rem);scroll-margin-top:2rem}
+.socials .nodes{max-width:none}
+@media (min-width:560px){.socials .nodes{grid-template-columns:1fr 1fr;gap:.7rem}}
 .socials h3{
   font-family:var(--font-display);font-weight:600;
   font-size:clamp(1.15rem,2.6vw,1.5rem);letter-spacing:.06em;
@@ -5191,8 +5194,6 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     { t: 'Siege Line', f: 'jukebox/deadair/shield-wall-2.mp3', d: 180 },
     { t: 'Slow Collapse', f: 'jukebox/deadair/slow-collapse-1.mp3', d: 240 },
     { t: 'Foundation Crack', f: 'jukebox/deadair/slow-collapse-2.mp3', d: 240 },
-    { t: 'Spore', f: 'jukebox/deadair/spore-1.mp3', d: 210 },
-    { t: 'Mycelium', f: 'jukebox/deadair/spore-2.mp3', d: 210 },
     { t: 'Strobe', f: 'jukebox/deadair/strobe-1.mp3', d: 200 },
     { t: 'Flash Burn', f: 'jukebox/deadair/strobe-2.mp3', d: 200 },
     { t: 'Sweat', f: 'jukebox/deadair/sweat-1.mp3', d: 185 },
@@ -5268,12 +5269,8 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     { t: 'Front Row', f: 'jukebox/deadair/crowd-surge-2.mp3', d: 180 },
     { t: 'Floor Filler', f: 'jukebox/deadair/floor-filler-1.mp3', d: 190 },
     { t: 'Pack the House', f: 'jukebox/deadair/floor-filler-2.mp3', d: 190 },
-    { t: 'Gold Chains', f: 'jukebox/deadair/gold-chains-1.mp3', d: 190 },
-    { t: 'Heavy Flex', f: 'jukebox/deadair/gold-chains-2.mp3', d: 190 },
     { t: 'Heat Wave', f: 'jukebox/deadair/heat-wave-1.mp3', d: 200 },
     { t: 'Swelter', f: 'jukebox/deadair/heat-wave-2.mp3', d: 200 },
-    { t: 'Last Round', f: 'jukebox/deadair/last-round-1.mp3', d: 200 },
-    { t: 'Bell to Bell', f: 'jukebox/deadair/last-round-2.mp3', d: 200 },
     { t: 'Neon Blur', f: 'jukebox/deadair/neon-rush-1.mp3', d: 180 },
     { t: 'Overdrive', f: 'jukebox/deadair/overdrive-1.mp3', d: 185 },
     { t: 'Red Zone', f: 'jukebox/deadair/overdrive-2.mp3', d: 185 },
@@ -5528,7 +5525,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     da.raf = requestAnimationFrame(daDrawWave);
     var mode = daVizMode();
     var target = mode === 'tx' ? 1 : 0;
-    da.morph += (target - da.morph) * 0.045;
+    da.morph += (target - da.morph) * 0.02;
     if(Math.abs(da.morph - target) < 0.004) da.morph = target;
     var m = da.morph;
     var pr = daLineEl.parentElement;
