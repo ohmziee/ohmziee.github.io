@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-pyksHGI2IrUbAfu9O4EfCQQC111vElAn76iwd0z/l08=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sA8CCARHAJfmuxFlBPYvTK/VfBCKN0nCNUdxEH5SdxI=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -2569,7 +2569,10 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     if(!amb || !amb.ac) return;
     var t = amb.ac.currentTime, k = intensity / 100, gust = 1 + (Math.random() - .5) * (.15 + k * .35);
     var radioOn = !!document.querySelector('#radio.on'), room = 0;
-    amb.master.gain.setTargetAtTime(amb.on ? (radioOn ? .5 : 1) : 0, t, amb.on ? .9 : .35);
+    /* a DEAD AIR voice clip on air: the rain and the voice fight, so the
+       whole ambience ducks right down while he talks, quick in, slow out */
+    var voice = radioOn && typeof da !== 'undefined' && daVoice();
+    amb.master.gain.setTargetAtTime(amb.on ? (voice ? .12 : radioOn ? .5 : 1) : 0, t, !amb.on ? .35 : voice ? .25 : .9);
     amb.out.gain.setTargetAtTime(ambGain(), t, .05);
     ambKinds.forEach(function(n){
       var L = amb.layer[n];
@@ -5681,6 +5684,9 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
       da.analyser.connect(da.ac.destination);
     } catch(e){ da.analyser = null; }
   }
+  /* a transition (voice) is the current item and the station is live */
+  function daVoice(){ return radio.src === 'da' && (radio.playing || da.advancing) && da.idx >= 0 && !!da.queue[da.idx] && da.queue[da.idx].type === 'tx'; }
+  function daDuck(){ if(amb && amb.on) ambTick(); }
   function daVizMode(){ return da.idx >= 0 && da.queue[da.idx] && da.queue[da.idx].type === 'tx' ? 'tx' : 'song'; }
   function daDrawWave(){
     if(!da.analyser || radio.src !== 'da'){ da.raf = 0; return; }
@@ -5962,6 +5968,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
       if(radio.fade){ radio.fade = false; radioFadeIn(); }
       daStartViz();
       daShow();
+      daDuck();
     });
     a.addEventListener('pause', function(){
       if(radio.src !== 'da') return;
@@ -5973,6 +5980,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
       if(!a.ended) radioRemember('off');
       daStopViz();
       daShow();
+      daDuck();
     });
     a.addEventListener('ended', function(){ daNext(); });
     a.addEventListener('timeupdate', function(){
@@ -6010,6 +6018,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     }
     if(play){ radio.want = true; var p = a.play(); if(p && p.catch) p.catch(function(){}); }
     daShow();
+    daDuck();
   }
   function daNext(){
     da.advancing = true; da.retry = 0;
