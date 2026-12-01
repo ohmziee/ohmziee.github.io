@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0VOum6RP2LWMS5xxYIKiH7G25hT2G2uc+9jhlMQNRwU=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-YYXvjJZ5inXpp2rIBgPOISSsN5GC6nLRrwTYfRzEd8I=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -5234,16 +5234,12 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     { t: 'Midnight Silk', f: 'jukebox/deadair/satin-groove-2.mp3', d: 200 },
     { t: 'Lamplighter', f: 'jukebox/deadair/lamplighter-1.mp3', d: 235 },
     { t: 'Gaslight Walk', f: 'jukebox/deadair/lamplighter-2.mp3', d: 235 },
-    { t: 'Brass Knuckle', f: 'jukebox/deadair/brass-knuckle-1.mp3', d: 185 },
-    { t: 'Jaw Breaker', f: 'jukebox/deadair/brass-knuckle-2.mp3', d: 185 },
     { t: 'After Midnight', f: 'jukebox/deadair/after-midnight-1.mp3', d: 210 },
     { t: 'Last Dance', f: 'jukebox/deadair/after-midnight-2.mp3', d: 210 },
     { t: 'Cold Case', f: 'jukebox/deadair/cold-case-1.mp3', d: 240 },
     { t: 'Unsolved', f: 'jukebox/deadair/cold-case-2.mp3', d: 240 },
     { t: 'Night Shift', f: 'jukebox/deadair/night-shift-1.mp3', d: 195 },
     { t: 'Overtime Brass', f: 'jukebox/deadair/night-shift-2.mp3', d: 195 },
-    { t: 'Silhouette', f: 'jukebox/deadair/silhouette-1.mp3', d: 225 },
-    { t: 'Shadow Play', f: 'jukebox/deadair/silhouette-2.mp3', d: 225 },
     { t: 'Crown Room', f: 'jukebox/deadair/crown-room-1.mp3', d: 190 },
     { t: 'High Roller', f: 'jukebox/deadair/crown-room-2.mp3', d: 190 },
     { t: 'District 9', f: 'jukebox/deadair/district-9-1.mp3', d: 200 },
@@ -5474,17 +5470,25 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     var songs = daShuffle(RADIO_DA_SONGS, rng);
     var rare = daShuffle(RADIO_DA_RARE, rng).slice(0, 2);
     var rareSlots = {};
+    var used = [];
     for(var r = 0; r < rare.length; r++){
-      rareSlots[Math.floor(rng() * songs.length)] = rare[r];
+      var slot;
+      do { slot = Math.floor(rng() * songs.length); } while(used.indexOf(slot) >= 0);
+      rareSlots[slot] = rare[r];
+      used.push(slot);
     }
     var tx = daShuffle(RADIO_DA_TX, rng);
     var txIdx = 0;
+    var txRate = songs.length > 0 ? tx.length / songs.length : 1;
+    var txAcc = 0;
     var queue = [];
     for(var i = 0; i < songs.length; i++){
       if(rareSlots[i]) queue.push({ type: 'song', item: rareSlots[i], phase: 'show' });
       queue.push({ type: 'song', item: songs[i], phase: 'show' });
-      if(txIdx < tx.length) queue.push({ type: 'tx', item: tx[txIdx++], phase: 'show' });
+      txAcc += txRate;
+      while(txAcc >= 1 && txIdx < tx.length){ queue.push({ type: 'tx', item: tx[txIdx++], phase: 'show' }); txAcc -= 1; }
     }
+    while(txIdx < tx.length) queue.push({ type: 'tx', item: tx[txIdx++], phase: 'show' });
     return queue;
   }
   function daDur(item){ return item.item.d || (item.type === 'tx' ? DA_TX_DUR : 200); }
