@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sA8CCARHAJfmuxFlBPYvTK/VfBCKN0nCNUdxEH5SdxI=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-eQYlIFHSk4brXFw9QuyGrRmwOCfpsYEioF500xhjRTk=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -315,20 +315,15 @@ main{position:relative;z-index:3}
 /* ── focus menu ── ALL / DEAD AIR / LIVE CHAT. a focus hides the page and
    the sky effects (rain, stars, bolts, trail, scanlines) and their loops
    idle through covered(), so a phone playing the radio runs cool */
-#focusNav{position:fixed;z-index:24;top:calc(.55rem + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);
-  display:flex;align-items:center;gap:.15rem;padding:.2rem;font-family:var(--font-mono);font-size:.62rem;letter-spacing:.14em;
-  background:rgba(11,13,26,.82);border:1px solid rgba(42,29,94,.9);box-shadow:0 0 24px -10px rgba(159,140,255,.5)}
-#focusNav .f-lbl{padding:0 .45rem 0 .35rem;color:var(--rain)}
-#focusNav button{font:inherit;letter-spacing:inherit;color:var(--ice);background:none;border:1px solid transparent;padding:.3rem .55rem;cursor:pointer;white-space:nowrap}
-#focusNav button:hover,#focusNav button:focus-visible{border-color:var(--lavender)}
-#focusNav button[aria-pressed=true]{color:#05060B;background:#7CFFB2;border-color:#7CFFB2}
-body.page-open #focusNav,#bytes.open ~ #focusNav{display:none}
 .focus-card{display:none}
+.focus-card .f-back{display:block;margin:0 auto 1.6rem;font:inherit;font-size:.7rem;letter-spacing:.14em;color:var(--ice);background:none;
+  border:1px solid rgba(42,29,94,.9);padding:.45rem .8rem;cursor:pointer}
+.focus-card .f-back:hover,.focus-card .f-back:focus-visible{border-color:var(--lavender)}
 body.focus-da main > *:not(.focus-card),body.focus-chat main > *:not(.focus-card),
 body.focus-da #stage > :not(main),body.focus-chat #stage > :not(main),
 body.focus-da #rain,body.focus-da #bolt,body.focus-da #flash,body.focus-da #glow,body.focus-da #aura,body.focus-da .scanlines,body.focus-da .vignette,body.focus-da #trail,body.focus-da #static,body.focus-da #sky,
 body.focus-chat #rain,body.focus-chat #bolt,body.focus-chat #flash,body.focus-chat #glow,body.focus-chat #aura,body.focus-chat .scanlines,body.focus-chat .vignette,body.focus-chat #trail,body.focus-chat #static,body.focus-chat #sky{display:none !important}
-body.focus-da .focus-card,body.focus-chat .focus-card{display:block;max-width:34rem;margin:0 auto;padding:calc(4.5rem + env(safe-area-inset-top,0px)) 1rem 2rem;text-align:center;font-family:var(--font-mono)}
+body.focus-da .focus-card,body.focus-chat .focus-card{display:block;max-width:34rem;margin:0 auto;padding:calc(1.6rem + env(safe-area-inset-top,0px)) 1rem 2rem;text-align:center;font-family:var(--font-mono)}
 .focus-card h2{margin:0 0 .5rem;font-size:1.1rem;letter-spacing:.3em;color:#7CFFB2}
 .focus-card p{margin:0;font-size:.72rem;letter-spacing:.08em;color:var(--rain)}
 body.focus-chat .focus-card h2{color:#FF3B5C}
@@ -340,8 +335,6 @@ body.focus-da #chatDock,body.focus-da #chatGhost{display:none}
   body.focus-chat #chatDock .chat-feed{height:calc(100dvh - 17rem)}
 }
 @media (max-width:560px){
-  #focusNav{font-size:.58rem;letter-spacing:.1em}
-  #focusNav .f-lbl{display:none}
   body.focus-chat #chatDock .chat:not(.mini) .chat-feed{height:calc(100dvh - var(--bar-h) - 17.5rem)}
 }
 @media (max-width:900px){#chatDock{width:min(360px,calc(100vw - 2rem))}}
@@ -1151,12 +1144,10 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
 <!-- ═══ BOOT SEQUENCE (runs once per page load) ═══ -->
 <div id="boot" aria-hidden="true"><pre id="bootText"></pre></div>
 
-<nav id="focusNav" aria-label="focus the site"><span class="f-lbl">FOCUS</span><button type="button" data-focus="all" aria-pressed="true">ALL</button><button type="button" data-focus="da" aria-pressed="false">DEAD AIR</button><button type="button" data-focus="chat" aria-pressed="false">LIVE CHAT</button></nav>
-
 <div id="stage">
 <main>
   <h1 class="sr-only">EXiLED // high-tech / low-life. remnant protocol.</h1>
-  <div class="focus-card" id="focusCard" aria-live="polite"><h2 id="focusTitle"></h2><p>effects off. lighter on your battery. tap ALL for the full signal.</p></div>
+  <div class="focus-card" id="focusCard" aria-live="polite"><button type="button" class="f-back" data-focus="all">&larr; back to the signal</button><h2 id="focusTitle"></h2><p>effects off. lighter on your battery.</p></div>
 
   <!-- ═══ HERO / SIGNAL ═══ -->
   <section class="hero" aria-label="EXiLED">
@@ -1240,6 +1231,20 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
           <span class="dot" aria-hidden="true"></span>
           <span class="name">DATABYTES<small>case files, stills, footage, transmissions</small></span>
           <span class="state">RECOVERING</span>
+        </a>
+      </li>
+      <li>
+        <a class="node live" href="#deadair" data-focus="da">
+          <span class="dot" aria-hidden="true"></span>
+          <span class="name">DEAD AIR<small>the radio and nothing else // lighter on your phone</small></span>
+          <span class="state">TUNE IN</span>
+        </a>
+      </li>
+      <li>
+        <a class="node live" href="#livechat" data-focus="chat">
+          <span class="dot" aria-hidden="true"></span>
+          <span class="name">LIVE CHAT<small>the chat and nothing else // lighter on your phone</small></span>
+          <span class="state">OPEN</span>
         </a>
       </li>
       <li>
@@ -6581,12 +6586,11 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
   /* ── focus menu ── remembered per visitor. DEAD AIR opens the radio on
      its station (it doesn't start playing by itself); LIVE CHAT opens the
      chat. ALL puts the whole page and its effects back. */
-  var focusBtns = [].slice.call(document.querySelectorAll('#focusNav button'));
+  var focusBtns = [].slice.call(document.querySelectorAll('[data-focus]'));
   function setFocus(f, nosave){
     if(f !== 'da' && f !== 'chat') f = 'all';
     var c = document.body.classList;
     c.toggle('focus-da', f === 'da'); c.toggle('focus-chat', f === 'chat');
-    focusBtns.forEach(function(b){ b.setAttribute('aria-pressed', String(b.getAttribute('data-focus') === f)); });
     var ft = document.getElementById('focusTitle');
     if(ft) ft.textContent = f === 'da' ? 'DEAD AIR' : f === 'chat' ? 'LIVE CHAT' : '';
     if(f === 'da'){ if(radio.src !== 'da') radioSource('da'); radioOpen(false); }
@@ -6596,7 +6600,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     if(nosave) return;
     try { localStorage.setItem('exiled.focus', f); } catch(e){}
   }
-  focusBtns.forEach(function(b){ b.addEventListener('click', function(){ setFocus(b.getAttribute('data-focus')); }); });
+  focusBtns.forEach(function(b){ b.addEventListener('click', function(e){ e.preventDefault(); setFocus(b.getAttribute('data-focus')); }); });
   try { var fSaved = localStorage.getItem('exiled.focus'); if(fSaved && fSaved !== 'all') setFocus(fSaved, true); } catch(e){}
 
   /* ── chat ghost preview ── */
