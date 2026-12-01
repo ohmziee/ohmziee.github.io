@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Su1BwooxJEJo8g9btl+CKP8EgcWKRXjlH+aOUM0N55Q=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-pOutrV1DzHbf2TjCr43wZxD0eqEPiJmrjPesKXAlvR8=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -780,10 +780,17 @@ body.stormmax .socials h3{color:var(--storm-accent)}
 /* DA embers layer */
 #radio .da-embers{position:absolute;inset:0;z-index:0;pointer-events:none;border-radius:inherit;overflow:hidden}
 @media (prefers-reduced-motion:reduce){#radio .da-embers{display:none}}
-/* DA LIVE indicator — THE SHOW phase */
-#radio.on.src-da.da-live .r-dot{background:#FF3B5C;border-color:#FF3B5C;box-shadow:0 0 12px #FF3B5C;animation:livepulse 1.2s ease-in-out infinite}
-#radio.on.src-da.da-live .r-state{color:#FF3B5C}
-@media (prefers-reduced-motion:reduce){#radio.on.src-da.da-live .r-dot{animation:none}}
+/* DA LIVE indicator — skull dot + NOT LIVE branding */
+#radio.on.src-da.da-live .r-dot{width:.6rem;height:.6rem;border:none;
+  background:radial-gradient(circle at 35% 38%,rgba(0,0,0,.7) 10%,transparent 13%),radial-gradient(circle at 65% 38%,rgba(0,0,0,.7) 10%,transparent 13%),radial-gradient(circle at 50% 62%,rgba(0,0,0,.5) 6%,transparent 9%),radial-gradient(circle at 38% 28%,#ff4466,#cc1133 50%,#660011);
+  box-shadow:0 0 8px #cc1133,0 0 18px rgba(204,17,51,.4);animation:skullpulse 1.5s ease-in-out infinite}
+@keyframes skullpulse{0%,100%{box-shadow:0 0 8px #cc1133,0 0 18px rgba(204,17,51,.4)}50%{box-shadow:0 0 12px #ff2244,0 0 24px rgba(255,34,68,.5)}}
+#radio.on.src-da.da-live .r-state{color:#FF3B5C;position:relative;display:inline-block}
+#radio.on.src-da.da-live .da-not{display:inline-block;font-style:italic;opacity:.75;transform:rotate(-2deg) skewX(-4deg);text-shadow:1px 0 0 rgba(255,60,92,.3),-1px 0 0 rgba(255,60,92,.2);margin-right:.15em;animation:notpulse 3.5s ease-in-out infinite}
+@keyframes notpulse{0%,100%{opacity:.75}50%{opacity:.35}}
+#radio.on.src-da.da-live .da-dead{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#FF3B5C;font-weight:900;letter-spacing:.15em;opacity:0;animation:deadflash 10s ease-in-out infinite;pointer-events:none;text-shadow:0 0 8px rgba(255,60,92,.6);background:rgba(5,6,11,.85)}
+@keyframes deadflash{0%,68%{opacity:0}72%{opacity:.5}73%{opacity:.9}73.5%{opacity:.3}74.5%{opacity:1}75%{opacity:.8}76%{opacity:1}87%{opacity:1}88%{opacity:.4}89%{opacity:.7}90%{opacity:.2}91.5%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){#radio.on.src-da.da-live .r-dot{animation:none}#radio.on.src-da.da-live .da-dead{animation:none;display:none}#radio.on.src-da.da-live .da-not{animation:none}}
 /* DA idle: hide NOW PLAYING label during tagline rotation */
 #radio.da-idle .r-now small{display:none}
 #radio.src-da #jukeOne,#radio.src-da #radioPrev,#radio.src-da #radioNext{display:none}
@@ -5575,37 +5582,59 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
       daVinylEl.style.transform = 'rotate(' + angle + 'rad) scaleX(' + sx + ') scaleY(' + sy + ')';
       daVinylEl.style.borderRadius = Math.round(50 * (1 - m * 0.92)) + '%';
       if(daVlabelEl) daVlabelEl.style.opacity = Math.max(0, 1 - m * 3);
-      var cr = Math.round(124 + m * (91 - 124));
-      var cg = Math.round(255 + m * (140 - 255));
+      var cr = Math.round(124 + m * (107 - 124));
+      var cg = Math.round(255 + m * (78 - 255));
       var cb = Math.round(178 + m * (255 - 178));
       daVinylEl.style.boxShadow = '0 0 0 1px rgba(' + cr + ',' + cg + ',' + cb + ',' + (.7 * (1 - m * .3)).toFixed(2) + '),' +
         '0 0 34px -8px rgba(' + cr + ',' + cg + ',' + cb + ',' + (.55 * (1 - m * .3)).toFixed(2) + ')';
     }
-    var lineOn = m > 0.55;
-    var barOn  = m < 0.45;
-    var lineAlpha = lineOn ? Math.min(1, (m - 0.55) / 0.45) : 0;
-    var barAlpha  = barOn  ? Math.min(1, (0.45 - m) / 0.45) : 0;
+    var lineOn = m > 0.4;
+    var barOn  = m < 0.5;
+    var lineAlpha = lineOn ? Math.min(1, (m - 0.4) / 0.5) : 0;
+    var barAlpha  = barOn  ? Math.min(1, (0.5 - m) / 0.5) : 0;
     if(lineOn){
       daLineEl.style.display = '';
       daLineEl.style.opacity = lineAlpha;
       if(daLineEl.width !== w || daLineEl.height !== h){ daLineEl.width = w; daLineEl.height = h; }
       var lc = daLineEl.getContext('2d');
       lc.clearRect(0,0,w,h);
+      daTxGrid(lc, w, h, lineAlpha);
+      daTxStars(lc, w, h, lineAlpha);
       var bins = da.analyser.fftSize;
       var td = new Uint8Array(bins);
       da.analyser.getByteTimeDomainData(td);
-      lc.beginPath();
+      var peak = 0;
+      for(var i = 0; i < bins; i++){ var amp = Math.abs(td[i] / 128.0 - 1.0); if(amp > peak) peak = amp; }
+      var ampScale = 0.5 + peak;
+      var lw = 2 + peak * 3;
+      var wr = Math.round(120 + peak * 80);
+      var wg = Math.round(80 + peak * 70);
       var step = w / bins;
+      /* ghost echo — rides above the main wave */
+      lc.beginPath();
       for(var i = 0; i < bins; i++){
         var v = td[i] / 128.0 - 1.0;
-        var y = (0.5 + v * 0.42) * h;
+        var y = (0.5 + v * ampScale) * h - 3 - peak * 6;
         if(i === 0) lc.moveTo(0, y); else lc.lineTo(i * step, y);
       }
-      lc.shadowColor = '#5B8CFF'; lc.shadowBlur = 16;
-      lc.strokeStyle = 'rgba(120,170,255,.9)'; lc.lineWidth = 2; lc.lineJoin = 'round'; lc.stroke();
-      lc.shadowBlur = 10; lc.strokeStyle = 'rgba(90,140,255,.35)'; lc.lineWidth = 7; lc.stroke();
+      lc.shadowColor = '#8B6BFF'; lc.shadowBlur = 6 + peak * 8;
+      lc.strokeStyle = 'rgba(160,120,255,' + (0.15 + peak * 0.2).toFixed(2) + ')'; lc.lineWidth = 1.5 + peak; lc.lineJoin = 'round'; lc.stroke();
+      /* main wave */
+      lc.beginPath();
+      for(var i = 0; i < bins; i++){
+        var v = td[i] / 128.0 - 1.0;
+        var y = (0.5 + v * ampScale) * h;
+        if(i === 0) lc.moveTo(0, y); else lc.lineTo(i * step, y);
+      }
+      lc.shadowColor = '#6B4EFF'; lc.shadowBlur = 20 + peak * 12;
+      lc.strokeStyle = 'rgba(' + wr + ',' + wg + ',255,.9)'; lc.lineWidth = lw; lc.lineJoin = 'round'; lc.stroke();
+      lc.shadowBlur = 12 + peak * 8; lc.strokeStyle = 'rgba(' + Math.round(wr * .83) + ',' + Math.round(wg * .63) + ',255,.4)'; lc.lineWidth = lw + 4; lc.stroke();
+      lc.shadowBlur = 24 + peak * 16; lc.strokeStyle = 'rgba(80,40,200,.15)'; lc.lineWidth = lw + 12; lc.stroke();
       lc.shadowBlur = 0;
-    } else { daLineEl.style.display = 'none'; }
+      if(peak > 0.08) daTxLightning(lc, w, h, lineAlpha, peak);
+      daTxEmitParticles(w, h, td, bins, ampScale);
+      lc.save(); daTxDrawParticles(lc, lineAlpha); lc.restore();
+    } else { daLineEl.style.display = 'none'; daTxWaveParts.length = 0; }
     if(barOn){
       daWaveEl.style.display = '';
       daWaveEl.style.opacity = barAlpha;
@@ -5671,6 +5700,100 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
       p.el.style.opacity = (opacity * 0.6).toFixed(2);
       p.el.style.transform = 'translateY(' + (p.drift * t) + 'px) translateX(' + (p.sway * Math.sin(t * 3.14)) + 'px)';
     }
+  }
+  /* ── DA transition screen effects (stars / vaporwave grid / lightning) ── */
+  var daTxStarPool = [];
+  function daTxInitStars(w, h){
+    if(daTxStarPool.length && daTxStarPool._w === w && daTxStarPool._h === h) return;
+    daTxStarPool = []; daTxStarPool._w = w; daTxStarPool._h = h;
+    for(var i = 0; i < 35; i++){
+      daTxStarPool.push({ x: Math.random() * w, y: Math.random() * h * 0.42, r: 0.4 + Math.random() * 1.4, phase: Math.random() * 6.28, speed: 0.8 + Math.random() * 2.5 });
+    }
+  }
+  function daTxStars(ctx, w, h, alpha){
+    daTxInitStars(w, h);
+    var t = performance.now() / 1000;
+    ctx.save();
+    for(var i = 0; i < daTxStarPool.length; i++){
+      var s = daTxStarPool[i];
+      var twinkle = 0.3 + 0.7 * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase));
+      ctx.globalAlpha = alpha * twinkle * 0.8;
+      ctx.fillStyle = '#E0D0FF';
+      ctx.shadowColor = '#8B6BFF';
+      ctx.shadowBlur = 3 + s.r * 2;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, 6.28);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+  function daTxGrid(ctx, w, h, alpha){
+    var horizon = h * 0.52;
+    var vx = w * 0.5;
+    ctx.save();
+    ctx.strokeStyle = '#6B4EFF';
+    ctx.shadowColor = '#6B4EFF';
+    ctx.shadowBlur = 3;
+    ctx.lineWidth = 1;
+    for(var i = 1; i <= 14; i++){
+      var t = i / 14;
+      var y = horizon + (h - horizon) * (t * t);
+      ctx.globalAlpha = alpha * (0.08 + 0.17 * t);
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+    }
+    ctx.globalAlpha = alpha * 0.2;
+    for(var i = -6; i <= 6; i++){
+      var baseX = vx + i * (w * 0.1);
+      ctx.beginPath(); ctx.moveTo(vx, horizon); ctx.lineTo(baseX, h); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  function daTxLightning(ctx, w, h, alpha, peak){
+    if(Math.random() > 0.005 + peak * 0.04) return;
+    ctx.save();
+    ctx.globalAlpha = alpha * (0.3 + peak * 0.5);
+    ctx.strokeStyle = '#8B6BFF';
+    ctx.lineWidth = 1.2;
+    ctx.shadowColor = '#6B4EFF';
+    ctx.shadowBlur = 10;
+    var x = Math.random() * w;
+    var y0 = Math.random() * h * 0.3;
+    ctx.beginPath();
+    ctx.moveTo(x, y0);
+    for(var j = 0; j < 6; j++){
+      x += (Math.random() - 0.5) * 24;
+      y0 += 4 + Math.random() * (h / 12);
+      ctx.lineTo(x, y0);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+  var daTxWaveParts = [];
+  function daTxEmitParticles(w, h, td, bins, as){
+    var step = w / bins;
+    for(var i = 0; i < bins; i += 8){
+      var v = Math.abs(td[i] / 128.0 - 1.0);
+      if(v > 0.1 && Math.random() < v * 0.35){
+        var y = (0.5 + (td[i] / 128.0 - 1.0) * (as || 0.5)) * h;
+        daTxWaveParts.push({ x: i * step, y: y, vx: (Math.random() - 0.5) * 2, vy: -1 - Math.random() * 3, life: 1, decay: 0.02 + Math.random() * 0.025, r: 0.8 + Math.random() * 1.2 });
+      }
+    }
+    if(daTxWaveParts.length > 60) daTxWaveParts.splice(0, daTxWaveParts.length - 60);
+  }
+  function daTxDrawParticles(ctx, alpha){
+    for(var i = daTxWaveParts.length - 1; i >= 0; i--){
+      var p = daTxWaveParts[i];
+      p.x += p.vx; p.y += p.vy; p.life -= p.decay;
+      if(p.life <= 0){ daTxWaveParts.splice(i, 1); continue; }
+      ctx.globalAlpha = alpha * p.life * 0.7;
+      ctx.fillStyle = '#B090FF';
+      ctx.shadowColor = '#6B4EFF';
+      ctx.shadowBlur = 4;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r * p.life, 0, 6.28);
+      ctx.fill();
+    }
+    ctx.shadowBlur = 0;
   }
   function daAudio(){
     if(da.el) return da.el;
@@ -5846,7 +5969,9 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     var live = radioLive(), lis, i;
     rEl.classList.toggle('on', radio.playing);
     rEl.classList.toggle('da-live', radio.playing && radio.src === 'da');
-    rState.textContent = label || (radio.playing ? (radio.src === 'yt' && radio.mine ? 'YOUR PICK' : 'ON AIR') : live ? 'PAUSED' : 'OFF AIR');
+    if(label) rState.textContent = label;
+    else if(radio.playing && radio.src === 'da') rState.innerHTML = '<span class="da-not">NOT</span> LIVE<span class="da-dead">DEAD</span>';
+    else rState.textContent = radio.playing ? (radio.src === 'yt' && radio.mine ? 'YOUR PICK' : 'ON AIR') : live ? 'PAUSED' : 'OFF AIR';
     rPlay.textContent = radio.playing ? 'PAUSE' : 'TUNE IN';
     var pw = radio.want || radio.playing;
     rPower.setAttribute('aria-pressed', String(pw));
