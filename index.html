@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-7LtHLFYg/V6LKO7/+94d/wUw8RZ5zhrv1gavQYwcVfY=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rIWyYlfDB8HwNZqUe0pA4p4dgXaghp1sOMhLBTDeNZE=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -5847,7 +5847,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
   function daStartViz(){
     if(!da.el) return;
     daInitAnalyser();
-    if(da.ac && da.ac.state === 'suspended') da.ac.resume();
+    if(da.ac && da.ac.state !== 'running'){ try { var r = da.ac.resume(); if(r && r.catch) r.catch(function(){}); } catch(e){} daWakeArm(); }
     if(!da.raf) da.raf = requestAnimationFrame(daDrawWave);
     daEmbersStart();
   }
@@ -6055,7 +6055,26 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     }
     daGo(next, true);
   }
+  /* the music runs through the visualizer's audio context, so a suspended
+     context means silence while everything looks like it plays. browsers
+     only let a context start inside a tap, so build and wake it here, in
+     the tap itself, not later when the 'playing' event fires */
+  function daUnlock(){
+    daAudio(); daInitAnalyser();
+    if(da.ac && da.ac.state !== 'running'){ try { var r = da.ac.resume(); if(r && r.catch) r.catch(function(){}); } catch(e){} }
+  }
+  /* if it still slept through that tap, the next one anywhere wakes it */
+  var daWakeGestures = ['pointerup', 'touchend', 'click', 'keydown'];
+  function daWake(){
+    if(!da.ac || da.ac.state === 'running'){ daWakeGestures.forEach(function(g){ document.removeEventListener(g, daWake, true); }); return; }
+    try { var r = da.ac.resume(); if(r && r.then) r.then(daWake, function(){}); } catch(e){}
+  }
+  function daWakeArm(){
+    if(!da.ac || da.ac.state === 'running') return;
+    daWakeGestures.forEach(function(g){ document.addEventListener(g, daWake, true); });
+  }
   function daPlay(){
+    daUnlock();
     if(da.el && !da.el.paused && !da.el.ended && radio.src === 'da') return;
     var s = daSync();
     da.queue = s.queue;
