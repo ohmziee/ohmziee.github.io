@@ -465,6 +465,7 @@ body.page-open #chatGhost{display:none}
   letter-spacing:.06em;
   color:var(--rain);
   margin-top:.15rem;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
 }
 .node .state{
   font-size:.72rem;
@@ -994,14 +995,26 @@ body.focus-da #radio .r-tracks{max-height:none}
 #radio .da-eps li.soon{opacity:.55}
 #radio .da-eps li small{color:#ffd58a;letter-spacing:.08em}
 @media (max-width:560px){
-  body.focus-da #radio{width:100%;margin-bottom:1rem}
-  body.focus-da #radioPanel{width:100%;border-width:7px 0;border-image-width:7px 0}
-  body.focus-da #radio .r-screen.r-da{height:32vh;margin:.6rem .6rem .4rem}
-  body.focus-da #radio .r-da .da-vinyl{width:9rem;height:9rem;min-width:9rem;min-height:9rem;max-width:9rem;max-height:9rem;flex:0 0 9rem}
-  body.focus-da #radio.src-da .da-console{padding:.1rem .6rem .6rem}
-  #radio .da-row{gap:.4rem}
-  #radio .da-grille{padding:0 .55rem;gap:.4rem}
-  #radio #daAudio,#radio #daOff{padding:0 .55rem;letter-spacing:.1em;min-width:0}
+  body.focus-da .focus-card{padding:calc(.8rem + env(safe-area-inset-top,0px)) .8rem .6rem}
+  body.focus-da .focus-card .f-back{margin-bottom:.6rem;padding:.35rem .7rem;font-size:.62rem}
+  body.focus-da .focus-card h2{font-size:.88rem;letter-spacing:.22em;margin-bottom:.2rem}
+  body.focus-da .focus-card p{font-size:.6rem}
+  body.focus-da #radio{width:100%;margin-bottom:.6rem}
+  body.focus-da #radioPanel{width:100%;border-width:7px 0;border-image-width:7px 0;max-height:calc(100svh - 5rem);max-height:calc(100dvh - 5rem)}
+  body.focus-da #radio .r-screen.r-da{height:min(11rem,28vh);margin:.4rem .5rem .3rem}
+  body.focus-da #radio .r-da .da-vinyl{width:7.5rem;height:7.5rem;min-width:7.5rem;min-height:7.5rem;max-width:7.5rem;max-height:7.5rem;flex:0 0 7.5rem}
+  body.focus-da #radio .da-vlabel{width:3rem;height:3rem;font-size:.42rem}
+  body.focus-da #radio.src-da .da-console{padding:.1rem .5rem .5rem}
+  #radio .da-dial{height:2.2rem}
+  #radio .dd-scale{padding:.25rem .5rem 0;font-size:.52rem}
+  #radio .da-row{gap:.35rem;margin-top:.4rem}
+  #radio .da-grille{padding:0 .45rem;gap:.35rem;min-height:2rem}
+  #radio #daAudio,#radio #daOff{padding:0 .45rem;letter-spacing:.1em;min-width:0;font-size:.56rem}
+  #radio .da-eps{margin-top:.5rem}
+  #radio .da-eps summary{padding:.4rem .6rem;font-size:.56rem}
+  body.focus-da #radio .r-bar{padding:.4rem .6rem;font-size:.64rem}
+  body.focus-da #radio .r-srcs{padding:.4rem .6rem 0}
+  body.focus-da #radio .r-srcs button{padding:.35rem .3rem;font-size:.6rem;letter-spacing:.14em}
 }
 #radio.src-da .j-note{display:none}
 #radio.mini.src-da .r-now{display:block;min-height:0;padding:.45rem .75rem .55rem;text-align:center;font-size:.72rem;line-height:1.3}
