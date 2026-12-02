@@ -949,42 +949,28 @@ body.focus-da #radio .r-now:has(.r-star:not([hidden])){padding-right:.9rem}
 #radio .da-grille .r-star[aria-pressed=true]{color:#FFE97C;border-color:#FFE97C;text-shadow:0 0 10px rgba(255,233,124,.7)}
 #radio .r-star:disabled{opacity:.3;cursor:default;pointer-events:none}
 #radio .da-grille .r-star:disabled{opacity:.25}
-/* CRT power veil */
-.da-crt-veil{position:absolute;inset:0;z-index:10;pointer-events:none;border-radius:inherit;opacity:0;background:#000;overflow:hidden}
-body.focus-da #radio:not(.on) .r-screen.r-da .da-crt-veil{opacity:1;clip-path:none}
+/* CRT power veil — two halves slide shut / open like a real CRT collapsing to a line */
+.da-crt-veil{position:absolute;inset:0;z-index:10;pointer-events:none;border-radius:inherit;overflow:hidden}
+.da-crt-veil::before,.da-crt-veil::after{content:'';position:absolute;left:0;right:0;height:50%;background:#000;transition:none}
+.da-crt-veil::before{top:0;transform:translateY(-100%)}
+.da-crt-veil::after{bottom:0;transform:translateY(100%)}
+body.focus-da #radio:not(.on) .r-screen.r-da .da-crt-veil::before{transform:translateY(0)}
+body.focus-da #radio:not(.on) .r-screen.r-da .da-crt-veil::after{transform:translateY(0)}
 body.focus-da #radio:not(.on) .r-screen.r-da > :not(.da-crt-veil){visibility:hidden}
-@keyframes crt-off{
-  0%{opacity:1;clip-path:inset(0 0 0 0)}
-  60%{opacity:1;clip-path:inset(46% 0 46% 0)}
-  78%{opacity:1;clip-path:inset(49% 12% 49% 12%)}
-  90%{opacity:1;clip-path:inset(50% 30% 50% 30%)}
-  100%{opacity:1;clip-path:inset(50% 50% 50% 50%)}
-}
-@keyframes crt-off-glow{
-  0%{opacity:0}
-  55%{opacity:0}
-  70%{opacity:1;background:linear-gradient(transparent 46%,rgba(180,220,255,.5) 49.5%,rgba(180,220,255,.5) 50.5%,transparent 54%)}
-  85%{opacity:.6;background:radial-gradient(circle at 50% 50%,rgba(220,255,255,.4) 0,transparent 3%)}
-  100%{opacity:0}
-}
-@keyframes crt-on{
-  0%{opacity:1;clip-path:inset(50% 50% 50% 50%)}
-  15%{opacity:1;clip-path:inset(49% 20% 49% 20%)}
-  40%{opacity:1;clip-path:inset(46% 0 46% 0)}
-  100%{opacity:1;clip-path:inset(0 0 0 0)}
-}
-@keyframes crt-on-glow{
-  0%{opacity:0}
-  10%{opacity:.6;background:radial-gradient(circle at 50% 50%,rgba(220,255,255,.5) 0,transparent 3%)}
-  30%{opacity:1;background:linear-gradient(transparent 46%,rgba(180,220,255,.4) 49.5%,rgba(180,220,255,.4) 50.5%,transparent 54%)}
-  60%{opacity:0}
-  100%{opacity:0}
-}
-.da-crt-veil.crt-off{animation:crt-off .6s ease-in forwards}
-.da-crt-veil.crt-off::after{content:'';position:absolute;inset:0;border-radius:inherit;animation:crt-off-glow .6s ease-in forwards}
-.da-crt-veil.crt-on{animation:crt-on .5s ease-out forwards}
-.da-crt-veil.crt-on::after{content:'';position:absolute;inset:0;border-radius:inherit;animation:crt-on-glow .5s ease-out forwards}
-@media (prefers-reduced-motion:reduce){.da-crt-veil.crt-off,.da-crt-veil.crt-on{animation:none}}
+@keyframes crt-shut-top{0%{transform:translateY(-100%)}55%{transform:translateY(-4%)}75%{transform:translateY(-1%)}100%{transform:translateY(0)}}
+@keyframes crt-shut-bot{0%{transform:translateY(100%)}55%{transform:translateY(4%)}75%{transform:translateY(1%)}100%{transform:translateY(0)}}
+@keyframes crt-open-top{0%{transform:translateY(0)}30%{transform:translateY(-2%)}100%{transform:translateY(-100%)}}
+@keyframes crt-open-bot{0%{transform:translateY(0)}30%{transform:translateY(2%)}100%{transform:translateY(100%)}}
+@keyframes crt-line{0%{opacity:0}30%{opacity:0}50%{opacity:1;box-shadow:0 0 12px 2px rgba(180,220,255,.6)}90%{opacity:.5;box-shadow:0 0 6px 1px rgba(180,220,255,.3)}100%{opacity:0}}
+@keyframes crt-line-on{0%{opacity:1;box-shadow:0 0 12px 2px rgba(180,220,255,.6)}40%{opacity:.4}100%{opacity:0}}
+.da-crt-veil .crt-line{position:absolute;left:5%;right:5%;top:50%;height:1px;background:rgba(200,230,255,.7);transform:translateY(-50%);opacity:0;pointer-events:none;border-radius:1px}
+.da-crt-veil.crt-off::before{animation:crt-shut-top .55s ease-in forwards}
+.da-crt-veil.crt-off::after{animation:crt-shut-bot .55s ease-in forwards}
+.da-crt-veil.crt-off .crt-line{animation:crt-line .55s ease-in forwards}
+.da-crt-veil.crt-on::before{animation:crt-open-top .45s ease-out forwards}
+.da-crt-veil.crt-on::after{animation:crt-open-bot .45s ease-out forwards}
+.da-crt-veil.crt-on .crt-line{animation:crt-line-on .3s ease-out forwards}
+@media (prefers-reduced-motion:reduce){.da-crt-veil.crt-off::before,.da-crt-veil.crt-off::after,.da-crt-veil.crt-off .crt-line,.da-crt-veil.crt-on::before,.da-crt-veil.crt-on::after,.da-crt-veil.crt-on .crt-line{animation:none}}
 /* ── party mode: ghostly supercharged disco ── */
 @keyframes partyglow{0%{border-color:#ff66ff;box-shadow:0 0 0 1px #120a04,0 30px 80px -20px #000,0 0 80px -15px rgba(255,100,255,.4)}
   25%{border-color:#66ccff;box-shadow:0 0 0 1px #120a04,0 30px 80px -20px #000,0 0 80px -15px rgba(100,200,255,.4)}
@@ -1003,47 +989,46 @@ body.focus-da #radio:not(.on) .r-screen.r-da > :not(.da-crt-veil){visibility:hid
   75%{background:radial-gradient(circle,#05060B 0 3px,#ffcc44 4px)}
   100%{background:radial-gradient(circle,#05060B 0 3px,#ff66ff 4px)}}
 @keyframes partypulse{0%,100%{opacity:.6;transform:scale(1)}50%{opacity:1;transform:scale(1.05)}}
-@keyframes partytext{0%{color:#ff66ff;text-shadow:0 0 10px rgba(255,100,255,.6)}25%{color:#66ccff;text-shadow:0 0 10px rgba(100,200,255,.6)}50%{color:#66ff99;text-shadow:0 0 10px rgba(100,255,150,.6)}75%{color:#ffcc44;text-shadow:0 0 10px rgba(255,200,70,.6)}100%{color:#ff66ff;text-shadow:0 0 10px rgba(255,100,255,.6)}}
+@keyframes partytext{0%{color:#ff66ff;text-shadow:0 0 8px rgba(255,100,255,.4)}25%{color:#66ccff;text-shadow:0 0 8px rgba(100,200,255,.4)}50%{color:#66ff99;text-shadow:0 0 8px rgba(100,255,150,.4)}75%{color:#ffcc44;text-shadow:0 0 8px rgba(255,200,70,.4)}100%{color:#ff66ff;text-shadow:0 0 8px rgba(255,100,255,.4)}}
 @keyframes partyneedle{0%{background:#ff66ff;box-shadow:0 0 10px #ff66ff}25%{background:#66ccff;box-shadow:0 0 10px #66ccff}50%{background:#66ff99;box-shadow:0 0 10px #66ff99}75%{background:#ffcc44;box-shadow:0 0 10px #ffcc44}100%{background:#ff66ff;box-shadow:0 0 10px #ff66ff}}
 @keyframes partyscrew{0%{background:radial-gradient(circle at 40% 35%,#ff99ff 0%,#cc44cc 50%,#660066 100%);box-shadow:0 0 6px rgba(255,100,255,.5)}
   33%{background:radial-gradient(circle at 40% 35%,#99ccff 0%,#4488cc 50%,#003366 100%);box-shadow:0 0 6px rgba(100,200,255,.5)}
   66%{background:radial-gradient(circle at 40% 35%,#99ffbb 0%,#44cc66 50%,#006633 100%);box-shadow:0 0 6px rgba(100,255,150,.5)}
   100%{background:radial-gradient(circle at 40% 35%,#ff99ff 0%,#cc44cc 50%,#660066 100%);box-shadow:0 0 6px rgba(255,100,255,.5)}}
-@keyframes partyscreen{0%{box-shadow:inset 0 0 80px rgba(255,100,255,.2),0 0 0 1px #ff66ff}25%{box-shadow:inset 0 0 80px rgba(100,200,255,.2),0 0 0 1px #66ccff}50%{box-shadow:inset 0 0 80px rgba(100,255,150,.2),0 0 0 1px #66ff99}75%{box-shadow:inset 0 0 80px rgba(255,200,70,.2),0 0 0 1px #ffcc44}100%{box-shadow:inset 0 0 80px rgba(255,100,255,.2),0 0 0 1px #ff66ff}}
+@keyframes partyscreen{0%{box-shadow:inset 0 0 40px rgba(255,100,255,.1),0 0 0 1px rgba(255,100,255,.5)}25%{box-shadow:inset 0 0 40px rgba(100,200,255,.1),0 0 0 1px rgba(100,200,255,.5)}50%{box-shadow:inset 0 0 40px rgba(100,255,150,.1),0 0 0 1px rgba(100,255,150,.5)}75%{box-shadow:inset 0 0 40px rgba(255,200,70,.1),0 0 0 1px rgba(255,200,70,.5)}100%{box-shadow:inset 0 0 40px rgba(255,100,255,.1),0 0 0 1px rgba(255,100,255,.5)}}
 /* cabinet */
-body.da-party.focus-da #radioPanel{animation:partyglow 5s linear infinite;border-image:none}
-body.da-party.focus-da #radioPanel::before{animation:partyscrew 5s linear infinite}
+body.da-party.focus-da #radioPanel{animation:partyglow 6s linear infinite;border-image:none}
+body.da-party.focus-da #radioPanel::before{animation:partyscrew 4s linear infinite;animation-delay:-1.5s}
 /* screen */
-body.da-party.focus-da #radio .r-screen.r-da{animation:partyscreen 5s linear infinite}
+body.da-party.focus-da #radio .r-screen.r-da{animation:partyscreen 5s linear infinite;animation-delay:-2s}
 /* vinyl — faster, brighter, ring of light */
 body.da-party.focus-da #radio.on.src-da .da-vinyl{animation:jspin 1.8s linear infinite,partyvinyl 4s linear infinite}
 body.da-party.focus-da #radio .da-vlabel{animation:partylabel 4s linear infinite}
 /* freq readout pulses and scales */
-body.da-party.focus-da #radio .da-freq{animation:partypulse 1.5s ease-in-out infinite}
-body.da-party.focus-da #radio .da-freq{color:rgba(255,100,255,.9)}
+body.da-party.focus-da #radio .da-freq{animation:partypulse 1.5s ease-in-out infinite,partytext 4s linear infinite;animation-delay:0s,-1.2s}
 /* phase cycles */
-body.da-party.focus-da #radio .da-phase{animation:partytext 7s linear infinite}
+body.da-party.focus-da #radio .da-phase{animation:partytext 5s linear infinite;animation-delay:-3s}
 /* timer */
-body.da-party.focus-da #radio.on.src-da .da-timer:not(:empty){animation:partytext 6s linear infinite}
+body.da-party.focus-da #radio.on.src-da .da-timer:not(:empty){animation:partytext 4.5s linear infinite;animation-delay:-0.8s}
 /* embers become rainbow orbs */
 body.da-party.focus-da #radio .da-embers span{animation:partyspin 2s linear infinite;filter:brightness(1.4)}
 /* dial gets a colored wash */
 body.da-party.focus-da #radio .da-dial{background:radial-gradient(ellipse at 50% 60%,rgba(255,100,255,.15),rgba(100,200,255,.08) 60%,transparent 80%),linear-gradient(#2a1806,#1a0e04)}
-body.da-party.focus-da #radio .dd-scale{animation:partytext 5s linear infinite}
-body.da-party.focus-da #radio .dd-needle{animation:partyneedle 4s linear infinite}
+body.da-party.focus-da #radio .dd-scale{animation:partytext 6s linear infinite;animation-delay:-2.5s}
+body.da-party.focus-da #radio .dd-needle{animation:partyneedle 4s linear infinite;animation-delay:-1s}
 /* grille becomes dark-purple perf board */
 body.da-party.focus-da #radio .da-grille{background:radial-gradient(circle,#120a04 1.3px,transparent 1.8px) 0 0/7px 7px,linear-gradient(#2a1a2a,#1a1020);box-shadow:inset 0 0 0 1px #5a2060}
 /* off/tune-in button */
-body.da-party.focus-da #radio #daOff{animation:partytext 6s linear infinite}
+body.da-party.focus-da #radio #daOff{animation:partytext 5s linear infinite;animation-delay:-3.5s}
 body.da-party.focus-da #radio #daOff:hover,body.da-party.focus-da #radio #daOff:focus-visible{border-color:#ff66ff}
 body.da-party.focus-da #radio #daOff.on{color:#66ccff;border-color:#3399cc}
 /* VFX button */
 body.da-party.focus-da #radio #daAudio[aria-pressed=true]{color:#1a0f08;background:#ff99ff;box-shadow:inset 0 2px 3px rgba(0,0,0,.5)}
 /* party button itself — lit up like a star */
-body.da-party.focus-da #radio #daParty[aria-pressed=true]{animation:partytext 3s linear infinite;border-color:#ff66ff;box-shadow:0 0 14px rgba(255,100,255,.4),inset 0 2px 3px rgba(0,0,0,.5)}
+body.da-party.focus-da #radio #daParty[aria-pressed=true]{animation:partytext 3.5s linear infinite;animation-delay:-1.5s;border-color:#ff66ff;box-shadow:0 0 14px rgba(255,100,255,.4),inset 0 2px 3px rgba(0,0,0,.5)}
 /* bar */
 body.da-party.focus-da #radio .r-bar{background:linear-gradient(#1a0d1a,#0f080f);border-bottom-color:#993399}
-body.da-party.focus-da #radio .r-title{animation:partytext 8s linear infinite}
+body.da-party.focus-da #radio .r-title{animation:partytext 7s linear infinite;animation-delay:-4s}
 body.da-party.focus-da #radio .r-srcs button[aria-selected="true"]{color:#ff99ff;border-color:#993399;background:linear-gradient(#2a1228,#1a0c1a);box-shadow:inset 0 -2px #ff66ff}
 body.da-party.focus-da #radio .r-srcs button{color:#cc88cc}
 body.da-party.focus-da #radio #srcMore{color:#cc88cc;border-color:#993399;background:linear-gradient(#2a1228,#1a0c1a)}
@@ -1052,12 +1037,12 @@ body.da-party.focus-da #radio .r-more-menu button{color:#cc88cc}
 body.da-party.focus-da #radio .r-more-menu button:hover{color:#ff99ff}
 /* now playing */
 body.da-party.focus-da #radio .r-now{color:#ff99ff}
-body.da-party.focus-da #radio #radioNow{animation:partytext 5s linear infinite}
-body.da-party.focus-da #radio .r-by{animation:partytext 7s linear infinite;animation-delay:-2s}
+body.da-party.focus-da #radio #radioNow{animation:partytext 4s linear infinite;animation-delay:-1s}
+body.da-party.focus-da #radio .r-by{animation:partytext 5.5s linear infinite;animation-delay:-3.2s}
 /* star button cycles */
-body.da-party.focus-da #radio .r-star{animation:partytext 4s linear infinite}
+body.da-party.focus-da #radio .r-star{animation:partytext 4.5s linear infinite;animation-delay:-2s}
 /* focus card */
-body.da-party.focus-da .focus-card h2{animation:partytext 6s linear infinite}
+body.da-party.focus-da .focus-card h2{animation:partytext 5s linear infinite;animation-delay:-2.5s}
 body.da-party.focus-da .focus-card p{color:rgba(255,150,255,.5)}
 /* page background wash */
 body.da-party.focus-da{background:radial-gradient(ellipse at 50% 30%,rgba(40,10,40,.4),transparent 70%),#07080F}
@@ -1084,7 +1069,8 @@ body.focus-da #radioPanel::before{content:'';position:absolute;inset:-9px;pointe
 /* the bar: a warm strip with a brass rule */
 body.focus-da #radio .r-bar{background:linear-gradient(#17110b,#0f0b08);border-bottom:1px solid #6e4f1f;box-shadow:0 1px 0 rgba(255,213,138,.08)}
 body.focus-da .focus-card h2::before{display:none}
-body.focus-da #radio .r-bar .r-state{order:-1;margin-left:0;margin-right:auto}
+body.focus-da #radio .r-bar .r-state{order:-2;margin-left:0;margin-right:0}
+body.focus-da #radio .r-bar .r-dot{order:-1;margin-right:auto}
 body.focus-da #radio .r-title{color:#e9d9b6;text-shadow:0 0 8px rgba(255,190,90,.25)}
 /* station tabs: brass preset buttons, the one on the air lit amber */
 body.focus-da #radio .r-srcs{gap:.4rem;padding:.55rem .9rem 0;border-bottom:0;background:#0f0b08}
@@ -1776,7 +1762,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
       <span class="r-more-wrap"><button type="button" id="srcMore" aria-expanded="false" aria-haspopup="true" title="more stations">&hellip;</button><div class="r-more-menu" id="srcMoreMenu" hidden><button type="button" role="tab" id="srcYT" aria-selected="false" aria-controls="radioPanel">YOUTUBE</button></div></span>
     </div>
     <div class="r-screen r-yt"><div id="radioYT"></div></div>
-    <div class="r-screen r-da" aria-hidden="true"><div class="da-embers" id="daEmbers"></div><canvas class="da-wave" id="daWave"></canvas><canvas class="da-line" id="daLine"></canvas><span class="da-freq">FRQ 000.0</span><span class="da-on" id="daOn"><b></b><small></small></span><div class="da-vinyl"><span class="da-vlabel">DEAD<br>AIR</span></div><span class="da-phase" id="daPhase"></span><span class="da-timer" id="daTimer"></span><div class="da-crt-veil" id="daCrt"></div></div>
+    <div class="r-screen r-da" aria-hidden="true"><div class="da-embers" id="daEmbers"></div><canvas class="da-wave" id="daWave"></canvas><canvas class="da-line" id="daLine"></canvas><span class="da-freq">FRQ 000.0</span><span class="da-on" id="daOn"><b></b><small></small></span><div class="da-vinyl"><span class="da-vlabel">DEAD<br>AIR</span></div><span class="da-phase" id="daPhase"></span><span class="da-timer" id="daTimer"></span><div class="da-crt-veil" id="daCrt"><span class="crt-line"></span></div></div>
     <div class="da-console r-da"><div class="da-dial" aria-hidden="true"><div class="dd-scale"><span>88</span><span>92</span><span>96</span><span>100</span><span>104</span><span>108</span></div><span class="dd-needle" id="daNeedle"></span></div><div class="da-row"><label class="da-grille"><span class="dv-lbl">VOL</span><input type="range" id="daVol" min="0" max="100" value="70" aria-label="volume"></label><button type="button" id="daAudio" aria-pressed="false" title="visuals on/off">VFX</button><button type="button" id="daParty" aria-pressed="false" title="party mode">&#x2726;</button><button type="button" id="daOff" title="tune in">TUNE IN</button></div>
       <details class="da-eps"><summary>EPISODES</summary><ol><li class="soon"><b>PILOT</b><small>not on air yet</small></li></ol></details></div>
     <div class="r-screen r-juke" aria-hidden="true"><canvas id="jukeScene"></canvas></div>
