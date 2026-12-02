@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-2ek8SDuoxNVHDi5zjAkmB4D/djguANaw9Dhw/G4ykUk=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-2DuOw1EnZD1wN3FG5/2voKVtpw68gcWlNqZsuGdzzlY=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -938,8 +938,76 @@ body.focus-da #radio .r-now:has(.r-star:not([hidden])){padding-right:.9rem}
   color:#ffd58a;background:#1a0f08;border:1px solid #b08a4a;border-radius:4px}
 #radio .da-grille .r-star:hover,#radio .da-grille .r-star:focus-visible{border-color:#ffd58a}
 #radio .da-grille .r-star[aria-pressed=true]{color:#FFE97C;border-color:#FFE97C;text-shadow:0 0 10px rgba(255,233,124,.7)}
+#radio .r-star:disabled{opacity:.3;cursor:default;pointer-events:none}
+#radio .da-grille .r-star:disabled{opacity:.25}
+/* CRT power veil */
+.da-crt-veil{position:absolute;inset:0;z-index:10;pointer-events:none;border-radius:inherit;opacity:0;background:#000}
+body.focus-da #radio:not(.on) .r-screen.r-da .da-crt-veil{opacity:1}
+body.focus-da #radio:not(.on) .r-screen.r-da > :not(.da-crt-veil){visibility:hidden}
+@keyframes crt-off{
+  0%{opacity:0}
+  40%{opacity:.92;background:#000}
+  55%{opacity:1;background:linear-gradient(#000 46%,rgba(180,220,255,.7) 49.5%,rgba(180,220,255,.7) 50.5%,#000 54%)}
+  72%{opacity:1;background:linear-gradient(#000 49%,rgba(200,240,255,.5) 49.8%,rgba(200,240,255,.5) 50.2%,#000 51%)}
+  86%{opacity:1;background:radial-gradient(circle at 50% 50%,rgba(220,255,255,.4) 0,#000 2.5%)}
+  100%{opacity:1;background:#000}
+}
+@keyframes crt-on{
+  0%{opacity:1;background:#000}
+  12%{opacity:1;background:radial-gradient(circle at 50% 50%,rgba(220,255,255,.5) 0,#000 2.5%)}
+  28%{opacity:1;background:linear-gradient(#000 49%,rgba(200,240,255,.5) 49.8%,rgba(200,240,255,.5) 50.2%,#000 51%)}
+  48%{opacity:1;background:linear-gradient(#000 46%,rgba(180,220,255,.4) 49.5%,rgba(180,220,255,.4) 50.5%,#000 54%)}
+  65%{opacity:.85;background:#000}
+  100%{opacity:0}
+}
+.da-crt-veil.crt-off{animation:crt-off .55s ease-in forwards}
+.da-crt-veil.crt-on{animation:crt-on .45s ease-out forwards}
+@media (prefers-reduced-motion:reduce){.da-crt-veil.crt-off,.da-crt-veil.crt-on{animation:none}}
+/* party mode: ghostly supercharged disco */
+@keyframes partyglow{0%{border-color:#ff66ff;box-shadow:0 0 0 1px #120a04,0 30px 80px -20px #000,0 0 60px -20px rgba(255,100,255,.35)}
+  25%{border-color:#66ccff;box-shadow:0 0 0 1px #120a04,0 30px 80px -20px #000,0 0 60px -20px rgba(100,200,255,.35)}
+  50%{border-color:#66ff99;box-shadow:0 0 0 1px #120a04,0 30px 80px -20px #000,0 0 60px -20px rgba(100,255,150,.35)}
+  75%{border-color:#ffcc44;box-shadow:0 0 0 1px #120a04,0 30px 80px -20px #000,0 0 60px -20px rgba(255,200,70,.35)}
+  100%{border-color:#ff66ff;box-shadow:0 0 0 1px #120a04,0 30px 80px -20px #000,0 0 60px -20px rgba(255,100,255,.35)}}
+@keyframes partyspin{from{filter:hue-rotate(0deg)}to{filter:hue-rotate(360deg)}}
+@keyframes partyvinyl{0%{box-shadow:0 0 0 1px rgba(255,100,255,.8),0 0 34px -8px rgba(255,100,255,.6)}
+  33%{box-shadow:0 0 0 1px rgba(100,200,255,.8),0 0 34px -8px rgba(100,200,255,.6)}
+  66%{box-shadow:0 0 0 1px rgba(100,255,150,.8),0 0 34px -8px rgba(100,255,150,.6)}
+  100%{box-shadow:0 0 0 1px rgba(255,100,255,.8),0 0 34px -8px rgba(255,100,255,.6)}}
+@keyframes partylabel{0%{background:radial-gradient(circle,#05060B 0 3px,#ff66ff 4px)}
+  33%{background:radial-gradient(circle,#05060B 0 3px,#66ccff 4px)}
+  66%{background:radial-gradient(circle,#05060B 0 3px,#66ff99 4px)}
+  100%{background:radial-gradient(circle,#05060B 0 3px,#ff66ff 4px)}}
+@keyframes partypulse{0%,100%{opacity:.7}50%{opacity:1}}
+body.da-party.focus-da #radioPanel{animation:partyglow 6s linear infinite;border-image:none}
+body.da-party.focus-da #radio .r-screen.r-da{border-color:#ff66ff;animation:partyglow 6s linear infinite;box-shadow:inset 0 0 60px rgba(255,100,255,.15),0 0 0 1px #4a3416,0 0 0 4px #1a0f08}
+body.da-party.focus-da #radio.on.src-da .da-vinyl{animation:jspin 2.2s linear infinite,partyvinyl 4s linear infinite}
+body.da-party.focus-da #radio .da-vlabel{animation:partylabel 4s linear infinite}
+body.da-party.focus-da #radio .da-freq{animation:partypulse 2s ease-in-out infinite;color:rgba(255,100,255,.8)}
+body.da-party.focus-da #radio .da-phase{color:rgba(100,200,255,.7);text-shadow:0 0 6px rgba(100,200,255,.3)}
+body.da-party.focus-da #radio.on.src-da .da-timer:not(:empty){color:rgba(255,200,100,.8)}
+body.da-party.focus-da #radio .da-embers span{filter:hue-rotate(0deg);animation:partyspin 3s linear infinite}
+body.da-party.focus-da #radio .da-dial{background:radial-gradient(ellipse at 50% 60%,rgba(255,100,255,.2),rgba(100,200,255,.08) 60%,transparent 80%),linear-gradient(#2a1806,#1a0e04)}
+body.da-party.focus-da #radio .dd-scale{color:#ff99ff;text-shadow:0 0 6px rgba(255,100,255,.7)}
+body.da-party.focus-da #radio .dd-needle{background:#66ccff;box-shadow:0 0 8px #66ccff}
+body.da-party.focus-da #radio .da-grille{background:radial-gradient(circle,#120a04 1.3px,transparent 1.8px) 0 0/7px 7px,linear-gradient(#2a1a2a,#1a1020);box-shadow:inset 0 0 0 1px #5a2060}
+body.da-party.focus-da #radio #daOff{color:#ff66ff;border-color:#993399}
+body.da-party.focus-da #radio #daOff:hover,body.da-party.focus-da #radio #daOff:focus-visible{border-color:#ff66ff}
+body.da-party.focus-da #radio #daOff.on{color:#66ccff;border-color:#3399cc}
+body.da-party.focus-da #radio .r-bar{background:linear-gradient(#1a0d1a,#0f080f);border-bottom-color:#993399}
+body.da-party.focus-da #radio .r-title{color:#ffccff;text-shadow:0 0 8px rgba(255,100,255,.3)}
+body.da-party.focus-da #radio .r-srcs button[aria-selected="true"]{color:#ff99ff;border-color:#993399;background:linear-gradient(#2a1228,#1a0c1a)}
+body.da-party.focus-da #radio .r-now{color:#ff99ff}
+body.da-party.focus-da #radio #radioNow{color:#ff66ff;text-shadow:0 0 10px rgba(255,100,255,.4)}
+body.da-party.focus-da #radio .r-by{color:rgba(100,200,255,.7)}
+body.da-party.focus-da .focus-card h2{color:#ff66ff;text-shadow:0 0 12px rgba(255,100,255,.4)}
+body.da-party.focus-da .focus-card p{color:rgba(255,150,255,.5)}
+@media (prefers-reduced-motion:reduce){body.da-party.focus-da #radioPanel{animation:none}body.da-party.focus-da #radio .r-screen.r-da{animation:none}body.da-party.focus-da #radio.on.src-da .da-vinyl{animation:jspin 3.6s linear infinite}body.da-party.focus-da #radio .da-vlabel{animation:none}body.da-party.focus-da #radio .da-embers span{animation:none}}
 /* touch screens set the volume with their own buttons (iPhones won't let a page do it at all) */
 #radio #daAudio[aria-pressed=true]{color:#1a0f08;background:#ffd58a;box-shadow:inset 0 2px 3px rgba(0,0,0,.5)}
+#radio #daParty{flex:0 0 auto;font:700 .8rem/2.3rem var(--font-mono);color:#665533;background:#1a0f08;border:1px solid #4a3416;padding:0 .7rem;cursor:pointer;border-radius:4px;box-shadow:0 2px 0 #0a0603}
+#radio #daParty:hover,#radio #daParty:focus-visible{border-color:#ffd58a;color:#997744}
+#radio #daParty[aria-pressed=true]{color:#fff;text-shadow:0 0 8px rgba(255,100,255,.8),0 0 16px rgba(100,200,255,.5);border-color:#ff66ff;box-shadow:0 0 10px rgba(255,100,255,.3),inset 0 2px 3px rgba(0,0,0,.5)}
 body.focus-da.da-audio #radio .r-screen.r-da{display:none}
 /* audio only: nothing in the set moves at all */
 body.focus-da.da-audio #radio,body.focus-da.da-audio #radio *,body.focus-da.da-audio #radio *::before,body.focus-da.da-audio #radio *::after{animation:none !important;transition:none !important}
@@ -956,6 +1024,8 @@ body.focus-da #radioPanel::before{content:'';position:absolute;inset:-9px;pointe
     radial-gradient(circle,#e9cf8f 0 1.6px,#8a6a2c 2.2px,#2a1806 3.4px,transparent 3.9px) 100% 100%/8px 8px no-repeat}
 /* the bar: a warm strip with a brass rule */
 body.focus-da #radio .r-bar{background:linear-gradient(#17110b,#0f0b08);border-bottom:1px solid #6e4f1f;box-shadow:0 1px 0 rgba(255,213,138,.08)}
+body.focus-da #radio .r-bar .r-dot{display:none}
+body.focus-da #radio .r-bar .r-state{order:-1;margin-left:0;margin-right:auto}
 body.focus-da #radio .r-title{color:#e9d9b6;text-shadow:0 0 8px rgba(255,190,90,.25)}
 /* station tabs: brass preset buttons, the one on the air lit amber */
 body.focus-da #radio .r-srcs{gap:.4rem;padding:.55rem .9rem 0;border-bottom:0;background:#0f0b08}
@@ -1009,7 +1079,7 @@ body.focus-da #radio .r-tracks{max-height:none}
   #radio .dd-scale{padding:.25rem .5rem 0;font-size:.52rem}
   #radio .da-row{gap:.35rem;margin-top:.4rem}
   #radio .da-grille{padding:0 .45rem;gap:.35rem;min-height:2rem}
-  #radio #daAudio,#radio #daOff{padding:0 .45rem;letter-spacing:.1em;min-width:0;font-size:.56rem}
+  #radio #daAudio,#radio #daParty,#radio #daOff{padding:0 .45rem;letter-spacing:.1em;min-width:0;font-size:.56rem}
   #radio .da-eps{margin-top:.5rem}
   #radio .da-eps summary{padding:.4rem .6rem;font-size:.56rem}
   body.focus-da #radio .r-bar{padding:.4rem .6rem;font-size:.64rem}
@@ -1073,6 +1143,13 @@ body.stormmax #radioPanel,body.stormmax #radioTab{border-color:var(--storm-accen
 #radio .a-body button.on{color:#7CFFB2;border-color:rgba(124,255,178,.45);background:rgba(124,255,178,.06)}
 #radio .a-body input{width:100%;min-width:0;accent-color:var(--lavender)}
 #radio .a-body button.on + input{accent-color:#7CFFB2}
+#radio .a-rain-cell{display:flex;align-items:center;gap:.3rem}
+#radio .a-rain-cell button:first-child{flex:1;min-width:0}
+#radio .a-info{flex:0 0 auto;width:1.3rem;height:1.3rem;padding:0;border:1px solid var(--violet);border-radius:50%;font:600 .55rem/1.3rem var(--font-mono);color:var(--rain);background:transparent;cursor:pointer;opacity:.5;transition:opacity .2s,border-color .2s,color .2s}
+#radio .a-info:hover,#radio .a-info:focus-visible{opacity:1;border-color:var(--lavender);color:var(--ice)}
+#radio .a-info[aria-expanded="true"]{opacity:1;color:var(--ice);border-color:var(--ice)}
+#radio .a-note{grid-column:1/-1;font:.55rem/1.5 var(--font-mono);color:var(--rain);padding:.15rem .45rem .3rem;letter-spacing:.03em;opacity:.7}
+#radio .a-note kbd{padding:.05rem .35rem;border:1px solid var(--violet);border-radius:3px;font:inherit;color:var(--ice);letter-spacing:.08em}
 /* first visit only: the tab breathes until someone opens it */
 @keyframes tabcall{0%,100%{border-color:var(--violet);box-shadow:none}50%{border-color:#7CFFB2;box-shadow:0 0 18px -4px rgba(124,255,178,.6)}}
 #radio.fresh #radioTab{animation:tabcall 2.6s ease-in-out infinite}
@@ -1630,8 +1707,8 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
       <button type="button" role="tab" id="srcYT" aria-selected="false" aria-controls="radioPanel">YOUTUBE</button>
     </div>
     <div class="r-screen r-yt"><div id="radioYT"></div></div>
-    <div class="r-screen r-da" aria-hidden="true"><div class="da-embers" id="daEmbers"></div><canvas class="da-wave" id="daWave"></canvas><canvas class="da-line" id="daLine"></canvas><span class="da-freq">FRQ 000.0</span><span class="da-on" id="daOn"><b></b><small></small></span><div class="da-vinyl"><span class="da-vlabel">DEAD<br>AIR</span></div><span class="da-phase" id="daPhase"></span><span class="da-timer" id="daTimer"></span></div>
-    <div class="da-console r-da"><div class="da-dial" aria-hidden="true"><div class="dd-scale"><span>88</span><span>92</span><span>96</span><span>100</span><span>104</span><span>108</span></div><span class="dd-needle" id="daNeedle"></span></div><div class="da-row"><label class="da-grille"><span class="dv-lbl">VOL</span><input type="range" id="daVol" min="0" max="100" value="70" aria-label="volume"></label><button type="button" id="daAudio" aria-pressed="false" title="hide the visuals, keep the sound">AUDIO ONLY</button><button type="button" id="daOff" title="tune in">TUNE IN</button></div>
+    <div class="r-screen r-da" aria-hidden="true"><div class="da-embers" id="daEmbers"></div><canvas class="da-wave" id="daWave"></canvas><canvas class="da-line" id="daLine"></canvas><span class="da-freq">FRQ 000.0</span><span class="da-on" id="daOn"><b></b><small></small></span><div class="da-vinyl"><span class="da-vlabel">DEAD<br>AIR</span></div><span class="da-phase" id="daPhase"></span><span class="da-timer" id="daTimer"></span><div class="da-crt-veil" id="daCrt"></div></div>
+    <div class="da-console r-da"><div class="da-dial" aria-hidden="true"><div class="dd-scale"><span>88</span><span>92</span><span>96</span><span>100</span><span>104</span><span>108</span></div><span class="dd-needle" id="daNeedle"></span></div><div class="da-row"><label class="da-grille"><span class="dv-lbl">VOL</span><input type="range" id="daVol" min="0" max="100" value="70" aria-label="volume"></label><button type="button" id="daAudio" aria-pressed="false" title="visuals on/off">VFX</button><button type="button" id="daParty" aria-pressed="false" title="party mode">&#x1FAA9;</button><button type="button" id="daOff" title="tune in">TUNE IN</button></div>
       <details class="da-eps"><summary>EPISODES</summary><ol><li class="soon"><b>PILOT</b><small>not on air yet</small></li></ol></details></div>
     <div class="r-screen r-juke" aria-hidden="true"><canvas id="jukeScene"></canvas></div>
     <div class="r-now"><small>NOW PLAYING</small><span id="radioNow">dead air // press tune in</span><span class="r-by" id="radioBy"></span><button type="button" class="r-star" id="daStar" aria-pressed="false" hidden>&#9734;</button></div>
@@ -1649,7 +1726,8 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
       </div>
       <div class="a-body" id="ambBody" hidden>
         <span class="a-all">ALL</span><input type="range" id="ambMaster" min="0" max="100" value="50" aria-label="ambience volume">
-        <button type="button" id="ambOn-rain" aria-pressed="false" title="rain, as heavy as the sky above the page: no rain, no sound">RAIN</button><input type="range" id="ambVol-rain" min="0" max="100" value="50" aria-label="rain volume">
+        <span class="a-rain-cell"><button type="button" id="ambOn-rain" aria-pressed="false" title="rain, as heavy as the sky above the page: no rain, no sound">RAIN</button><button type="button" class="a-info" id="ambRainInfo" aria-expanded="false" aria-controls="ambRainNote" title="about rain">?</button></span><input type="range" id="ambVol-rain" min="0" max="100" value="50" aria-label="rain volume">
+        <small class="a-note" id="ambRainNote" hidden>rain intensity is set by the <kbd>rain</kbd> command in TERMINAL &mdash; <kbd>rain 0</kbd> means clear sky, no sound</small>
         <button type="button" id="ambOn-crickets" aria-pressed="false">CRICKETS</button><input type="range" id="ambVol-crickets" min="0" max="100" value="50" aria-label="crickets volume">
         <button type="button" id="ambOn-loons" aria-pressed="false">LOONS</button><input type="range" id="ambVol-loons" min="0" max="100" value="50" aria-label="loons volume">
         <button type="button" id="ambOn-frogs" aria-pressed="false">FROGS</button><input type="range" id="ambVol-frogs" min="0" max="100" value="50" aria-label="frogs volume">
@@ -2888,6 +2966,12 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     try { localStorage.setItem('exiled.ambOpen', ambOpen ? '1' : ''); } catch(e){}
   });
   ambAll.addEventListener('click', function(){ ambSet(ambAll.getAttribute('aria-pressed') !== 'true', true); });
+  var ambRainInfoBtn = document.getElementById('ambRainInfo'), ambRainNote = document.getElementById('ambRainNote');
+  if(ambRainInfoBtn) ambRainInfoBtn.addEventListener('click', function(){
+    var open = ambRainNote.hidden;
+    ambRainNote.hidden = !open;
+    ambRainInfoBtn.setAttribute('aria-expanded', String(open));
+  });
   ambMaster.addEventListener('input', function(){
     amb.vol = +ambMaster.value / 100;
     if(amb.vol > 0) ambWake(); else { ambPaint(); ambTick(); }
@@ -4947,7 +5031,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
      100 searches a day across everyone; pasted links cost nothing. */
   var RADIO_KEY = 'AIzaSyDvNwLvXTuo2yCUSRhIHS0puXZpt8ZVSB8';
   var radio = { src: 'da', yt: null, loading: false, ready: false, want: false, ids: [], titles: {}, idx: -1, playing: false, tries: 0,
-                mine: false, minePl: false, back: 0, pending: null, lastFind: 0, found: {} };
+                mine: false, minePl: false, back: 0, pending: null, lastFind: 0, found: {}, bg: null };
   var rEl = document.getElementById('radio'), rPanel = document.getElementById('radioPanel'), rTab = document.getElementById('radioTab');
   var rState = document.getElementById('radioState'), rNow = document.getElementById('radioNow'), rPlay = document.getElementById('radioPlay');
   var rTracks = document.getElementById('radioTracks'), rVol = document.getElementById('radioVol');
@@ -5113,7 +5197,6 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     { t: 'Pack the House', f: 'jukebox/deadair/floor-filler-2.mp3', d: 190, a: 'Gilly' },
     { t: 'Neon Blur', f: 'jukebox/deadair/neon-rush-1.mp3', d: 180, a: 'Gilly' },
     { t: 'Overdrive', f: 'jukebox/deadair/overdrive-1.mp3', d: 185, a: 'Gilly' },
-    { t: 'Bootleg', f: 'jukebox/deadair/rave-tape-2.mp3', d: 190, a: 'Gilly' },
     { t: 'Redline', f: 'jukebox/deadair/redline-1.mp3', d: 175, a: 'Gilly' },
     { t: 'Tach Out', f: 'jukebox/deadair/redline-2.mp3', d: 175, a: 'Gilly' },
     { t: 'Ash Festival', f: 'jukebox/deadair/ash-festival-1.mp3', d: 140, a: 'Gilly' },
@@ -5348,9 +5431,11 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
   }
   function daStarPaint(){
     if(!daStarEl) return;
-    var k = radio.src === 'da' && da.started ? daStarKey(da.queue[da.idx]) : null;
-    daStarEl.hidden = !k;
-    if(!k) return;
+    var active = radio.src === 'da' && da.started;
+    var k = active ? daStarKey(da.queue[da.idx]) : null;
+    daStarEl.hidden = !active;
+    daStarEl.disabled = !k;
+    if(!k){ daStarEl.innerHTML = '&#9734;'; daStarEl.setAttribute('aria-pressed', 'false'); daStarEl.title = ''; daStarEl.removeAttribute('aria-label'); return; }
     var on = juke.picks.indexOf(k) >= 0;
     daStarEl.setAttribute('aria-pressed', String(on));
     daStarEl.innerHTML = on ? '&#9733;' : '&#9734;';
@@ -5901,7 +5986,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     { t: 'The Mirror', f: 'DJ Break _ The Mirror [POST].m4a', cat: 'dj_break', tag: 'POST', d: 22 },
     { t: 'The Uncanny Valley', f: 'DJ Break _ The Uncanny Valley [POST].m4a', cat: 'dj_break', tag: 'POST', d: 27 },
     { t: 'The Turing Test', f: 'DJ Break _ The Turing Test [POST].m4a', cat: 'dj_break', tag: 'POST', d: 21 },
-    { t: 'The Too Clean', f: 'DJ Break _ The Too Clean [POST].m4a', cat: 'dj_break', tag: 'POST', d: 26 },
+    { t: 'The Too Clean', f: 'DJ Break _ The Too Clean [POST].m4a', cat: 'dj_break', tag: 'POST', d: 32 },
     { t: 'The Soul Check', f: 'DJ Break _ The Soul Check [POST].m4a', cat: 'dj_break', tag: 'POST', d: 34 },
     { t: 'The Autopsy', f: 'DJ Break _ The Autopsy [POST].m4a', cat: 'dj_break', tag: 'POST', d: 24 },
     { t: 'The Conversation', f: 'DJ Break _ The Conversation [POST].m4a', cat: 'dj_break', tag: 'POST', d: 28 },
@@ -5959,8 +6044,8 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     { t: 'The Hour Between Stations', f: 'Long Monologue _ The Hour Between Stations [ANY].m4a', cat: 'long_monologue', tag: 'ANY', d: 69 },
     { t: 'The Instruction Manual', f: 'Long Monologue _ The Instruction Manual [ANY].m4a', cat: 'long_monologue', tag: 'ANY', d: 73 },
     { t: 'The Last One Awake', f: 'Long Monologue _ The Last One Awake [ANY].m4a', cat: 'long_monologue', tag: 'ANY', d: 74 },
-    { t: 'The Laundromat', f: 'Long Monologue _ The Laundromat [ANY].m4a', cat: 'long_monologue', tag: 'ANY', d: 74 },
-    { t: 'The Outlet', f: 'Long Monologue _ The Outlet [ANY].m4a', cat: 'long_monologue', tag: 'ANY', d: 64 },
+    { t: 'The Laundromat', f: 'Long Monologue _ The Laundromat [ANY].m4a', cat: 'long_monologue', tag: 'ANY', d: 83 },
+    { t: 'The Outlet', f: 'Long Monologue _ The Outlet [ANY].m4a', cat: 'long_monologue', tag: 'ANY', d: 86 },
     { t: 'The Platform', f: 'Long Monologue _ The Platform [ANY].m4a', cat: 'long_monologue', tag: 'ANY', d: 66 },
     { t: 'Automatic Doors', f: 'Monologue _ Automatic Doors [ANY].m4a', cat: 'monologue', tag: 'ANY', d: 29 },
     { t: 'Elevator Music', f: 'Monologue _ Elevator Music [ANY].m4a', cat: 'monologue', tag: 'ANY', d: 37 },
@@ -5968,7 +6053,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     { t: 'Plastic Bags', f: 'Monologue _ Plastic Bags [ANY].m4a', cat: 'monologue', tag: 'ANY', d: 35 },
     { t: 'Street Lights', f: 'Monologue _ Street Lights [ANY].m4a', cat: 'monologue', tag: 'ANY', d: 25 },
     { t: 'The Junk Mail', f: 'Monologue _ The Junk Mail [ANY].m4a', cat: 'monologue', tag: 'ANY', d: 42 },
-    { t: 'The Notification', f: 'Monologue _ The Notification [ANY].m4a', cat: 'monologue', tag: 'ANY', d: 24 },
+    { t: 'The Notification', f: 'Monologue _ The Notification [ANY].m4a', cat: 'monologue', tag: 'ANY', d: 29 },
     { t: 'Tupperware Lids', f: 'Monologue _ Tupperware Lids [ANY].m4a', cat: 'monologue', tag: 'ANY', d: 29 },
     { t: 'The 4 AM Crowd', f: 'Short Segment _ The 4 AM Crowd [ANY].m4a', cat: 'short_segment', tag: 'ANY', d: 123 },
     { t: 'The Campfire', f: 'Short Segment _ The Campfire [ANY].m4a', cat: 'short_segment', tag: 'ANY', d: 118 },
@@ -5992,11 +6077,17 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     { t: 'The Session Players', f: 'Short Segment _ The Session Players [ANY].m4a', cat: 'short_segment', tag: 'ANY', d: 152 },
     { t: 'The Small Win', f: 'Short Segment _ The Small Win [ANY].m4a', cat: 'short_segment', tag: 'ANY', d: 126 },
     { t: 'Somebody\'s First Night', f: 'Short Segment _ Somebody\'s First Night [ANY].m4a', cat: 'short_segment', tag: 'ANY', d: 121 },
+    { t: 'The Chair', f: 'Short Segment _ The Chair [ANY].m4a', cat: 'short_segment', tag: 'ANY', d: 128 },
+    { t: 'The Clock in the Booth', f: 'Short Segment _ The Clock in the Booth [ANY].m4a', cat: 'short_segment', tag: 'ANY', d: 153 },
+    { t: 'The Extra Door', f: 'Short Segment _ The Extra Door [ANY].m4a', cat: 'short_segment', tag: 'ANY', d: 131 },
+    { t: 'The Last Bus', f: 'Short Segment _ The Last Bus [ANY].m4a', cat: 'short_segment', tag: 'ANY', d: 144 },
+    { t: 'The Room Tone', f: 'Short Segment _ The Room Tone [ANY].m4a', cat: 'short_segment', tag: 'ANY', d: 163 },
     { t: 'Copyright Notice', f: 'Stinger _ Copyright Notice [ANY].m4a', cat: 'stinger', tag: 'ANY', d: 6 },
     { t: 'Dead Air PSA', f: 'Stinger _ Dead Air PSA [ANY].m4a', cat: 'stinger', tag: 'ANY', d: 10 },
     { t: 'Frequency Drift', f: 'Stinger _ Frequency Drift [ANY].m4a', cat: 'stinger', tag: 'ANY', d: 5 },
     { t: 'Operating Hours', f: 'Stinger _ Operating Hours [ANY].m4a', cat: 'stinger', tag: 'ANY', d: 6 },
-    { t: 'Studio Maintenance', f: 'Stinger _ Studio Maintenance [ANY].m4a', cat: 'stinger', tag: 'ANY', d: 8 }
+    { t: 'Studio Maintenance', f: 'Stinger _ Studio Maintenance [ANY].m4a', cat: 'stinger', tag: 'ANY', d: 8 },
+    { t: 'Please Hold', f: 'Stinger _ Please Hold [ANY].m4a', cat: 'stinger', tag: 'ANY', d: 5 }
   ];
   var da = { el: null, queue: [], idx: -1, started: false, phase: 'off', errs: 0, ac: null, analyser: null, src: null, raf: 0, morph: 0, morphing: false, spinAngle: 0 };
   var daPhaseEl = document.getElementById('daPhase');
@@ -6146,9 +6237,17 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
       daVinylEl.style.transform = 'rotate(' + angle + 'rad) scaleX(' + sx + ') scaleY(' + sy + ')';
       daVinylEl.style.borderRadius = Math.round(50 * (1 - m * 0.92)) + '%';
       if(daVlabelEl) daVlabelEl.style.opacity = Math.max(0, 1 - m * 3);
-      var cr = Math.round(124 + m * (107 - 124));
-      var cg = Math.round(255 + m * (78 - 255));
-      var cb = Math.round(178 + m * (255 - 178));
+      var cr, cg, cb;
+      if(daPartyOn){
+        var ph = (now * 0.05) % 360 * Math.PI / 180;
+        cr = Math.round(180 + 75 * Math.sin(ph));
+        cg = Math.round(180 + 75 * Math.sin(ph + 2.094));
+        cb = Math.round(180 + 75 * Math.sin(ph + 4.189));
+      } else {
+        cr = Math.round(124 + m * (107 - 124));
+        cg = Math.round(255 + m * (78 - 255));
+        cb = Math.round(178 + m * (255 - 178));
+      }
       daVinylEl.style.boxShadow = '0 0 0 1px rgba(' + cr + ',' + cg + ',' + cb + ',' + (.7 * (1 - m * .3)).toFixed(2) + '),' +
         '0 0 34px -8px rgba(' + cr + ',' + cg + ',' + cb + ',' + (.55 * (1 - m * .3)).toFixed(2) + ')';
     }
@@ -6175,14 +6274,15 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
       var wg = Math.round(80 + peak * 70);
       var step = w / bins;
       /* ghost echo — rides above the main wave */
+      var pHue = daPartyOn ? (now * 0.05) % 360 : 0;
       lc.beginPath();
       for(var i = 0; i < bins; i++){
         var v = td[i] / 128.0 - 1.0;
         var y = (0.5 + v * ampScale) * h - 3 - peak * 6;
         if(i === 0) lc.moveTo(0, y); else lc.lineTo(i * step, y);
       }
-      lc.shadowColor = '#8B6BFF'; lc.shadowBlur = LOWPOWER ? 0 : 6 + peak * 8;
-      lc.strokeStyle = 'rgba(160,120,255,' + (0.15 + peak * 0.2).toFixed(2) + ')'; lc.lineWidth = 1.5 + peak; lc.lineJoin = 'round'; lc.stroke();
+      lc.shadowColor = daPartyOn ? 'hsl(' + ((pHue + 60) % 360) + ',100%,60%)' : '#8B6BFF'; lc.shadowBlur = LOWPOWER ? 0 : 6 + peak * 8;
+      lc.strokeStyle = daPartyOn ? 'hsla(' + ((pHue + 60) % 360) + ',80%,65%,' + (0.2 + peak * 0.3).toFixed(2) + ')' : 'rgba(160,120,255,' + (0.15 + peak * 0.2).toFixed(2) + ')'; lc.lineWidth = 1.5 + peak; lc.lineJoin = 'round'; lc.stroke();
       /* main wave */
       lc.beginPath();
       for(var i = 0; i < bins; i++){
@@ -6190,10 +6290,10 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
         var y = (0.5 + v * ampScale) * h;
         if(i === 0) lc.moveTo(0, y); else lc.lineTo(i * step, y);
       }
-      lc.shadowColor = '#6B4EFF'; lc.shadowBlur = LOWPOWER ? 8 : 20 + peak * 12;
-      lc.strokeStyle = 'rgba(' + wr + ',' + wg + ',255,.9)'; lc.lineWidth = lw; lc.lineJoin = 'round'; lc.stroke();
-      lc.shadowBlur = LOWPOWER ? 0 : 12 + peak * 8; lc.strokeStyle = 'rgba(' + Math.round(wr * .83) + ',' + Math.round(wg * .63) + ',255,.4)'; lc.lineWidth = lw + 4; lc.stroke();
-      lc.shadowBlur = LOWPOWER ? 0 : 24 + peak * 16; lc.strokeStyle = 'rgba(80,40,200,.15)'; lc.lineWidth = lw + 12; lc.stroke();
+      lc.shadowColor = daPartyOn ? 'hsl(' + pHue + ',100%,60%)' : '#6B4EFF'; lc.shadowBlur = LOWPOWER ? 8 : 20 + peak * 12;
+      lc.strokeStyle = daPartyOn ? 'hsla(' + pHue + ',100%,70%,.9)' : 'rgba(' + wr + ',' + wg + ',255,.9)'; lc.lineWidth = lw; lc.lineJoin = 'round'; lc.stroke();
+      lc.shadowBlur = LOWPOWER ? 0 : 12 + peak * 8; lc.strokeStyle = daPartyOn ? 'hsla(' + ((pHue + 30) % 360) + ',80%,50%,.4)' : 'rgba(' + Math.round(wr * .83) + ',' + Math.round(wg * .63) + ',255,.4)'; lc.lineWidth = lw + 4; lc.stroke();
+      lc.shadowBlur = LOWPOWER ? 0 : 24 + peak * 16; lc.strokeStyle = daPartyOn ? 'hsla(' + ((pHue + 180) % 360) + ',60%,40%,.15)' : 'rgba(80,40,200,.15)'; lc.lineWidth = lw + 12; lc.stroke();
       lc.shadowBlur = 0;
       if(peak > 0.08) daTxLightning(lc, w, h, lineAlpha, peak);
       daTxEmitParticles(w, h, td, bins, ampScale);
@@ -6214,8 +6314,14 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
       for(var i = 0; i < useBins; i++){
         var v = fd[i] / 255;
         var bh = v * h * 0.85;
-        bc.fillStyle = 'rgba(124,255,178,' + (0.15 + v * 0.5) + ')';
-        bc.shadowColor = '#7CFFB2';
+        if(daPartyOn){
+          var hue = (i / useBins * 360 + now * 0.06) % 360;
+          bc.fillStyle = 'hsla(' + hue + ',100%,70%,' + (0.2 + v * 0.6) + ')';
+          bc.shadowColor = 'hsl(' + hue + ',100%,60%)';
+        } else {
+          bc.fillStyle = 'rgba(124,255,178,' + (0.15 + v * 0.5) + ')';
+          bc.shadowColor = '#7CFFB2';
+        }
         bc.shadowBlur = LOWPOWER ? 0 : 6 + v * 10;
         bc.fillRect(i * step2, h - bh, barW, bh);
       }
@@ -6370,18 +6476,17 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
       if(radio.src !== 'da') return;
       radio.playing = true; radioRemember('on');
       if(radio.fade){ radio.fade = false; radioFadeIn(); }
+      daCrt(false);
       daStartViz();
       daShow();
       daDuck();
     });
     a.addEventListener('pause', function(){
       if(radio.src !== 'da') return;
-      /* a clip ending (or the next one loading) also fires pause. that is
-         the station moving on, not the listener stopping it: keep the
-         visuals running so the hand-off doesn't blink */
       if(a.ended || da.advancing) return;
       radio.playing = false;
       if(!a.ended) radioRemember('off');
+      daCrt(true);
       daStopViz();
       daShow();
       daDuck();
@@ -6518,7 +6623,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
   function daAudioOnly(on, nosave){
     document.body.classList.toggle('da-audio', on);
     if(!on) setTimeout(daVizKick, 0);
-    if(daAudioBtn){ daAudioBtn.setAttribute('aria-pressed', String(on)); daAudioBtn.textContent = on ? 'SHOW VISUALS' : 'AUDIO ONLY'; daAudioBtn.title = on ? 'bring the visuals back' : 'hide the visuals, keep the sound'; }
+    if(daAudioBtn){ daAudioBtn.setAttribute('aria-pressed', String(!on)); daAudioBtn.textContent = 'VFX'; daAudioBtn.title = on ? 'turn visuals on' : 'turn visuals off'; }
     if(nosave) return;
     try { localStorage.setItem('exiled.daAudio', on ? '1' : ''); } catch(e){}
   }
@@ -6529,7 +6634,31 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
   }
   if(daAudioBtn) daAudioBtn.addEventListener('click', function(){ daAudioOnly(!document.body.classList.contains('da-audio')); });
   try { if(localStorage.getItem('exiled.daAudio')) daAudioOnly(true, true); } catch(e){}
+  var daPartyBtn = document.getElementById('daParty');
+  var daPartyOn = false;
+  function daPartySet(on, nosave){
+    daPartyOn = on;
+    document.body.classList.toggle('da-party', on);
+    if(daPartyBtn){ daPartyBtn.setAttribute('aria-pressed', String(on)); daPartyBtn.title = on ? 'party mode off' : 'party mode'; }
+    if(!nosave) try { localStorage.setItem('exiled.daParty', on ? '1' : ''); } catch(e){}
+  }
+  if(daPartyBtn) daPartyBtn.addEventListener('click', function(){ daPartySet(!daPartyOn); });
+  try { if(localStorage.getItem('exiled.daParty')) daPartySet(true, true); } catch(e){}
   function daScreenOff(){ var c = document.body.classList; return rPanel.hidden || (c.contains('da-audio') && c.contains('focus-da')); }
+  var daCrtEl = document.getElementById('daCrt');
+  function daCrt(off){
+    if(!daCrtEl || !document.body.classList.contains('focus-da')) return;
+    daCrtEl.classList.remove('crt-off', 'crt-on');
+    void daCrtEl.offsetWidth;
+    daCrtEl.classList.add(off ? 'crt-off' : 'crt-on');
+  }
+  function radioStopBg(){
+    if(!radio.bg) return;
+    if(radio.bg === 'da' && da.el){ da.advancing = false; da.el.pause(); }
+    if(radio.bg === 'juke' && juke.el) juke.el.pause();
+    if(radio.bg === 'yt' && radio.ready) radio.yt.pauseVideo();
+    radio.bg = null;
+  }
   var daOnEl = document.getElementById('daOn');
   function daOnPaint(item){
     if(!daOnEl) return;
@@ -6563,28 +6692,39 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
   function radioSource(s){
     if(s === radio.src) return;
     var was = radio.playing;
-    if(radio.src === 'da'){ if(da.el){ da.advancing = false; da.el.pause(); } daStopViz(); }
-    if(radio.src === 'juke'){ if(juke.el) juke.el.pause(); HR.stop(); }
-    if(radio.src === 'yt' && radio.ready) radio.yt.pauseVideo();
-    radio.src = s; radio.playing = false; radio.want = was;
+    var old = radio.src;
+    if(old === 'da') daStopViz();
+    if(old === 'juke') HR.stop();
+    if(was) radio.bg = old;
+    radio.src = s; radio.playing = false; radio.want = false;
     rEl.classList.toggle('src-da', s === 'da'); rEl.classList.toggle('src-juke', s === 'juke'); rEl.classList.toggle('src-yt', s === 'yt');
     srcDA.setAttribute('aria-selected', String(s === 'da')); srcJ.setAttribute('aria-selected', String(s === 'juke')); srcY.setAttribute('aria-selected', String(s === 'yt'));
-    radioVolume(+rVol.value); volPaint();
+    volPaint();
     ghostVibe(false);
-    if(s === 'da'){
-      daShow();
-      if(was) daPlay();
-    } else if(s === 'yt'){
+    if(s === radio.bg){
+      radio.playing = true; radio.bg = null;
+      if(s === 'da'){ daShow(); daVizKick(); }
+      else if(s === 'juke'){ HR.start(); jukeShow(); }
+      else {
+        var d = radio.ready && radio.yt.getVideoData ? radio.yt.getVideoData() : null;
+        rNow.textContent = d && d.title ? d.title : 'dead air // press tune in';
+      }
+      radioVolume(+rVol.value);
+      radioPaint();
+      return;
+    }
+    radioVolume(+rVol.value);
+    if(s === 'da') daShow();
+    else if(s === 'yt'){
       var d = radio.ready && radio.yt.getVideoData ? radio.yt.getVideoData() : null;
       rNow.textContent = d && d.title ? d.title : 'dead air // press tune in';
       radioPaint();
       radioLoad();
-      if(was && radio.ready) radio.yt.playVideo();
     } else {
       HR.start();
       jukeShow();
-      if(was) jukePlay();
     }
+    radioPaint();
   }
   srcDA.addEventListener('click', function(){ radioSource('da'); });
   srcJ.addEventListener('click', function(){ radioSource('juke'); });
@@ -6602,8 +6742,9 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
   /* DEAD AIR sets its volume through Web Audio, so it works everywhere; the jukebox and youtube need the element's own volume */
   function volPaint(){ rEl.classList.toggle('novol', radio.src === 'da' ? !(volWorks || volGain) : !volWorks || (radio.src === 'yt' && coarse)); }
   function radioVolume(v){
-    if(radio.src === 'da'){ if(da.gain){ da.gain.gain.value = v / 100; if(da.el) da.el.volume = 1; } else if(da.el) da.el.volume = v / 100; }
-    else if(radio.src === 'juke'){ if(juke.el) juke.el.volume = v / 100; }
+    var s = radio.bg || radio.src;
+    if(s === 'da'){ if(da.gain){ da.gain.gain.value = v / 100; if(da.el) da.el.volume = 1; } else if(da.el) da.el.volume = v / 100; }
+    else if(s === 'juke'){ if(juke.el) juke.el.volume = v / 100; }
     else if(radio.ready) radio.yt.setVolume(v);
   }
   function radioSkip(dir){
@@ -6628,7 +6769,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     else rState.textContent = radio.playing ? (radio.src === 'yt' && radio.mine ? 'YOUR PICK' : 'ON AIR') : live ? 'PAUSED' : 'OFF AIR';
     rPlay.textContent = radio.playing ? 'PAUSE' : 'TUNE IN';
     var dob = document.getElementById('daOff');
-    if(dob){ dob.textContent = rPlay.textContent; dob.classList.toggle('on', radio.playing); dob.title = radio.playing ? 'pause' : 'tune in'; }
+    if(dob){ dob.textContent = radio.playing ? 'OFF' : 'TUNE IN'; dob.classList.toggle('on', radio.playing); dob.title = radio.playing ? 'turn off' : 'tune in'; }
     var dvl = document.getElementById('daVol');
     if(dvl && document.activeElement !== dvl) dvl.value = rVol.value;
     var pw = radio.want || radio.playing;
@@ -6734,6 +6875,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     if(play && radio.ready) radio.yt.playVideo();
   }
   function radioClose(){
+    radioStopBg();
     if(radio.ready) radio.yt.pauseVideo();
     if(juke.el) juke.el.pause();
     if(da.el){ da.advancing = false; da.el.pause(); }
@@ -7106,6 +7248,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
   document.getElementById('radioHide').addEventListener('click', radioHide);
   rPower.addEventListener('click', radioPower);
   rPlay.addEventListener('click', function(){
+    if(!radio.playing) radioStopBg();
     if(radio.src === 'da'){ if(radio.playing){ da.advancing = false; da.el.pause(); } else daPlay(); return; }
     if(radio.src === 'juke'){ if(radio.playing) juke.el.pause(); else jukePlay(); return; }
     if(!radio.ready){ radio.want = true; return radioLoad(); }
