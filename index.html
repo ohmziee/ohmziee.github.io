@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-mJXTEFhqVhWMYcd1BDxSz+phe0fqrNDwyGyMa2/S4Wg=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-EhYOLwAo2UOeEgNLwPVrnAq1an1iO9o7IMZ2hxfLdbc=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -996,7 +996,44 @@ body.focus-da #radio:not(.on) .r-screen.r-da > :not(.da-crt-veil){visibility:hid
 body.da-party.focus-da #radio.on.src-da .da-vinyl{animation:jspin 1.8s linear infinite,partyvinyl 4s linear infinite}
 body.da-party.focus-da #radio .da-vlabel{animation:partylabel 4s linear infinite}
 body.da-party.focus-da #radio .da-embers span{animation:partyspin 3s linear infinite}
-@media (prefers-reduced-motion:reduce){body.da-party.focus-da #radio.on.src-da .da-vinyl{animation:jspin 3.6s linear infinite}body.da-party.focus-da #radio .da-vlabel,body.da-party.focus-da #radio .da-embers span{animation:none}}
+/* disco lights: four beams from the top corners sweep behind the set.
+   daDiscoTick turns them each frame (faster with the bass, a kick throws
+   them); only while a DEAD AIR song plays in party mode, never with AUDIO ONLY */
+#daDisco{display:none}
+body.da-party.focus-da:not(.da-audio):has(#radio.on.src-da) #daDisco{display:block;position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+#daDisco i{position:absolute;top:-4vmax;width:16vmax;height:170vmax;margin-left:-8vmax;transform-origin:50% 0;mix-blend-mode:screen;opacity:.4;
+  background:linear-gradient(hsla(var(--h,250),100%,65%,.75),hsla(var(--h,250),100%,60%,.22) 45%,transparent 85%);
+  clip-path:polygon(46% 0,54% 0,100% 100%,0 100%);filter:blur(10px);will-change:transform}
+#daDisco i:nth-child(1),#daDisco i:nth-child(2){left:4%}
+#daDisco i:nth-child(3),#daDisco i:nth-child(4){left:96%}
+/* confetti on a big drop (canvas over everything, clicks pass through) and
+   a soft strobe on the hardest kicks: at most 2 flashes a second, never
+   brighter than 18% white (photosensitivity guard: under 3 flashes/s) */
+#daConfetti,#daStrobe{display:none}
+body.da-party.focus-da:not(.da-audio):has(#radio.on.src-da) #daConfetti{display:block;position:fixed;inset:0;width:100%;height:100%;z-index:50;pointer-events:none}
+body.da-party.focus-da:not(.da-audio):has(#radio.on.src-da) #daStrobe{display:block;position:fixed;inset:0;z-index:49;pointer-events:none;background:#fff;opacity:0}
+@media (prefers-reduced-motion:reduce){#daDisco,#daConfetti,#daStrobe{display:none !important}}
+/* dial + brass go wild: --da-wob (px, set per frame, shakes with each kick)
+   wobbles the needle and the FRQ digits; --da-hue (the disco hue) tints the
+   brass bezel and dial lettering; a colour sheen rolls around the wood */
+body.da-party.focus-da #radio.on.src-da .dd-needle{translate:calc(var(--da-wob,0) * 1px) 0;rotate:calc(var(--da-wob,0) * 2deg);
+  background:hsl(var(--da-hue,0) 100% 62%);box-shadow:0 0 calc(8px + 10px * var(--da-beat,0)) hsl(var(--da-hue,0) 100% 60%)}
+body.da-party.focus-da #radio.on.src-da .da-freq{translate:calc(var(--da-wob,0) * -.6px) calc(var(--da-beat,0) * -1.5px);scale:calc(1 + .18 * var(--da-beat,0));transform-origin:0 50%;
+  color:hsl(var(--da-hue,150) 100% 72%);text-shadow:0 0 calc(4px + 8px * var(--da-beat,0)) hsl(var(--da-hue,150) 100% 60%)}
+body.da-party.focus-da #radio.on.src-da .r-screen.r-da{border-color:color-mix(in oklab,#b08a4a,hsl(var(--da-hue,40) 100% 62%) 50%)}
+body.da-party.focus-da #radio.on.src-da .dd-scale{color:color-mix(in oklab,#ffd58a,hsl(var(--da-hue,40) 100% 70%) 40%);
+  text-shadow:0 0 6px color-mix(in oklab,rgba(255,190,90,.7),hsl(var(--da-hue,40) 100% 60%) 50%)}
+@keyframes dawoodsheen{from{background-position:0% 0}to{background-position:300% 0}}
+body.da-party.focus-da:has(#radio.on.src-da) #radioPanel::after{content:'';position:absolute;inset:-12px;padding:12px;z-index:1;pointer-events:none;
+  background:linear-gradient(100deg,transparent 0 30%,hsla(var(--da-hue,250),100%,65%,.55) 42%,hsla(calc(var(--da-hue,250) + 60),100%,70%,.55) 50%,transparent 62% 100%) 0 0/300% 100%;
+  -webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+  mix-blend-mode:screen;opacity:calc(.45 + .4 * var(--da-beat,0));animation:dawoodsheen 3.2s linear infinite}
+@media (max-width:560px){body.da-party.focus-da:has(#radio.on.src-da) #radioPanel::after{inset:-7px 0;padding:7px 0}}
+/* beat pulse: --da-beat (0..1) is set by daBeatTick on every kick */
+body.da-party.focus-da #radioPanel{box-shadow:0 0 0 1px #120a04,0 30px 80px -20px #000,0 0 calc(60px + 70px * var(--da-beat,0)) calc(-20px + 14px * var(--da-beat,0)) rgba(98,72,255,calc(.3 + .6 * var(--da-beat,0)))}
+body.da-party.focus-da #radio .r-screen.r-da{filter:brightness(calc(1 + .45 * var(--da-beat,0))) saturate(calc(1 + .6 * var(--da-beat,0)))}
+body.da-party.focus-da #radio.on.src-da .da-vinyl{scale:calc(1 + .07 * var(--da-beat,0))}
+@media (prefers-reduced-motion:reduce){body.da-party.focus-da #radio.on.src-da .da-vinyl{animation:jspin 3.6s linear infinite}body.da-party.focus-da #radioPanel{--da-beat:0;--da-wob:0}body.da-party.focus-da:has(#radio.on.src-da) #radioPanel::after{animation:none}body.da-party.focus-da #radio .da-vlabel,body.da-party.focus-da #radio .da-embers span{animation:none}}
 /* touch screens set the volume with their own buttons (iPhones won't let a page do it at all) */
 #radio #daAudio[aria-pressed=true]{color:#1a0f08;background:#ffd58a;box-shadow:inset 0 2px 3px rgba(0,0,0,.5)}
 #radio #daParty{flex:0 0 auto;font:700 1rem/2.3rem var(--font-mono);color:#8a6d3b;background:#1a0f08;border:1px solid #4a3416;padding:0 .7rem;cursor:pointer;border-radius:4px;box-shadow:0 2px 0 #0a0603}
@@ -1695,6 +1732,8 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
      a dynamic broadcast loop mixing songs with recorded transitions.
      JUKEBOX plays the site's own tracks (pick your own). YOUTUBE plays the
      youtube playlist (RADIO_LIST); edit that one on youtube. -->
+<div id="daDisco" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<canvas id="daConfetti" width="0" height="0" aria-hidden="true"></canvas><div id="daStrobe" aria-hidden="true"></div>
 <div id="radio" class="src-da">
   <button type="button" id="radioTab" aria-expanded="false" aria-controls="radioPanel"><span class="r-dot" aria-hidden="true"></span>RADIO<span class="r-tabnow" id="radioTabNow"></span></button>
   <button type="button" id="radioPower" aria-pressed="false" title="radio and ambience on" aria-label="radio and ambience on">&#x23FB;</button>
@@ -6196,6 +6235,98 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
   function daVoice(){ return radio.src === 'da' && (radio.playing || da.advancing) && da.idx >= 0 && !!da.queue[da.idx] && da.queue[da.idx].type === 'tx'; }
   function daDuck(){ if(amb && amb.on) ambTick(); }
   function daVizMode(){ return da.idx >= 0 && da.queue[da.idx] && da.queue[da.idx].type === 'tx' ? 'tx' : 'song'; }
+  /* party mode beat: bass energy (the lowest FFT bins, under ~500Hz)
+     against its own running average; a jump over it is a kick. da.beat
+     jumps to 1 and decays, and the CSS reads it as --da-beat to pulse the
+     cabinet glow, the screen and the vinyl. da.beatAt is the last kick's
+     time, for anything else that wants to land on the beat */
+  var daBeatFd = null, daBeatShown = -1;
+  function daBeatTick(now, dt){
+    if(!daPartyOn){ da.beat = 0; if(daBeatShown !== 0){ daBeatShown = 0; rEl.style.setProperty('--da-beat', '0'); } return; }
+    if(!daBeatFd || daBeatFd.length !== da.analyser.frequencyBinCount) daBeatFd = new Uint8Array(da.analyser.frequencyBinCount);
+    da.analyser.getByteFrequencyData(daBeatFd);
+    var bass = (daBeatFd[0] + daBeatFd[1] + daBeatFd[2]) / 765;
+    da.bassAvg = da.bassAvg === undefined ? bass : da.bassAvg + (bass - da.bassAvg) * Math.min(1, dt * 3);
+    /* songs only: a voice clip's plosives aren't kicks */
+    var hit = daVizMode() === 'song' && bass > 0.3 && bass > da.bassAvg * 1.18 && now - (da.beatAt || 0) > 240;
+    if(hit){ da.beatAt = now; da.beat = Math.min(1, 0.55 + (bass - da.bassAvg) * 3); }
+    else da.beat = (da.beat || 0) * Math.exp(-dt * 6);
+    var b = Math.round(da.beat * 100) / 100;
+    if(b !== daBeatShown){ daBeatShown = b; rEl.style.setProperty('--da-beat', String(b)); }
+  }
+  /* disco beams: each sweeps back and forth on its own phase; the phase
+     runs faster with the bass and jumps on a kick, the hue drifts, and a
+     voice clip slows them right down */
+  var daDiscoEl = document.getElementById('daDisco');
+  var daDiscoBeams = daDiscoEl ? [].slice.call(daDiscoEl.children) : [];
+  var daDiscoPh = [0, 1.7, 3.1, 4.6], daDiscoHue = 250, daWobShown = -1;
+  if(LOWPOWER) daDiscoBeams.forEach(function(b, i){ b.style.filter = 'none'; if(i % 2) b.style.display = 'none'; });
+  function daDiscoTick(now, dt){
+    if(!daPartyOn){ if(daWobShown !== 0){ daWobShown = 0; rEl.style.setProperty('--da-wob', '0'); } return; }
+    /* the needle and FRQ digits shake with each kick, a quick damped wobble */
+    var wob = Math.round((da.beat || 0) * Math.sin(now / 28) * 50) / 10;
+    if(wob !== daWobShown){ daWobShown = wob; rEl.style.setProperty('--da-wob', String(wob)); }
+    rEl.style.setProperty('--da-hue', String(Math.round(daDiscoHue)));
+    if(!daDiscoBeams.length) return;
+    var song = daVizMode() === 'song';
+    var speed = song ? 0.5 + (da.bassAvg || 0) * 1.6 + (da.beat || 0) * 2.4 : 0.15;
+    daDiscoHue = (daDiscoHue + dt * (song ? 25 : 6)) % 360;
+    for(var i = 0; i < daDiscoBeams.length; i++){
+      daDiscoPh[i] += dt * speed * (i % 2 ? 1.25 : 1);
+      var left = i < 2;
+      /* corner beams swing across the room: 10..80 degrees toward the middle */
+      var ang = 45 + 35 * Math.sin(daDiscoPh[i]);
+      var b = daDiscoBeams[i];
+      b.style.transform = 'rotate(' + (left ? -ang : ang).toFixed(1) + 'deg)';
+      b.style.setProperty('--h', Math.round((daDiscoHue + i * 90) % 360));
+      b.style.opacity = (song ? 0.32 + (da.beat || 0) * 0.35 : 0.15).toFixed(2);
+    }
+  }
+  /* big drop: a kick well over the slow (several-second) bass average, at
+     most once every 8s, throws confetti. the hardest kicks also flash the
+     strobe, no more than twice a second */
+  var daConfEl = document.getElementById('daConfetti'), daStrobeEl = document.getElementById('daStrobe');
+  var daConf = [], daConfLastBeat = 0, daDropAt = 0, daStrobeAt = 0, daStrobeA = 0;
+  var DA_CONF_COLORS = ['#6248ff', '#ffd58a', '#7cffb2', '#ff6ee6', '#5ad1ff', '#fff3c4'];
+  function daConfettiBurst(){
+    var w = innerWidth, n = LOWPOWER ? 40 : 110;
+    for(var i = 0; i < n; i++){
+      var fromLeft = i % 2 === 0;
+      daConf.push({ x: fromLeft ? -10 : w + 10, y: innerHeight * (0.35 + Math.random() * 0.4),
+        vx: (fromLeft ? 1 : -1) * (250 + Math.random() * 550), vy: -(450 + Math.random() * 600),
+        r: Math.random() * 6.28, vr: (Math.random() - 0.5) * 14, s: 5 + Math.random() * 6,
+        c: DA_CONF_COLORS[i % DA_CONF_COLORS.length], life: 1 });
+    }
+  }
+  function daConfettiTick(now, dt){
+    if(!daConfEl) return;
+    var bass = da.bassAvg || 0;
+    da.bassSlow = da.bassSlow === undefined ? bass : da.bassSlow + (bass - da.bassSlow) * Math.min(1, dt * 0.25);
+    if(daPartyOn && daVizMode() === 'song' && da.beatAt && da.beatAt !== daConfLastBeat){
+      daConfLastBeat = da.beatAt;
+      if(da.beat > 0.8 && bass > da.bassSlow * 1.35 && now - daDropAt > 8000){ daDropAt = now; daConfettiBurst(); }
+      if(da.beat > 0.9 && now - daStrobeAt > 500){ daStrobeAt = now; daStrobeA = 0.18; }
+    }
+    if(daStrobeEl){
+      daStrobeA = daPartyOn ? daStrobeA * Math.exp(-dt * 14) : 0;
+      daStrobeEl.style.opacity = daStrobeA < 0.005 ? '0' : daStrobeA.toFixed(3);
+    }
+    if(!daPartyOn) daConf.length = 0;
+    var w = innerWidth, h = innerHeight;
+    if(!daConf.length){ if(daConfEl.width){ daConfEl.width = 0; daConfEl.height = 0; } return; }
+    if(daConfEl.width !== w || daConfEl.height !== h){ daConfEl.width = w; daConfEl.height = h; }
+    var c = daConfEl.getContext('2d');
+    c.clearRect(0, 0, w, h);
+    for(var i = daConf.length - 1; i >= 0; i--){
+      var p = daConf[i];
+      p.vy += 900 * dt; p.vx *= Math.exp(-dt * 1.6); p.vy = Math.min(p.vy, 260 + p.s * 10);
+      p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt;
+      if(p.y > h + 20){ daConf.splice(i, 1); continue; }
+      c.save(); c.translate(p.x, p.y); c.rotate(p.r);
+      c.fillStyle = p.c; c.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2 * Math.abs(Math.cos(p.r * 1.7)) + 1);
+      c.restore();
+    }
+  }
   function daDrawWave(){
     if(!da.analyser || radio.src !== 'da'){ da.raf = 0; return; }
     /* screen off (tucked away, or AUDIO ONLY): stop the loop outright, daVizKick restarts it */
@@ -6217,6 +6348,9 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     if(da.morph < target) da.morph = Math.min(target, da.morph + stepM);
     else if(da.morph > target) da.morph = Math.max(target, da.morph - stepM);
     var m = da.morph * da.morph * (3 - 2 * da.morph);
+    daBeatTick(now, dt);
+    daDiscoTick(now, dt);
+    daConfettiTick(now, dt);
     var pr = daLineEl.parentElement;
     var w = pr.clientWidth, h = pr.clientHeight;
     if(da.morph > 0 && !da.morphing){
