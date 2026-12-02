@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-wIgxeJjLuxG8n8mFrXuzseMFATNIbvlPKcZgKXEPKvk=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-zgxpP0yi+wkIRpY7pBFQNCYvDU6tZxzGJxNBMoYJ4xA=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -844,6 +844,7 @@ body.stormmax .socials h3{color:var(--storm-accent)}
 #radio .r-screen.r-da::before{content:'';position:absolute;inset:-4px;z-index:1;pointer-events:none;
   background:repeating-conic-gradient(rgba(255,255,255,.04) 0% 25%,transparent 0% 50%) 0 0/2px 2px;animation:dagrain .12s steps(3) infinite}
 @keyframes dagrain{50%{transform:translate(1px,-1px)}to{transform:translate(-1px,1px)}}
+#radio:not(.on) .r-screen.r-da::before{animation:none}
 @media (prefers-reduced-motion:reduce){#radio .r-screen.r-da::before{animation:none;opacity:.5}}
 /* DA frequency readout */
 #radio .da-freq{position:absolute;top:.4rem;left:.6rem;z-index:2;
@@ -945,7 +946,7 @@ body.focus-da #radio .da-vlabel{width:4rem;height:4rem}
 #radio .da-eye::after{content:'';position:absolute;inset:0;border-radius:50%;pointer-events:none;
   background:radial-gradient(ellipse 60% 38% at 38% 26%,rgba(255,255,255,.32),rgba(255,255,255,0) 70%),radial-gradient(circle,transparent 62%,rgba(0,0,0,.55))}
 #radio.on .da-eye{filter:brightness(1) saturate(1) drop-shadow(0 0 5px rgba(87,255,160,.6))}
-body.da-party #radio.on .da-eye{filter:brightness(1.1) saturate(1.2) hue-rotate(calc((var(--da-hue,150) - 150) * 1deg)) drop-shadow(0 0 7px hsl(var(--da-hue,150) 100% 60%))}
+body.da-party #radio.on .da-eye{transition:none;filter:brightness(1.1) saturate(1.2) hue-rotate(calc((var(--da-hue,150) - 150) * 1deg)) drop-shadow(0 0 7px hsl(var(--da-hue,150) 100% 60%))}
 /* the dial lamp: dim when off, and on TUNE IN it warms up like a valve set, with a stutter or two */
 #radio .da-dial{transition:filter 1.4s ease}
 #radio:not(.on) .da-dial{filter:brightness(.5) saturate(.65)}
@@ -1062,6 +1063,9 @@ body.da-party.focus-da:has(#radio.on.src-da) #radioPanel::after{content:'';posit
   -webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
   mix-blend-mode:screen;opacity:calc(.45 + .4 * var(--da-beat,0));animation:dawoodsheen 3.2s linear infinite}
 @media (max-width:560px){body.da-party.focus-da:has(#radio.on.src-da) #radioPanel::after{inset:-9px;padding:9px}}
+/* phones: party effects that repaint every frame hold still (they run hot); the beat pulse, lights and confetti stay */
+body.lowpower.da-party.focus-da:has(#radio.on.src-da) #radioPanel::after{animation:none;background-position:50% 0}
+body.lowpower.da-party.focus-da #radio .da-embers span,body.lowpower.da-party.focus-da #radio .da-vlabel{animation:none}
 /* beat pulse: --da-beat (0..1) is set by daBeatTick on every kick */
 body.da-party.focus-da #radioPanel{box-shadow:0 0 0 1px #120a04,0 30px 80px -20px #000,0 0 calc(60px + 70px * var(--da-beat,0)) calc(-20px + 14px * var(--da-beat,0)) rgba(98,72,255,calc(.3 + .6 * var(--da-beat,0)))}
 body.da-party.focus-da #radio .r-screen.r-da{filter:brightness(calc(1 + .45 * var(--da-beat,0))) saturate(calc(1 + .6 * var(--da-beat,0)))}
@@ -2457,7 +2461,8 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     if(maxed){ n = Math.floor(n * (LOWPOWER ? 1.18 : 1.45)); sp *= 1.25; }
     if(document.body) document.body.classList.toggle('stormmax', maxed);
     for(var k = 0; k < n; k++){
-      var o = .07 + Math.random()*.22;
+      /* five shades, so the draw loop can stroke all drops of a shade as one path */
+      var o = Math.round((.07 + Math.random()*.22) * 20) / 20;
       /* at full storm every drop picks its own colour. precomputed, so the
          draw loop never builds a string per drop per frame. */
       var rgb = intensity >= 100 ? RAIN_RGB[Math.floor(Math.random()*RAIN_RGB.length)] : '159,140,255';
@@ -3113,18 +3118,31 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     }
   } catch(e){}
 
+  /* phones draw the rain at 30fps, each drop moving twice as far, so it
+     falls at the same speed for half the work (a phone runs hot on this) */
+  var rainOdd = false;
   (function draw(){
-    if(intensity && !covered()){
+    rainOdd = !rainOdd;
+    if(intensity && !covered() && (!LOWPOWER || rainOdd)){
+      var step = LOWPOWER ? 2 : 1;
       ctx.clearRect(0,0,W,H);
       ctx.lineWidth = intensity >= 100 ? 1.7 : 1;
       var wind = 0.25 + intensity/100 * 1.2;
-      for(var k = 0; k < drops.length; k++){
-        var d = drops[k];
-        ctx.strokeStyle = d.c;
-        ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(d.x - wind*1.5, d.y + d.l); ctx.stroke();
-        d.y += d.s; d.x -= wind;
+      /* one path per colour: a stroke per drop is hundreds of draw calls a frame */
+      var paths = {}, k, d;
+      for(k = 0; k < drops.length; k++){
+        d = drops[k];
+        var pth = paths[d.c] || (paths[d.c] = []);
+        pth.push(d.x, d.y, d.x - wind*1.5, d.y + d.l);
+        d.y += d.s * step; d.x -= wind * step;
         if(d.y > H){ d.y = -d.l; d.x = Math.random()*W; }
         if(d.x < 0) d.x = W;
+      }
+      for(var col in paths){
+        var pt = paths[col];
+        ctx.strokeStyle = col; ctx.beginPath();
+        for(k = 0; k < pt.length; k += 4){ ctx.moveTo(pt[k], pt[k+1]); ctx.lineTo(pt[k+2], pt[k+3]); }
+        ctx.stroke();
       }
     }
     /* bolts live on their own canvas so they can move in front of the
@@ -6450,12 +6468,12 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     var hit = daVizMode() === 'song' && bass > 0.3 && bass > da.bassAvg * 1.18 && now - (da.beatAt || 0) > 240;
     if(hit){ da.beatAt = now; da.beat = Math.min(1, 0.55 + (bass - da.bassAvg) * 3); }
     else da.beat = (da.beat || 0) * Math.exp(-dt * 6);
-    var b = Math.round(da.beat * 100) / 100;
+    var b = LOWPOWER ? Math.round(da.beat * 20) / 20 : Math.round(da.beat * 100) / 100;
     if(b !== daBeatShown){ daBeatShown = b; rEl.style.setProperty('--da-beat', String(b)); }
   }
   /* the magic eye: overall loudness, quick to open and slow to close like
      a real tuning tube's phosphor. written to --da-eye only when it moves */
-  var daEyeFd = null, daEyeShown = -1;
+  var daEyeFd = null, daEyeShown = -1, daEyeEl = document.querySelector('#radio .da-eye');
   function daEyeTick(dt){
     if(!daEyeFd || daEyeFd.length !== da.analyser.frequencyBinCount) daEyeFd = new Uint8Array(da.analyser.frequencyBinCount);
     da.analyser.getByteFrequencyData(daEyeFd);
@@ -6465,21 +6483,24 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     var e = da.eye || 0;
     da.eye = lvl > e ? e + (lvl - e) * Math.min(1, dt * 16) : e + (lvl - e) * Math.min(1, dt * 4.5);
     var v = Math.round(da.eye * 50) / 50;
-    if(v !== daEyeShown){ daEyeShown = v; rEl.style.setProperty('--da-eye', String(v)); }
+    /* set on the tube itself: on #radio it would restyle the whole set every frame */
+    if(v !== daEyeShown && daEyeEl){ daEyeShown = v; daEyeEl.style.setProperty('--da-eye', String(v)); }
   }
   /* disco beams: each sweeps back and forth on its own phase; the phase
      runs faster with the bass and jumps on a kick, the hue drifts, and a
      voice clip slows them right down */
   var daDiscoEl = document.getElementById('daDisco');
   var daDiscoBeams = daDiscoEl ? [].slice.call(daDiscoEl.children) : [];
-  var daDiscoPh = [0, 1.7, 3.1, 4.6], daDiscoHue = 250, daWobShown = -1;
+  var daDiscoPh = [0, 1.7, 3.1, 4.6], daDiscoHue = 250, daWobShown = -1, daHueShown = -1;
   if(LOWPOWER) daDiscoBeams.forEach(function(b, i){ b.style.filter = 'none'; if(i % 2) b.style.display = 'none'; });
   function daDiscoTick(now, dt){
     if(!daPartyOn){ if(daWobShown !== 0){ daWobShown = 0; rEl.style.setProperty('--da-wob', '0'); } return; }
     /* the needle and FRQ digits shake with each kick, a quick damped wobble */
-    var wob = Math.round((da.beat || 0) * Math.sin(now / 28) * 50) / 10;
+    var wob = Math.round((da.beat || 0) * Math.sin(now / 28) * (LOWPOWER ? 10 : 50)) / (LOWPOWER ? 2 : 10);
     if(wob !== daWobShown){ daWobShown = wob; rEl.style.setProperty('--da-wob', String(wob)); }
-    rEl.style.setProperty('--da-hue', String(Math.round(daDiscoHue)));
+    /* phones: hue in 4 degree steps, each write restyles the radio */
+    var hueNow = LOWPOWER ? Math.round(daDiscoHue / 4) * 4 : Math.round(daDiscoHue);
+    if(hueNow !== daHueShown){ daHueShown = hueNow; rEl.style.setProperty('--da-hue', String(hueNow)); }
     if(!daDiscoBeams.length) return;
     var song = daVizMode() === 'song';
     var speed = song ? 0.5 + (da.bassAvg || 0) * 1.6 + (da.beat || 0) * 2.4 : 0.15;
@@ -6715,30 +6736,31 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     if(window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches) return;
     daEmberRaf = requestAnimationFrame(daEmberTick);
   }
+  /* embers drift up the screen. each one is a compositor animation
+     (transform + opacity only), so nothing restyles per frame; the loop
+     here only decides when to spawn the next one */
   function daEmberTick(){
     if(radio.src !== 'da' || !radio.playing || daScreenOff()){ daEmberRaf = 0; return; }
     daEmberRaf = requestAnimationFrame(daEmberTick);
-    if(daEmberPool.length < 12 && Math.random() < 0.08){
-      var em = document.createElement('span');
-      var sz = 1.5 + Math.random() * 2.5;
-      var eClr = daPartyOn ? 'hsl(' + Math.round(Math.random() * 360) + ',100%,70%)' : '#7CFFB2';
-      em.style.cssText = 'position:absolute;bottom:-4px;left:' + (Math.random() * 100) + '%;width:' + sz + 'px;height:' + sz + 'px;border-radius:50%;background:' + eClr + ';opacity:0;pointer-events:none;filter:blur(1px);transition:none';
-      daEmbersEl.appendChild(em);
-      var dur = 2500 + Math.random() * 3500;
-      var drift = -20 - Math.random() * 40;
-      var sway = (Math.random() - 0.5) * 30;
-      var start = performance.now();
-      daEmberPool.push({ el: em, start: start, dur: dur, drift: drift, sway: sway });
-    }
-    var now = performance.now();
-    for(var i = daEmberPool.length - 1; i >= 0; i--){
-      var p = daEmberPool[i];
-      var t = (now - p.start) / p.dur;
-      if(t >= 1){ p.el.remove(); daEmberPool.splice(i, 1); continue; }
-      var opacity = t < 0.15 ? t / 0.15 : t > 0.7 ? (1 - t) / 0.3 : 1;
-      p.el.style.opacity = (opacity * 0.6).toFixed(2);
-      p.el.style.transform = 'translateY(' + (p.drift * t) + 'px) translateX(' + (p.sway * Math.sin(t * 3.14)) + 'px)';
-    }
+    if(daEmberPool.length >= (LOWPOWER ? 7 : 12) || Math.random() >= 0.08) return;
+    var em = document.createElement('span');
+    var sz = 2 + Math.random() * 3;
+    var eClr = daPartyOn ? 'hsl(' + Math.round(Math.random() * 360) + ',100%,70%)' : '#7CFFB2';
+    em.style.cssText = 'position:absolute;bottom:-4px;left:' + (Math.random() * 100) + '%;width:' + sz + 'px;height:' + sz + 'px;border-radius:50%;' +
+      'background:radial-gradient(circle,' + eClr + ' 0 35%,transparent 70%);opacity:0;pointer-events:none;will-change:transform,opacity';
+    daEmbersEl.appendChild(em);
+    var dur = 2500 + Math.random() * 3500, drift = -20 - Math.random() * 40, sway = (Math.random() - 0.5) * 30;
+    daEmberPool.push(em);
+    var done = function(){ em.remove(); var k = daEmberPool.indexOf(em); if(k >= 0) daEmberPool.splice(k, 1); };
+    if(!em.animate){ setTimeout(done, dur); return; }
+    var an = em.animate([
+      { transform: 'translate(0,0)', opacity: 0 },
+      { transform: 'translate(' + (sway * 0.45).toFixed(1) + 'px,' + (drift * 0.15).toFixed(1) + 'px)', opacity: 0.6, offset: 0.15 },
+      { transform: 'translate(' + sway.toFixed(1) + 'px,' + (drift * 0.5).toFixed(1) + 'px)', opacity: 0.6, offset: 0.5 },
+      { transform: 'translate(' + (sway * 0.6).toFixed(1) + 'px,' + (drift * 0.7).toFixed(1) + 'px)', opacity: 0.6, offset: 0.7 },
+      { transform: 'translate(0,' + drift.toFixed(1) + 'px)', opacity: 0 }
+    ], { duration: dur, easing: 'linear' });
+    an.onfinish = done; an.oncancel = done;
   }
   /* ── DA transition screen effects (stars / vaporwave grid / lightning) ── */
   var daTxStarPool = [];
