@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CLaorDeBZARBnlI5ceLZDcKFrCVmc/B2lBApf+L9Q4Y=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-SsPoI0uMK3gEuRml5cUI94ZktBww4OvWN0NNtbwFeMk=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -891,12 +891,21 @@ body.focus-da #radio .da-vlabel{width:4rem;height:4rem}
 #radio .da-dial{position:relative;height:2.7rem;border-radius:6px;overflow:hidden;
   background:radial-gradient(ellipse at 50% 60%,rgba(255,190,90,.30),rgba(255,150,40,.08) 60%,rgba(0,0,0,0) 80%),linear-gradient(#2a1806,#1a0e04);
   box-shadow:inset 0 0 0 1px #6e4f1f,inset 0 2px 8px rgba(0,0,0,.8)}
-#radio .dd-scale{position:absolute;inset:0;display:flex;justify-content:space-between;align-items:flex-start;padding:.35rem .7rem 0;
-  font:700 .58rem/1 var(--font-mono);letter-spacing:.06em;color:#ffd58a;text-shadow:0 0 6px rgba(255,190,90,.7);
-  background:repeating-linear-gradient(90deg,rgba(255,213,138,.75) 0 1px,transparent 1px 8px) left bottom/100% .55rem no-repeat,
-    repeating-linear-gradient(90deg,rgba(255,213,138,.95) 0 1px,transparent 1px 40px) left bottom/100% .95rem no-repeat}
-#radio .dd-needle{position:absolute;top:.15rem;bottom:.15rem;left:50%;width:2px;margin-left:-1px;background:#ff3b2f;
-  box-shadow:0 0 8px #ff3b2f;transition:left 1.8s cubic-bezier(.45,.05,.2,1)}
+/* dial geometry (shared with daFreqLeft): 0 at 6%, 88 at 16%, 4% per MHz up to 108 at 96% */
+#radio .dd-scale{position:absolute;inset:0;font:700 .58rem/1 var(--font-mono);letter-spacing:.06em;color:#ffd58a;text-shadow:0 0 6px rgba(255,190,90,.7)}
+#radio .dd-scale span{position:absolute;top:.35rem;transform:translateX(-50%)}
+#radio .dd-scale span:nth-child(2){left:6%}
+#radio .dd-scale span:nth-child(3){left:16%}
+#radio .dd-scale span:nth-child(4){left:32%}
+#radio .dd-scale span:nth-child(5){left:48%}
+#radio .dd-scale span:nth-child(6){left:64%}
+#radio .dd-scale span:nth-child(7){left:80%}
+#radio .dd-scale span:nth-child(8){left:96%}
+#radio .dd-ticks{position:absolute;bottom:0;left:calc(16% - .5px);width:calc(80% + 1px);height:.95rem;
+  background:repeating-linear-gradient(90deg,rgba(255,213,138,.75) 0 1px,transparent 1px 5%) left bottom/100% .55rem no-repeat,
+    repeating-linear-gradient(90deg,rgba(255,213,138,.95) 0 1px,transparent 1px 20%) left bottom/100% .95rem no-repeat}
+#radio .dd-ticks::before{content:'';position:absolute;bottom:0;left:calc(-12.5% - .5px);width:1px;height:.95rem;background:rgba(255,213,138,.95)}
+#radio .dd-needle{position:absolute;top:.15rem;bottom:.15rem;left:6%;width:2px;margin-left:-1px;background:#ff3b2f;box-shadow:0 0 8px #ff3b2f}
 #radio .da-row{display:flex;align-items:stretch;gap:.6rem;margin-top:.6rem}
 #radio .da-grille{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:.6rem;padding:0 .8rem;min-height:2.3rem;border-radius:6px;
   background:radial-gradient(circle,#120a04 1.3px,transparent 1.8px) 0 0/7px 7px,linear-gradient(#3a2a1a,#2a1d10);box-shadow:inset 0 0 0 1px #5a4320}
@@ -1070,7 +1079,8 @@ body.focus-da #radio .r-tracks{max-height:none}
   body.focus-da #radio .da-vlabel{width:3rem;height:3rem;font-size:.42rem}
   body.focus-da #radio.src-da .da-console{padding:.1rem .5rem .5rem}
   #radio .da-dial{height:2.2rem}
-  #radio .dd-scale{padding:.25rem .5rem 0;font-size:.52rem}
+  #radio .dd-scale{font-size:.52rem}
+  #radio .dd-scale span{top:.25rem}
   #radio .da-row{gap:.35rem;margin-top:.4rem}
   #radio .da-grille{padding:0 .45rem;gap:.35rem;min-height:2rem}
   #radio #daAudio,#radio #daParty,#radio #daOff{padding:0 .45rem;letter-spacing:.1em;min-width:0;font-size:.56rem}
@@ -1704,7 +1714,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     </div>
     <div class="r-screen r-yt"><div id="radioYT"></div></div>
     <div class="r-screen r-da" aria-hidden="true"><div class="da-embers" id="daEmbers"></div><canvas class="da-wave" id="daWave"></canvas><canvas class="da-line" id="daLine"></canvas><span class="da-freq">FRQ 000.0</span><span class="da-on" id="daOn"><b></b><small></small></span><div class="da-vinyl"><span class="da-vlabel">DEAD<br>AIR</span></div><span class="da-phase" id="daPhase"></span><span class="da-timer" id="daTimer"></span><div class="da-crt-veil" id="daCrt"></div></div>
-    <div class="da-console r-da"><div class="da-dial" aria-hidden="true"><div class="dd-scale"><span>88</span><span>92</span><span>96</span><span>100</span><span>104</span><span>108</span></div><span class="dd-needle" id="daNeedle"></span></div><div class="da-row"><label class="da-grille"><span class="dv-lbl">VOL</span><input type="range" id="daVol" min="0" max="100" value="70" aria-label="volume"></label><button type="button" id="daAudio" aria-pressed="false" title="visuals on/off">VFX</button><button type="button" id="daParty" aria-pressed="false" title="party mode">&#x2726;</button><button type="button" id="daOff" title="tune in">TUNE IN</button></div>
+    <div class="da-console r-da"><div class="da-dial" aria-hidden="true"><div class="dd-scale"><i class="dd-ticks"></i><span>0</span><span>88</span><span>92</span><span>96</span><span>100</span><span>104</span><span>108</span></div><span class="dd-needle" id="daNeedle"></span></div><div class="da-row"><label class="da-grille"><span class="dv-lbl">VOL</span><input type="range" id="daVol" min="0" max="100" value="70" aria-label="volume"></label><button type="button" id="daAudio" aria-pressed="false" title="visuals on/off">VFX</button><button type="button" id="daParty" aria-pressed="false" title="party mode">&#x2726;</button><button type="button" id="daOff" title="tune in">TUNE IN</button></div>
       <details class="da-eps"><summary>EPISODES</summary><ol><li class="soon"><b>PILOT</b><small>not on air yet</small></li></ol></details></div>
     <div class="r-screen r-juke" aria-hidden="true"><canvas id="jukeScene"></canvas></div>
     <div class="r-now"><small>NOW PLAYING</small><span id="radioNow">dead air // press tune in</span><span class="r-by" id="radioBy"></span><button type="button" class="r-star" id="daStar" aria-pressed="false" hidden>&#9734;</button></div>
@@ -6642,45 +6652,38 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     rEl.classList.remove('da-idle');
     rNow.style.opacity = '1';
   }
-  var daNeedleEl = document.getElementById('daNeedle'), daTuned = null;
-  function daTune(item){
-    if(!daNeedleEl || !item || item === daTuned) return;
-    daTuned = item;
-    var f = item.item.f, h = 0;
-    for(var i = 0; i < f.length; i++) h = (h * 31 + f.charCodeAt(i)) >>> 0;
-    daNeedleEl.style.left = (6 + h % 88) + '%';
-  }
-  /* ── FRQ readout: random per song, 000.0 on broadcasts ── */
+  /* ── FRQ: one value (tenths of MHz) drives the digits and the needle together.
+     random per song, 000.0 on broadcasts ── */
+  var daNeedleEl = document.getElementById('daNeedle');
   var daFreqEl = document.querySelector('#radio .da-freq');
-  var daFreqTimer = 0, daFreqCur = 0;
-  function daFreqHash(s){ var h = 0; for(var i = 0; i < s.length; i++) h = (h * 131 + s.charCodeAt(i)) >>> 0; return h; }
+  var daFreqRaf = 0, daFreqCur = 0, daFreqGoal = 0;
   function daFreqFor(item){
     if(!item || item.type === 'tx') return 0;
-    var h = daFreqHash(item.item.f);
-    return 880 + (h % 200);
+    var f = item.item.f, h = 0;
+    for(var i = 0; i < f.length; i++) h = (h * 131 + f.charCodeAt(i)) >>> 0;
+    return 880 + (h % 201);
   }
+  /* must match the .dd-scale geometry in the CSS */
+  function daFreqLeft(v){ return v < 880 ? 6 + (v / 880) * 10 : 16 + (v - 880) * 0.4; }
   function daFreqPaint(v){
-    if(!daFreqEl) return;
-    var d = (v / 10).toFixed(1);
-    while(d.length < 5) d = '0' + d;
-    daFreqEl.textContent = 'FRQ ' + d;
+    var t = Math.round(v);
+    if(daFreqEl){ var d = (t / 10).toFixed(1); while(d.length < 5) d = '0' + d; daFreqEl.textContent = 'FRQ ' + d; }
+    if(daNeedleEl) daNeedleEl.style.left = daFreqLeft(t) + '%';
   }
   function daFreqSet(item){
-    if(!daFreqEl) return;
     var target = daFreqFor(item);
-    if(daFreqTimer){ clearInterval(daFreqTimer); daFreqTimer = 0; }
-    if(daFreqCur === target){ daFreqPaint(target); return; }
-    var dir = target > daFreqCur ? 1 : -1;
-    var dist = Math.abs(target - daFreqCur);
-    var step = Math.max(1, Math.round(dist / 24));
-    daFreqTimer = setInterval(function(){
-      daFreqCur += step * dir;
-      if((dir > 0 && daFreqCur >= target) || (dir < 0 && daFreqCur <= target)){
-        daFreqCur = target;
-        clearInterval(daFreqTimer); daFreqTimer = 0;
-      }
+    if(target === daFreqGoal && (daFreqRaf || daFreqCur === target)) return;
+    daFreqGoal = target;
+    if(daFreqRaf){ cancelAnimationFrame(daFreqRaf); daFreqRaf = 0; }
+    var from = daFreqCur, t0 = performance.now(), dur = 1800;
+    function step(now){
+      var k = Math.min(1, (now - t0) / dur);
+      var e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+      daFreqCur = k < 1 ? from + (target - from) * e : target;
       daFreqPaint(daFreqCur);
-    }, 50);
+      daFreqRaf = k < 1 ? requestAnimationFrame(step) : 0;
+    }
+    daFreqRaf = requestAnimationFrame(step);
   }
   /* AUDIO ONLY: the screen goes and stops drawing; remembered per visitor */
   var daAudioBtn = document.getElementById('daAudio');
@@ -6734,7 +6737,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
   function daShow(){
     var timer = document.getElementById('daTimer');
     if(radio.src !== 'da'){ if(timer) timer.textContent = ''; return; }
-    if(!da.started){ rBy.textContent = ''; daStarPaint(); daTagStart(); daPhaseEl.textContent = ''; rEl.classList.remove('da-live'); if(timer) timer.textContent = ''; daFreqCur = 0; daFreqPaint(0); radioPaint(); return; }
+    if(!da.started){ rBy.textContent = ''; daStarPaint(); daTagStart(); daPhaseEl.textContent = ''; rEl.classList.remove('da-live'); if(timer) timer.textContent = ''; daFreqSet(null); radioPaint(); return; }
     daTagStop();
     var item = da.queue[da.idx];
     if(!item){ if(timer) timer.textContent = ''; radioPaint(); return; }
@@ -6743,7 +6746,6 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     var phase = 'DEAD AIR';
     daPhaseEl.textContent = phase;
     daStarPaint();
-    daTune(item);
     daFreqSet(item);
     daOnPaint(item);
     radioPaint();
