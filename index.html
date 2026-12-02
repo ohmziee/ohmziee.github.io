@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-MrY4wOMRZhO2MkRDNd9QHqN9YBC0JOsYxPQWKMZmTjw=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FQWXN98JpqmajbRKQVi7nvJqsIFKtgatM/geeWcMGwU=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -6305,6 +6305,20 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
   function daMul32(s){ return function(){ s |= 0; s = Math.imul(s ^ (s >>> 16), 0x45d9f3b); s = Math.imul(s ^ (s >>> 13), 0x45d9f3b); return ((s ^= s >>> 16) >>> 0) / 4294967296; }; }
   function daShuffle(a, rng){ a = a.slice(); for(var i = a.length - 1; i > 0; i--){ var j = Math.floor(rng() * (i + 1)); var tmp = a[i]; a[i] = a[j]; a[j] = tmp; } return a; }
   function daPick(a){ return a[Math.floor(Math.random() * a.length)]; }
+  /* running bits: clips that build on each other. the shuffle stays, but
+     within a pass a bit's clips trade places so they air in story order */
+  var RADIO_DA_CHAINS = [
+    ['The Gerald Situation', 'The Pigeon', 'The Bird']
+  ];
+  function daChain(tx){
+    RADIO_DA_CHAINS.forEach(function(c){
+      var pos = [], items = [];
+      c.forEach(function(t){ for(var i = 0; i < tx.length; i++) if(tx[i].t === t){ pos.push(i); items.push(tx[i]); break; } });
+      pos.sort(function(x, y){ return x - y; });
+      for(var j = 0; j < pos.length; j++) tx[pos[j]] = items[j];
+    });
+    return tx;
+  }
   function daBuild(seed){
     var rng = daMul32(seed);
     var songs = daShuffle(RADIO_DA_SONGS, rng);
@@ -6325,7 +6339,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     /* every song is followed by exactly one transition, so two songs never
        run back to back. there are more songs than transitions, so the pool
        reshuffles when it runs dry (never repeating the one just played) */
-    var tx = daShuffle(RADIO_DA_TX, rng), txIdx = 0;
+    var tx = daChain(daShuffle(RADIO_DA_TX, rng)), txIdx = 0;
     var queue = [];
     for(var k = 0; k < order.length; k++){
       queue.push({ type: 'song', item: order[k], phase: 'show' });
@@ -6334,6 +6348,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
         var last = tx[tx.length - 1];
         tx = daShuffle(RADIO_DA_TX, rng); txIdx = 0;
         if(tx.length > 1 && tx[0] === last){ tx[0] = tx[1]; tx[1] = last; }
+        daChain(tx);
       }
       queue.push({ type: 'tx', item: tx[txIdx++], phase: 'show' });
     }
