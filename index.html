@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-I6fIELrDhF7C+0lQoiyb5zUH/cXD8YO10HE+5B37l30=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-XXRXVObgWOB6G7AMiGL40y8MI4UHQH34CMkH5aKtufM=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -217,6 +217,30 @@ main{position:relative;z-index:3}
 .chat-msg{display:flex;gap:.55rem;animation:chatin .28s ease}
 @keyframes chatin{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
 .chat-msg .u{flex:0 0 auto;font-weight:700}
+/* the badge slot: the same width on every line, badge or not, so every name
+   starts at the same place whatever the emoji draws at */
+.chat-msg .bd{flex:0 0 1.45em;width:1.45em;margin-right:-.2rem;text-align:center;font-weight:400;white-space:nowrap;overflow:visible;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.chat-say .bdg{flex:0 0 auto;width:2rem;min-height:2rem;padding:0;font-size:1rem;line-height:1;cursor:pointer;border-radius:.35rem;
+  color:var(--rain);background:rgba(255,255,255,.04);border:1px solid rgba(220,227,255,.13);font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.chat-say .bdg:hover,.chat-say .bdg:focus-visible{border-color:rgba(220,227,255,.6)}
+.chat-say .bdgs{flex:1 1 100%;order:5;display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;padding-top:.15rem}
+.chat-say .bdgs[hidden]{display:none}
+.chat-say .bdgs button{min-width:2rem;height:2rem;padding:0 .4rem;font-size:1rem;cursor:pointer;border-radius:.35rem;color:var(--ice);
+  background:rgba(255,255,255,.04);border:1px solid rgba(220,227,255,.13)}
+.chat-say .bdgs button[aria-pressed=true]{border-color:#FFE97C;box-shadow:0 0 8px -2px rgba(255,233,124,.6)}
+.chat-say .bdgs .none{font-size:.62rem;letter-spacing:.12em}
+.chat-say .bdgs .hint{font-size:.64rem;letter-spacing:.08em;color:var(--rain)}
+.chat-say .bdgs input{width:4.2rem;height:2rem;font-size:1rem;text-align:center}
+/* the first-message prize: three circles, pick one */
+.chat-say .prize{flex:1 1 100%;order:4;display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;padding:.5rem .6rem;border:1px solid rgba(255,233,124,.45);
+  border-radius:.4rem;background:rgba(255,233,124,.06);font-size:.72rem;letter-spacing:.06em;color:var(--ice)}
+.chat-say .prize[hidden]{display:none}
+.chat-say .prize b{flex:1 1 100%;font-size:.66rem;letter-spacing:.16em;color:#FFE97C}
+.chat-say .prize button{width:2.6rem;height:2.6rem;font-size:1.5rem;cursor:pointer;border-radius:50%;background:rgba(255,255,255,.04);border:1px solid rgba(220,227,255,.2)}
+.chat-say .prize button:hover,.chat-say .prize button:focus-visible{border-color:#FFE97C;transform:scale(1.08)}
+.chat-say .prize.rolling button{animation:prizespin .12s linear infinite}
+@keyframes prizespin{50%{transform:scale(.8);opacity:.6}}
+@media (prefers-reduced-motion:reduce){.chat-say .prize.rolling button{animation:none}}
 .chat-msg .t{color:var(--ice);min-width:0;word-break:break-word}
 @media (prefers-reduced-motion:reduce){.chat-msg{animation:none}.live-dot{animation:none}}
 
@@ -298,7 +322,9 @@ main{position:relative;z-index:3}
 #chatDock .chat-inner{background:#0B0D1A;box-shadow:0 0 40px -12px rgba(159,140,255,.45)}
 #chatDock .chat-feed{height:clamp(12rem,34vh,24rem);font-size:.8rem}
 #chatDock .chat-say{flex-wrap:wrap}
-#chatDock .chat-say .h{flex:1 1 100%}
+#chatDock .chat-say .h{flex:1 1 calc(100% - 2.5rem)}
+/* the badge box sits right before the name, on its row */
+#chatDock .chat-say .bdg{order:0}
 #chatDock .chat-say .m{flex:1 1 auto;order:3}
 #chatDock .chat-say button{order:4}
 #chatDock .chat-min{
@@ -1338,11 +1364,14 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
       <div class="chat-feed" id="chatFeed" role="log" aria-live="off" aria-label="chat messages"></div>
       <!-- hidden until LIVE.url + LIVE.anon are filled in below -->
       <form class="chat-say" id="chatSay" hidden autocomplete="off">
+        <button type="button" class="bdg" id="chatBadge" aria-label="badge" aria-expanded="false" title="your badge"></button>
         <button type="button" class="c" id="chatCol" aria-label="name colour" aria-expanded="false"></button>
         <input class="h" id="chatHandle" maxlength="25" placeholder="name" aria-label="your name">
         <input class="m" id="chatInput" maxlength="400" placeholder="say something" aria-label="message">
         <button type="submit">SEND</button>
         <div class="cols" id="chatCols" role="group" aria-label="pick a name colour" hidden></div>
+        <div class="bdgs" id="chatBadges" role="group" aria-label="pick a badge" hidden></div>
+        <div class="prize" id="chatPrize" role="dialog" aria-label="badge prize" hidden></div>
         <div class="note" id="chatNote" role="status" hidden></div>
         <div class="rules" id="chatRules" role="dialog" aria-labelledby="chatRulesT" hidden>
           <b id="chatRulesT">before you speak</b>
@@ -3468,10 +3497,17 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
      to be more than the tallest chat can show: the docked desktop window
      fits about 17 short lines, the inline one about 9 */
   var CHAT_KEEP = 24;
+  /* the two regulars wear their own badges; nobody else can (chat-post refuses them) */
+  var regularBadges = { slater: '🦈', ghostgirl222: '👻' };
+  function regularBadge(h){ var k = String(h || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, ''); return regularBadges[k] || ''; }
   function renderMessage(m, animate){
     var row = document.createElement('div');
     row.className = 'chat-msg';
     if(!animate) row.style.animation = 'none';
+    var bd = document.createElement('span');
+    bd.className = 'bd'; bd.setAttribute('aria-hidden', 'true');
+    bd.textContent = m.b || regularBadge(m.u) || '';
+    row.appendChild(bd);
     var u = document.createElement('span');
     u.className = 'u'; u.style.color = m.c; u.textContent = m.u;
     var t = document.createElement('span');
@@ -3607,8 +3643,21 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
      add). react: the odd line after that, at odds. Lines say {h} for the
      handle they used. */
   var VISIT_MS = 2 * 3600000;
+  /* chat names, mirroring wards.js: ASCII letters, digits, _ . - and accented Latin.
+     nameBad finds anything else; nameFold is "the same name" (case and accents);
+     foldSpecial covers letters NFKD can't split, so ø reads as o */
+  var nameBad = /[^A-Za-z0-9_.\-\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u024F\u1E00-\u1EFF]/g;
+  var nameInvisible = /[\u200B-\u200F\u202A-\u202E\u2060-\u2064\uFEFF\x00-\x1f\x7f]/g;
+  var foldSpecial = { 'ø': 'o', 'đ': 'd', 'ð': 'd', 'ł': 'l', 'ŀ': 'l', 'ı': 'i', 'ß': 'ss', 'æ': 'ae', 'œ': 'oe',
+    'þ': 'th', 'ħ': 'h', 'ŧ': 't', 'ŋ': 'n', 'ĸ': 'k', 'ƒ': 'f', 'ſ': 's', 'ɨ': 'i', 'ʉ': 'u', 'ƀ': 'b',
+    'ɇ': 'e', 'ɍ': 'r', 'ɏ': 'y', 'ƶ': 'z', 'ǥ': 'g', 'ƚ': 'l', 'ȼ': 'c', 'ɉ': 'j' };
+  function nameFold(h){
+    return String(h || '').toLowerCase().replace(/[øđðłŀıßæœþħŧŋĸƒſɨʉƀɇɍɏƶǥƚȼɉ]/g, function(c){ return foldSpecial[c]; })
+      .normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
+  }
+  function cleanName(h){ return String(h || '').normalize('NFC').replace(nameInvisible, '').replace(nameBad, '').slice(0, 25); }
   function foldName(h){
-    return String(h).toLowerCase()
+    return nameFold(h)
       .replace(/[013457@$]/g, function(c){ return { '0': 'o', '1': 'i', '3': 'e', '4': 'a', '5': 's', '7': 't', '@': 'a', '$': 's' }[c]; })
       .replace(/[^a-z]+/g, '').replace(/(.)\1+/g, '$1');
   }
@@ -3616,7 +3665,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
      post under these, so a line that arrives under one is theirs */
   function ownerName(h){
     var W = /^o+h?m+[sz]+[iey]*$/, k = foldName(h);
-    return !!k && (W.test(k) || /ohmz/.test(k) || String(h).split(/[^A-Za-z0-9]+/).some(function(w){
+    return !!k && (W.test(k) || /ohmz/.test(k) || String(h).split(/[^\p{L}\p{N}]+/u).some(function(w){
       w = foldName(w); return W.test(w) || /^o+h?m+z/.test(w);
     }));
   }
@@ -3655,6 +3704,15 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
   function liveChat(){
     var say    = document.getElementById('chatSay');
     var hEl    = document.getElementById('chatHandle');
+    if(hEl) hEl.addEventListener('input', function(){
+      var v = hEl.value, cut = v.indexOf('#');
+      var name = cut >= 0 ? v.slice(0, cut) : v, rest = cut >= 0 ? v.slice(cut) : '';
+      var clean = name.normalize('NFC').replace(nameInvisible, '').replace(nameBad, '');
+      if(clean === name) return;
+      var at = hEl.selectionStart - (name.length - clean.length);
+      hEl.value = clean + rest;
+      try { hEl.setSelectionRange(Math.max(0, at), Math.max(0, at)); } catch(e){}
+    });
     var inEl   = document.getElementById('chatInput');
     if(!say) return;
     if(!LIVE.url || !LIVE.anon){ say.remove(); return; }
@@ -3714,6 +3772,96 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     });
     hEl.addEventListener('input', paintCol);
 
+    /* ── badges ───────────────────────────────────────────────
+       One emoji before your name, from the ones you've earned. The server
+       checks each (livechat/supabase/functions/_shared/badges.js), so the page
+       only offers what it can prove: a circle you picked after your first
+       message, a puzzle whose key the terminal kept. The owner can wear any emoji. */
+    var badgeCircles = ['🔴', '⚫️', '🔵', '⚪️', '🟢', '🟤', '🟡', '🟣', '🟠'];
+    var badgePuzzles = { hex: '🧞‍♀️', tekna: '🦋', gilly: '⭐️', ren: '🧩', morty: '🧅', omran: '📙', yalda: '🕯️', vault: '🎃', mindscape: '😈' };
+    var bBtn = document.getElementById('chatBadge'), bTray = document.getElementById('chatBadges'), prizeEl = document.getElementById('chatPrize');
+    function lsGet(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
+    function lsSet(k, v){ try{ if(v) localStorage.setItem(k, v); else localStorage.removeItem(k); }catch(e){} }
+    function puzzleKey(name){ return name === 'vault' ? lsGet('exiled.vault') : (heldKeys()[name] || ''); }
+    function earnedBadges(){
+      var out = [], c = lsGet('exiled.circle');
+      if(badgeCircles.indexOf(c) >= 0) out.push(c);
+      Object.keys(badgePuzzles).forEach(function(n){ if(puzzleKey(n)) out.push(badgePuzzles[n]); });
+      return out;
+    }
+    function myBadge(){
+      var b = lsGet('exiled.badge');
+      if(!b) return '';
+      return (ownerKey || earnedBadges().indexOf(b) >= 0) ? b : '';
+    }
+    function badgeProof(b){
+      for(var n in badgePuzzles) if(badgePuzzles[n] === b){ var k = puzzleKey(n); return k ? { name: n, key: k } : null; }
+      return null;
+    }
+    function paintBadge(){
+      var b = myBadge();
+      bBtn.textContent = b || '+';
+      bBtn.setAttribute('aria-label', b ? 'your badge ' + b + ', change it' : 'pick a badge');
+      bTray.textContent = '';
+      var none = document.createElement('button');
+      none.type = 'button'; none.className = 'none'; none.textContent = 'none';
+      none.setAttribute('aria-pressed', String(!b));
+      none.addEventListener('click', function(){ lsSet('exiled.badge', ''); paintBadge(); bTray.hidden = true; bBtn.setAttribute('aria-expanded', 'false'); });
+      bTray.appendChild(none);
+      earnedBadges().forEach(function(e){
+        var x = document.createElement('button');
+        x.type = 'button'; x.textContent = e; x.setAttribute('aria-pressed', String(e === b)); x.setAttribute('aria-label', 'wear ' + e);
+        x.addEventListener('click', function(){ lsSet('exiled.badge', e); paintBadge(); bTray.hidden = true; bBtn.setAttribute('aria-expanded', 'false'); });
+        bTray.appendChild(x);
+      });
+      if(ownerKey){
+        var any = document.createElement('input');
+        any.type = 'text'; any.maxLength = 16; any.placeholder = 'any'; any.setAttribute('aria-label', 'any emoji');
+        any.addEventListener('change', function(){
+          var v = any.value.trim();
+          if(v && /^(?:\p{Extended_Pictographic}|\p{Emoji_Modifier}|\p{Regional_Indicator}|[#*0-9]\uFE0F?\u20E3|\uFE0F|\u200D)+$/u.test(v)){ lsSet('exiled.badge', v); paintBadge(); bTray.hidden = true; }
+          else any.value = '';
+        });
+        bTray.appendChild(any);
+      }
+      if(!earnedBadges().length && !ownerKey){
+        var h = document.createElement('span'); h.className = 'hint';
+        h.textContent = 'say something to earn your first. the terminal hides the rest.';
+        bTray.appendChild(h);
+      }
+    }
+    bBtn.addEventListener('click', function(){
+      paintBadge();
+      bTray.hidden = !bTray.hidden;
+      bBtn.setAttribute('aria-expanded', String(!bTray.hidden));
+    });
+    paintBadge();
+    /* the prize: after a first message, three circles roll, then wait to be picked */
+    function offerPrize(three){
+      if(lsGet('exiled.circle') || !three || three.length !== 3 || !prizeEl.hidden) return;
+      if(three.some(function(c){ return badgeCircles.indexOf(c) < 0; })) return;
+      prizeEl.textContent = '';
+      var t = document.createElement('b'); t.textContent = 'YOU UNLOCKED A BADGE. PICK ONE.';
+      prizeEl.appendChild(t);
+      var btns = three.map(function(c){
+        var x = document.createElement('button'); x.type = 'button'; x.textContent = badgeCircles[Math.floor(Math.random() * badgeCircles.length)];
+        x.setAttribute('aria-label', 'take ' + c);
+        x.addEventListener('click', function(){
+          if(prizeEl.classList.contains('rolling')) return;
+          lsSet('exiled.circle', c);
+          if(!lsGet('exiled.badge')) lsSet('exiled.badge', c);
+          prizeEl.hidden = true; paintBadge();
+        });
+        prizeEl.appendChild(x);
+        return x;
+      });
+      prizeEl.classList.add('rolling'); prizeEl.hidden = false;
+      var n = 0, iv = setInterval(function(){
+        btns.forEach(function(x){ x.textContent = badgeCircles[Math.floor(Math.random() * badgeCircles.length)]; });
+        if(++n >= 14){ clearInterval(iv); prizeEl.classList.remove('rolling'); btns.forEach(function(x, i){ x.textContent = three[i]; }); }
+      }, 90);
+    }
+
     /* one person per name. a random id per browser tells the server who
        has been speaking under a name, so nobody else can wear it while
        they are around */
@@ -3737,18 +3885,18 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     hEl.addEventListener('input', function(){ note.hidden = true; });
     /* names already talking in this room */
     var inRoom = {};
-    CHAT_USERS.forEach(function(u){ inRoom[u.toLowerCase()] = 1; });
+    CHAT_USERS.forEach(function(u){ inRoom[nameFold(u)] = 1; });
 
     var lastId = 0, seen = {}, echoes = [];
 
     /* regulars keep their own colour when they speak live */
     var regs = {};
-    REGULARS.forEach(function(r){ regs[r.name.toLowerCase()] = r; });
+    REGULARS.forEach(function(r){ regs[nameFold(r.name)] = r; });
     paintCol();
 
     /* stable colour for a handle we have never seen before */
     function handleCol(h, ci){
-      var reg = regs[String(h).toLowerCase()];
+      var reg = regs[nameFold(h)];
       if(reg) return reg.col;
       if(ci >= 0 && ci < CHAT_COLS.length) return CHAT_COLS[ci];
       if(userCol[h]) return userCol[h];
@@ -3757,6 +3905,16 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
       return CHAT_COLS[n % CHAT_COLS.length];
     }
 
+    var badgeCol = true;
+    function msgs(query){
+      return fetch(LIVE.url + '/rest/v1/messages?select=id,handle,body,created_at,color' + (badgeCol ? ',badge' : '') + query, {
+        headers: { apikey: LIVE.anon, Authorization: 'Bearer ' + LIVE.anon }
+      }).then(function(r){
+        if(r.ok) return r.json();
+        if(badgeCol && r.status === 400){ badgeCol = false; return msgs(query); }
+        return [];
+      }).catch(function(){ return []; });
+    }
     function api(path){
       return fetch(LIVE.url + '/rest/v1/' + path, {
         headers: { apikey: LIVE.anon, Authorization: 'Bearer ' + LIVE.anon }
@@ -3872,8 +4030,8 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
         .then(function(rows){ return rows && rows.length ? rows[0].id : 0; });
     }
 
-    function receive(handle, body, id, saidAt, ci){
-      renderMessage({ u: handle, c: handleCol(handle, ci), t: body }, true);
+    function receive(handle, body, id, saidAt, ci, badge){
+      renderMessage({ u: handle, c: handleCol(handle, ci), t: body, b: badge || '' }, true);
       var kn = knownOf(handle);
       if(kn){
         if(!kn.arrive) return stage(knownPlan(kn, handle, lineSeed(handle, body), false), saidAt);
@@ -3883,7 +4041,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
         return;
       }
       /* a regular is not new here. nobody welcomes them */
-      if(regs[handle.toLowerCase()]) return;
+      if(regs[nameFold(handle)]) return;
       firstId(handle).then(function(first){
         stage(planFor(handle, body, !first || first >= id), saidAt);
       });
@@ -3892,7 +4050,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     function poll(){
       /* a hidden tab doesn't ask: one forgotten tab was ~900 calls an hour */
       if(document.hidden || document.body.classList.contains('focus-da')) return;
-      api('messages?select=id,handle,body,created_at,color&status=eq.approved&handle=neq.smoketest&id=gt.' + lastId +
+      msgs('&status=eq.approved&handle=neq.smoketest&id=gt.' + lastId +
           '&order=id.asc&limit=20').then(function(rows){
         if(!rows || !rows.length) return;
         rows.forEach(function(r){
@@ -3907,7 +4065,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
               echoes.splice(i, 1); mine = true; break;
             }
           }
-          if(!mine) receive(r.handle, r.body, r.id, Math.min(stamp(r.created_at) || now, now), r.color);
+          if(!mine) receive(r.handle, r.body, r.id, Math.min(stamp(r.created_at) || now, now), r.color, r.badge);
         });
       });
     }
@@ -3925,11 +4083,10 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
       }
       /* same cleaning chat-post does (cleanUsername in wards.js), so the
          row that comes back matches the local echo instead of showing twice */
-      var hc = h.replace(/[​-‏‪-‮⁠-⁤﻿\x00-\x1f\x7f]/g, '')
-                .replace(/[^A-Za-z0-9_.\-]/g, '').slice(0, 25);
+      var hc = cleanName(h);
       if(hc !== h){ h = hc; hEl.value = h; }
       if(!h || !b) return;
-      if(inRoom[h.toLowerCase()] || regs[h.toLowerCase()]){ taken(); return; }
+      if(inRoom[nameFold(h)] || regs[nameFold(h)]){ taken(); return; }
       note.hidden = true;
       try{ localStorage.setItem('exiled.handle', h); }catch(e){}
       /* an open terminal picks up the new name straight away, unless it is
@@ -3940,12 +4097,14 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
       /* local echo first, always. a shadow-dropped message has to look
          identical to an accepted one from where the sender is sitting. */
       var saidAt = Date.now();
-      var row = renderMessage({ u: h, c: handleCol(h, myCol), t: b }, true);
+      var wear = myBadge();
+      var row = renderMessage({ u: h, c: handleCol(h, myCol), t: b, b: wear }, true);
       echoes.push({ h: h.toLowerCase(), b: b, at: saidAt });
       var payload = { handle: h, body: b };
       if(myCol >= 0) payload.color = myCol;
       if(sid) payload.sid = sid;
       if(ownerKey) payload.owner = ownerKey;
+      if(wear){ payload.badge = wear; var proof = badgeProof(wear); if(proof) payload.proof = proof; }
       /* ask "am i new" before the post lands, or the answer is always no */
       var plan = null, kn = knownOf(h);
       (kn ? lastSaid(h, 0).then(function(prev){ plan = knownPlan(kn, h, lineSeed(h, b), backAfterAWhile(prev, saidAt)); })
@@ -3969,6 +4128,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
           return;
         }
         stage(plan, saidAt);
+        if(r && r.ok) r.json().then(function(j){ if(j && j.circles) offerPrize(j.circles); }, function(){});
       }, function(){ /* offline: the sender still saw their line */ if(plan) stage(plan, saidAt); });
     }
     say.addEventListener('submit', send);
@@ -3985,7 +4145,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
                  '&created_at=lt.' + new Date(dayStart - dayMs).toISOString() +
                  '&order=id.desc&limit=60').then(function(rows){
         /* a regular's words stay in their own mouth */
-        var lines = (rows || []).filter(function(r){ return !regs[String(r.handle).toLowerCase()]; })
+        var lines = (rows || []).filter(function(r){ return !regs[nameFold(r.handle)]; })
           .map(function(r){ return r.body; })
           .filter(function(b){ return b && b.length > 2 && b.length < 120; });
         var i, was = DECK;
@@ -4002,7 +4162,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
        real lines, and the room's answers to them, into the backfill so a
        refresh or a late arrival shows what everyone else is looking at.
        After the harvest, so the rebuilt backfill already includes it. */
-    harvest().then(function(){ return api('messages?select=id,handle,body,created_at,color&status=eq.approved&handle=neq.smoketest' +
+    harvest().then(function(){ return msgs('&status=eq.approved&handle=neq.smoketest' +
         '&order=id.desc&limit=' + CHAT_KEEP); }).then(function(rows){
       rows = (rows || []).reverse();
       if(rows.length) lastId = rows[rows.length - 1].id;
@@ -4011,7 +4171,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
       var handles = {}, prevs = {}, knownRows = [];
       rows.forEach(function(r){
         if(knownOf(r.handle)) knownRows.push(r);
-        else if(!regs[String(r.handle).toLowerCase()]) handles[r.handle] = 1;
+        else if(!regs[nameFold(r.handle)]) handles[r.handle] = 1;
       });
       var firsts = {};
       return Promise.all(Object.keys(handles).map(function(h){
@@ -4022,7 +4182,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
         var now = Date.now(), extra = [], later = [];
         rows.forEach(function(r){
           var at = Math.min(stamp(r.created_at) || 0, now);
-          extra.push({ at: at, m: { u: r.handle, c: handleCol(r.handle, r.color), t: r.body } });
+          extra.push({ at: at, m: { u: r.handle, c: handleCol(r.handle, r.color), t: r.body, b: r.badge || '' } });
           var kn = knownOf(r.handle), plan;
           if(kn) plan = knownPlan(kn, r.handle, lineSeed(r.handle, r.body), !!kn.arrive && backAfterAWhile(prevs[r.id], at));
           else if(r.handle in firsts) plan = planFor(r.handle, r.body, !firsts[r.handle] || firsts[r.handle] >= r.id);
@@ -4213,11 +4373,20 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
         return tprint('WIKI CHANNEL ENABLED.\n...the panel lights. the door does not move.', 'ok');
       }
       if(CHARS[k]) return charUnlock(k);
-      if(mindscapeOpen) return tprint('already open. it remembers you.', 'ok');
-      if(k !== 'exiled') return tprint('unlock: wrong word. say the name.', 'err');
-      if(intensity < 100) return tprint('unlock: the name is right.\nthe signal is buried under too little weather.\nit only listens at full storm.  // try: rain 100', 'err');
-      mindscapeOpen = true; unredact(); tPrompt.textContent = prompt();
-      tprint('STORM PEAK. MINDSCAPE UNSEALED. access logged.', 'ok');
+      if(mindscapeOpen && heldKeys().mindscape) return tprint('already open. it remembers you.', 'ok');
+      /* the name is checked against the seal, like the character puzzles: the
+         page never holds the word, and the key it yields is what proves the
+         mindscape's badge to the chat */
+      return sealOpen('mindscape', k).then(function(key){
+        if(intensity < 100) return tprint('unlock: the name is right.\nthe signal is buried under too little weather.\nit only listens at full storm.  // try: rain 100', 'err');
+        var was = mindscapeOpen;
+        if(!was){ mindscapeOpen = true; unredact(); tPrompt.textContent = prompt(); tprint('STORM PEAK. MINDSCAPE UNSEALED. access logged.', 'ok'); }
+        else tprint('already open. it remembers you.', 'ok');
+        return sealKeep('mindscape', key).then(function(){ tprint('badge unlocked: 😈  // wear it in LIVE CHAT: the box by your name', 'ok'); });
+      }, function(e){
+        if(e && e.message === 'no signal') return tprint('unlock: no signal. try again in a moment.', 'err');
+        tprint(mindscapeOpen ? 'already open. it remembers you.' : 'unlock: wrong word. say the name.', mindscapeOpen ? 'ok' : 'err');
+      });
     },
     summon: function(a){
       if((a||'').toLowerCase() === 'oms') return vaultBegin();
@@ -4569,6 +4738,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
       var b = '', u = new Uint8Array(raw);
       for(var i = 0; i < u.length; i++) b += String.fromCharCode(u[i]);
       try{ localStorage.setItem('exiled.vault', btoa(b)); }catch(e){}
+      tprint('badge unlocked: 🎃  // wear it in LIVE CHAT: the box by your name', 'ok');
     });
   }
 
@@ -4595,6 +4765,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     tprint('...', 'dim');
     return sealOpen(name, answer).then(function(key){ return sealKeep(name, key); }).then(function(){
       tprint('KEY ACCEPTED. a sealed databyte from ' + CHARS[name] + ' opens.\nread it in DATABYTES.', 'ok');
+      tprint('badge unlocked: ' + ({ hex: '🧞‍♀️', tekna: '🦋', gilly: '⭐️', ren: '🧩', morty: '🧅', omran: '📙', yalda: '🕯️' }[name] || '') + '  // wear it in LIVE CHAT: the box by your name', 'ok');
       bytesData = null;
       return true;
     }, function(err){
@@ -4929,7 +5100,6 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     { t: 'Pack the House', f: 'jukebox/deadair/floor-filler-2.mp3', d: 190, a: 'Gilly' },
     { t: 'Neon Blur', f: 'jukebox/deadair/neon-rush-1.mp3', d: 180, a: 'Gilly' },
     { t: 'Overdrive', f: 'jukebox/deadair/overdrive-1.mp3', d: 185, a: 'Gilly' },
-    { t: 'Red Zone', f: 'jukebox/deadair/overdrive-2.mp3', d: 185, a: 'Gilly' },
     { t: 'Bootleg', f: 'jukebox/deadair/rave-tape-2.mp3', d: 190, a: 'Gilly' },
     { t: 'Redline', f: 'jukebox/deadair/redline-1.mp3', d: 175, a: 'Gilly' },
     { t: 'Tach Out', f: 'jukebox/deadair/redline-2.mp3', d: 175, a: 'Gilly' },
@@ -4948,7 +5118,6 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     { t: 'Panic Anthem', f: 'jukebox/deadair/panic-anthem-1.mp3', d: 140, a: 'Gilly' },
     { t: 'Alarm Clock Rave', f: 'jukebox/deadair/panic-anthem-2.mp3', d: 140, a: 'Gilly' },
     { t: 'Skull Candy', f: 'jukebox/deadair/skull-candy-1.mp3', d: 160, a: 'Gilly' },
-    { t: 'Sugar Bones', f: 'jukebox/deadair/skull-candy-2.mp3', d: 160, a: 'Gilly' },
     { t: 'Void Bounce', f: 'jukebox/deadair/void-bounce-1.mp3', d: 150, a: 'Gilly' },
     { t: 'Nothing Dance', f: 'jukebox/deadair/void-bounce-2.mp3', d: 150, a: 'Gilly' },
     { t: 'Dissolve', f: 'jukebox/deadair/dissolve-1.mp3', d: 220, a: 'Unknown' },
