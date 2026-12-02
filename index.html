@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-EhYOLwAo2UOeEgNLwPVrnAq1an1iO9o7IMZ2hxfLdbc=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-+wq69tCXAR8/4uHhMj+b6hQ5IoVpTpmT5iLZjJQQ3Ek=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -903,8 +903,15 @@ body.focus-da #radio .da-vlabel{width:4rem;height:4rem}
 #radio .dd-scale span:nth-child(8){left:96%}
 #radio .dd-ticks{position:absolute;bottom:0;left:calc(16% - .5px);width:calc(80% + 1px);height:.95rem;
   background:repeating-linear-gradient(90deg,rgba(255,213,138,.75) 0 1px,transparent 1px 5%) left bottom/100% .55rem no-repeat,
-    repeating-linear-gradient(90deg,rgba(255,213,138,.95) 0 1px,transparent 1px 20%) left bottom/100% .95rem no-repeat}
+    repeating-linear-gradient(90deg,rgba(255,213,138,.95) 0 1px,transparent 1px 20%) left bottom/100% .95rem no-repeat,
+    repeating-linear-gradient(90deg,rgba(255,213,138,.4) 0 1px,transparent 1px 1%) left bottom/100% .3rem no-repeat}
+/* decimal notches: every 0.2 MHz (1% of the 88-108 span); phones get every 0.5 MHz so they don't blur together */
+@media (max-width:560px){#radio .dd-ticks{background:repeating-linear-gradient(90deg,rgba(255,213,138,.75) 0 1px,transparent 1px 5%) left bottom/100% .55rem no-repeat,
+    repeating-linear-gradient(90deg,rgba(255,213,138,.95) 0 1px,transparent 1px 20%) left bottom/100% .95rem no-repeat,
+    repeating-linear-gradient(90deg,rgba(255,213,138,.4) 0 1px,transparent 1px 2.5%) left bottom/100% .3rem no-repeat}}
 #radio .dd-ticks::before{content:'';position:absolute;bottom:0;left:calc(-12.5% - .5px);width:1px;height:.95rem;background:rgba(255,213,138,.95)}
+/* the 108 tick: the repeating stripes stop just short of the right edge */
+#radio .dd-ticks::after{content:'';position:absolute;bottom:0;right:0;width:1px;height:.95rem;background:rgba(255,213,138,.95)}
 #radio .dd-needle{position:absolute;top:.15rem;bottom:.15rem;left:6%;width:2px;margin-left:-1px;background:#ff3b2f;box-shadow:0 0 8px #ff3b2f}
 #radio .da-row{display:flex;align-items:stretch;gap:.6rem;margin-top:.6rem}
 #radio .da-grille{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:.6rem;padding:0 .8rem;min-height:2.3rem;border-radius:6px;
@@ -1144,6 +1151,9 @@ body.focus-da #radio .r-tracks{max-height:none}
 #radio .j-tracks .j-pick::before{content:none}
 #radio .j-tracks .j-pick[aria-pressed="true"]{color:#FFE97C;text-shadow:0 0 8px rgba(255,233,124,.6)}
 #radio .j-tracks.picking li:not(.picked) .j-play{opacity:.5}
+#radio .j-tracks li.locked .j-play{opacity:.38;cursor:default;letter-spacing:.12em}
+#radio .j-tracks li.locked .j-play:hover{background:none}
+#radio .j-tracks li.locked .j-pick{visibility:hidden}
 #radio .r-src{display:block;padding:.5rem .75rem;font-size:.66rem;letter-spacing:.12em;color:var(--rain);border-top:1px solid rgba(42,29,94,.7);text-decoration:none}
 #radio .r-src:hover{color:var(--lavender)}
 #radioPanel{max-height:calc(100dvh - 2rem);overflow-y:auto;overflow-x:hidden}
@@ -5215,7 +5225,6 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     { t: 'After Midnight', f: 'jukebox/deadair/after-midnight-1.mp3', d: 210, a: 'Unknown' },
     { t: 'Last Dance', f: 'jukebox/deadair/after-midnight-2.mp3', d: 210, a: 'Unknown' },
     { t: 'Cold Case', f: 'jukebox/deadair/cold-case-1.mp3', d: 240, a: 'Unknown' },
-    { t: 'Unsolved', f: 'jukebox/deadair/cold-case-2.mp3', d: 240, a: 'Unknown' },
     { t: 'Night Shift', f: 'jukebox/deadair/night-shift-1.mp3', d: 195, a: 'Unknown' },
     { t: 'Overtime Brass', f: 'jukebox/deadair/night-shift-2.mp3', d: 195, a: 'Unknown' },
     { t: 'High Roller', f: 'jukebox/deadair/crown-room-2.mp3', d: 190, a: 'Unknown' },
@@ -5349,7 +5358,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     });
     return out;
   })();
-  var juke = { el: null, idx: 0, started: false, one: false, picks: [], errs: 0, pickBtns: [] };
+  var juke = { el: null, idx: 0, started: false, one: false, picks: [], errs: 0, pickBtns: [], rows: [], heard: {} };
   var jList = document.getElementById('jukeTracks'), jNote = document.getElementById('jukeNote'), jOne = document.getElementById('jukeOne');
   var srcDA = document.getElementById('srcDA'), srcJ = document.getElementById('srcJuke'), srcY = document.getElementById('srcYT');
   try {
@@ -5358,6 +5367,21 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     juke.one = !!jSaved.one;
     juke.picks = (jSaved.picks || []).filter(function(f){ return RADIO_JUKE.some(function(t){ return t.f === f; }); });
   } catch(e){}
+  /* the jukebox unlocks by listening: a song opens once the visitor has
+     heard it on DEAD AIR (exiled.heard, this browser only). songs they
+     already starred count as heard */
+  try { (JSON.parse(localStorage.getItem('exiled.heard') || '[]') || []).forEach(function(f){ juke.heard[f] = 1; }); } catch(e){}
+  juke.picks.forEach(function(f){ juke.heard[f] = 1; });
+  function jukeOpen(i){ return !!(RADIO_JUKE[i] && juke.heard[RADIO_JUKE[i].f]); }
+  function jukeOpenCount(){ var n = 0; for(var i = 0; i < RADIO_JUKE.length; i++) if(jukeOpen(i)) n++; return n; }
+  /* called by DEAD AIR when a song starts playing (its path, jukebox/ and all) */
+  function jukeHeard(f){
+    f = String(f || '').replace(/^jukebox\//, '');
+    if(juke.heard[f] || !RADIO_JUKE.some(function(t){ return t.f === f; })) return;
+    juke.heard[f] = 1;
+    try { localStorage.setItem('exiled.heard', JSON.stringify(Object.keys(juke.heard))); } catch(e){}
+    jukeList();
+  }
   function jukeSave(){
     try { localStorage.setItem('exiled.juke', JSON.stringify({ idx: juke.idx, one: juke.one, picks: juke.picks })); } catch(e){}
   }
@@ -5395,11 +5419,16 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     var n = RADIO_JUKE.length, i = juke.idx;
     for(var k = 0; k < n; k++){
       i = (i + dir + n) % n;
-      if(!juke.picks.length || juke.picks.indexOf(RADIO_JUKE[i].f) >= 0) return i;
+      if(jukeOpen(i) && (!juke.picks.length || juke.picks.indexOf(RADIO_JUKE[i].f) >= 0)) return i;
     }
     return juke.idx;
   }
+  function jukeLockedNote(){
+    if(radio.src !== 'juke') return;
+    rNow.textContent = 'locked // tune in to DEAD AIR'; rBy.textContent = '';
+  }
   function jukeGo(i, play){
+    if(!jukeOpen(i)){ jukeLockedNote(); return; }
     var a = jukeAudio();
     juke.idx = i; juke.started = true; jukeSave();
     a.src = 'jukebox/' + RADIO_JUKE[i].f;
@@ -5407,31 +5436,58 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     jukeShow();
   }
   function jukePlay(){
+    if(!jukeOpen(juke.idx)){
+      /* the saved track is still locked: start on the first one they have */
+      var first = -1;
+      for(var i = 0; i < RADIO_JUKE.length; i++) if(jukeOpen(i)){ first = i; break; }
+      if(first < 0) return jukeLockedNote();
+      return jukeGo(first, true);
+    }
     if(!juke.started) return jukeGo(juke.idx, true);
     var p = jukeAudio().play(); if(p && p.catch) p.catch(function(){});
   }
   function jukeShow(){
     if(radio.src !== 'juke') return;
-    rNow.textContent = juke.started ? RADIO_JUKE[juke.idx].t : 'dead air // press tune in';
+    rNow.textContent = juke.started ? RADIO_JUKE[juke.idx].t : jukeOpenCount() ? 'dead air // press tune in' : 'locked // tune in to DEAD AIR';
     rBy.textContent = juke.started && RADIO_JUKE[juke.idx].a ? 'by ' + RADIO_JUKE[juke.idx].a : '';
     radioPaint();
     ghostVibe(radio.playing, radio.playing && RADIO_JUKE[juke.idx].t);
   }
   function jukeList(){
-    jList.textContent = ''; juke.pickBtns = [];
+    jList.textContent = ''; juke.pickBtns = []; juke.rows = [];
+    /* unlocked songs list first, the locked ??? rows after; juke.rows and
+       juke.pickBtns stay indexed by track, whatever order the rows show in */
+    var later = [];
     RADIO_JUKE.forEach(function(t, i){
-      var li = document.createElement('li'), b = document.createElement('button'), p = document.createElement('button');
+      var li = document.createElement('li');
+      juke.rows[i] = li;
+      if(jukeOpen(i)) jList.appendChild(li); else later.push(li);
+      jukeRow(t, i, li);
+    });
+    later.forEach(function(li){ jList.appendChild(li); });
+    jukePicks();
+  }
+  function jukeRow(t, i, li){
+      var b = document.createElement('button'), p = document.createElement('button');
       var s = document.createElement('span'), d = document.createElement('span');
       b.type = 'button'; p.type = 'button'; b.className = 'j-play'; p.className = 'j-pick'; d.className = 'j-dur';
+      if(!jukeOpen(i)){
+        /* locked: no title, no artist, can't play or star until heard on DEAD AIR */
+        li.className = 'locked'; b.disabled = true; p.hidden = true;
+        s.textContent = '???'; d.textContent = '?:??';
+        var lk = document.createElement('small'); lk.className = 'j-by'; lk.textContent = 'tune in to DEAD AIR to unlock'; s.appendChild(lk);
+        b.setAttribute('aria-label', 'locked song: hear it on DEAD AIR to unlock');
+        b.appendChild(s); b.appendChild(d); li.appendChild(b); li.appendChild(p);
+        juke.pickBtns[i] = p;
+        return;
+      }
       s.textContent = t.t; d.textContent = jukeTime(t.d); p.textContent = '☆';
       if(t.a){ var by = document.createElement('small'); by.className = 'j-by'; by.textContent = t.a; s.appendChild(by); }
       b.appendChild(s); b.appendChild(d);
       b.addEventListener('click', function(){ jukeGo(i, true); });
       p.addEventListener('click', function(){ jukePick(t.f); });
-      li.appendChild(b); li.appendChild(p); jList.appendChild(li);
-      juke.pickBtns.push(p);
-    });
-    jukePicks();
+      li.appendChild(b); li.appendChild(p);
+      juke.pickBtns[i] = p;
   }
   function jukePick(f){
     var k = juke.picks.indexOf(f);
@@ -5439,7 +5495,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     jukeSave(); jukePicks();
   }
   function jukePicks(){
-    var n = juke.picks.length, lis = jList.children;
+    var n = juke.picks.length, lis = juke.rows;
     juke.pickBtns.forEach(function(p, i){
       var on = juke.picks.indexOf(RADIO_JUKE[i].f) >= 0;
       if(lis[i]) lis[i].classList.toggle('picked', on);
@@ -5453,9 +5509,10 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     if(juke.el) juke.el.loop = juke.one;
     jNote.textContent = '';
     var msg = document.createElement('span');
-    msg.textContent = juke.one ? 'repeating this track' + (n ? ' · then your picks · ' : '')
+    var open = jukeOpenCount();
+    msg.textContent = (open < RADIO_JUKE.length ? open + ' of ' + RADIO_JUKE.length + ' unlocked · ' : '') + (!open ? 'hear songs on DEAD AIR to unlock them here' : juke.one ? 'repeating this track' + (n ? ' · then your picks · ' : '')
       : n ? 'looping your ' + (n === 1 ? 'pick' : n + ' picks') + ' · '
-      : 'playing the whole jukebox · star ☆ the ones you like to loop just those';
+      : 'playing the whole jukebox · star ☆ the ones you like to loop just those');
     jNote.appendChild(msg);
     if(n){
       var c = document.createElement('button'); c.type = 'button'; c.textContent = 'clear';
@@ -6662,6 +6719,8 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
       if(radio.fade){ radio.fade = false; radioFadeIn(); }
       daStartViz();
       daShow();
+      var heardIt = da.queue[da.idx];
+      if(heardIt && heardIt.type === 'song') jukeHeard(heardIt.item.f);
       daDuck();
       if(da.crtPend){ da.crtPend = false; daCrt(false); }
     });
@@ -6877,10 +6936,26 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     else if(item){ b.textContent = 'DEAD AIR'; sm.textContent = 'on the mic'; }
     else { b.textContent = ''; sm.textContent = ''; }
   }
+  /* the phone's lock screen / background player: without this it only
+     shows the page title. song: title + artist, album EXiLED RADIO · DEAD AIR;
+     a voice clip reads like the screen does (on the mic · DEAD AIR) */
+  function daMediaMeta(item){
+    if(!('mediaSession' in navigator) || typeof MediaMetadata === 'undefined') return;
+    try {
+      if(!item){ navigator.mediaSession.metadata = null; return; }
+      var song = item.type === 'song';
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: song ? item.item.t : 'on the mic',
+        artist: song ? (item.item.a || 'DEAD AIR') : 'DEAD AIR',
+        album: 'EXiLED RADIO · DEAD AIR',
+        artwork: [{ src: 'img/icon-180.png', sizes: '180x180', type: 'image/png' }]
+      });
+    } catch(e){}
+  }
   function daShow(){
     var timer = document.getElementById('daTimer');
-    if(radio.src !== 'da'){ if(timer) timer.textContent = ''; return; }
-    if(!da.started){ rBy.textContent = ''; daStarPaint(); daTagStart(); daPhaseEl.textContent = ''; rEl.classList.remove('da-live'); if(timer) timer.textContent = ''; daFreqSet(null); radioPaint(); return; }
+    if(radio.src !== 'da'){ if(timer) timer.textContent = ''; daMediaMeta(null); return; }
+    if(!da.started){ daMediaMeta(null); rBy.textContent = ''; daStarPaint(); daTagStart(); daPhaseEl.textContent = ''; rEl.classList.remove('da-live'); if(timer) timer.textContent = ''; daFreqSet(null); radioPaint(); return; }
     daTagStop();
     var item = da.queue[da.idx];
     if(!item){ if(timer) timer.textContent = ''; radioPaint(); return; }
@@ -6891,6 +6966,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     daStarPaint();
     daFreqSet(item);
     daOnPaint(item);
+    daMediaMeta(item);
     radioPaint();
     ghostVibe(radio.playing, radio.playing && item.type === 'song' ? item.item.t : null);
   }
@@ -6898,7 +6974,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
   /* ── one station at a time ──
      Switching tabs pauses the other station. If something was playing,
      the new station picks up straight away. YouTube is only fetched once
-     someone opens its tab. Every visit starts on the jukebox. */
+     someone opens its tab. Every visit starts on DEAD AIR. */
   function radioSource(s){
     if(s === radio.src) return;
     var was = radio.playing;
@@ -7003,8 +7079,8 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     rTabNow.textContent = live && rNow.textContent ? rNow.textContent + (rBy.textContent ? ' · ' + rBy.textContent.replace(/^by /, '') : '') : '';
     lis = rTracks.children;
     for(i = 0; i < lis.length; i++) lis[i].classList.toggle('now', i === radio.idx);
-    lis = jList.children;
-    for(i = 0; i < lis.length; i++) lis[i].classList.toggle('now', juke.started && i === juke.idx);
+    lis = juke.rows;
+    for(i = 0; i < lis.length; i++) if(lis[i]) lis[i].classList.toggle('now', juke.started && i === juke.idx);
   }
   function radioTitle(id, cb, dead){
     if(radio.titles[id]) return cb(radio.titles[id]);
