@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-tsiWAAqNmky0Hyfs2AHZVlQiSXtZFI5tfZplKr6cYuw=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Swo0hXGkuGgNfB+c46y0rYTv04kG2FHuTcZebtNJKiY=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -356,18 +356,94 @@ body.focus-da .focus-card,body.focus-chat .focus-card{display:block;max-width:34
 .focus-card p{margin:0;font-size:.72rem;letter-spacing:.08em;color:var(--rain)}
 body.focus-chat .focus-card h2{color:#FF3B5C}
 body.focus-da #chatDock,body.focus-da #chatGhost{display:none}
-@media (min-width:561px){
-  /* right of the radio, below the title */
-  body.focus-chat #chatDock{left:auto;width:min(44rem,calc(100vw - 28rem))}
-  body.focus-chat #chatDock .chat-feed{height:calc(100dvh - 17rem)}
-}
-@media (max-width:560px){
-  body.focus-chat #chatDock .chat:not(.mini) .chat-feed{height:calc(100dvh - var(--bar-h) - 17.5rem)}
-}
 @media (max-width:900px){#chatDock{width:min(360px,calc(100vw - 2rem))}}
 @media (max-width:900px){#chatDock .chat-feed{height:min(16rem,38vh)}}
 /* game in the frame: the chat starts folded so it doesn't cover the pad */
 body.page-game #chatDock .chat.mini .chat-bar{cursor:pointer}
+
+/* ── LIVE CHAT's own page: the night terminal ──
+   on its page the chat is an old monitor: charcoal case, amber phosphor,
+   scanlines, a red power lamp that means live. a status line (node, the
+   topic, the clock), LAST HEARD down the side on wide screens, and a
+   dial-up hello each time you come in (not under reduced motion).
+   :not(#x) lifts these over the dock's phone rules, which carry :has() */
+.chat-sys,.chat-who,.chat-dial{display:none}
+body.focus-chat #chatDock:not(#x){position:relative;left:auto;right:auto;top:auto;bottom:auto;z-index:1;height:auto;
+  width:min(64rem,calc(100vw - 2rem));margin:0 auto 4.5rem}
+body.focus-chat #chatDock:not(#x) .chat{position:relative;padding:20px 20px 44px;border-radius:20px;
+  background:linear-gradient(170deg,#26262c 0%,#17171b 45%,#0e0e11 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),inset 0 -2px 0 rgba(0,0,0,.6),0 30px 60px -20px rgba(0,0,0,.9),0 0 90px -30px rgba(255,170,60,.28)}
+/* the maker's plate and the power lamp */
+body.focus-chat #chatDock:not(#x) .chat::after{content:'EXiLED \00B7  NIGHT TERMINAL';position:absolute;left:26px;bottom:15px;font:700 .58rem/1 var(--font-mono);letter-spacing:.32em;color:#6e6e78;text-shadow:0 1px 0 rgba(0,0,0,.8)}
+body.focus-chat #chatDock:not(#x) .chat::before{content:'';position:absolute;right:28px;bottom:15px;width:.5rem;height:.5rem;border-radius:50%;background:#FF3B5C;box-shadow:0 0 10px #FF3B5C,0 0 2px #ffc2cc inset;animation:livepulse 2.2s ease-in-out infinite}
+body.focus-chat #chatDock:not(#x) .chat-inner{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) 13rem;
+  grid-template-areas:"bar bar" "sys sys" "feed who" "say say";
+  border:0;border-radius:18px/24px;color:#FFC978;
+  background:radial-gradient(ellipse at 50% 38%,#1c1205 0%,#0c0802 62%,#040201 100%);
+  box-shadow:inset 0 0 70px rgba(0,0,0,.9),inset 0 0 0 2px #040404,0 0 0 5px #0a0a0c,0 0 0 6px #2c2c33}
+/* scanlines and the glare on the glass */
+body.focus-chat #chatDock:not(#x) .chat-inner::after{content:'';position:absolute;inset:0;z-index:4;pointer-events:none;border-radius:inherit;
+  background:repeating-linear-gradient(180deg,transparent 0 2px,rgba(0,0,0,.26) 2px 3px),
+    radial-gradient(ellipse at 22% 8%,rgba(255,240,210,.07),transparent 45%)}
+body.focus-chat #chatDock:not(#x) .chat-bar{grid-area:bar;padding:.75rem 1.1rem .55rem;border-bottom:1px dashed rgba(255,181,71,.22);color:#b5823a}
+body.focus-chat #chatDock:not(#x) .chat-count b{color:#FFB547}
+body.focus-chat #chatDock:not(#x) .chat-min{display:none}
+body.focus-chat #chatDock:not(#x) .chat-sys{grid-area:sys;display:flex;gap:1.3rem;align-items:center;padding:.4rem 1.1rem;border-bottom:1px dashed rgba(255,181,71,.16);
+  font-size:.6rem;letter-spacing:.16em;color:#9a6c2c;white-space:nowrap}
+body.focus-chat #chatDock:not(#x) .chat-sys .tp{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;color:#d9a050}
+body.focus-chat #chatDock:not(#x) .chat-sys .ck{color:#FFB547;text-shadow:0 0 6px rgba(255,170,60,.5)}
+body.focus-chat #chatDock:not(#x) .chat-feed{grid-area:feed;height:max(16rem,calc(100dvh - 25rem));padding:.8rem 1.1rem;font-size:.84rem}
+body.focus-chat #chatDock:not(#x) .chat-msg .u{text-shadow:0 0 7px}
+body.focus-chat #chatDock:not(#x) .chat-msg .t{color:#FFC978;text-shadow:0 0 6px rgba(255,165,50,.35)}
+body.focus-chat #chatDock:not(#x) .chat-who{grid-area:who;display:block;min-width:0;padding:.8rem .9rem;border-left:1px dashed rgba(255,181,71,.18);font-size:.72rem;overflow:hidden}
+body.focus-chat #chatDock:not(#x) .chat-who b{display:block;margin-bottom:.55rem;font-size:.58rem;letter-spacing:.24em;color:#9a6c2c;font-weight:400}
+body.focus-chat #chatDock:not(#x) .chat-who ol{margin:0;padding:0;list-style:none}
+body.focus-chat #chatDock:not(#x) .chat-who li{display:flex;gap:.35rem;align-items:baseline;margin:.2rem 0;white-space:nowrap;overflow:hidden}
+body.focus-chat #chatDock:not(#x) .chat-who li .bd{flex:0 0 1.3em;text-align:center;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+body.focus-chat #chatDock:not(#x) .chat-who li .u{font-weight:700;overflow:hidden;text-overflow:ellipsis;text-shadow:0 0 6px}
+body.focus-chat #chatDock:not(#x) .chat-who small{display:block;margin-top:.7rem;font-size:.6rem;letter-spacing:.14em;color:#9a6c2c}
+body.focus-chat #chatDock:not(#x) .chat-say{grid-area:say;padding:.7rem 1.1rem .85rem;border-top:1px dashed rgba(255,181,71,.22);background:none}
+body.focus-chat #chatDock:not(#x) .chat-say input{background:rgba(255,181,71,.04);border:1px solid rgba(255,181,71,.24);color:#FFD9A0;caret-color:#FFB547}
+body.focus-chat #chatDock:not(#x) .chat-say input::placeholder{color:#8a6326}
+body.focus-chat #chatDock:not(#x) .chat-say input:focus{border-color:#FFB547;box-shadow:0 0 12px -4px rgba(255,170,60,.6);outline:none}
+body.focus-chat #chatDock:not(#x) .chat-say button[type=submit]{color:#FFB547;background:rgba(255,181,71,.08);border-color:rgba(255,181,71,.4)}
+body.focus-chat #chatDock:not(#x) .chat-say button[type=submit]:hover{background:rgba(255,181,71,.18);border-color:#FFB547}
+body.focus-chat #chatDock:not(#x) .chat-say .bdg{border-color:rgba(255,181,71,.3);background:rgba(255,181,71,.04)}
+body.focus-chat #chatDock:not(#x) .chat-say .rules{border-color:rgba(255,181,71,.4);background:rgba(40,24,4,.85)}
+body.focus-chat #chatDock:not(#x) .chat-say .rules b{color:#FFB547}
+/* the dial-up hello */
+body.focus-chat #chatDock:not(#x) .chat-dial.on{display:block;position:absolute;inset:0;z-index:5;padding:1.4rem 1.6rem;background:#070401;
+  font:.82rem/1.75 var(--font-mono);letter-spacing:.08em;color:#FFB547;text-shadow:0 0 8px rgba(255,170,60,.55);white-space:pre-wrap;transition:opacity .45s}
+body.focus-chat #chatDock:not(#x) .chat-dial.on::after{content:'\2588';animation:chatcaret 1s steps(1) infinite}
+body.focus-chat #chatDock:not(#x) .chat-dial.off{opacity:0}
+@keyframes chatcaret{50%{opacity:0}}
+body.focus-chat .focus-card h2{display:inline-flex;align-items:center;gap:.7rem}
+body.focus-chat .focus-card h2::before{content:'';width:.6rem;height:.6rem;border-radius:50%;background:#FF3B5C;box-shadow:0 0 10px #FF3B5C;animation:livepulse 2.2s ease-in-out infinite}
+body.focus-chat .focus-card p{font-style:italic;color:#b5823a}
+@media (max-width:760px){
+  body.focus-chat #chatDock:not(#x) .chat-inner{grid-template-columns:minmax(0,1fr);grid-template-areas:"bar" "sys" "feed" "say"}
+  body.focus-chat #chatDock:not(#x) .chat-who{display:none}
+}
+@media (max-width:560px){
+  body.focus-chat #chatDock:not(#x){width:calc(100% - 1rem);margin-bottom:calc(var(--bar-h) + 1rem)}
+  body.focus-chat #chatDock:not(#x) .chat{padding:8px 8px 30px;border-radius:14px}
+  body.focus-chat #chatDock:not(#x) .chat::after{left:14px;bottom:11px;font-size:.5rem;letter-spacing:.24em}
+  body.focus-chat #chatDock:not(#x) .chat::before{right:16px;bottom:11px}
+  body.focus-chat #chatDock:not(#x) .chat-inner{border-radius:12px/16px}
+  body.focus-chat #chatDock:not(#x) .chat-bar,body.focus-chat #chatDock:not(#x) .chat-sys{padding-left:.8rem;padding-right:.8rem}
+  body.focus-chat #chatDock:not(#x) .chat-sys .nd{display:none}
+  body.focus-chat #chatDock:not(#x) .chat-feed{height:max(14rem,calc(100dvh - var(--bar-h) - 23rem));padding:.6rem .8rem}
+  body.focus-chat #chatDock:not(#x) .chat-say{padding:.6rem .8rem .7rem}
+}
+/* desktop with the radio panel open: the monitor moves over to clear it */
+@media (min-width:561px){
+  body.focus-chat:has(#radio.open) #chatDock:not(#x){width:auto;margin-left:max(27rem,calc((100vw - 64rem) / 2));margin-right:max(1rem,calc((100vw - 64rem) / 2))}
+}
+@media (min-width:561px) and (max-width:1200px){
+  body.focus-chat:has(#radio.open) #chatDock:not(#x) .chat-inner{grid-template-columns:minmax(0,1fr);grid-template-areas:"bar" "sys" "feed" "say"}
+  body.focus-chat:has(#radio.open) #chatDock:not(#x) .chat-who{display:none}
+}
+@media (prefers-reduced-motion:reduce){body.focus-chat #chatDock:not(#x) .chat::before,body.focus-chat .focus-card h2::before{animation:none}}
 
 /* ── chat ghost preview (inline on the landing page) ── */
 #chatGhost{
@@ -1546,7 +1622,10 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
         <span class="chat-new" id="chatNew"></span>
         <button type="button" class="chat-min" id="chatMin" aria-expanded="true" title="minimise chat" aria-label="minimise chat">min</button>
       </div>
+      <!-- the night terminal's status line, LAST HEARD and dial-up hello: only on LIVE CHAT's own page -->
+      <div class="chat-sys" aria-hidden="true"><span>EXiLED BBS</span><span class="nd">NODE 01</span><span class="tp" id="chatTopic"></span><span class="ck" id="chatClock"></span></div>
       <div class="chat-feed" id="chatFeed" role="log" aria-live="off" aria-label="chat messages"></div>
+      <aside class="chat-who" aria-label="last heard"><b>LAST HEARD</b><ol id="chatWhoList"></ol><small id="chatLurk"></small></aside>
       <!-- hidden until LIVE.url + LIVE.anon are filled in below -->
       <form class="chat-say" id="chatSay" hidden autocomplete="off">
         <button type="button" class="bdg" id="chatBadge" aria-label="badge" aria-expanded="false" title="your badge"></button>
@@ -1571,6 +1650,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
           <button type="button" id="chatRulesOk">got it</button>
         </div>
       </form>
+      <div class="chat-dial" id="chatDial" aria-hidden="true"></div>
     </div>
   </section>
 
@@ -3746,6 +3826,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     while(chatFeed.children.length > CHAT_KEEP) chatFeed.removeChild(chatFeed.firstChild);
     if(animate) chatBump();
     if(typeof cgUpdate === 'function') cgUpdate(m.u, m.c, m.t);
+    if(animate && typeof chatWhoKick === 'function') chatWhoKick();
     return row;
   }
 
@@ -7704,6 +7785,86 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
   chatMini(true, true);
   chatPlace();
 
+  /* ── LIVE CHAT's own page: the night terminal ──
+     a status line with a topic that turns every 10 minutes (the same on
+     every screen, off the clock) and the local time, LAST HEARD (the
+     newest names in the feed, plus the rest of the watchers as lurkers),
+     and a dial-up hello. chatTerm(false) stops every timer off the page. */
+  var chatTaglines = [
+    'the lights are on. come in.',
+    'someone\'s always up.',
+    'every hour is the late shift here.',
+    'say it into the static.',
+    'no feed. no algorithm. just the room.',
+    'type softly. people are sleeping.',
+    'pull up a chair. the rain\'s free.',
+    'the line is open.'
+  ];
+  var chatTopics = [
+    'is anyone else still up',
+    'rain report: ongoing',
+    'what are you listening to right now',
+    'worst job you ever had',
+    'say goodnight before you leave',
+    'the last thing that made you laugh',
+    'tell the room one good thing',
+    'how did you find this place',
+    'what are you avoiding tonight',
+    'coffee or sleep'
+  ];
+  var chatTermT = 0, chatWhoT = 0, chatDialT = [];
+  function chatTermTick(){
+    var ck = document.getElementById('chatClock'), tp = document.getElementById('chatTopic'), d = new Date();
+    if(ck) ck.textContent = [d.getHours(), d.getMinutes(), d.getSeconds()].map(function(n){ return (n < 10 ? '0' : '') + n; }).join(':');
+    if(tp) tp.textContent = 'TOPIC: ' + chatTopics[Math.floor(Date.now() / 600000) % chatTopics.length];
+    if(d.getSeconds() % 5 === 0) chatWhoPaint();
+  }
+  function chatWhoKick(){
+    if(chatWhoT || !document.body.classList.contains('focus-chat')) return;
+    chatWhoT = setTimeout(chatWhoPaint, 250);
+  }
+  function chatWhoPaint(){
+    chatWhoT = 0;
+    var ol = document.getElementById('chatWhoList'), lk = document.getElementById('chatLurk'), fd = document.getElementById('chatFeed');
+    if(!ol || !fd || !fd.children) return;
+    var rows = fd.children, seen = {}, who = [];
+    for(var i = rows.length - 1; i >= 0 && who.length < 10; i--){
+      var u = rows[i].querySelector && rows[i].querySelector('.u');
+      if(!u) continue;
+      var k = String(u.textContent || '').toLowerCase();
+      if(!k || seen[k]) continue;
+      seen[k] = 1;
+      var b = rows[i].querySelector('.bd');
+      who.push({ u: u.textContent, c: u.style.color, b: b ? b.textContent : '' });
+    }
+    while(ol.firstChild) ol.removeChild(ol.firstChild);
+    who.forEach(function(w){
+      /* names are whatever people typed: text nodes only */
+      var li = document.createElement('li'), bd = document.createElement('span'), nm = document.createElement('span');
+      bd.className = 'bd'; bd.textContent = w.b;
+      nm.className = 'u'; nm.style.color = w.c; nm.textContent = w.u;
+      li.appendChild(bd); li.appendChild(nm); ol.appendChild(li);
+    });
+    var cn = document.getElementById('chatCount'), n = (cn ? parseInt(cn.textContent, 10) : 0) - who.length;
+    if(lk) lk.textContent = n > 0 ? '+ ' + n + ' lurking' : '';
+  }
+  function chatTerm(on){
+    clearInterval(chatTermT); chatTermT = 0;
+    chatDialT.forEach(clearTimeout); chatDialT = [];
+    var dl = document.getElementById('chatDial');
+    if(dl){ dl.className = 'chat-dial'; dl.textContent = ''; }
+    if(!on) return;
+    chatTermTick(); chatWhoPaint();
+    chatTermT = setInterval(function(){ if(!document.hidden) chatTermTick(); }, 1000);
+    if(!dl || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    var lines = ['ATDT 555 0199', 'RING...', 'CARRIER 28800', 'CONNECT 28800/ARQ/V42', '', 'EXiLED BBS // NODE 01 // LIVE CHAT', 'you\'re in. mind the rain.'], step = 190;
+    dl.className = 'chat-dial on';
+    lines.forEach(function(l, i){ chatDialT.push(setTimeout(function(){ dl.textContent += l + '\n'; }, 150 + i * step)); });
+    var end = 150 + lines.length * step + 420;
+    chatDialT.push(setTimeout(function(){ dl.className = 'chat-dial on off'; }, end));
+    chatDialT.push(setTimeout(function(){ dl.className = 'chat-dial'; dl.textContent = ''; }, end + 500));
+  }
+
   /* ── focus menu ── remembered per visitor. DEAD AIR opens the radio on
      its station (it doesn't start playing by itself); LIVE CHAT opens the
      chat. ALL puts the whole page and its effects back. */
@@ -7715,13 +7876,14 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     var ft = document.getElementById('focusTitle');
     if(ft) ft.textContent = f === 'da' ? 'DEAD AIR' : f === 'chat' ? 'LIVE CHAT' : '';
     var fl = document.getElementById('focusLine');
-    if(fl) fl.textContent = f === 'da' ? DA_TAGLINES[Math.floor(Math.random() * DA_TAGLINES.length)] : 'effects off. lighter on your battery.';
+    if(fl) fl.textContent = f === 'da' ? DA_TAGLINES[Math.floor(Math.random() * DA_TAGLINES.length)] : f === 'chat' ? chatTaglines[Math.floor(Math.random() * chatTaglines.length)] : 'effects off. lighter on your battery.';
     /* never cut what's already playing: only tune to DEAD AIR if the radio is quiet */
     var dGr = document.querySelector('#radio .da-grille'), dNow = document.querySelector('#radio .r-now');
     if(daStarEl && dGr && dNow){ if(f === 'da') dGr.insertBefore(daStarEl, dGr.firstChild); else dNow.appendChild(daStarEl); }
     if(f === 'da'){ if(radio.src !== 'da' && !radio.playing) radioSource('da'); if(rEl.classList.contains('mini')) radioMini(false, true); radioOpen(false);
       rTracks.hidden = false; jList.hidden = false; jNote.hidden = false; }
     if(f === 'chat') chatMini(false, true);
+    chatTerm(f === 'chat');
     if(f !== 'all') window.scrollTo(0, 0);
     daVizKick();
     chatLift();
