@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Ek+ellb9FRrAHa2g1akhzK7WCjIQVXiB2qiltPqLxt4=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-p6A4SkNu+iHqAKJWPgkWHeS6D5IOvMp+aOMsyJIrzUE=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -816,8 +816,10 @@ body.stormmax .socials h3{color:var(--storm-accent)}
   color:var(--rain);border:1px solid var(--violet);background:rgba(11,13,26,.86)}
 #radio #radioPower[aria-pressed="true"]{color:#7CFFB2}
 #radio #radioPower:hover,#radio #radioPower:focus-visible{border-color:var(--lavender)}
+/* the corner power button glows green while the radio is on */
+#radio.on #radioClose{color:#7CFFB2;border-color:rgba(124,255,178,.55);text-shadow:0 0 6px rgba(124,255,178,.7);box-shadow:0 0 8px -2px rgba(124,255,178,.5)}
 #radio.open #radioPower{display:none}
-#radio.src-yt #radioHide{display:none}
+#radio.src-yt #radioHide{visibility:hidden}
 #radioTab:hover,#radioTab:focus-visible{border-color:var(--lavender);background:rgba(42,29,94,.5)}
 #radio .r-dot{width:.5rem;height:.5rem;border-radius:50%;border:1px solid #4A5068;flex:0 0 auto}
 #radio.on .r-dot{background:#7CFFB2;border-color:#7CFFB2;box-shadow:0 0 10px #7CFFB2;animation:livepulse 2.4s ease-in-out infinite}
@@ -827,8 +829,11 @@ body.stormmax .socials h3{color:var(--storm-accent)}
 }
 #radioPanel[hidden]{display:none}
 #radio .r-bar{display:flex;align-items:center;gap:.6rem;padding:.55rem .75rem;border-bottom:1px solid var(--violet);font-size:.72rem;letter-spacing:.14em;color:var(--rain)}
-#radio .r-title{font:700 .9rem/1 var(--font-display);letter-spacing:.2em;color:var(--ice)}
-#radio .r-state{margin-left:auto;white-space:nowrap}
+#radio .r-bar{position:relative}
+/* title pinned to the centre of the band, out of the flex flow, so the state and buttons never move it */
+#radio .r-title{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:none;font:700 .85rem/1 var(--font-display);letter-spacing:.16em;color:var(--ice)}
+#radio .r-bar .r-dot{order:-2}
+#radio .r-state{order:-1;margin-right:auto;white-space:nowrap}
 #radio.on .r-state{color:#7CFFB2}
 #radio button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #radio .r-bar button{padding:.15rem .35rem;border:1px solid rgba(74,80,104,.7);color:var(--ice);letter-spacing:.1em}
@@ -837,7 +842,11 @@ body.stormmax .socials h3{color:var(--storm-accent)}
    minimum, so it can keep playing while it is small */
 #radio.mini #radioPanel{width:min(360px,calc(100vw - 2rem))}
 #radio.mini .r-now,#radio.mini .r-find,#radio.mini .r-results,#radio.mini .r-back,
-#radio.mini .r-tracks,#radio.mini .r-src,#radio.mini #radioList{display:none}
+#radio.mini .r-tracks,#radio.mini .r-src{display:none}
+/* list and hide keep their slot when unused, and the icon buttons share one width */
+#radio.mini #radioList{visibility:hidden}
+#radio .r-bar button{min-width:1.7em;text-align:center;line-height:1.15}
+#radio .r-bar button + button{margin-left:-.25rem}
 /* mini keeps a slim row of controls, so it can still tune in */
 #radio.mini .r-ctl{padding:.4rem .75rem .5rem}
 #radio.mini .r-ctl button{padding:.3rem .5rem}
@@ -940,11 +949,17 @@ body.stormmax .socials h3{color:var(--storm-accent)}
   box-shadow:0 0 8px #cc1133,0 0 18px rgba(204,17,51,.4);animation:skullpulse 1.5s ease-in-out infinite}
 @keyframes skullpulse{0%,100%{box-shadow:0 0 8px #cc1133,0 0 18px rgba(204,17,51,.4)}50%{box-shadow:0 0 12px #ff2244,0 0 24px rgba(255,34,68,.5)}}
 #radio.on.src-da.da-live .r-state{color:#FF3B5C;position:relative;display:inline-block}
-#radio.on.src-da.da-live .da-not{display:inline-block;font-style:italic;opacity:.75;transform:rotate(-2deg) skewX(-4deg);text-shadow:1px 0 0 rgba(255,60,92,.3),-1px 0 0 rgba(255,60,92,.2);margin-right:.15em;animation:notpulse 3.5s ease-in-out infinite}
-@keyframes notpulse{0%,100%{opacity:.75}50%{opacity:.35}}
+#radio.on.src-da.da-live .da-not{position:absolute;left:-.3em;bottom:100%;margin-bottom:-.05em;font-size:.95em;font-style:italic;font-weight:800;letter-spacing:.08em;color:#ff2d55;transform:rotate(-8deg) skewX(-10deg);transform-origin:left bottom;text-shadow:0 0 1px #ff3b5c,0 0 6px rgba(255,45,85,.55),0 0 14px rgba(255,45,85,.25);pointer-events:none;animation:notglitch 10s linear infinite}
+#radio.on.src-da.da-live .da-not::before,#radio.on.src-da.da-live .da-not::after{content:attr(data-t);position:absolute;inset:0;opacity:0;text-shadow:none;animation:notsplit 10s linear infinite}
+#radio.on.src-da.da-live .da-not::before{color:rgba(0,229,255,.75);mix-blend-mode:screen}
+#radio.on.src-da.da-live .da-not::after{color:rgba(255,0,60,.8);animation-direction:reverse}
+@keyframes notglitch{0%,8%,9.5%,30%,31.5%,52%,54%,70%,93.5%,100%{opacity:0.9;transform:rotate(-8deg) skewX(-10deg);clip-path:inset(0)}8.5%{opacity:0.3;transform:rotate(-8deg) skewX(-10deg) translateX(2px);clip-path:inset(40% 0 20% 0)}9%{opacity:0.95;transform:rotate(-8deg) skewX(-10deg) translateX(-1px);clip-path:inset(0 0 55% 0)}30.5%{opacity:0;transform:rotate(-8deg) skewX(-10deg);clip-path:inset(0)}31%{opacity:0.9;transform:rotate(-8deg) skewX(-10deg) translateX(-2px);clip-path:inset(10% 0 50% 0)}52.5%{opacity:0.5;transform:rotate(-8deg) skewX(-10deg) translateX(3px);clip-path:inset(60% 0 0 0)}53%{opacity:0;transform:rotate(-8deg) skewX(-10deg);clip-path:inset(0)}53.6%{opacity:0.9;transform:rotate(-8deg) skewX(-10deg) translateX(-1px);clip-path:inset(0)}70.5%{opacity:0.4;transform:rotate(-8deg) skewX(-10deg) translateX(2px);clip-path:inset(0 0 60% 0)}71%{opacity:0.95;transform:rotate(-8deg) skewX(-10deg) translateX(-2px);clip-path:inset(50% 0 0 0)}71.5%{opacity:0.2;transform:rotate(-8deg) skewX(-10deg);clip-path:inset(0)}72%,91%{opacity:0}91.5%{opacity:0.6;transform:rotate(-8deg) skewX(-10deg) translateX(2px);clip-path:inset(30% 0 30% 0)}92%{opacity:0;transform:rotate(-8deg) skewX(-10deg);clip-path:inset(0)}93%{opacity:0.9;transform:rotate(-8deg) skewX(-10deg) translateX(-1px);clip-path:inset(0 0 40% 0)}}
+@keyframes notsplit{0%,8.2%,9.6%,30.4%,31.6%,52.4%,54%,70.4%,71.6%,91.4%,93.6%,100%{opacity:0;transform:none}8.5%,31%,52.6%,70.6%,91.6%{opacity:.8;transform:translateX(2px)}9%,31.3%,53.6%,71.2%,93%{opacity:.8;transform:translateX(-2px)}}
+#radio.on.src-da.da-live .r-bar{padding-top:1.15rem}
+#radio.on.src-da.da-live .da-live{position:relative;display:inline-block}
 #radio.on.src-da.da-live .da-dead{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#FF3B5C;font-weight:900;letter-spacing:.15em;opacity:0;animation:deadflash 10s ease-in-out infinite;pointer-events:none;text-shadow:0 0 8px rgba(255,60,92,.6);background:rgba(5,6,11,.85)}
 @keyframes deadflash{0%,68%{opacity:0}72%{opacity:.5}73%{opacity:.9}73.5%{opacity:.3}74.5%{opacity:1}75%{opacity:.8}76%{opacity:1}87%{opacity:1}88%{opacity:.4}89%{opacity:.7}90%{opacity:.2}91.5%,100%{opacity:0}}
-@media (prefers-reduced-motion:reduce){#radio.on.src-da.da-live .r-dot{animation:none}#radio.on.src-da.da-live .da-dead{animation:none;display:none}#radio.on.src-da.da-live .da-not{animation:none}}
+@media (prefers-reduced-motion:reduce){#radio.on.src-da.da-live .r-dot{animation:none}#radio.on.src-da.da-live .da-dead{animation:none;display:none}#radio.on.src-da.da-live .da-not,#radio.on.src-da.da-live .da-not::before,#radio.on.src-da.da-live .da-not::after{animation:none}}
 /* DA idle: hide NOW PLAYING label during tagline rotation */
 #radio.da-idle .r-now small{display:none}
 #radio.src-da #jukeOne,#radio.src-da #radioPrev,#radio.src-da #radioNext{display:none}
@@ -1169,8 +1184,6 @@ body.focus-da #radioPanel::before{content:'';position:absolute;inset:-9px;pointe
 /* the bar: a warm strip with a brass rule */
 body.focus-da #radio .r-bar{background:linear-gradient(#17110b,#0f0b08);border-bottom:1px solid #6e4f1f;box-shadow:0 1px 0 rgba(255,213,138,.08)}
 body.focus-da .focus-card h2::before{display:none}
-body.focus-da #radio .r-bar .r-dot{order:-2;margin-left:0}
-body.focus-da #radio .r-bar .r-state{order:-1;margin-left:0;margin-right:auto}
 body.focus-da #radio .r-title{color:#e9d9b6;text-shadow:0 0 8px rgba(255,190,90,.25)}
 /* station tabs: brass preset buttons, the one on the air lit amber */
 body.focus-da #radio .r-srcs{gap:.4rem;padding:.55rem .9rem 0;border-bottom:0;background:#0f0b08}
@@ -1873,10 +1886,10 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     <div class="r-bar">
       <span class="r-dot" aria-hidden="true"></span><span class="r-title">EXiLED RADIO</span>
       <span class="r-state" id="radioState">OFF AIR</span>
-      <button type="button" id="radioList" aria-expanded="true" aria-controls="radioTracks" title="track list" aria-label="track list">list</button>
-      <button type="button" id="radioMini" aria-pressed="false" title="shrink to just the screen" aria-label="shrink the radio">min</button>
-      <button type="button" id="radioHide" title="tuck away, keep playing" aria-label="hide the radio, keep playing">hide</button>
-      <button type="button" id="radioClose" title="radio and ambience off" aria-label="radio and ambience off">off</button>
+      <button type="button" id="radioList" aria-expanded="true" aria-controls="radioTracks" title="track list" aria-label="track list">&#x2261;</button>
+      <button type="button" id="radioMini" aria-pressed="false" title="shrink to just the screen" aria-label="shrink the radio">&#x2013;</button>
+      <button type="button" id="radioHide" title="tuck away, keep playing" aria-label="hide the radio, keep playing">&#x25BE;</button>
+      <button type="button" id="radioClose" title="radio and ambience off" aria-label="radio and ambience off">&#x23FB;</button>
     </div>
     <div class="r-srcs" role="tablist" aria-label="station">
       <button type="button" role="tab" id="srcDA" aria-selected="true" aria-controls="radioPanel">DEAD AIR</button>
@@ -5251,7 +5264,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
   var rBy = document.getElementById('radioBy'), rTabNow = document.getElementById('radioTabNow'), rMini = document.getElementById('radioMini'), rPower = document.getElementById('radioPower');
   function radioMini(on, justNow){
     rEl.classList.toggle('mini', on);
-    rMini.textContent = on ? 'max' : 'min'; rMini.setAttribute('aria-pressed', String(on));
+    rMini.textContent = on ? '+' : '–'; rMini.setAttribute('aria-pressed', String(on));
     rMini.title = on ? 'show the controls again' : 'shrink to just the screen';
     rMini.setAttribute('aria-label', on ? 'show the radio controls' : 'shrink the radio');
     if(justNow) return;
@@ -7376,7 +7389,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     rEl.classList.toggle('on', radio.playing);
     rEl.classList.toggle('da-live', radio.playing && radio.src === 'da');
     if(label) rState.textContent = label;
-    else if(radio.playing && radio.src === 'da') rState.innerHTML = '<span class="da-not">NOT</span> LIVE<span class="da-dead">DEAD</span>';
+    else if(radio.playing && radio.src === 'da') rState.innerHTML = '<span class="da-not" data-t="NOT">NOT</span><span class="da-live">LIVE<span class="da-dead">DEAD</span></span>';
     else rState.textContent = radio.playing ? (radio.src === 'yt' && radio.mine ? 'YOUR PICK' : 'ON AIR') : live ? 'PAUSED' : 'OFF AIR';
     rPlay.textContent = radio.playing ? 'PAUSE' : 'TUNE IN';
     var dob = document.getElementById('daOff');
