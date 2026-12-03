@@ -1234,8 +1234,13 @@
       var crewed = npcs.some(function (n) { return n.x === nx && n.y === ny; });
       if (M.water(world, nx, ny) && !crewed) { step(nx, ny, dir); return; }
       if (novaClosed(nx, ny)) { turnedBack(); if (L) L.moved(me.x, me.y, dir, 1); return; }
-      /* run aground: step ashore, if there's ground to step on */
-      if (!occupied(nx, ny)) { tieUp(nx, ny, dir); me.sail = false; step(nx, ny, dir); return; }
+      /* run aground: step ashore, if there's ground to step on and somewhere
+         to leave her: a pier, a jetty or a beach (BOATS.md step 2) */
+      if (!occupied(nx, ny)) {
+        var lt = world.tile[ny * world.W + nx];
+        if (lt !== T.BRIDGE && lt !== T.SAND) { noLanding(); if (L) L.moved(me.x, me.y, dir, 1); return; }
+        tieUp(nx, ny, dir); me.sail = false; step(nx, ny, dir); return;
+      }
       if (L) L.moved(me.x, me.y, dir, 1);
       return;
     }
@@ -1267,6 +1272,12 @@
     if (x < 0 || y < 0 || x >= world.W || y >= world.H || !world.dist) return false;
     var di = world.dist[y * world.W + x];
     return di >= 0 && !!D[di] && D[di].style !== 'island';
+  }
+  var noLandAt = 0;
+  function noLanding() {
+    if (Date.now() - noLandAt < 15000) return;
+    noLandAt = Date.now();
+    say(['nowhere to tie her up here. she\'d be smashed on the edge.\nfind a beach or a pier.']);
   }
   var turnedAt = 0;
   function turnedBack() {
