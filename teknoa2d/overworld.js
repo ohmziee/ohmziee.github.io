@@ -1233,11 +1233,14 @@
       if (nx < 0 || ny < 0 || nx >= world.W || ny >= world.H) { edgeOfTheWorld(); return; }
       var crewed = npcs.some(function (n) { return n.x === nx && n.y === ny; });
       if (M.water(world, nx, ny) && !crewed) { step(nx, ny, dir); return; }
+      if (novaClosed(nx, ny)) { turnedBack(); if (L) L.moved(me.x, me.y, dir, 1); return; }
       /* run aground: step ashore, if there's ground to step on */
       if (!occupied(nx, ny)) { me.sail = false; step(nx, ny, dir); return; }
       if (L) L.moved(me.x, me.y, dir, 1);
       return;
     }
+    /* off a pier or a jetty onto nova city's shore: shut for now */
+    if (!inside && novaClosed(nx, ny) && !novaClosed(me.x, me.y)) { turnedBack(); if (L) L.moved(me.x, me.y, dir); return; }
     if (occupied(nx, ny)) {
       if (L) L.moved(me.x, me.y, dir);
       /* walking up into your own front door lets you in: the door, not the wall beside it */
@@ -1251,7 +1254,24 @@
   }
   function step(nx, ny, dir) {
     me.fx = me.x; me.fy = me.y; me.x = nx; me.y = ny; me.moving = true; me.t = 0; me.step ^= 1;
+    if (!inside) reveal(nx, ny);
     if (L) L.moved(nx, ny, dir, me.sail ? 1 : 0);
+  }
+  /* nova city isn't open yet (Oms, 2026-12-03): its five districts can't be
+     landed on or walked onto from outside. anyone already there can still
+     walk about and leave. redrum, vistadelsol and the sea stay open.
+     s.dev.nova lets a dev through */
+  function novaClosed(x, y) {
+    if (s.dev && s.dev.nova) return false;
+    if (x < 0 || y < 0 || x >= world.W || y >= world.H || !world.dist) return false;
+    var di = world.dist[y * world.W + x];
+    return di >= 0 && !!D[di] && D[di].style !== 'island';
+  }
+  var turnedAt = 0;
+  function turnedBack() {
+    if (Date.now() - turnedAt < 15000) return;
+    turnedAt = Date.now();
+    say(['a patrol skiff swings across your bow, lamp in your eyes.\n"city\'s closed. turn it round."']);
   }
   var edgeAt = 0;
   function edgeOfTheWorld() {
@@ -1505,7 +1525,7 @@
      the only way off the island. PLACEHOLDER lines */
   function scrapper() {
     var SH = window.MFShops, MF = window.MF, B = SH.BOATS.slip, have = SH.haveFor(s, 'slip', 'scrap');
-    if (s.boat) return say(['you\'ve got a boat. go on, the city\'s right there.\nface the water and press A.'], 'SCRAPPER');
+    if (s.boat) return say(['you\'ve got a boat. face the water and press A.', 'the city won\'t have you yet, mind. patrols turn everyone back.'], 'SCRAPPER');
     var pitch = 'the city? no bridge. never was.\nyou want across, you want a boat.';
     var terms = 'i\'ll knock you a skiff together: ' + B.need.scrap + ' scrap and ' + MF.fmtJ(B.joules) + ' for the labour.\nor ' + MF.fmtJ(B.buy) + ' and you take the one tied up out back.';
     var mine = 'you\'ve got ' + have + '/' + B.need.scrap + ' scrap, ' + MF.fmtJ(MF.joules(s)) + '.';
@@ -2623,6 +2643,37 @@
     if (!phone) { if (talkBox || mini || counter || table || fainting) return; openPhone(); }
     phone.tab = 'vitals'; openApp('id');
   }
+  /* ── fog of war: the MAP shows only what you've had on screen. the world
+     is cut into FOG_C x FOG_C tile cells, one bit each, kept in the save as
+     base64 (s.fog). every step clears the cells round the view ── */
+  var FOG_C = 8, FOG_W = Math.ceil(M.W / FOG_C), FOG_H = Math.ceil(M.H / FOG_C), fogBits = null, fogFor = null;
+  function fogLoad() {
+    var n = Math.ceil(FOG_W * FOG_H / 8);
+    if (fogBits && fogFor === s) return fogBits;
+    fogFor = s;
+    fogBits = new Uint8Array(n);
+    try {
+      var raw = atob(s.fog || '');
+      if (raw.length === n) for (var i = 0; i < n; i++) fogBits[i] = raw.charCodeAt(i);
+    } catch (e) {}
+    return fogBits;
+  }
+  function fogSave() { var b = fogBits, out = ''; for (var i = 0; i < b.length; i += 4096) out += String.fromCharCode.apply(null, b.subarray(i, i + 4096)); s.fog = btoa(out); }
+  function fogged(x, y) {
+    var c = Math.floor(y / FOG_C) * FOG_W + Math.floor(x / FOG_C), b = fogLoad();
+    return !(b[c >> 3] & (1 << (c & 7)));
+  }
+  function reveal(x, y) {
+    if (!s) return;
+    var b = fogLoad(), hx = (VW >> 1) + 2, hy = (VH >> 1) + 2, any = false;
+    var c0 = Math.max(0, Math.floor((x - hx) / FOG_C)), c1 = Math.min(FOG_W - 1, Math.floor((x + hx) / FOG_C));
+    var r0 = Math.max(0, Math.floor((y - hy) / FOG_C)), r1 = Math.min(FOG_H - 1, Math.floor((y + hy) / FOG_C));
+    for (var r = r0; r <= r1; r++) for (var c = c0; c <= c1; c++) {
+      var k = r * FOG_W + c;
+      if (!(b[k >> 3] & (1 << (k & 7)))) { b[k >> 3] |= 1 << (k & 7); any = true; }
+    }
+    if (any) { fogSave(); cityCv = null; }
+  }
   /* ── the map app: three layers, each one draggable and zoomable ──
      drag / hold the arrows to pan, wheel / pinch / A / + to zoom in, - out,
      ◎ ME back to you. nova city zooms all the way to the street */
@@ -2737,8 +2788,8 @@
     var g = ov.getContext('2d');
     g.clearRect(0, 0, ov.width, ov.height);
     if (phone.zoom[2] < 4 || inside) return;
-    cityNpcs.forEach(function (n) { g.fillStyle = n.vend || n.store || n.shop || n.game ? '#7cffb2' : '#dce3ff'; g.fillRect(n.x, n.y, 1, 1); });
-    if (L) L.list().forEach(function (o) { g.fillStyle = '#b9a8ff'; g.fillRect(o.x, o.y, 1, 1); });
+    cityNpcs.forEach(function (n) { if (fogged(n.x, n.y)) return; g.fillStyle = n.vend || n.store || n.shop || n.game ? '#7cffb2' : '#dce3ff'; g.fillRect(n.x, n.y, 1, 1); });
+    if (L) L.list().forEach(function (o) { if (fogged(o.x, o.y)) return; g.fillStyle = '#b9a8ff'; g.fillRect(o.x, o.y, 1, 1); });
     var at = mapPos(); $('wMapDot').style.left = (at.x + 0.5) + 'px'; $('wMapDot').style.top = (at.y + 0.5) + 'px';
   }
   function mapPos() { return inside ? doorOf(inside.id) : { x: me.x, y: me.y }; }
@@ -2755,26 +2806,23 @@
     var copy = document.createElement('canvas'); copy.width = regionCv.width; copy.height = regionCv.height;
     var g = copy.getContext('2d');
     g.drawImage(regionCv, 0, 0);
-    var seen = s ? s.mapSeen : {}, G = window.MFRegion;
-    var allSeen = D.every(function (d) { return seen[d.id]; });
-    if (!allSeen) {
-      var fog = document.createElement('canvas'); fog.width = G.W; fog.height = G.H;
-      var fg = fog.getContext('2d');
-      fg.fillStyle = '#05060b'; fg.fillRect(0, 0, G.W, G.H);
-      fg.globalCompositeOperation = 'destination-out';
-      var REVEAL = [
-        { ids: ['redrum'], mx: 957, my: 757, r: 55 },
-        { ids: ['worldwood', 'yucayeque', 'naturia', 'haven', 'majinryu'], mx: 1037, my: 729, r: 55 }
-      ];
-      REVEAL.forEach(function (rv) {
-        if (!rv.ids.some(function (id) { return seen[id]; })) return;
-        var px = G.toPx([rv.mx, rv.my]), pr = rv.r * G.P;
-        var gr = fg.createRadialGradient(px[0], px[1], pr * 0.6, px[0], px[1], pr);
-        gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
-        fg.fillStyle = gr; fg.beginPath(); fg.arc(px[0], px[1], pr, 0, Math.PI * 2); fg.fill();
-      });
-      g.drawImage(fog, 0, 0);
+    var G = window.MFRegion, Q = 4, b = fogLoad();
+    var mask = document.createElement('canvas'); mask.width = Math.ceil(G.W / Q); mask.height = Math.ceil(G.H / Q);
+    var mg = mask.getContext('2d'); mg.fillStyle = '#000';
+    var cs = Math.max(1, FOG_C / 5.5 * G.P / Q);  /* a cell in region px (5.5 tiles a map unit) */
+    for (var k = 0; k < FOG_W * FOG_H; k++) {
+      if (!(b[k >> 3] & (1 << (k & 7)))) continue;
+      var tx = (k % FOG_W + 0.5) * FOG_C, ty = (Math.floor(k / FOG_W) + 0.5) * FOG_C;
+      var pp = G.toPx(window.MFWorldMap.toMap(tx, ty));
+      mg.fillRect(pp[0] / Q - cs * 0.75, pp[1] / Q - cs * 0.75, cs * 1.5, cs * 1.5);
     }
+    var fog = document.createElement('canvas'); fog.width = G.W; fog.height = G.H;
+    var fg = fog.getContext('2d');
+    fg.fillStyle = '#05060b'; fg.fillRect(0, 0, G.W, G.H);
+    /* scaled up smooth, so the edge of what you know is soft */
+    fg.globalCompositeOperation = 'destination-out'; fg.imageSmoothingEnabled = true;
+    fg.drawImage(mask, 0, 0, G.W, G.H);
+    g.globalAlpha = 0.94; g.drawImage(fog, 0, 0); g.globalAlpha = 1;
     return copy;
   }
   function cityCanvas() {
@@ -2783,9 +2831,10 @@
       var g = cityCv.getContext('2d'), img = g.createImageData(city.W, city.H);
       var seen = s ? s.mapSeen : {};
       for (var k = 0; k < city.W * city.H; k++) {
-        var di = city.dist[k], vis = di < 0 ? (di === -2 ? !!seen.vistadelsol : true) : !!seen[D[di].id];
+        var vis = !fogged(k % city.W, Math.floor(k / city.W));
         var c = parseInt(tileColour(city, k).slice(1), 16);
-        var fog = vis ? 1 : 0.15;
+        /* unknown ground: near black, a faint dither so it reads as fog */
+        var fog = vis ? 1 : ((k % city.W + Math.floor(k / city.W)) & 1) ? 0.07 : 0.1;
         img.data[k * 4] = (c >> 16) * fog; img.data[k * 4 + 1] = ((c >> 8) & 255) * fog; img.data[k * 4 + 2] = (c & 255) * fog; img.data[k * 4 + 3] = 255;
       }
       g.putImageData(img, 0, 0);
@@ -5231,6 +5280,7 @@
     }
     var j0 = window.MFLaw && window.MFLaw.jailed(s, Date.now());
     if (j0 && (!inside || inside.id !== j0.room)) { var jw0 = j0.room === 'lockup' ? 'redrum' : 'city'; goIn(j0.room, { x: window.MFLaw.JAILS[jw0].cell.x, y: window.MFLaw.JAILS[jw0].cell.y, d: 'down' }); }
+    if (!inside) reveal(me.x, me.y);
     if (gift) setTimeout(function () { if (active) sayLater('gift', ["there's a key in your pocket you don't remember taking.\nthe tag says, in eyeliner: walk-up, round the back of the arcade. -H"]); }, 1200);
     else nudge();
     if (!active) { active = true; last = 0; raf = requestAnimationFrame(loop); }
@@ -5296,5 +5346,5 @@
   function refresh() { if (!active) return; wallet(); drawBody(); }
   /* the boat's hold, from INV, while you're out on it */
   function openHold() { if (active && me.sail) openCounter('stash:hold'); }
-  window.MFWorld = { show: show, hide: hide, preview: preview, openPhone: openPhone, devFoe: devFoe, devLaw: devLaw, get foes() { return mobs.map(function (m) { return { name: m.f.name, id: m.f.id, hp: m.f.hp, max: m.f.max, level: m.f.level, x: m.x, y: m.y, civ: !!m.civ, foe: !!m.foe, law: m.law || '', armed: !!m.f.armed, leaving: !!m.leaving, spot: !!m.spot }; }); }, get lawSees() { return lawSees(); }, get helis() { return helis.map(function (h) { return { kind: h.kind, leaving: !!h.leaving, sees: heliSees(h) }; }); }, get charges() { return charges.length; }, get bodies() { return bodies.map(function (b) { return { x: b.x, y: b.y, dead: b.dead, kind: b.n.kind }; }); }, get crowd() { return cityNpcs ? cityNpcs.filter(function (n) { return window.MFLaw && window.MFLaw.attackable(n); }).map(function (n) { return { x: n.x, y: n.y, kind: n.kind, run: !!n.run }; }) : []; }, setOffline: setOffline, refresh: refresh, openHold: openHold, get sailing() { return active && me.sail; }, get offline() { return offline(); }, get active() { return active; }, get me() { return { x: me.x, y: me.y, d: me.dir, moving: me.moving }; }, get untouchable() { return performance.now() < dodgeUntil; }, get swings() { return swingLog.slice(); }, get torchLit() { return torchLit; }, get seen() { return seen(); }, treeAt: function (x, y) { var k = y * world.W + x; if (world.tile[k] !== T.TREE) return ''; var kd = treeKind(x, y) || 'old'; return kd === 'banana' && !inside && bananaPicked(k) ? 'banana-bare' : kd; } };
+  window.MFWorld = { show: show, hide: hide, preview: preview, openPhone: openPhone, devFoe: devFoe, devLaw: devLaw, get foes() { return mobs.map(function (m) { return { name: m.f.name, id: m.f.id, hp: m.f.hp, max: m.f.max, level: m.f.level, x: m.x, y: m.y, civ: !!m.civ, foe: !!m.foe, law: m.law || '', armed: !!m.f.armed, leaving: !!m.leaving, spot: !!m.spot }; }); }, get lawSees() { return lawSees(); }, get helis() { return helis.map(function (h) { return { kind: h.kind, leaving: !!h.leaving, sees: heliSees(h) }; }); }, get charges() { return charges.length; }, get bodies() { return bodies.map(function (b) { return { x: b.x, y: b.y, dead: b.dead, kind: b.n.kind }; }); }, get crowd() { return cityNpcs ? cityNpcs.filter(function (n) { return window.MFLaw && window.MFLaw.attackable(n); }).map(function (n) { return { x: n.x, y: n.y, kind: n.kind, run: !!n.run }; }) : []; }, setOffline: setOffline, refresh: refresh, openHold: openHold, get sailing() { return active && me.sail; }, get offline() { return offline(); }, get active() { return active; }, get me() { return { x: me.x, y: me.y, d: me.dir, moving: me.moving }; }, get untouchable() { return performance.now() < dodgeUntil; }, get swings() { return swingLog.slice(); }, get torchLit() { return torchLit; }, get seen() { return seen(); }, fogged: function (x, y) { return fogged(x, y); }, treeAt: function (x, y) { var k = y * world.W + x; if (world.tile[k] !== T.TREE) return ''; var kd = treeKind(x, y) || 'old'; return kd === 'banana' && !inside && bananaPicked(k) ? 'banana-bare' : kd; } };
 })();
