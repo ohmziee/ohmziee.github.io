@@ -32,6 +32,8 @@
     /* a neon sign: a dark board, a dim tube shadow, the bright tube */
     function neon(t, cx, y, col, sc, board) {
       sc = sc || 2; var w = textW(t, sc), x = Math.round(cx - w / 2);
+      /* where each letter's tube sits, so the game can flicker one alone */
+      if (signsOut) signsOut.push({ t: t, x: x, y: y, sc: sc, col: col });
       if (board !== false) { px(OUT, x - 4, y - 4, w + 8, 5 * sc + 8); px(board || '#14101e', x - 3, y - 3, w + 6, 5 * sc + 6); }
       text(t, x + 1, y + 1, tone(col, 0.45), sc); text(t, x, y, col, sc);
     }
@@ -592,11 +594,16 @@
   Object.keys(IN).forEach(function (k) { ART[k] = IN[k]; });
 
   /* the door's span in 32px, from overworld.js DOOR_PX (16px) or the middle */
+  var signsOut = null;
   function draw(g, id, W, H, doorPx) {
     var a = ART[id];
     if (!a) return false;
     var d = doorPx ? [doorPx[0] * 2, doorPx[1] * 2] : [(W >> 1) - 10, (W >> 1) + 10];
+    signsOut = [];
     a(g, W, H, d);
+    /* the neon signs it painted, in canvas pixels */
+    if (g.canvas) g.canvas.signs = signsOut;
+    signsOut = null;
     return true;
   }
   function has(id) { return !!ART[id]; }

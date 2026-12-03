@@ -4231,6 +4231,77 @@
       }
     });
   }
+  /* ── cloud shadows: soft dithered blots that drift over the city by day,
+     the same sky for everyone (wall clock), gone under rain or fog when the
+     whole sky is one grey lid, and gone at night ── */
+  var CLOUD_CELL = [260, 190], cloudArt = {};
+  function cloudCanvas(v) {
+    if (cloudArt[v]) return cloudArt[v];
+    var w = 150 + (v % 3) * 30, h = 80 + (v % 2) * 24, n = w * ART, m = h * ART;
+    var c = document.createElement('canvas'); c.width = n; c.height = m;
+    var g = c.getContext('2d'), id = g.createImageData(n, m), d = id.data, blobs = [];
+    /* a lumpy cloud: a few overlapping ellipses, puffier toward the middle */
+    for (var i = 0; i < 5; i++) {
+      var hi = hash(v * 11 + i, 77);
+      blobs.push([w * (0.22 + 0.56 * (i / 4)) + (hi - 0.5) * 16, h * (0.5 + (hash(v, i * 3) - 0.5) * 0.3), w * (0.18 + 0.1 * hi), h * (0.3 + 0.14 * hash(i, v + 5))]);
+    }
+    for (var y = 0; y < m; y++) for (var x = 0; x < n; x++) {
+      var ux = (x + 0.5) / ART, uy = (y + 0.5) / ART, f = 0;
+      blobs.forEach(function (b) { var dx = (ux - b[0]) / b[2], dy = (uy - b[1]) / b[3]; f = Math.max(f, 1 - Math.sqrt(dx * dx + dy * dy)); });
+      if (f <= 0) continue;
+      /* the edge fades in two dithered steps so it reads as pixel art */
+      var lv = Math.min(1, f / 0.35), t = (BAYER[((y >> 1) % 4) * 4 + ((x >> 1) % 4)] + 0.5) / 16;
+      var a = lv >= 1 ? 1 : lv > t ? 0.6 : 0;
+      if (!a) continue;
+      var p = (y * n + x) * 4; d[p] = 14; d[p + 1] = 16; d[p + 2] = 44; d[p + 3] = Math.round(a * 255);
+    }
+    g.putImageData(id, 0, 0);
+    return (cloudArt[v] = c);
+  }
+  function drawClouds(cx, cy, dk) {
+    var lid = Math.min(1, sky.rain * 1.6 + sky.fog), a = 0.24 * (1 - dk) * (1 - lid);
+    if (a < 0.01) return;
+    var t = Date.now() / 1000, ox = t * 5 % 1e6, oy = t * 1.6 % 1e6, W = VW * TS, Hh = VH * TS;
+    var c0 = Math.floor((cx - ox - 220) / CLOUD_CELL[0]), r0 = Math.floor((cy - oy - 140) / CLOUD_CELL[1]);
+    ctx.globalAlpha = a;
+    for (var r = r0; r * CLOUD_CELL[1] + oy - cy < Hh + 20; r++) for (var c = c0; c * CLOUD_CELL[0] + ox - cx < W + 20; c++) {
+      var h = hash(c + 4441, r + 3313);
+      if (h > 0.7) continue;
+      var v = Math.floor(h * 1000) % 6, cv = cloudCanvas(v), cw = cv.width / ART, ch = cv.height / ART;
+      var sx = Math.round(c * CLOUD_CELL[0] + ox + hash(c, r + 9) * 120 - cx), sy = Math.round(r * CLOUD_CELL[1] + oy + hash(r, c + 4) * 90 - cy);
+      if (sx > W || sy > Hh || sx + cw < 0 || sy + ch < 0) continue;
+      ctx.drawImage(cv, sx, sy, cw, ch);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  /* rain soaks the city: asphalt and paving go a shade darker and pick up
+     a cold sheen, thin glints that slide and shimmer like a film of water.
+     not naturia's forest floor, and not out in the wilds */
+  var natId = null;
+  function drawWet(cx, cy, now) {
+    if (sky.rain < 0.1) return;
+    if (natId === null) natId = D.findIndex ? D.findIndex(function (d) { return d.id === 'naturia'; }) : -1;
+    var a = Math.min(1, (sky.rain - 0.1) / 0.5), dk = darkness(novaNow());
+    var x0 = Math.max(0, Math.floor(cx / TS)), y0 = Math.max(0, Math.floor(cy / TS));
+    var glint = dk > 0.5 ? '#9aa4e0' : '#dfe6ff', ga = (dk > 0.5 ? 0.2 : 0.34) * a;
+    for (var y = y0; y <= y0 + VH && y < world.H; y++) for (var x = x0; x <= x0 + VW && x < world.W; x++) {
+      var k = y * world.W + x, t = world.tile[k], dd = world.dist ? world.dist[k] : -1;
+      if (dd < 0 || dd === natId || (t !== T.ROAD && t !== T.GROUND)) continue;
+      var sx = x * TS - cx, sy = y * TS - cy;
+      ctx.fillStyle = 'rgba(8,12,28,' + (0.2 * a).toFixed(3) + ')';
+      ctx.fillRect(sx, sy, TS, TS);
+      /* two or three glints a tile, each sliding slowly sideways */
+      var h = hash(x + 701, y + 307), n = 2 + Math.floor(h * 2);
+      for (var i = 0; i < n; i++) {
+        var hi = hash(x * 7 + i, y * 13 + 5), gy = Math.floor(hi * 15), len = 3 + Math.floor(hi * 37) % 5;
+        var gx = Math.floor((hi * 97 + now / (900 + hi * 700)) % (TS - len));
+        var sh = 0.5 + 0.5 * Math.sin(now / (500 + hi * 400) + hi * 31);
+        ctx.fillStyle = rgba(glint, (ga * sh).toFixed(3));
+        ctx.fillRect(sx + gx, sy + gy, len, 1);
+      }
+    }
+  }
   /* puddles: deterministic spots on roads, visible during rain */
   function drawPuddles(cx, cy, now) {
     if (sky.rain < 0.1) return;
@@ -4283,6 +4354,30 @@
     g.putImageData(id, 0, 0);
     return (discs[key] = c);
   }
+  /* ── a bad tube: about a third of the neon signs have one letter that
+     buzzes, stutters off in bursts and sometimes sits dark for a beat.
+     painted over the cached sign art, so the sign itself stays cached ── */
+  function badLetter(m) {
+    var sg = markCanvas(m).signs;
+    if (!sg || !sg.length || hash(m.x * 3 + m.y, 11) >= 0.35) return null;
+    var si = Math.floor(hash(m.x, m.y + 5) * sg.length), s0 = sg[si], li = Math.floor(hash(m.y, m.x + 9) * s0.t.length);
+    if (s0.t[li] === ' ') li = 0;
+    return { s: s0, i: li };
+  }
+  function letterOut(m, now) {
+    if (!badLetter(m)) return false;
+    var burst = hash(m.x + 17, Math.floor(now / 1600) + m.y) < 0.45;
+    return hash(m.x * 7 + m.y, Math.floor(now / 60)) < (burst ? 0.5 : 0.06);
+  }
+  function deadLetter(m, now, sx, sy) {
+    var b = badLetter(m);
+    if (!b || !letterOut(m, now) || !window.MFMarks) return;
+    var f = window.MFMarks.FONT[b.s.t[b.i]], sc = b.s.sc, u = 1 / ART, lx = b.s.x + b.i * 4 * sc;
+    if (!f) return;
+    /* the tube unlit: a dull glass colour over the bright one */
+    ctx.fillStyle = shade(b.s.col, 0.32);
+    for (var r = 0; r < 5; r++) for (var c = 0; c < 3; c++) if (f[r * 3 + c] === '1') ctx.fillRect(sx + (lx + c * sc) * u, sy + (b.s.y + r * sc) * u, sc * u, sc * u);
+  }
   var lightCv = null;
   function night(dk, cx, cy, now, ppx, ppy) {
     var W = VW * TS, Hh = VH * TS, lights = [], nc = novaNow();
@@ -4326,9 +4421,10 @@
       var mx = (m.x + m.w / 2) * TS - cx, my = m.y * TS - cy;
       if (m.fire) { var f = 1 + 0.12 * Math.sin(now / 90 + m.x) + 0.08 * Math.sin(now / 37 + m.y); add(mx, my + 8, 34 * f, 0.95, '#ff8a3a', 0.35 * f); return; }
       var col = MARK_GLOW[m.id] || pal(world.dist[m.y * world.W + m.x]).glow[0];
-      /* about a third of the signs have a bad tube: now and then they drop out */
-      if (hash(m.x * 3 + m.y, 11) < 0.35 && hash(m.x + m.y, Math.floor(now / 70)) < 0.12) return;
-      add(mx, my + m.h * TS * 0.45, Math.max(m.w, m.h) * 11 + 10, 0.7, col, 0.22);
+      /* a sign with a bad letter glows a touch less while it's out, and
+         now and then the whole sign stutters */
+      if (hash(m.x * 3 + m.y, 11) < 0.35 && hash(m.x + m.y, Math.floor(now / 70)) < 0.03) return;
+      add(mx, my + m.h * TS * 0.45, Math.max(m.w, m.h) * 11 + 10, letterOut(m, now) ? 0.6 : 0.7, col, letterOut(m, now) ? 0.17 : 0.22);
       if (m.room || m.home) { var dc = doorCols(m); add((dc[0] + dc.length / 2) * TS - cx, (m.y + m.h) * TS - cy - 2, 18, 0.8, '#ffe97c', 0.15); }
     });
     /* the lighthouse sweeps */
@@ -4391,6 +4487,34 @@
         }
       }
     });
+    /* rain wets the asphalt: coloured lights smear a long shimmering band
+       straight down the road below them, broken into dashes like a lens */
+    if (sky.rain > 0.15) {
+      var wet = Math.min(1, (sky.rain - 0.15) / 0.5) * dk;
+      lights.forEach(function (l) {
+        if (!l.col || l.r < 11) return;
+        var wx = Math.floor((l.x + cx) / TS), wy = Math.floor((l.y + cy) / TS), big = l.r >= 24, reach = big ? 6 : 3;
+        var w0 = Math.max(2, Math.min(9, Math.round(l.r / 5))), str = (l.ga > 0.2 ? 0.34 : 0.24) * wet;
+        for (var j = 1; j <= reach; j++) {
+          var ty0 = wy + j;
+          if (ty0 < 0 || ty0 >= world.H || wx < 0 || wx >= world.W) continue;
+          var tk = ty0 * world.W + wx, tt = world.tile[tk];
+          /* asphalt, and the city's paving slabs (not naturia's forest floor) */
+          if (tt !== T.ROAD && !(tt === T.GROUND && world.dist[tk] >= 0 && world.dist[tk] !== nat)) continue;
+          var top = ty0 * TS - cy, fade = 1 - (j - 1) / reach;
+          for (var r = 0; r < TS; r++) {
+            var d = (j - 1) * TS + r, ph = now / 260 + d * 0.45 + wx * 1.7;
+            /* every few rows the band breaks: ripples catching the light */
+            if (((d + Math.floor(now / 180)) % 5) === 4) continue;
+            var wob = Math.round(Math.sin(ph) * (0.6 + d / 40)), wd = Math.max(1, Math.round(w0 * (1 - d / (reach * TS * 1.4)) + Math.sin(ph * 1.7)));
+            ctx.fillStyle = rgba(l.col, (str * fade * (0.75 + 0.25 * Math.sin(ph * 0.8))).toFixed(3));
+            ctx.fillRect(Math.round(l.x) - (wd >> 1) + wob, top + r, wd, 1);
+            /* a hot core down the middle of the band */
+            if (wd >= 3 && r % 2 === 0) { ctx.fillStyle = rgba('#ffffff', (str * 0.35 * fade).toFixed(3)); ctx.fillRect(Math.round(l.x) + wob, top + r, 1, 1); }
+          }
+        }
+      });
+    }
     if (torchLit) {
       var fd2 = DIRS[me.dir], tx2 = ppx - cx + 8, ty2 = ppy - cy + 8, a2 = Math.atan2(fd2[1], fd2[0]);
       var wg = ctx.createRadialGradient(tx2, ty2, 6, tx2, ty2, 104);
@@ -4480,7 +4604,7 @@
   /* ── ambient life: each district has something in the air. particles
      live in world pixels; the glowing kinds draw over the night so they
      shine, the rest under it so they darken with everything else ── */
-  var parts = [], partAt = 0, dustAt = 0;
+  var parts = [], partAt = 0, dustAt = 0, splashStep = -1;
   var AMBIENT = { worldwood: 'steam', yucayeque: 'fly', vistadelsol: 'fly', naturia: 'spore', majinryu: 'petal', redrum: 'litter', haven: 'bird' };
   var GLOWS = { fly: 1, spore: 1 };
   function distId(di) { return di >= 0 ? D[di].id : di === -2 ? 'vistadelsol' : ''; }
@@ -4532,12 +4656,21 @@
       var d = DIRS[me.dir];
       for (var j = 0; j < 2; j++) add('dust', ppx + 8 - d[0] * 4 + (j ? 3 : -3), ppy + 14 - d[1] * 2, -d[0] * 6 + (Math.random() - 0.5) * 6, -4 - Math.random() * 4, 0.45, '#a89878');
     }
+    /* in the rain every footfall kicks up a splash: a ring on the wet ground
+       and a few drops thrown up and out, more of them when you run */
+    if (!inside && !me.sail && me.moving && sky.rain > 0.2 && me.step !== splashStep) {
+      splashStep = me.step;
+      var sd = DIRS[me.dir], fx = ppx + 8 + (me.step ? 3 : -3) - sd[0] * 2, fy = ppy + 15 - sd[1] * 2, nd = running() ? 4 : 2 + (sky.rain > 0.9 ? 1 : 0);
+      add('ring', fx, fy, 0, 0, 0.35, '#c8d2ff');
+      for (var sj = 0; sj < nd; sj++) add('splash', fx, fy - 1, (Math.random() - 0.5) * 34 - sd[0] * 8, -18 - Math.random() * 22, 0.32 + Math.random() * 0.12, '#d6deff');
+    } else if (!me.moving) splashStep = -1;
     parts = parts.filter(function (q) { return (now - q.t0) / 1000 < q.life; });
     parts.forEach(function (q) {
       var age = (now - q.t0) / 1000;
       if (q.k === 'fly') { q.vx += (Math.random() - 0.5) * 40 * dt; q.vy += (Math.random() - 0.5) * 40 * dt; q.vx *= 0.96; q.vy *= 0.96; }
       if (q.k === 'spore' || q.k === 'petal') q.vx += Math.sin(now / 500 + q.seed) * 6 * dt;
       if (q.k === 'litter') q.vy = Math.sin(age * 9 + q.seed) * 6;
+      if (q.k === 'splash') q.vy += 160 * dt;
       q.x += q.vx * dt; q.y += q.vy * dt;
     });
   }
@@ -4554,6 +4687,13 @@
       else if (q.k === 'petal') { ctx.globalAlpha = fade; var fl = Math.floor(now / 250 + q.seed) % 2; px(ctx, shade(q.col, 0.7), x, y + 1, fl ? 2 : 1, 1); px(ctx, q.col, x, y, fl ? 2 : 1, 1); ctx.globalAlpha = 1; }
       else if (q.k === 'litter') { ctx.globalAlpha = fade; px(ctx, q.col, x, y, 2, Math.floor(now / 120 + q.seed) % 2 ? 2 : 1); ctx.globalAlpha = 1; }
       else if (q.k === 'bird') { var up = Math.floor(now / 160 + q.seed) % 2 ? -1 : 1; px(ctx, q.col, x - 1, y, 3, 1); px(ctx, q.col, x - 2, y + up, 1, 1); px(ctx, q.col, x + 2, y + up, 1, 1); }
+      else if (q.k === 'splash') { ctx.fillStyle = rgba(q.col, (0.85 * (1 - a)).toFixed(3)); ctx.fillRect(x, y, 1, 1); }
+      else if (q.k === 'ring') {
+        var rw = 2 + Math.round(a * 6), rh = Math.max(1, Math.round(rw / 3));
+        ctx.fillStyle = rgba(q.col, (0.55 * (1 - a)).toFixed(3));
+        ctx.fillRect(x - rw, y, 1, 1); ctx.fillRect(x + rw, y, 1, 1);
+        ctx.fillRect(x - rw + 1, y - rh, rw * 2 - 1, 1); ctx.fillRect(x - rw + 1, y + rh, rw * 2 - 1, 1);
+      }
       else if (q.k === 'dust') { ctx.fillStyle = 'rgba(190,176,146,' + (0.7 * (1 - a)).toFixed(3) + ')'; ctx.fillRect(x, y, a < 0.4 ? 1 : 2, a < 0.4 ? 1 : 2); }
     });
     ctx.globalCompositeOperation = 'source-over';
@@ -4788,6 +4928,7 @@
       if (m.x * TS - cx > VW * TS || (m.x + m.w) * TS - cx < 0 || m.y * TS - cy > VH * TS || (m.y + m.h) * TS - cy < 0) return;
       if (window.MFArt && window.MFArt.draw(ctx, 'mark:' + m.id, m.x * TS - cx, m.y * TS - cy)) return;
       ctx.drawImage(markCanvas(m), m.x * TS - cx, m.y * TS - cy, m.w * TS, m.h * TS);
+      deadLetter(m, now, m.x * TS - cx, m.y * TS - cy);
     });
     world.signs.forEach(function (sg) {
       var sx = sg.x * TS - cx, sy = sg.y * TS - cy;
@@ -4797,7 +4938,7 @@
       px(ctx, OUT, sx + 2, sy + 2, 12, 8); px(ctx, '#c8a878', sx + 3, sy + 3, 10, 6);
       px(ctx, '#8a6a48', sx + 4, sy + 5, 8, 1); px(ctx, '#8a6a48', sx + 4, sy + 7, 6, 1);
     });
-    if (!inside) { drawLamps(cx, cy); drawProps(cx, cy); drawPuddles(cx, cy, now); drawLoose(cx, cy, now); drawPiles(cx, cy, now); }
+    if (!inside) { drawWet(cx, cy, now); drawLamps(cx, cy); drawProps(cx, cy); drawPuddles(cx, cy, now); drawLoose(cx, cy, now); drawPiles(cx, cy, now); }
     /* the boat's wake: pairs of foam flecks spreading and fading */
     wakes = wakes.filter(function (k) { return now - k.t0 < 1100; });
     wakes.forEach(function (k) {
@@ -4886,6 +5027,7 @@
     ambient(now, cx, cy, x0, y0, ppx, ppy);
     drawAmbient(now, cx, cy, false);
     var nc = novaNow(), dk = darkness(nc);
+    drawClouds(cx, cy, dk);
     ctx.fillStyle = skyTint(nc); ctx.fillRect(0, 0, VW * TS, VH * TS);
     if (dk > 0) night(dk, cx, cy, now, ppx, ppy);
     drawAmbient(now, cx, cy, true);
