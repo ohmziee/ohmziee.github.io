@@ -22,7 +22,7 @@
   /* the boat (BOATS.md): what kind, its name, where it's tied up. x < 0 means
      it hasn't been put in the water yet: the street ties it up at its
      builder's dock. 0 is no boat */
-  var BOAT_KINDS = { slip: 1, yard: 1, ship: 1 }, MOORS = { dock: 1, beach: 1, shore: 1, sea: 1 };
+  var BOAT_KINDS = { slip: 1, yard: 1, ship: 1 }, MOORS = { dock: 1, beach: 1, shore: 1, sea: 1, carried: 1, ground: 1 };
   function newBoat(kind) { return { kind: BOAT_KINDS[kind] ? kind : 'slip', name: '', x: -1, y: -1, d: 'right', moor: 'dock', at: 0 }; }
   function boatNorm(b) {
     /* a save from before boats had a place: a skiff, back at the slip */
