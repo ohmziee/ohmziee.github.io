@@ -19,6 +19,23 @@
   var VERSION = 1;
   var SAVE_KEY = 'exiled.mf.save';
 
+  /* the boat (BOATS.md): what kind, its name, where it's tied up. x < 0 means
+     it hasn't been put in the water yet: the street ties it up at its
+     builder's dock. 0 is no boat */
+  var BOAT_KINDS = { slip: 1, yard: 1, ship: 1 }, MOORS = { dock: 1, beach: 1, shore: 1, sea: 1 };
+  function newBoat(kind) { return { kind: BOAT_KINDS[kind] ? kind : 'slip', name: '', x: -1, y: -1, d: 'right', moor: 'dock', at: 0 }; }
+  function boatNorm(b) {
+    /* a save from before boats had a place: a skiff, back at the slip */
+    if (b === 1 || b === true) return newBoat('slip');
+    if (!b || typeof b !== 'object') return 0;
+    var n = newBoat(b.kind);
+    if (typeof b.name === 'string') n.name = b.name.replace(/[^\w '\-.!?]/g, '').slice(0, 20);
+    if (Number.isInteger(b.x) && Number.isInteger(b.y) && b.x >= 0 && b.y >= 0) { n.x = b.x; n.y = b.y; }
+    if (b.d === 'up' || b.d === 'down' || b.d === 'left' || b.d === 'right') n.d = b.d;
+    if (MOORS[b.moor]) n.moor = b.moor;
+    if (typeof b.at === 'number' && isFinite(b.at)) n.at = b.at;
+    return n;
+  }
   function newState() {
     return { v: VERSION, scene: null, beat: 0, player: { handle: '', origin: '', look: {}, power: '', side: '' },
              flags: {}, items: {}, traits: {}, aff: {}, met: {}, seen: {}, mapSeen: {},
@@ -193,7 +210,7 @@
     if (!s.gathered || typeof s.gathered.day !== 'string' || !s.gathered.got || typeof s.gathered.got !== 'object') s.gathered = { day: '', got: {} };
     if (!s.picked || typeof s.picked.day !== 'number' || !s.picked.got || typeof s.picked.got !== 'object') s.picked = { day: -1, got: {} };
     Object.keys(s.res).forEach(function (k) { var n = Math.floor(+s.res[k] || 0); if (n > 0) s.res[k] = Math.min(n, 9999); else delete s.res[k]; });
-    s.boat = s.boat ? 1 : 0;
+    s.boat = boatNorm(o.boat);
     s.torch = Math.max(0, Math.min(3600, +s.torch || 0));
     s.torchOff = s.torchOff ? 1 : 0;
     s.safe = s.safe.filter(function (k, i, a) { return typeof k === 'string' && k && a.indexOf(k) === i; }).slice(0, SAFE_SLOTS);
@@ -502,7 +519,7 @@
     return Math.round(v);
   }
 
-  root.MF = { VERSION: VERSION, SAVE_KEY: SAVE_KEY, newState: newState, test: test, apply: apply,
+  root.MF = { VERSION: VERSION, SAVE_KEY: SAVE_KEY, newState: newState, newBoat: newBoat, boatNorm: boatNorm, test: test, apply: apply,
               SPEEDUP: SPEEDUP, clock: clock, temperature: temperature,
               NORMAL_C: NORMAL_C, COMFORT: COMFORT, CORE_RATE: CORE_RATE, CORE_BACK: CORE_BACK, WX_C: WX_C, SUN_C: SUN_C, FIRE_C: FIRE_C, AI_COLD: AI_COLD, STAGES: STAGES,
               CLOTHES: CLOTHES, LAYERS: LAYERS, worn: worn, putOn: putOn, wear: wear, band: band, feels: feels, bodyTemp: bodyTemp, warmTo: warmTo, stage: stage,

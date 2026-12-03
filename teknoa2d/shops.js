@@ -148,7 +148,7 @@
       if (from) { bank[k] -= from; if (!bank[k]) delete bank[k]; }
       if (rest) { s.res[k] -= rest; if (!s.res[k]) delete s.res[k]; }
     });
-    s.boat = 1;
+    s.boat = MF.newBoat(yard || 'yard');
     return { ok: true };
   }
   /* or just pay for one, where they sell them */
@@ -157,7 +157,7 @@
     if (s.boat) return { ok: false, why: 'already have one' };
     if (!b || !b.buy) return { ok: false, why: 'not for sale here' };
     if (!MF.spend(s, b.buy)) return { ok: false, why: 'short' };
-    s.boat = 1;
+    s.boat = MF.newBoat(yard);
     return { ok: true };
   }
 

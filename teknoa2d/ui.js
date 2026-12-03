@@ -465,7 +465,7 @@
     else if (act === 'mats') Object.keys(SH.RES).forEach(function (k) { s.res[k] = (s.res[k] || 0) + 20; });
     else if (act === 'rods') Object.keys(SH.TOOLS).forEach(function (k) { s.items[k] = 1; if (!s.wear) s.wear = {}; s.wear[k] = SH.TOOLS[k].dur; });
     else if (act === 'arms') Object.keys(SH.ARMS()).forEach(function (k) { s.items[k] = 1; if (!s.wear) s.wear = {}; s.wear[k] = SH.ARMS()[k].dur; });
-    else if (act === 'boat') s.boat = 1;
+    else if (act === 'boat') { if (!s.boat) s.boat = MF.newBoat('slip'); }
     else if (act === 'homes') Object.keys(SH.HOMES).forEach(function (k) { s.homes[k] = 1; });
     else if (act === 'fish') Object.keys(SH.FISH).forEach(function (k) { s.items[k] = (s.items[k] || 0) + 1; });
     else if (act === 'food') Object.keys(SH.FOODS).forEach(function (k) { if (!SH.FOODS[k].here) s.items[k] = (s.items[k] || 0) + 3; });
@@ -512,7 +512,7 @@
       var p = $('devTo')._places[+$('devTo').value];
       if (!p) return;
       s.world = { x: p[1].x, y: p[1].y, d: 'down', v: M.V, in: p[1].in, sail: p[1].sail };
-      if (p[1].sail) s.boat = 1;
+      if (p[1].sail) { if (!s.boat) s.boat = MF.newBoat('slip'); s.boat.x = p[1].x; s.boat.y = p[1].y; s.boat.moor = 'sea'; }
       if (store) MF.save(s, store);
       window.MFWorld.hide();
       showWorld();
