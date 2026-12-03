@@ -1233,8 +1233,8 @@
     if (me.sail) {
       if (nx < 0 || ny < 0 || nx >= world.W || ny >= world.H) { edgeOfTheWorld(); return; }
       var crewed = npcs.some(function (n) { return n.x === nx && n.y === ny; });
+      if (walled(nx, ny)) { lowTide(); if (L) L.moved(me.x, me.y, dir, 1); return; }
       if (M.water(world, nx, ny) && !crewed) { step(nx, ny, dir); return; }
-      if (novaClosed(nx, ny)) { turnedBack(); if (L) L.moved(me.x, me.y, dir, 1); return; }
       /* run aground: step ashore, if there's ground to step on and somewhere
          to leave her: a pier, a jetty or a beach (BOATS.md step 2) */
       if (!occupied(nx, ny)) {
@@ -1245,8 +1245,8 @@
       if (L) L.moved(me.x, me.y, dir, 1);
       return;
     }
-    /* off a pier or a jetty onto nova city's shore: shut for now */
-    if (!inside && novaClosed(nx, ny) && !novaClosed(me.x, me.y)) { turnedBack(); if (L) L.moved(me.x, me.y, dir); return; }
+    /* on foot up the coast toward nova city: washed out for now */
+    if (!inside && walled(nx, ny)) { washedOut(); if (L) L.moved(me.x, me.y, dir); return; }
     if (occupied(nx, ny)) {
       if (L) L.moved(me.x, me.y, dir);
       /* walking up into your own front door lets you in: the door, not the wall beside it */
@@ -1265,16 +1265,82 @@
     if (!inside) reveal(nx, ny);
     if (L) L.moved(nx, ny, dir, me.sail ? 1 : 0);
   }
-  /* nova city isn't open yet (Oms, 2026-12-03): its five districts can't be
-     landed on or walked onto from outside. anyone already there can still
-     walk about and leave. redrum, vistadelsol and the sea stay open.
-     s.dev.nova lets a dev through */
-  function novaClosed(x, y) {
-    if (s.dev && s.dev.nova) return false;
-    if (x < 0 || y < 0 || x >= world.W || y >= world.H || !world.dist) return false;
-    var di = world.dist[y * world.W + x];
-    return di >= 0 && !!D[di] && D[di].style !== 'island';
+  /* ── the low tide (Oms, 2026-12-03): nova city isn't open yet. a reef
+     shows all round it at low tide, far enough out that nova city is never on
+     screen from the far side (the view is at most 24 x 18 tiles). novaD is how
+     many tiles each tile is from nova city's ground. coming from outside
+     (novaD > WALL_OUT) you can't step onto anything at WALL_OUT or closer:
+     the reef at sea, a washed-out coast on land. anyone already inside (an old
+     save) moves freely and can leave. s.dev.nova goes straight through. the
+     nova city update deletes this block, drawShoals and the wakeUp/lawHere
+     lines that use novaOpen() ── */
+  /* where the reef sits: not a ring at one distance but a ragged flat, the
+     way a real one is. the outer edge wanders 0-8 tiles further out (slow
+     noise), the flat is 4-9 tiles deep, and near any other coast it runs into
+     the shore like a sandbar. distance is a chamfer (round, not square), and
+     the noise only ever pushes it outward, so a boat stopped outside is still
+     too far to see the city */
+  var WALL_OUT = 18, novaD = null, novaE = null, novaFor = null;
+  function vnoise(x, y, cell, salt) {
+    var gx = Math.floor(x / cell), gy = Math.floor(y / cell), fx = x / cell - gx, fy = y / cell - gy;
+    fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy);
+    var a = hash(gx * 7 + salt, gy * 13), b = hash(gx * 7 + 7 + salt, gy * 13), c = hash(gx * 7 + salt, gy * 13 + 13), d = hash(gx * 7 + 7 + salt, gy * 13 + 13);
+    return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy;
   }
+  function novaDist() {
+    var W = world.W, H = world.H, N = W * H, d = new Float32Array(N), BIG = 1e6;
+    for (var k = 0; k < N; k++) {
+      var di = world.dist ? world.dist[k] : -1;
+      d[k] = di >= 0 && D[di] && D[di].style !== 'island' && !M.water(world, k % W, (k / W) | 0) ? 0 : BIG;
+    }
+    /* two-pass chamfer: 1 straight, 1.41 diagonal */
+    var R2 = 1.4142;
+    for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) {
+      var i = y * W + x, v = d[i];
+      if (x > 0 && d[i - 1] + 1 < v) v = d[i - 1] + 1;
+      if (y > 0) { if (d[i - W] + 1 < v) v = d[i - W] + 1; if (x > 0 && d[i - W - 1] + R2 < v) v = d[i - W - 1] + R2; if (x < W - 1 && d[i - W + 1] + R2 < v) v = d[i - W + 1] + R2; }
+      d[i] = v;
+    }
+    for (var y2 = H - 1; y2 >= 0; y2--) for (var x2 = W - 1; x2 >= 0; x2--) {
+      var j = y2 * W + x2, u = d[j];
+      if (x2 < W - 1 && d[j + 1] + 1 < u) u = d[j + 1] + 1;
+      if (y2 < H - 1) { if (d[j + W] + 1 < u) u = d[j + W] + 1; if (x2 < W - 1 && d[j + W + 1] + R2 < u) u = d[j + W + 1] + R2; if (x2 > 0 && d[j + W - 1] + R2 < u) u = d[j + W - 1] + R2; }
+      d[j] = u;
+    }
+    /* e: the distance with the wander taken off, so the reef's edge is where e = WALL_OUT */
+    var e = new Float32Array(N);
+    for (var k2 = 0; k2 < N; k2++) {
+      var xx = k2 % W, yy = (k2 / W) | 0;
+      e[k2] = d[k2] >= BIG ? BIG : d[k2] - (vnoise(xx, yy, 23, 5) * 6 + vnoise(xx, yy, 6, 9) * 2);
+    }
+    novaD = d; novaE = e; novaFor = world;
+  }
+  function nd(x, y) {
+    if (inside || x < 0 || y < 0 || x >= world.W || y >= world.H) return 1e6;
+    if (novaFor !== world) novaDist();
+    return novaD[y * world.W + x];
+  }
+  function ne(x, y) {
+    if (inside || x < 0 || y < 0 || x >= world.W || y >= world.H) return 1e6;
+    if (novaFor !== world) novaDist();
+    return novaE[y * world.W + x];
+  }
+  /* how deep the flat runs at this spot, 4-9 tiles */
+  function flatDepth(x, y) { return 4 + vnoise(x, y, 17, 31) * 5; }
+  function novaOpen() { return !!(s.dev && s.dev.nova); }
+  function walled(x, y) { return !inside && !novaOpen() && ne(x, y) <= WALL_OUT && ne(me.x, me.y) > WALL_OUT; }
+  /* 0 at the reef's inner edge, 1 at the breakers; -1 off the reef */
+  function reefAt(x, y) {
+    if (novaOpen() || !M.water(world, x, y)) return -1;
+    var e = ne(x, y), fd = flatDepth(x, y);
+    /* near another coast the flat widens into the shore, like a sandbar */
+    var shore = 0;
+    for (var b = -2; b <= 2 && !shore; b++) for (var a = -2; a <= 2; a++) if (!M.water(world, x + a, y + b)) { shore = 1; break; }
+    if (shore) fd += 3;
+    if (e > WALL_OUT || e < WALL_OUT - fd) return -1;
+    return 1 - (WALL_OUT - e) / fd;
+  }
+  function reef(x, y) { return reefAt(x, y) >= 0; }
   var noLandAt = 0;
   function noLanding() {
     if (Date.now() - noLandAt < 15000) return;
@@ -1282,10 +1348,71 @@
     say(['nowhere to tie her up here. she\'d be smashed on the edge.\nfind a beach or a pier.']);
   }
   var turnedAt = 0;
-  function turnedBack() {
+  function lowTide() {
     if (Date.now() - turnedAt < 15000) return;
     turnedAt = Date.now();
-    say(['a patrol skiff swings across your bow, lamp in your eyes.\n"city\'s closed. turn it round."']);
+    say(['the keel scrapes. the tide\'s right out,\na reef showing as far as you can see either way.', 'no getting a boat through that. not till the water comes back.']);
+  }
+  function washedOut() {
+    if (Date.now() - turnedAt < 15000) return;
+    turnedAt = Date.now();
+    say(['the coast\'s washed out past here.\nmud and loose rock all the way down to the water.', 'no way on. not on foot.']);
+  }
+  /* the rocks, drawn over the water: a few per tile, wet tops, foam that
+     comes and goes round them */
+  /* the reef drawn in 4px cells, its distance blended between tiles, so the
+     flat's edges and its sandbars curve instead of stepping tile by tile */
+  var RC = 4, RN = TS / RC;
+  function neSmooth(fx, fy) {
+    var x = Math.floor(fx), y = Math.floor(fy), ax = fx - x, ay = fy - y;
+    var a = ne(x, y), b = ne(x + 1, y), c = ne(x, y + 1), d = ne(x + 1, y + 1);
+    return a + (b - a) * ax + (c - a) * ay + (a - b - c + d) * ax * ay;
+  }
+  function drawShoals(cx, cy, now) {
+    if (novaOpen()) return;
+    var x0 = Math.max(0, Math.floor(cx / TS)), y0 = Math.max(0, Math.floor(cy / TS));
+    if (ne(x0 + (VW >> 1), y0 + (VH >> 1)) > WALL_OUT + 40) return;
+    var dk = darkness(novaNow()), night = dk > 0.5;
+    var rock = night ? '#2a2c3a' : '#5a5650', top = night ? '#3c3f52' : '#86807a', weed = night ? '#1f3a34' : '#3e6a4a';
+    var flat = night ? 'rgba(120,110,90,' : 'rgba(205,184,132,', foam = night ? 'rgba(170,180,230,' : 'rgba(240,244,255,';
+    for (var y = y0; y <= y0 + VH && y < world.H; y++) for (var x = x0; x <= x0 + VW && x < world.W; x++) {
+      if (!M.water(world, x, y)) continue;
+      var e0 = ne(x, y);
+      if (e0 > WALL_OUT + 2 || e0 < WALL_OUT - 14) continue;
+      var fd = flatDepth(x, y), shore = 0;
+      for (var sb = -2; sb <= 2 && !shore; sb++) for (var sa = -2; sa <= 2; sa++) if (!M.water(world, x + sa, y + sb)) { shore = 1; break; }
+      if (shore) fd += 3;
+      var px = x * TS - cx, py = y * TS - cy;
+      for (var j = 0; j < RN; j++) for (var i = 0; i < RN; i++) {
+        var e = neSmooth(x + (i + 0.5) / RN - 0.5, y + (j + 0.5) / RN - 0.5);
+        if (e > WALL_OUT || e < WALL_OUT - fd) continue;
+        var t = 1 - (WALL_OUT - e) / fd;
+        /* shallow water over sand, fading in from the lagoon side */
+        ctx.fillStyle = flat + ((0.1 + 0.12 * t) * Math.min(1, t * 4 + 0.25)).toFixed(3) + ')';
+        ctx.fillRect(px + i * RC, py + j * RC, RC, RC);
+        /* bars of bare sand where the flat's highest */
+        var bar = vnoise(x * RN + i, y * RN + j, 22, 71);
+        if (bar > 0.6) { ctx.fillStyle = flat + Math.min(0.8, (bar - 0.6) * 5).toFixed(2) + ')'; ctx.fillRect(px + i * RC, py + j * RC, RC, RC); }
+        /* the breakers: waves only break on the seaward edge */
+        if (e > WALL_OUT - 0.9) {
+          var ph = now / 900 + (x + i / RN) * 0.6 + (y + j / RN) * 0.4;
+          var f = 0.15 + 0.4 * Math.max(0, Math.sin(ph));
+          ctx.fillStyle = foam + f.toFixed(2) + ')';
+          ctx.fillRect(px + i * RC, py + j * RC + ((Math.floor(now / 400) + i + j) & 1 ? 1 : 2), RC, 1);
+        }
+      }
+      /* rocks: thicker toward the breakers; weed on some */
+      var tt = reefAt(x, y);
+      if (tt < 0) continue;
+      for (var r = 0; r < 4; r++) {
+        var h = hash(x * 3 + r, y * 7 + 11);
+        if (h > 0.15 + 0.5 * tt) continue;
+        var rx = Math.floor(hash(x + r * 17, y) * 11) + 1, ry = Math.floor(hash(x, y + r * 23) * 10) + 3, w = 2 + Math.floor(h * 6), hh = 2 + Math.floor(h * 4);
+        ctx.fillStyle = rock; ctx.fillRect(px + rx, py + ry, w, hh);
+        ctx.fillStyle = top; ctx.fillRect(px + rx, py + ry, w, 1);
+        if (h < 0.08) { ctx.fillStyle = weed; ctx.fillRect(px + rx, py + ry + hh - 1, w, 1); }
+      }
+    }
   }
   var edgeAt = 0;
   function edgeOfTheWorld() {
@@ -1331,6 +1458,34 @@
     if (api.save) api.save();
     if (!quiet) say(['you set her down on the ground.']);
   }
+  /* ── the hold and the beach (BOATS.md step 4): the hold opens only at the
+     boat, aboard or standing right by her. a boat left on a beach, a shore or
+     dry land is fair game: once a nova night starts (21:00) while you're away,
+     someone goes through the hold. a dock is safe. being near her keeps her
+     watched (s.boat.at is the last time you were) ── */
+  var NIGHT_AT = 21 * 60, WATCH = 8, boatTick = 0;
+  function atBoat() {
+    if (!s.boat || inside) return false;
+    if (me.sail) return true;
+    if (s.boat.moor === 'carried' || s.boat.x < 0) return false;
+    return Math.abs(s.boat.x - me.x) <= 1 && Math.abs(s.boat.y - me.y) <= 1;
+  }
+  function exposed() { return !!(s.boat && (s.boat.moor === 'beach' || s.boat.moor === 'shore' || s.boat.moor === 'ground')); }
+  function nightsSince(a, b) { return Math.floor((b - NIGHT_AT) / 1440) - Math.floor((a - NIGHT_AT) / 1440); }
+  function holdFull() { var h = s.hold; return !!(h && ((h.items && Object.keys(h.items).length) || (h.res && Object.keys(h.res).length))); }
+  function boatWatch() {
+    if (!s.boat || inside || s.boat.x < 0 || me.sail || s.boat.moor === 'carried') return;
+    if (Math.abs(s.boat.x - me.x) > WATCH || Math.abs(s.boat.y - me.y) > WATCH) return;
+    var now = novaNow().mins;
+    if (exposed() && nightsSince(s.boat.at || 0, now) > 0 && holdFull()) {
+      s.hold = { items: {}, res: {} };
+      s.boat.at = now;
+      if (api.save) api.save();
+      sayLater('hold:stripped', ['the hold\'s lid hangs open. somebody had a good night.\neverything in it is gone.', 'a dock\'s safe. a beach isn\'t.'], '');
+    }
+    /* rides along with the next save */
+    s.boat.at = now;
+  }
   function handsFull() { if (!carrying()) return false; say(['she won\'t fit through the door.\nset her down first. (INV)']); return true; }
   function placeBoat() {
     if (s.boat && typeof s.boat !== 'object') s.boat = window.MF.boatNorm(s.boat);
@@ -1348,10 +1503,6 @@
   }
   /* knocked out or hauled off at sea: someone tows her back to her dock */
   function towHome() { if (s.boat && me.sail) { s.boat.x = -1; s.boat.y = -1; placeBoat(); } }
-  function board(tx, ty) {
-    var nm = s.boat.name ? s.boat.name : 'your boat';
-    ask([nm + ' bobs against the ' + (s.boat.moor === 'dock' ? 'pier' : 'shore') + '. climb in?'], function () { me.sail = true; step(tx, ty, me.dir); });
-  }
 
   /* ── talking ─────────────────────────────────────────────── */
   /* lines nobody asked for (a warning, a nudge, a gift) wait their turn:
@@ -1503,9 +1654,9 @@
       if (carrying()) return launch(tx, ty);
       if (boatAt(tx, ty)) {
         var opts = [['⛵ climb in', function () { me.sail = true; step(tx, ty, me.dir); }]];
+        opts.push(['📦 open the hold', openHold]);
         if (s.boat.kind === 'slip') opts.push(['🛶 pick her up', liftBoat]);
         if (rod) opts.push(['🎣 cast a line', function () { cast(tx, ty, rod); }]);
-        if (opts.length === 1) return board(tx, ty);
         return menu('your boat\'s right there. what now?', opts);
       }
       if (!me.sail && rod) return cast(tx, ty, rod);
@@ -2114,7 +2265,7 @@
     }
     var MF = window.MF, home = collapsed ? '' : s.wake && s.homes[s.wake] ? s.wake : Object.keys(s.homes || {})[0], line;
     /* down on redrum: the street doc drags you in, not the city hospital */
-    var doc = (inside ? M.ROOMS[inside.id] && M.ROOMS[inside.id].d === 'redrum' : whereNow() === 'redrum') && (inside ? cityNpcs : npcs).filter(function (n) { return n.id === 'street-doc'; })[0];
+    var doc = (inside ? M.ROOMS[inside.id] && M.ROOMS[inside.id].d === 'redrum' : whereNow() === 'redrum' || (!novaOpen() && ne(me.x, me.y) > WALL_OUT)) && (inside ? cityNpcs : npcs).filter(function (n) { return n.id === 'street-doc'; })[0];
     fainting = 0;
     $('world').classList.remove('fainted');
     MF.revive(s);
@@ -2618,7 +2769,7 @@
       box.appendChild(det);
     }
     if (phone.imsg) { var mg = document.createElement('div'); mg.className = 'imsg'; mg.textContent = phone.imsg; box.appendChild(mg); }
-    if (me.sail) {
+    if (atBoat()) {
       var hb = document.createElement('button'); hb.type = 'button'; hb.className = 'iact'; hb.textContent = 'BOAT HOLD';
       hb.addEventListener('click', function (ev) { ev.preventDefault(); closePhone(); openHold(); });
       box.appendChild(hb);
@@ -3275,6 +3426,7 @@
     /* a line that turns up while the phone is out (a nudge, a warning) is
        read first: the phone waits under it, or neither A nor B would reach it */
     if (phone && !talkBox) { tickPhone(now); return; }
+    if (now - boatTick > 1000) { boatTick = now; boatWatch(); }
     tickLater();
     if (mini) { tickMini(dt, now); return; }
     if (counter) { tickCounter(); return; }
@@ -3883,7 +4035,7 @@
     [].forEach.call(el.children, function (i, k) { i.className = k < L.siren ? 'on' : ''; });
   }
   /* whose law you're under: hex's people on redrum, the NCPD everywhere else */
-  function lawHere() { return (inside ? M.ROOMS[inside.id] && M.ROOMS[inside.id].d === 'redrum' : whereNow() === 'redrum') ? 'redrum' : 'city'; }
+  function lawHere() { return (inside ? M.ROOMS[inside.id] && M.ROOMS[inside.id].d === 'redrum' : whereNow() === 'redrum' || (!novaOpen() && ne(me.x, me.y) > WALL_OUT)) ? 'redrum' : 'city'; }
   function arrest() {
     var LAW = window.MFLaw, MF = window.MF, where = lawHere(), by = LAW.JAILS[where].by, out = LAW.caught(s, MF, where, Date.now());
     if (!out.level) return '';
@@ -5139,7 +5291,7 @@
         if (r === 5) px(ctx, '#8a6a48', bx + 2, ry, 6, 1);
       }
     });
-    if (!inside) { drawWet(cx, cy, now); drawChimneys(cx, cy); drawLamps(cx, cy); drawProps(cx, cy); drawPuddles(cx, cy, now); drawLoose(cx, cy, now); drawPiles(cx, cy, now); }
+    if (!inside) { drawShoals(cx, cy, now); drawWet(cx, cy, now); drawChimneys(cx, cy); drawLamps(cx, cy); drawProps(cx, cy); drawPuddles(cx, cy, now); drawLoose(cx, cy, now); drawPiles(cx, cy, now); }
     /* the boat's wake: pairs of foam flecks spreading and fading */
     wakes = wakes.filter(function (k) { return now - k.t0 < 1100; });
     wakes.forEach(function (k) {
@@ -5443,6 +5595,6 @@
   /* after the DEV drawer changes the run: redraw the money and the meters */
   function refresh() { if (!active) return; wallet(); drawBody(); }
   /* the boat's hold, from INV, while you're out on it */
-  function openHold() { if (active && me.sail) openCounter('stash:hold'); }
-  window.MFWorld = { show: show, hide: hide, preview: preview, openPhone: openPhone, devFoe: devFoe, devLaw: devLaw, get foes() { return mobs.map(function (m) { return { name: m.f.name, id: m.f.id, hp: m.f.hp, max: m.f.max, level: m.f.level, x: m.x, y: m.y, civ: !!m.civ, foe: !!m.foe, law: m.law || '', armed: !!m.f.armed, leaving: !!m.leaving, spot: !!m.spot }; }); }, get lawSees() { return lawSees(); }, get helis() { return helis.map(function (h) { return { kind: h.kind, leaving: !!h.leaving, sees: heliSees(h) }; }); }, get charges() { return charges.length; }, get bodies() { return bodies.map(function (b) { return { x: b.x, y: b.y, dead: b.dead, kind: b.n.kind }; }); }, get crowd() { return cityNpcs ? cityNpcs.filter(function (n) { return window.MFLaw && window.MFLaw.attackable(n); }).map(function (n) { return { x: n.x, y: n.y, kind: n.kind, run: !!n.run }; }) : []; }, setOffline: setOffline, refresh: refresh, openHold: openHold, get sailing() { return active && me.sail; }, get offline() { return offline(); }, get active() { return active; }, get me() { return { x: me.x, y: me.y, d: me.dir, moving: me.moving }; }, get untouchable() { return performance.now() < dodgeUntil; }, get swings() { return swingLog.slice(); }, get torchLit() { return torchLit; }, get seen() { return seen(); }, get boat() { return s && s.boat ? { kind: s.boat.kind, x: s.boat.x, y: s.boat.y, moor: s.boat.moor } : null; }, fogged: function (x, y) { return fogged(x, y); }, treeAt: function (x, y) { var k = y * world.W + x; if (world.tile[k] !== T.TREE) return ''; var kd = treeKind(x, y) || 'old'; return kd === 'banana' && !inside && bananaPicked(k) ? 'banana-bare' : kd; } };
+  function openHold() { if (active && atBoat()) openCounter('stash:hold'); }
+  window.MFWorld = { show: show, hide: hide, preview: preview, openPhone: openPhone, devFoe: devFoe, devLaw: devLaw, get foes() { return mobs.map(function (m) { return { name: m.f.name, id: m.f.id, hp: m.f.hp, max: m.f.max, level: m.f.level, x: m.x, y: m.y, civ: !!m.civ, foe: !!m.foe, law: m.law || '', armed: !!m.f.armed, leaving: !!m.leaving, spot: !!m.spot }; }); }, get lawSees() { return lawSees(); }, get helis() { return helis.map(function (h) { return { kind: h.kind, leaving: !!h.leaving, sees: heliSees(h) }; }); }, get charges() { return charges.length; }, get bodies() { return bodies.map(function (b) { return { x: b.x, y: b.y, dead: b.dead, kind: b.n.kind }; }); }, get crowd() { return cityNpcs ? cityNpcs.filter(function (n) { return window.MFLaw && window.MFLaw.attackable(n); }).map(function (n) { return { x: n.x, y: n.y, kind: n.kind, run: !!n.run }; }) : []; }, setOffline: setOffline, refresh: refresh, openHold: openHold, get sailing() { return active && me.sail; }, get offline() { return offline(); }, get active() { return active; }, get me() { return { x: me.x, y: me.y, d: me.dir, moving: me.moving }; }, get untouchable() { return performance.now() < dodgeUntil; }, get swings() { return swingLog.slice(); }, get torchLit() { return torchLit; }, get seen() { return seen(); }, get boat() { return s && s.boat ? { kind: s.boat.kind, x: s.boat.x, y: s.boat.y, moor: s.boat.moor } : null; }, fogged: function (x, y) { return fogged(x, y); }, reef: function (x, y) { return reef(x, y); }, walledFrom: function (x, y, nx, ny) { return !novaOpen() && ne(nx, ny) <= WALL_OUT && ne(x, y) > WALL_OUT; }, novaD: function (x, y) { return nd(x, y); }, reefEdge: function (sea) { for (var y = 2; y < world.H - 2; y++) for (var x = 2; x < world.W - 2; x++) { var ok = sea ? M.water(world, x, y) && M.water(world, x + 1, y) : !M.water(world, x, y) && !M.solid(world, x, y) && !M.water(world, x + 1, y) && !M.solid(world, x + 1, y); if (ok && ne(x, y) > WALL_OUT && ne(x + 1, y) <= WALL_OUT && (!sea || reef(x + 1, y))) return [x, y]; } return null; }, treeAt: function (x, y) { var k = y * world.W + x; if (world.tile[k] !== T.TREE) return ''; var kd = treeKind(x, y) || 'old'; return kd === 'banana' && !inside && bananaPicked(k) ? 'banana-bare' : kd; } };
 })();
