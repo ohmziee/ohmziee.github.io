@@ -4275,6 +4275,30 @@
     ctx.globalAlpha = 1;
   }
 
+  /* ── chimneys: a few roofs carry a brick stack, and it smokes. a roof
+     tile is a building tile with more building in front of it (lower on
+     screen) that isn't the upper storey's front ── */
+  function chimneyAt(x, y) {
+    var W = world.W, k = y * W + x, B = T.BUILDING;
+    if (y < 1 || y + 1 >= world.H || world.tile[k] !== B || world.tile[k + W] !== B || storey(x, y)) return false;
+    if (!world.dist || world.dist[k] < 0) return false;
+    if (natId === null) natId = D.findIndex ? D.findIndex(function (d) { return d.id === 'naturia'; }) : -1;
+    return world.dist[k] !== natId && hash(x + 311, y + 97) < 0.12;
+  }
+  function chimneySpot(x, y) { return [x * TS + 4 + Math.floor(hash(x, y + 41) * 7), y * TS + 3 + Math.floor(hash(y, x + 13) * 4)]; }
+  function drawChimneys(cx, cy) {
+    var x0 = Math.max(0, Math.floor(cx / TS)), y0 = Math.max(0, Math.floor(cy / TS));
+    for (var y = y0; y <= y0 + VH && y < world.H; y++) for (var x = x0; x <= x0 + VW && x < world.W; x++) {
+      if (!chimneyAt(x, y)) continue;
+      var c = chimneySpot(x, y), sx = c[0] - cx, sy = c[1] - cy;
+      /* a squat stack: outline, brick, a lit side, a dark mouth, its shadow on the roof */
+      ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.fillRect(sx + 4, sy + 5, 3, 2);
+      px(ctx, OUT, sx - 1, sy - 1, 6, 8);
+      px(ctx, '#6a3430', sx, sy, 4, 6); px(ctx, '#8a4a40', sx, sy, 1, 6);
+      px(ctx, '#4a2420', sx, sy + 2, 4, 1); px(ctx, '#4a2420', sx, sy + 4, 4, 1);
+      px(ctx, '#3a3a48', sx - 1, sy - 1, 6, 2); px(ctx, '#121018', sx + 1, sy - 1, 2, 1);
+    }
+  }
   /* rain soaks the city: asphalt and paving go a shade darker and pick up
      a cold sheen, thin glints that slide and shimmer like a film of water.
      not naturia's forest floor, and not out in the wilds */
@@ -4377,6 +4401,24 @@
     /* the tube unlit: a dull glass colour over the bright one */
     ctx.fillStyle = shade(b.s.col, 0.32);
     for (var r = 0; r < 5; r++) for (var c = 0; c < 3; c++) if (f[r * 3 + c] === '1') ctx.fillRect(sx + (lx + c * sc) * u, sy + (b.s.y + r * sc) * u, sc * u, sc * u);
+  }
+  /* a breath in the cold: every few seconds a small white wisp leaves the
+     mouth, drifts the way they face and up, swells and fades. no state:
+     the phase comes off the clock and where they stand. faster when you run */
+  function breath(p, now, cx, cy, chill) {
+    var seed = p.me ? 0 : Math.floor(hash(Math.round(p.x / 4), Math.round(p.y / 4) + 77) * 4000);
+    var per = p.me && running() ? 900 : 2600 + (seed % 900), t = ((now + seed) % per) / 1100;
+    if (t >= 1) return;
+    var d = DIRS[p.d] || [0, 1], up = p.d === 'up';
+    /* facing away the mouth is hidden: the wisp shows once it clears the head */
+    /* facing you it drifts off to one side of the face, never over it */
+    var side = d[0] || (hash(seed, 3) < 0.5 ? -1 : 1), fwd = d[1] > 0;
+    var mx = Math.round(p.x - cx) + 8 + (fwd ? side * 6 : d[0] * 7), my = Math.round(p.y - cy) + (up ? -1 : 5);
+    var x = mx + side * t * 4 * (up ? 0.3 : 1), y = my - t * 6, r = 0.5 + t * 2.2;
+    var a = (0.55 * chill + 0.15) * (t < 0.15 ? t / 0.15 : 1 - (t - 0.15) / 0.85);
+    ctx.fillStyle = 'rgba(232,238,255,' + a.toFixed(3) + ')';
+    ctx.fillRect(Math.round(x - r), Math.round(y - r * 0.7), Math.max(1, Math.round(r * 2)), Math.max(1, Math.round(r * 1.4)));
+    if (r > 1.5) { ctx.fillStyle = 'rgba(232,238,255,' + (a * 0.5).toFixed(3) + ')'; ctx.fillRect(Math.round(x + d[0] * 2 - r * 0.6), Math.round(y - r * 1.3), Math.round(r * 1.2), 1); }
   }
   var lightCv = null;
   function night(dk, cx, cy, now, ppx, ppy) {
@@ -4656,6 +4698,12 @@
       var d = DIRS[me.dir];
       for (var j = 0; j < 2; j++) add('dust', ppx + 8 - d[0] * 4 + (j ? 3 : -3), ppy + 14 - d[1] * 2, -d[0] * 6 + (Math.random() - 0.5) * 6, -4 - Math.random() * 4, 0.45, '#a89878');
     }
+    /* chimney smoke, leaning the way the clouds drift */
+    if (!inside) for (var cy2 = y0; cy2 <= y0 + VH && cy2 < world.H; cy2++) for (var cx2 = x0; cx2 <= x0 + VW && cx2 < world.W; cx2++) {
+      if (!chimneyAt(cx2, cy2) || Math.random() > dt * 2.6) continue;
+      var cs = chimneySpot(cx2, cy2);
+      add('smoke', cs[0] + 2, cs[1] - 1, 2 + Math.random() * 3, -7 - Math.random() * 3, 3 + Math.random(), null);
+    }
     /* in the rain every footfall kicks up a splash: a ring on the wet ground
        and a few drops thrown up and out, more of them when you run */
     if (!inside && !me.sail && me.moving && sky.rain > 0.2 && me.step !== splashStep) {
@@ -4671,6 +4719,7 @@
       if (q.k === 'spore' || q.k === 'petal') q.vx += Math.sin(now / 500 + q.seed) * 6 * dt;
       if (q.k === 'litter') q.vy = Math.sin(age * 9 + q.seed) * 6;
       if (q.k === 'splash') q.vy += 160 * dt;
+      if (q.k === 'smoke') { q.vx += (4 - q.vx) * dt * 0.5; q.vy *= 1 - dt * 0.25; }
       q.x += q.vx * dt; q.y += q.vy * dt;
     });
   }
@@ -4687,6 +4736,13 @@
       else if (q.k === 'petal') { ctx.globalAlpha = fade; var fl = Math.floor(now / 250 + q.seed) % 2; px(ctx, shade(q.col, 0.7), x, y + 1, fl ? 2 : 1, 1); px(ctx, q.col, x, y, fl ? 2 : 1, 1); ctx.globalAlpha = 1; }
       else if (q.k === 'litter') { ctx.globalAlpha = fade; px(ctx, q.col, x, y, 2, Math.floor(now / 120 + q.seed) % 2 ? 2 : 1); ctx.globalAlpha = 1; }
       else if (q.k === 'bird') { var up = Math.floor(now / 160 + q.seed) % 2 ? -1 : 1; px(ctx, q.col, x - 1, y, 3, 1); px(ctx, q.col, x - 2, y + up, 1, 1); px(ctx, q.col, x + 2, y + up, 1, 1); }
+      else if (q.k === 'smoke') {
+        /* a puff that swells and thins out; darker at night, lit at its edge */
+        var sr = 1 + Math.floor(a * 4), dkn = darkness(novaNow()), sv = Math.round(170 - 90 * dkn);
+        ctx.fillStyle = 'rgba(' + sv + ',' + sv + ',' + (sv + 14) + ',' + (0.42 * fade * (1 - a * 0.6)).toFixed(3) + ')';
+        ctx.fillRect(x - sr, y - sr, sr * 2, sr * 2);
+        if (sr > 1) { ctx.fillStyle = 'rgba(' + (sv + 30) + ',' + (sv + 30) + ',' + (sv + 40) + ',' + (0.25 * fade).toFixed(3) + ')'; ctx.fillRect(x - sr + 1, y - sr, sr * 2 - 2, 1); }
+      }
       else if (q.k === 'splash') { ctx.fillStyle = rgba(q.col, (0.85 * (1 - a)).toFixed(3)); ctx.fillRect(x, y, 1, 1); }
       else if (q.k === 'ring') {
         var rw = 2 + Math.round(a * 6), rh = Math.max(1, Math.round(rw / 3));
@@ -4935,10 +4991,19 @@
       if (sx < -TS || sy < -TS || sx > VW * TS || sy > VH * TS) return;
       px(ctx, 'rgba(0,0,0,' + (SHADE * (1 - darkness(novaNow()))).toFixed(3) + ')', sx + 2 + SH_X, sy + 2 + SH_Y, 12, 8);
       px(ctx, OUT, sx + 6, sy + 8, 4, 8); px(ctx, '#5a3a22', sx + 7, sy + 9, 2, 6);
-      px(ctx, OUT, sx + 2, sy + 2, 12, 8); px(ctx, '#c8a878', sx + 3, sy + 3, 10, 6);
-      px(ctx, '#8a6a48', sx + 4, sy + 5, 8, 1); px(ctx, '#8a6a48', sx + 4, sy + 7, 6, 1);
+      /* the board rocks on its post in the wind, a row at a time: the foot
+         stays put, the top leans up to a pixel, further in a storm */
+      var gust = (Math.sin(now / 1300 + sg.x * 1.7) * 0.6 + Math.sin(now / 470 + sg.y) * 0.25) * (1 + Math.min(1, sky.rain) * 0.8);
+      for (var r = 0; r < 8; r++) {
+        var o = Math.round(gust * (8 - r) / 8 * 2) / 2, ry = sy + 2 + r, bx = sx + 2 + o;
+        px(ctx, OUT, bx, ry, 12, 1);
+        if (r === 0 || r === 7) continue;
+        px(ctx, '#c8a878', bx + 1, ry, 10, 1);
+        if (r === 3) px(ctx, '#8a6a48', bx + 2, ry, 8, 1);
+        if (r === 5) px(ctx, '#8a6a48', bx + 2, ry, 6, 1);
+      }
     });
-    if (!inside) { drawWet(cx, cy, now); drawLamps(cx, cy); drawProps(cx, cy); drawPuddles(cx, cy, now); drawLoose(cx, cy, now); drawPiles(cx, cy, now); }
+    if (!inside) { drawWet(cx, cy, now); drawChimneys(cx, cy); drawLamps(cx, cy); drawProps(cx, cy); drawPuddles(cx, cy, now); drawLoose(cx, cy, now); drawPiles(cx, cy, now); }
     /* the boat's wake: pairs of foam flecks spreading and fading */
     wakes = wakes.filter(function (k) { return now - k.t0 < 1100; });
     wakes.forEach(function (k) {
@@ -4955,13 +5020,13 @@
     npcs.forEach(function (n) {
       var nx = (n.moving ? n.fx + (n.x - n.fx) * n.t : n.x) * TS, ny = (n.moving ? n.fy + (n.y - n.fy) * n.t : n.y) * TS;
       if (!onScreen(nx, ny)) return;
-      who.push({ x: nx, y: ny, img: sprite(n.look === 'gen' ? crowdLook(n) : LOOKS[n.look] || LOOKS.local, n.dir, n.moving ? walkFrame(true, n.t, n.step) : idleFrame(now, n.hx * 7 + n.hy)) });
+      who.push({ x: nx, y: ny, img: sprite(n.look === 'gen' ? crowdLook(n) : LOOKS[n.look] || LOOKS.local, n.dir, n.moving ? walkFrame(true, n.t, n.step) : idleFrame(now, n.hx * 7 + n.hy)), d: n.dir });
     });
     mobs.forEach(function (m) {
       var mx = (m.moving ? m.fx + (m.x - m.fx) * m.t : m.x) * TS, my = (m.moving ? m.fy + (m.y - m.fy) * m.t : m.y) * TS;
       if (!onScreen(mx, my)) return;
       if (now < m.lunge) { var ld = DIRS[m.dir]; mx += ld[0] * 3; my += ld[1] * 3; }
-      who.push({ x: mx, y: my, img: sprite(m.look, m.dir, walkFrame(m.moving, m.t, m.step)), mob: m });
+      who.push({ x: mx, y: my, img: sprite(m.look, m.dir, walkFrame(m.moving, m.t, m.step)), mob: m, d: m.dir });
     });
     if (encounter && encounter.state !== 'gone') {
       var ex = (encounter.moving ? encounter.fx + (encounter.x - encounter.fx) * encounter.t : encounter.x) * TS;
@@ -4976,11 +5041,11 @@
       who.push({ x: x * TS + ((tv >> 3) % 3) - 1, y: y * TS - 0.5, tree: treeArt(x, y, tk, tvar) });
     }
     var lean = now < swingFx + 120 ? (COMBO[comboN] === 'thrust' ? 3 : 1) : 0, ld = DIRS[me.dir];
-    who.push({ x: ppx + ld[0] * lean, y: ppy + ld[1] * lean, img: sprite(playerLook(), me.dir, me.sail ? 0 : me.moving ? walkFrame(true, me.t, me.step) : idleFrame(now, 0)), me: 1, boat: me.sail });
+    who.push({ x: ppx + ld[0] * lean, y: ppy + ld[1] * lean, img: sprite(playerLook(), me.dir, me.sail ? 0 : me.moving ? walkFrame(true, me.t, me.step) : idleFrame(now, 0)), me: 1, boat: me.sail, d: me.dir });
     if (L && (!inside || inside.place)) L.list().forEach(function (o) {
       var ox = (o.t < 1 ? o.fx + (o.x - o.fx) * o.t : o.x) * TS, oy = (o.t < 1 ? o.fy + (o.y - o.fy) * o.t : o.y) * TS;
       if (ox - cx < -TS || oy - cy < -TS || ox - cx > VW * TS || oy - cy > VH * TS) return;
-      who.push({ x: ox, y: oy, img: sprite(lookOf(o.look), o.dir, o.boat ? 0 : o.t < 1 ? walkFrame(true, o.t, (o.x + o.y) & 1) : idleFrame(now, o.x * 3 + o.y)), them: 1, boat: o.boat });
+      who.push({ x: ox, y: oy, img: sprite(lookOf(o.look), o.dir, o.boat ? 0 : o.t < 1 ? walkFrame(true, o.t, (o.x + o.y) & 1) : idleFrame(now, o.x * 3 + o.y)), them: 1, boat: o.boat, d: o.dir });
     });
     who.sort(function (a, b) { return a.y - b.y; });
     /* a dash leaves a few pale copies of you behind, fading fast */
@@ -4990,6 +5055,8 @@
       ctx.drawImage(whiteOf(sprite(playerLook(), g.d, walkFrame(true, 0.5, g.step))), Math.round(g.x * TS - cx), Math.round(g.y * TS - cy) - 2, TS, TS);
     });
     ctx.globalAlpha = 1;
+    /* breath shows from 12°C down, plainer the colder it gets */
+    var chill = inside ? 0 : Math.min(1, (12 - tempNow()) / 10);
     who.forEach(function (p) {
       if (p.tree) {
         /* the 32px trees (trees.js) say their own size; the old ones are 16px */
@@ -5008,6 +5075,7 @@
       if (p.mob && now < p.mob.hurt && Math.floor(now / 60) % 2) ctx.globalAlpha = 0.35;
       ctx.drawImage(p.img, Math.round(p.x - cx), Math.round(p.y - cy) - 2 - (p.boat ? 3 : 0) + bob, TS, TS);
       ctx.globalAlpha = 1;
+      if (chill > 0 && !p.boat) breath(p, now, cx, cy, chill);
       if (p.boat) ctx.drawImage(hull(), Math.round(p.x - cx), Math.round(p.y - cy) + bob);
       /* a real person: a little violet pip over their head */
       if (p.them) { px(ctx, OUT, Math.round(p.x - cx) + 6, Math.round(p.y - cy) - 7, 4, 4); px(ctx, '#b9a8ff', Math.round(p.x - cx) + 7, Math.round(p.y - cy) - 6, 2, 2); }
