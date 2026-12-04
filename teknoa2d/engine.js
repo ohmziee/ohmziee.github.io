@@ -23,12 +23,18 @@
      it hasn't been put in the water yet: the street ties it up at its
      builder's dock. 0 is no boat */
   var BOAT_KINDS = { slip: 1, yard: 1, ship: 1 }, MOORS = { dock: 1, beach: 1, shore: 1, sea: 1, carried: 1, ground: 1 };
-  function newBoat(kind) { return { kind: BOAT_KINDS[kind] ? kind : 'slip', name: '', x: -1, y: -1, d: 'right', moor: 'dock', at: 0 }; }
+  /* seats (BOATS.md step 6): the skiff is you alone; home is the dock a new
+     or towed boat waits at: the redrum slip, or the shipwright's pier */
+  var BOAT_SEATS = { slip: 1, yard: 3, ship: 6 }, HOMES = { slip: 1, pier: 1 };
+  function newBoat(kind, home) {
+    kind = BOAT_KINDS[kind] ? kind : 'slip';
+    return { kind: kind, name: '', x: -1, y: -1, d: 'right', moor: 'dock', at: 0, home: HOMES[home] ? home : kind === 'slip' ? 'slip' : 'pier' };
+  }
   function boatNorm(b) {
     /* a save from before boats had a place: a skiff, back at the slip */
     if (b === 1 || b === true) return newBoat('slip');
     if (!b || typeof b !== 'object') return 0;
-    var n = newBoat(b.kind);
+    var n = newBoat(b.kind, b.home);
     if (typeof b.name === 'string') n.name = b.name.replace(/[^\w '\-.!?]/g, '').slice(0, 20);
     if (Number.isInteger(b.x) && Number.isInteger(b.y) && b.x >= 0 && b.y >= 0) { n.x = b.x; n.y = b.y; }
     if (b.d === 'up' || b.d === 'down' || b.d === 'left' || b.d === 'right') n.d = b.d;
@@ -519,7 +525,7 @@
     return Math.round(v);
   }
 
-  root.MF = { VERSION: VERSION, SAVE_KEY: SAVE_KEY, newState: newState, newBoat: newBoat, boatNorm: boatNorm, test: test, apply: apply,
+  root.MF = { VERSION: VERSION, SAVE_KEY: SAVE_KEY, newState: newState, newBoat: newBoat, boatNorm: boatNorm, BOAT_SEATS: BOAT_SEATS, boatName: function (v) { return String(v || '').replace(/[^\w '\-.!?]/g, '').replace(/\s+/g, ' ').trim().slice(0, 20); }, test: test, apply: apply,
               SPEEDUP: SPEEDUP, clock: clock, temperature: temperature,
               NORMAL_C: NORMAL_C, COMFORT: COMFORT, CORE_RATE: CORE_RATE, CORE_BACK: CORE_BACK, WX_C: WX_C, SUN_C: SUN_C, FIRE_C: FIRE_C, AI_COLD: AI_COLD, STAGES: STAGES,
               CLOTHES: CLOTHES, LAYERS: LAYERS, worn: worn, putOn: putOn, wear: wear, band: band, feels: feels, bodyTemp: bodyTemp, warmTo: warmTo, stage: stage,

@@ -108,14 +108,42 @@
      (s.yard) till there's enough. PLACEHOLDER amounts */
   var BOATS = {
     yard: { joules: 3000, need: { timber: 24, fibre: 16, scrap: 12 } },
-    slip: { joules: 800, need: { scrap: 40 }, buy: 5000 }
+    slip: { joules: 800, need: { scrap: 40 }, buy: 5000 },
+    /* the ship (BOATS.md step 6): the shipwright's late-game build */
+    ship: { joules: 12000, need: { timber: 60, fibre: 40, scrap: 50 } }
   };
+  /* while nova city's shut, the redrum scrapper rebuilds the boat you've got
+     into the next size up, keeping her name and her hold (Oms 2026-12-03).
+     banked under 'up:<kind>'. PLACEHOLDER amounts */
+  var UPGRADE = {
+    slip: { to: 'yard', joules: 3000, need: { timber: 24, fibre: 16, scrap: 20 } },
+    yard: { to: 'ship', joules: 12000, need: { timber: 60, fibre: 40, scrap: 60 } }
+  };
+  function specOf(key) { return BOATS[key] || (String(key).indexOf('up:') === 0 && UPGRADE[{ yard: 'slip', ship: 'yard' }[key.slice(3)]]) || BOATS.yard; }
+  /* the next size up for this boat, and the bank it fills: null at the top */
+  function upgradeFor(s) {
+    var u = s.boat && UPGRADE[s.boat.kind];
+    return u ? { to: u.to, key: 'up:' + u.to, joules: u.joules, need: u.need } : null;
+  }
+  function upgradeBoat(MF, s) {
+    var u = upgradeFor(s);
+    if (!u) return { ok: false, why: 'as big as she goes' };
+    var short = boatShort(MF, s, u.key);
+    if (short.length) return { ok: false, why: 'short', short: short };
+    if (!MF.spend(s, u.joules)) return { ok: false, why: 'short' };
+    takeMats(s, u.key);
+    s.boat.kind = u.to;
+    return { ok: true, to: u.to };
+  }
+  /* the hold grows with the boat */
+  var HOLD_CAPS = { slip: 40, yard: 120, ship: 300 };
+  function holdCap(s) { return (s && s.boat && HOLD_CAPS[s.boat.kind]) || HOLD_CAP; }
   /* what you've left with a builder */
   function banked(s, yard) { return (s.yard && s.yard[yard]) || {}; }
   function haveFor(s, yard, k) { return ((s.res || {})[k] || 0) + (banked(s, yard)[k] || 0); }
   /* leave what's in your pockets that the boat still needs: { k: n } moved */
   function leaveMats(s, yard) {
-    var B = BOATS[yard] || BOATS.yard, moved = {};
+    var B = specOf(yard), moved = {};
     if (!s.yard) s.yard = {};
     var bank = s.yard[yard] = s.yard[yard] || {};
     Object.keys(B.need).forEach(function (k) {
@@ -129,7 +157,7 @@
   var BOAT = BOATS.yard;
   /* what's still missing for the boat: [] when it can be built */
   function boatShort(MF, s, yard) {
-    var BOAT = BOATS[yard] || BOATS.yard, out = [];
+    var BOAT = specOf(yard || 'yard'), out = [];
     Object.keys(BOAT.need).forEach(function (k) { var h = haveFor(s, yard || 'yard', k); if (h < BOAT.need[k]) out.push({ kind: k, have: h, need: BOAT.need[k] }); });
     if (MF.joules(s) < BOAT.joules) out.push({ kind: 'joules', have: MF.joules(s), need: BOAT.joules });
     return out;
@@ -141,15 +169,18 @@
     var short = boatShort(MF, s, yard);
     if (short.length) return { ok: false, why: 'short', short: short };
     if (!MF.spend(s, BOAT.joules)) return { ok: false, why: 'short' };
-    /* what they're holding goes in first, your pockets make up the rest */
-    var bank = banked(s, yard || 'yard');
-    Object.keys(BOAT.need).forEach(function (k) {
-      var from = Math.min(bank[k] || 0, BOAT.need[k]), rest = BOAT.need[k] - from;
+    takeMats(s, yard || 'yard');
+    s.boat = MF.newBoat(yard || 'yard');
+    return { ok: true };
+  }
+  /* what they're holding goes in first, your pockets make up the rest */
+  function takeMats(s, key) {
+    var B = specOf(key), bank = banked(s, key);
+    Object.keys(B.need).forEach(function (k) {
+      var from = Math.min(bank[k] || 0, B.need[k]), rest = B.need[k] - from;
       if (from) { bank[k] -= from; if (!bank[k]) delete bank[k]; }
       if (rest) { s.res[k] -= rest; if (!s.res[k]) delete s.res[k]; }
     });
-    s.boat = MF.newBoat(yard || 'yard');
-    return { ok: true };
   }
   /* or just pay for one, where they sell them */
   function buyBoat(MF, s, yard) {
@@ -452,7 +483,7 @@
     var from = tab === 'buy' ? box : pockets, to = tab === 'buy' ? pockets : box, kind = RES[key] ? 'res' : 'items';
     if (!to[kind]) to[kind] = {};
     if (!from[kind] || !from[kind][key]) return { ok: false, why: 'none left' };
-    var cap = where === 'hold' ? HOLD_CAP : STASH_CAP;
+    var cap = where === 'hold' ? holdCap(s) : STASH_CAP;
     if (tab === 'sell' && weighs(box) + weightOf(key) > cap) return { ok: false, why: 'it\'s full (' + cap + 'kg)' };
     from[kind][key]--; if (!from[kind][key]) delete from[kind][key];
     to[kind][key] = (to[kind][key] || 0) + 1;
@@ -527,10 +558,10 @@
     return { letter: letter, paid: paid, bill: b };
   }
 
-  function place(id) {
+  function place(id, s) {
     if (String(id).indexOf('stash:') === 0) {
-      var where = id.slice(6);
-      return where === 'hold' ? { kind: 'stash', where: 'hold', name: 'BOAT HOLD', line: 'a dry box under the seat. ' + HOLD_CAP + 'kg if you pack it right.', cap: HOLD_CAP }
+      var where = id.slice(6), hc = holdCap(s);
+      return where === 'hold' ? { kind: 'stash', where: 'hold', name: 'BOAT HOLD', line: (hc > HOLD_CAP ? 'the hold below deck. ' : 'a dry box under the seat. ') + hc + 'kg if you pack it right.', cap: hc }
                               : { kind: 'stash', where: where, name: 'YOUR CHEST', line: 'an old trunk. it holds ' + STASH_CAP + 'kg and everything you don\'t want to carry.', cap: STASH_CAP };
     }
     if (String(id).indexOf('cook:') === 0) {
@@ -579,7 +610,7 @@
   }
   /* the counter's rows for a tab: what you can buy here, or what they'll buy off you */
   function storeRows(MF, s, id, tab) {
-    var rows = storeRowsAt(MF, s, id, tab), st = place(id);
+    var rows = storeRowsAt(MF, s, id, tab), st = place(id, s);
     if (!st || st.kind === 'cook' || st.kind === 'stash') return rows;
     var m = tab === 'buy' ? haggle(s, st.kind === 'vendor' ? 'street' : 'shop') : haggle(s, 'sell');
     rows.forEach(function (r) {
@@ -590,7 +621,7 @@
     return rows;
   }
   function storeRowsAt(MF, s, id, tab) {
-    var st = place(id), rows = [], res = s.res || {}, items = s.items || {};
+    var st = place(id, s), rows = [], res = s.res || {}, items = s.items || {};
     if (!st) return rows;
     if (st.kind === 'cook') return tab === 'buy' ? cookRows(s, st.where) : rows;
     if (st.kind === 'stash') return stashRows(s, st.where, tab);
@@ -625,7 +656,7 @@
   }
   /* one of something, either way. all or nothing */
   function trade(MF, s, id, tab, key) {
-    var pl = place(id);
+    var pl = place(id, s);
     if (pl && pl.kind === 'stash') return stashMove(s, pl.where, tab, key);
     if (pl && pl.kind === 'cook') { var c = cook(s, key, pl.where); return c.ok ? { ok: true, price: 0, name: c.name, cooked: true } : c; }
     var row = storeRows(MF, s, id, tab).filter(function (r) { return r.key === key; })[0];
@@ -675,6 +706,6 @@
                    TOOLS: TOOLS, GEAR: GEAR, FISH: FISH, ZONES: ZONES, TIER_HARD: TIER_HARD, pickFish: pickFish, bestRod: bestRod, goods: goods,
                    WEAR: WEAR, rodLeft: rodLeft, wearRod: wearRod,
                    UPKEEP: UPKEEP, LEVY: LEVY, levy: levy, bill: bill, treasury: treasury,
-                   CARRY: CARRY, cap: cap, FROZEN: FROZEN, STASH_CAP: STASH_CAP, HOLD_CAP: HOLD_CAP, weightOf: weightOf, weighs: weighs, carried: carried, load: load, stashOf: stashOf, drop: drop,
+                   CARRY: CARRY, cap: cap, FROZEN: FROZEN, STASH_CAP: STASH_CAP, HOLD_CAP: HOLD_CAP, HOLD_CAPS: HOLD_CAPS, holdCap: holdCap, specOf: specOf, UPGRADE: UPGRADE, upgradeFor: upgradeFor, upgradeBoat: upgradeBoat, weightOf: weightOf, weighs: weighs, carried: carried, load: load, stashOf: stashOf, drop: drop,
                    price: price, quote: quote, HAGGLE: HAGGLE, haggle: haggle, allowed: allowed, buy: buy };
 })(typeof window !== 'undefined' ? window : globalThis);
