@@ -13,6 +13,10 @@
    Handing something over (overworld.js does the asking and the pockets):
    give (an offer) → reply (yes or no) → sent (the thing) or gone. Each one
    names who it's for, and only comes from someone on this channel.
+   Riding along in someone's boat (BOATS.md step 7) goes the same way:
+   ride (may i come aboard) → seat (yes or no) → off (i stepped off). A
+   passenger says r: 1 with where they are, and nobody draws them: they're
+   inside the hull.
 
    Names are only drawn when lobby-pass signed them (see
    supabase/functions/_shared/lobby.js). Anything else is "stranger". */
@@ -64,13 +68,13 @@
   /* ── the others ────────────────────────────────────────────── */
   function cell(v) { v = Math.floor(+v); return v >= 0 && v < 4096 ? v : -1; }
   var FACE = { up: 1, down: 1, left: 1, right: 1 };
-  function place(o, x, y, d, b) {
+  function place(o, x, y, d, b, r) {
     x = cell(x); y = cell(y);
     if (x < 0 || y < 0) return;
     /* the way they face once they get there: a turn that came with the
        last step must outlast the walk, or they'd face the way they walked */
     if (FACE[d]) o.td = d;
-    o.boat = !!b; o.bk = BOAT_K[b | 0] || (b ? 'slip' : '');
+    o.boat = !!b; o.bk = BOAT_K[b | 0] || (b ? 'slip' : ''); o.ride = r === 1;
     /* far off (they ran, or this is the first word): just put them there */
     if (o.x < 0 || Math.abs(x - o.x) + Math.abs(y - o.y) > 8) { o.x = o.tx = x; o.y = o.ty = y; o.fx = x; o.fy = y; o.t = 1; if (o.td) o.dir = o.td; return; }
     if (x === o.tx && y === o.ty && o.x === x && o.y === y && o.t >= 1 && o.td) o.dir = o.td;
@@ -90,7 +94,7 @@
     var o = others[id] || (others[id] = { id: id, x: -1, y: -1, tx: -1, ty: -1, fx: 0, fy: 0, t: 1, dir: 'down', step: 0, name: '', look: {} });
     o.look = meta.l && typeof meta.l === 'object' ? meta.l : {};
     o.moor = moorOf(meta.m);
-    place(o, meta.x, meta.y, meta.d, meta.b);
+    place(o, meta.x, meta.y, meta.d, meta.b, meta.r);
     nameOf(meta.pass, id).then(function (n) { o.name = n; });
   }
   function onPresence(state, leaves) {
@@ -112,7 +116,7 @@
   }
 
   /* ── me ────────────────────────────────────────────────────── */
-  function meta() { return { pass: pass, l: me.look, x: me.x, y: me.y, d: me.d, b: me.b ? 1 : 0, m: me.m || 0 }; }
+  function meta() { return { pass: pass, l: me.look, x: me.x, y: me.y, d: me.d, b: me.b | 0, m: me.m || 0, r: me.r ? 1 : 0 }; }
   /* where i stand goes out at most every SEND_MS; force answers a newcomer */
   function say(force) {
     if (!me || !ws || ws.readyState !== 1 || !room) return;
@@ -120,7 +124,7 @@
     if (!force && now - lastSent < SEND_MS) { if (!sendT) sendT = setTimeout(function () { sendT = 0; say(); }, SEND_MS - (now - lastSent)); return; }
     lastSent = now;
     send({ topic: topic(), event: 'broadcast', ref: String(++ref), join_ref: String(joinRef),
-           payload: { type: 'broadcast', event: 'at', payload: { s: sid, x: me.x, y: me.y, d: me.d, b: me.b ? 1 : 0 } } });
+           payload: { type: 'broadcast', event: 'at', payload: { s: sid, x: me.x, y: me.y, d: me.d, b: me.b | 0, r: me.r ? 1 : 0 } } });
   }
   function track() {
     send({ topic: topic(), event: 'presence', ref: String(++ref), join_ref: String(joinRef),
@@ -128,7 +132,7 @@
   }
 
   /* ── handing things over ──────────────────────────────────── */
-  var HAND = { give: 1, reply: 1, sent: 1, gone: 1 };
+  var HAND = { give: 1, reply: 1, sent: 1, gone: 1, ride: 1, seat: 1, off: 1 };
   function tell(to, ev, body) {
     if (!HAND[ev] || !ws || ws.readyState !== 1 || !room) return false;
     body.s = sid; body.to = to;
@@ -178,7 +182,7 @@
     }
     if (m.event === 'broadcast' && m.payload && m.payload.event === 'at') {
       var p = m.payload.payload || {}, o = others[p.s];
-      if (o) place(o, p.x, p.y, p.d, p.b);
+      if (o) place(o, p.x, p.y, p.d, p.b, p.r);
     }
   }
   function open() {
@@ -220,11 +224,13 @@
     if (r === room) return;
     leave(); room = r; join();
   }
-  /* b: they're in a boat */
-  function moved(x, y, d, b) {
+  /* b: they're in a boat (its kind, 1-3); r: riding in someone else's */
+  function moved(x, y, d, b, r) {
     if (!me) return;
-    me.x = x; me.y = y; me.d = d; me.b = !!b;
-    say();
+    var was = !!me.r;
+    me.x = x; me.y = y; me.d = d; me.b = b | 0; me.r = !!r;
+    if (was !== me.r && ws && ws.readyState === 1 && room) track();
+    say(was !== me.r);
   }
   function restyle(look) { if (me) { me.look = look; track(); } }
   /* where my boat's tied up (0: nowhere to show). presence only, so it's
@@ -238,9 +244,12 @@
   }
   /* everyone else playing right now, wherever they are */
   function count() { return Object.keys(everyone).filter(function (id) { return id !== sid; }).length; }
-  function list() { return Object.keys(others).map(function (id) { return others[id]; }).filter(function (o) { return o.x >= 0; }); }
+  /* the ones you can see: a passenger is inside a hull */
+  function list() { return Object.keys(others).map(function (id) { return others[id]; }).filter(function (o) { return o.x >= 0 && !o.ride; }); }
+  /* one of them by id, passenger or not (null if they're not on this street) */
+  function who(id) { var o = others[id]; return o && o.x >= 0 ? o : null; }
 
-  var api = root.MFLobby = { start: start, stop: stop, setRoom: setRoom, moved: moved, restyle: restyle, docked: docked, step: step, list: list, count: count, tell: tell, onGive: null,
+  var api = root.MFLobby = { start: start, stop: stop, setRoom: setRoom, moved: moved, restyle: restyle, docked: docked, step: step, list: list, who: who, count: count, tell: tell, onGive: null,
                    get on() { return want; }, get live() { return !!(ws && ws.readyState === 1); },
                    _: { nameOf: nameOf, passText: passText, onMessage: onMessage, place: place, meet: meet, moorOf: moorOf, setSid: function (v) { sid = v; }, setPub: function (j) { PUB = j; pubKey = null; checked = {}; } } };
 })(typeof window !== 'undefined' ? window : globalThis);
