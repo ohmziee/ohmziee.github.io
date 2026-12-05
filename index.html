@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-6k8iMsoULcBNlpPwHGHgVKwuMLLQxsXXv0ynux8SHYc=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Aj7Af1kchduGTOW/LiNI3ysJXZtfF97rYdBTfGf6AfU=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -4252,7 +4252,19 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
        thing at the same moment. A blocked line never reaches another
        device, so there is nothing to compare it against and the
        shadow-drop holds. */
-    function swarmPlan(handle, heavy, seed){
+    /* how long a person takes to answer a line: notice it (now and then
+       much later), read it, then type their own. each handle types at its
+       own speed (phone thumbs slow, keyboards quick) and everyone answers
+       on their own clock, so a short "hi" can beat a long welcome. all of
+       it seeded, so every device still stages the same moment */
+    function typeMs(u){ return 140 + nameHash(String(u).toLowerCase()) % 121; }
+    function replyAfter(rnd, u, heard, line){
+      var notice = rnd() < 0.08 ? 15000 + rnd()*25000 : 3000 + rnd()*6000;
+      return Math.round(notice + String(heard || '').length*40 + String(line).length*typeMs(u));
+    }
+    function byFinish(out){ return out.sort(function(a, b){ return a.after - b.after; }); }
+
+    function swarmPlan(handle, heavy, seed, heard){
       var rnd = rngFrom(hash2(0x5A1, seed));
       var src  = heavy ? SUPPORT : GREET;
       var regSrc = heavy ? REG_SUPPORT : REG_GREET;
@@ -4266,39 +4278,37 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
         picked.splice(1 + Math.floor(rnd()*2), 0,
           { reg: true, line: regSrc[Math.floor(rnd()*regSrc.length)] });
       }
-      var delay = 1200 + rnd()*1500, crowd = CHAT_USERS.slice(), out = [];
+      var crowd = CHAT_USERS.slice(), out = [];
       picked.forEach(function(p){
         var u = p.reg ? REGULARS[0].name : crowd.splice(Math.floor(rnd()*crowd.length), 1)[0];
-        out.push({ after: delay, m: { u: u, c: p.reg ? REGULARS[0].col : userCol[u],
-                                      t: p.line.split('{h}').join(handle) } });
-        delay += 900 + rnd()*2500;
+        var t = p.line.split('{h}').join(handle);
+        out.push({ after: replyAfter(rnd, u, heard, t), m: { u: u, c: p.reg ? REGULARS[0].col : userCol[u], t: t } });
       });
-      return out;
+      return byFinish(out);
     }
 
     /* someone the room knows: a stir when they turn up after a while away,
        otherwise now and then a line by name. Seeded by the line, like the
        swarm, so every device sees the same room */
-    function knownPlan(kn, handle, seed, arrive){
+    function knownPlan(kn, handle, seed, arrive, heard){
       var rnd = rngFrom(hash2(0x4B1, seed)), out = [];
       function said(src){ return src[Math.floor(rnd()*src.length)].split('{h}').join(handle); }
       if(!arrive || !kn.arrive){
         if(rnd() >= kn.odds) return [];
-        var u = CHAT_USERS[Math.floor(rnd()*CHAT_USERS.length)];
-        return [{ after: 1400 + rnd()*2600, m: { u: u, c: userCol[u], t: said(kn.react) } }];
+        var u = CHAT_USERS[Math.floor(rnd()*CHAT_USERS.length)], line = said(kn.react);
+        return [{ after: replyAfter(rnd, u, heard, line), m: { u: u, c: userCol[u], t: line } }];
       }
       var bag = kn.arrive.slice(), picked = [], n = kn.n[0] + Math.floor(rnd()*(kn.n[1] - kn.n[0] + 1));
       for(var i = 0; i < n && bag.length; i++){
         picked.push({ reg: false, t: bag.splice(Math.floor(rnd()*bag.length), 1)[0].split('{h}').join(handle) });
       }
       if(kn.reg && rnd() < 0.5) picked.splice(1 + Math.floor(rnd()*2), 0, { reg: true, t: said(kn.reg) });
-      var delay = 900 + rnd()*1200, crowd = CHAT_USERS.slice();
+      var crowd = CHAT_USERS.slice();
       picked.forEach(function(p){
         var u = p.reg ? REGULARS[0].name : crowd.splice(Math.floor(rnd()*crowd.length), 1)[0];
-        out.push({ after: delay, m: { u: u, c: p.reg ? REGULARS[0].col : userCol[u], t: p.t } });
-        delay += 600 + rnd()*1800;
+        out.push({ after: replyAfter(rnd, u, heard, p.t), m: { u: u, c: p.reg ? REGULARS[0].col : userCol[u], t: p.t } });
       });
-      return out;
+      return byFinish(out);
     }
     /* when a handle last spoke before line id (0: before now), or 0 if never.
        asked of the server, so the sender and everyone watching agree */
@@ -4310,11 +4320,11 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     function backAfterAWhile(prev, at){ return !prev || at - prev > VISIT_MS; }
 
     /* a lighter touch for someone who is already known here */
-    function reactPlan(seed){
+    function reactPlan(seed, heard){
       var rnd = rngFrom(hash2(0x3EA, seed));
       var u = CHAT_USERS[Math.floor(rnd()*CHAT_USERS.length)];
       var t = REACT[Math.floor(rnd()*REACT.length)];
-      return [{ after: 1400 + rnd()*2600, m: { u: u, c: userCol[u], t: t } }];
+      return [{ after: replyAfter(rnd, u, heard, t), m: { u: u, c: userCol[u], t: t } }];
     }
 
     /* Supabase stamps microseconds ("...58.078744+00:00"). Some Safari
@@ -4329,9 +4339,9 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     function planFor(h, b, fresh){
       var seed = lineSeed(h, b);
       /* a heavy line always gets answered, first message or not */
-      if(DISTRESS_HINT.test(b)) return swarmPlan(h, true, seed);
-      if(fresh) return swarmPlan(h, false, seed);
-      return rngFrom(hash2(0x3EB, seed))() < 0.35 ? reactPlan(seed) : [];
+      if(DISTRESS_HINT.test(b)) return swarmPlan(h, true, seed, b);
+      if(fresh) return swarmPlan(h, false, seed, b);
+      return rngFrom(hash2(0x3EB, seed))() < 0.35 ? reactPlan(seed, b) : [];
     }
 
     /* play a plan against the moment the line was said, not the moment
@@ -4357,9 +4367,9 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
       renderMessage({ u: handle, c: handleCol(handle, ci), t: body, b: badge || '' }, true);
       var kn = knownOf(handle);
       if(kn){
-        if(!kn.arrive) return stage(knownPlan(kn, handle, lineSeed(handle, body), false), saidAt);
+        if(!kn.arrive) return stage(knownPlan(kn, handle, lineSeed(handle, body), false, body), saidAt);
         lastSaid(handle, id).then(function(prev){
-          stage(knownPlan(kn, handle, lineSeed(handle, body), backAfterAWhile(prev, saidAt)), saidAt);
+          stage(knownPlan(kn, handle, lineSeed(handle, body), backAfterAWhile(prev, saidAt), body), saidAt);
         });
         return;
       }
@@ -4430,7 +4440,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
       if(wear){ payload.badge = wear; var proof = badgeProof(wear); if(proof) payload.proof = proof; }
       /* ask "am i new" before the post lands, or the answer is always no */
       var plan = null, kn = knownOf(h);
-      (kn ? lastSaid(h, 0).then(function(prev){ plan = knownPlan(kn, h, lineSeed(h, b), backAfterAWhile(prev, saidAt)); })
+      (kn ? lastSaid(h, 0).then(function(prev){ plan = knownPlan(kn, h, lineSeed(h, b), backAfterAWhile(prev, saidAt), b); })
           : firstId(h).then(function(first){ plan = planFor(h, b, !first); })).then(function(){
         return fetch(LIVE.url + '/functions/v1/' + LIVE.fn, {
           method: 'POST',
@@ -4507,7 +4517,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
           var at = Math.min(stamp(r.created_at) || 0, now);
           extra.push({ at: at, m: { u: r.handle, c: handleCol(r.handle, r.color), t: r.body, b: r.badge || '' } });
           var kn = knownOf(r.handle), plan;
-          if(kn) plan = knownPlan(kn, r.handle, lineSeed(r.handle, r.body), !!kn.arrive && backAfterAWhile(prevs[r.id], at));
+          if(kn) plan = knownPlan(kn, r.handle, lineSeed(r.handle, r.body), !!kn.arrive && backAfterAWhile(prevs[r.id], at), r.body);
           else if(r.handle in firsts) plan = planFor(r.handle, r.body, !firsts[r.handle] || firsts[r.handle] >= r.id);
           else return;
           plan.forEach(function(p){
