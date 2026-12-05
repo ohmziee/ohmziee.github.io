@@ -198,6 +198,55 @@
     return { ok: true };
   }
   function stripPatches(s) { if (!s.boat || !s.boat.patch) return false; s.boat.patch = 0; return true; }
+  /* hired crew (BOATS.md step 9, Oms 2026-12-04): hired at the cove yard,
+     a fee up front and a wage every nova day. each takes a seat. a deckhand
+     sails her faster (two count), an angler brings the fish (rarer ones,
+     easier bites, while you fish from her), a carpenter keeps her hull
+     together at sea once hulls can take damage (step 10). can't pay and
+     they walk at the next dock. PLACEHOLDER pay and names */
+  var CREW = {
+    deckhand:  { name: 'deckhand',  fee: 300, wage: 40, what: 'she sails faster' },
+    angler:    { name: 'angler',    fee: 400, wage: 50, what: 'better fish from her deck' },
+    carpenter: { name: 'carpenter', fee: 500, wage: 60, what: 'repairs at sea, once she can take damage' }
+  };
+  var CREW_NAMES = ['Ana', 'Bex', 'Cato', 'Dima', 'Eli', 'Fen', 'Goro', 'Hana', 'Ilse', 'Joss', 'Kemi', 'Lio', 'Mags', 'Nico', 'Odie', 'Pim', 'Quin', 'Rafa', 'Sol', 'Teo', 'Uma', 'Vik', 'Wren', 'Yara', 'Zed'];
+  function crewOf(s) { return (s && s.boat && s.boat.crew) || []; }
+  function crewCount(s, role) { return crewOf(s).filter(function (c) { return c.role === role; }).length; }
+  /* room: seats free for crew, worked out by the caller (passengers and companions count) */
+  function hire(MF, s, role, room, day, rng) {
+    var C = CREW[role];
+    if (!s.boat || !C) return { ok: false, why: 'no such job' };
+    if (room < 1) return { ok: false, why: 'full' };
+    if (!MF.spend(s, C.fee)) return { ok: false, why: 'short' };
+    var r = rng || Math.random, taken = crewOf(s).map(function (c) { return c.name; }), pool = CREW_NAMES.filter(function (n) { return taken.indexOf(n) < 0; });
+    var c = { role: role, name: pool[Math.floor(r() * pool.length)] || 'Sam', seed: Math.floor(r() * 1e6), paid: day, owed: 0 };
+    if (!s.boat.crew) s.boat.crew = [];
+    s.boat.crew.push(c);
+    return { ok: true, crew: c };
+  }
+  function letGo(s, i) { var cr = crewOf(s); return cr[i] ? cr.splice(i, 1)[0] : null; }
+  /* a new nova day: one day's wage for everyone not paid today (days away
+     aren't stacked up). short and nobody's paid: they're owed, and leave at
+     the next dock */
+  function payWages(MF, s, day) {
+    var due = crewOf(s).filter(function (c) { return c.paid < day; });
+    if (!due.length) return { due: 0 };
+    var total = due.reduce(function (n, c) { return n + CREW[c.role].wage; }, 0);
+    if (MF.spend(s, total)) { due.forEach(function (c) { c.paid = day; c.owed = 0; }); return { due: due.length, paid: total }; }
+    due.forEach(function (c) { c.paid = day; c.owed = 1; });
+    return { due: due.length, paid: 0, owed: total };
+  }
+  /* the unpaid ones go: returns who left */
+  function walkOff(s) {
+    var cr = crewOf(s), gone = cr.filter(function (c) { return c.owed; });
+    if (gone.length) s.boat.crew = cr.filter(function (c) { return !c.owed; });
+    return gone;
+  }
+  /* what they add: speed x, fishing luck, an easier bite x */
+  function crewBonus(s) {
+    var d = Math.min(2, crewCount(s, 'deckhand')), a = Math.min(2, crewCount(s, 'angler'));
+    return { speed: 1 + 0.15 * d, luck: a, ease: Math.pow(0.85, a) };
+  }
   /* the hold grows with the boat */
   var HOLD_CAPS = { slip: 40, yard: 120, ship: 300 };
   function holdCap(s) { return (s && s.boat && HOLD_CAPS[s.boat.kind]) || HOLD_CAP; }
@@ -322,13 +371,15 @@
   };
   var TIER_HARD = { junk: 0.6, common: 0.8, uncommon: 1.0, rare: 1.3, legendary: 1.6 };
   /* what bites: the spot's table, rare and legendary helped by the rod, legendary by the small hours */
-  function pickFish(zone, rng, rodLevel, hour) {
+  /* luck: anglers aboard (BOATS.md step 9): rarer fish, less junk */
+  function pickFish(zone, rng, rodLevel, hour, luck) {
     var z = ZONES[zone] || ZONES.harbour, total = 0;
     var rows = z.table.filter(function (r) { return !r[2] || (rodLevel || 0) >= r[2]; }).map(function (r) {
       var t = FISH[r[0]].tier, w = r[1];
       if (t === 'rare') w *= 1 + 0.6 * (rodLevel || 0);
       if (t === 'legendary') w *= (1 + (rodLevel || 0)) * (hour !== undefined && hour < 5 ? 2 : 1);
       if (t === 'junk') w *= rodLevel ? 0.5 : 1;
+      if (luck) { if (t === 'rare' || t === 'legendary') w *= 1 + 0.5 * luck; if (t === 'junk') w *= 0.5; }
       total += w; return [r[0], w];
     });
     var roll = (rng ? rng() : Math.random()) * total;
@@ -769,6 +820,6 @@
                    TOOLS: TOOLS, GEAR: GEAR, FISH: FISH, ZONES: ZONES, TIER_HARD: TIER_HARD, pickFish: pickFish, bestRod: bestRod, goods: goods,
                    WEAR: WEAR, rodLeft: rodLeft, wearRod: wearRod,
                    UPKEEP: UPKEEP, LEVY: LEVY, levy: levy, bill: bill, treasury: treasury,
-                   CARRY: CARRY, cap: cap, FROZEN: FROZEN, STASH_CAP: STASH_CAP, HOLD_CAP: HOLD_CAP, HOLD_CAPS: HOLD_CAPS, holdCap: holdCap, specOf: specOf, UPGRADE: UPGRADE, upgradeFor: upgradeFor, upgradeBoat: upgradeBoat, WOODS: WOODS, SAILS: SAILS, LOOK_MULT: LOOK_MULT, woodCost: woodCost, sailCost: sailCost, patchCost: patchCost, shortFor: shortFor, refit: refit, dyeSails: dyeSails, patchBoat: patchBoat, stripPatches: stripPatches, weightOf: weightOf, weighs: weighs, carried: carried, load: load, stashOf: stashOf, drop: drop,
+                   CARRY: CARRY, cap: cap, FROZEN: FROZEN, STASH_CAP: STASH_CAP, HOLD_CAP: HOLD_CAP, HOLD_CAPS: HOLD_CAPS, holdCap: holdCap, specOf: specOf, UPGRADE: UPGRADE, upgradeFor: upgradeFor, upgradeBoat: upgradeBoat, CREW: CREW, CREW_NAMES: CREW_NAMES, crewOf: crewOf, crewCount: crewCount, hire: hire, letGo: letGo, payWages: payWages, walkOff: walkOff, crewBonus: crewBonus, WOODS: WOODS, SAILS: SAILS, LOOK_MULT: LOOK_MULT, woodCost: woodCost, sailCost: sailCost, patchCost: patchCost, shortFor: shortFor, refit: refit, dyeSails: dyeSails, patchBoat: patchBoat, stripPatches: stripPatches, weightOf: weightOf, weighs: weighs, carried: carried, load: load, stashOf: stashOf, drop: drop,
                    price: price, quote: quote, HAGGLE: HAGGLE, haggle: haggle, allowed: allowed, buy: buy };
 })(typeof window !== 'undefined' ? window : globalThis);

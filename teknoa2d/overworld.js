@@ -1681,7 +1681,7 @@
   function seatsFree() {
     if (!s.boat || typeof s.boat !== 'object') return 0;
     var all = window.MF.BOAT_SEATS[s.boat.kind] || 1;
-    return Math.max(0, all - 1 - Math.min(all - 1, petsAboard()) - seatsTaken());
+    return Math.max(0, all - 1 - Math.min(all - 1, petsAboard()) - seatsTaken() - window.MFShops.crewOf(s).length);
   }
   /* where my boat is right now: under me at sea, else where she's tied up */
   function myBoatAt() {
@@ -2218,6 +2218,53 @@
       say(['bang. bang. bang. there.'], 'SCRAPPER');
     });
   }
+  /* ── crew (BOATS.md step 9): hired at the cove yard, one seat each. a
+     wage every nova day; short and they walk off at the next dock. the
+     carpenter waits for step 10's hulls. PLACEHOLDER lines ── */
+  function crewRoom() {
+    if (!s.boat) return 0;
+    var all = window.MF.BOAT_SEATS[s.boat.kind] || 1;
+    return Math.max(0, all - 1 - petsAboard() - seatsTaken() - window.MFShops.crewOf(s).length);
+  }
+  function crewMenu(W) {
+    var SH = window.MFShops, MF = window.MF, cr = SH.crewOf(s), opts = [];
+    if (s.boat.kind === 'slip') return say(['a skiff\'s got room for you and nobody else.'], W);
+    var room = crewRoom();
+    if (room) Object.keys(SH.CREW).forEach(function (role) {
+      var C = SH.CREW[role];
+      opts.push(['hire a ' + C.name + ' · ' + MF.fmtJ(C.fee) + ', ' + MF.fmtJ(C.wage) + '/day', function () {
+        if (MF.joules(s) < C.fee) return say(['a ' + C.name + ' wants ' + MF.fmtJ(C.fee) + ' up front, then ' + MF.fmtJ(C.wage) + ' a day.', 'you haven\'t got it.'], W);
+        ask(['a ' + C.name + ': ' + C.what + '.\n' + MF.fmtJ(C.fee) + ' now, ' + MF.fmtJ(C.wage) + ' every day after. hire one?'], function () {
+          var r = SH.hire(MF, s, role, crewRoom(), novaDay());
+          if (!r.ok) return say([r.why === 'full' ? 'no seat left for them.' : 'short of something. check your pockets.'], W);
+          wallet('-' + MF.fmtJ(C.fee));
+          if (api.save) api.save();
+          say([r.crew.name + ' shakes your hand and throws a bag aboard.', 'paid by the day. miss a day and they\'re off at the next dock.'], W);
+        });
+      }]);
+    });
+    cr.forEach(function (c, i) {
+      opts.push(['let ' + c.name + ' go (' + SH.CREW[c.role].name + ')', function () {
+        ask(['let ' + c.name + ' go?'], function () { SH.letGo(s, i); if (api.save) api.save(); say([c.name + ' shrugs, takes the bag and wanders off up the beach.'], W); });
+      }]);
+    });
+    var head = cr.length ? 'aboard: ' + cr.map(function (c) { return c.name + ' (' + SH.CREW[c.role].name + ')'; }).join(', ') + '.' : 'no crew yet.';
+    menu(head + (room ? '\n' + room + ' seat' + (room === 1 ? '' : 's') + ' free.' : '\nevery seat\'s taken.'), opts, W);
+  }
+  function novaDay() { return Math.floor((novaNow().mins || 0) / 1440); }
+  /* a new day's wages, and anyone unpaid leaving once she's at a dock */
+  function crewPay() {
+    var SH = window.MFShops, MF = window.MF;
+    if (!s.boat || !SH.crewOf(s).length) return;
+    var r = SH.payWages(MF, s, novaDay());
+    if (r.paid) { wallet('-' + MF.fmtJ(r.paid)); if (api.save) api.save(); sayLater('crew:paid', ['a new day. ' + MF.fmtJ(r.paid) + ' in wages to the crew.']); }
+    else if (r.owed) { if (api.save) api.save(); sayLater('crew:owed', ['a new day, and ' + MF.fmtJ(r.owed) + ' you don\'t have for the crew.', 'they\'ll walk at the next dock unless you let them go first.']); }
+    if (!me.sail && s.boat.moor === 'dock' && SH.crewOf(s).some(function (c) { return c.owed; })) {
+      var gone = SH.walkOff(s);
+      if (api.save) api.save();
+      sayLater('crew:gone', [gone.map(function (c) { return c.name; }).join(' and ') + (gone.length > 1 ? ' pack their bags' : ' packs a bag') + ' at the pier.\nno pay, no crew.']);
+    }
+  }
   /* the cove yard at port tropics (BOATS.md step 8): outside the reef, so
      it does what the shipwright would: a new sloop, a size up, a name.
      PLACEHOLDER lines */
@@ -2228,6 +2275,7 @@
       if (u) opts.push(['⬆ make her a ' + KIND_NAME[u.to], function () { upgradeAt(W, 'cove'); }]);
       opts.push(['🪵 a new hull', function () { woodMenu(W); }]);
       if (s.boat.kind !== 'slip') opts.push(['⛵ new sails', function () { sailMenu(W); }]);
+      if (s.boat.kind !== 'slip') opts.push(['🧑 crew', function () { crewMenu(W); }]);
       opts.push(['✎ ' + (s.boat.name ? 'rename her' : 'name her'), function () { askName(s.boat.name ? 'what\'s she called now?' : 'what\'s she called?', named); }]);
       return menu((s.boat.name ? '"' + s.boat.name + '". ' : '') + 'nice ' + KIND_NAME[s.boat.kind] + '. what are we doing to her?', opts, W);
     }
@@ -3056,7 +3104,7 @@
     var MF = window.MF, SH = window.MFShops, k = e.key;
     if (e.home) { var h = SH.HOMES[e.home]; return { name: 'key: ' + h.name, what: h.where + (s.wake === e.home ? '. you wake up here.' : '.'), acts: [] }; }
     if (k === '@boat' && carrying()) return { name: s.boat.name || 'your skiff', what: 'over your head. face the water from a beach or a pier and press A to put her in.', acts: [['SET DOWN', function () { setDown(); }]] };
-    if (k === '@boat') return { name: s.boat && s.boat.name ? s.boat.name : 'your ' + (KIND_NAME[s.boat && s.boat.kind] || 'boat'), what: !s.boat ? '' : (KIND_NAME[s.boat.kind] || 'boat') + ', ' + window.MF.BOAT_SEATS[s.boat.kind] + (window.MF.BOAT_SEATS[s.boat.kind] > 1 ? ' seats' : ' seat') + ', a ' + window.MFShops.holdCap(s) + 'kg hold. ' + (seatsTaken() || petsAboard() ? seatsTaken() + petsAboard() + ' aboard with you. ' : '') + (me.sail ? 'you\'re in her.' : s.boat.moor === 'ground' ? 'set down on dry land. face her and press A to pick her up.' : s.boat.moor === 'dock' ? 'tied up at a pier. face her and press A to climb in.' : s.boat.moor === 'beach' ? 'pulled up on a beach. face her and press A to climb in.' : 'left by the shore. face her and press A to climb in.'), acts: [] };
+    if (k === '@boat') return { name: s.boat && s.boat.name ? s.boat.name : 'your ' + (KIND_NAME[s.boat && s.boat.kind] || 'boat'), what: !s.boat ? '' : (KIND_NAME[s.boat.kind] || 'boat') + ', ' + window.MF.BOAT_SEATS[s.boat.kind] + (window.MF.BOAT_SEATS[s.boat.kind] > 1 ? ' seats' : ' seat') + ', a ' + window.MFShops.holdCap(s) + 'kg hold. ' + (seatsTaken() || petsAboard() ? seatsTaken() + petsAboard() + ' aboard with you. ' : '') + (window.MFShops.crewOf(s).length ? 'crew: ' + window.MFShops.crewOf(s).map(function (c) { return c.name + ' (' + window.MFShops.CREW[c.role].name + ')'; }).join(', ') + '. ' : '') + (me.sail ? 'you\'re in her.' : s.boat.moor === 'ground' ? 'set down on dry land. face her and press A to pick her up.' : s.boat.moor === 'dock' ? 'tied up at a pier. face her and press A to climb in.' : s.boat.moor === 'beach' ? 'pulled up on a beach. face her and press A to climb in.' : 'left by the shore. face her and press A to climb in.'), acts: [] };
     var g = SH.goods(k), n = ((s.items || {})[k] || 0) + ((s.res || {})[k] || 0), acts = [];
     var C = window.MFCombat, arm = C && C.isWeapon(k);
     var note = arm ? C.usesLeft(s, k) + '/' + C.WEAPONS[k].dur + ' uses left' + (C.wielded(s) === k ? ' · in hand' : '') : SH.TOOLS[k] ? SH.rodLeft(s, k) + '/' + SH.TOOLS[k].dur + ' uses left' : SH.GEAR[k] && SH.GEAR[k].secs ? 'battery ' + Math.round(100 * (s.torch || 0) / SH.GEAR[k].secs) + '%' : MF.LAYERS[k] ? layerNote(MF.LAYERS[k]) + (MF.worn(s) === k ? ' · wearing it' : '') : '';
@@ -3708,9 +3756,9 @@
   }
   function closeMini() { mini = null; $('wMini').hidden = true; }
   function cast(tx, ty, rod) {
-    var SH = window.MFShops, zone = M.fishZone(world, tx, ty), lvl = SH.TOOLS[rod].level;
-    var id = SH.pickFish(zone, Math.random, lvl, new Date().getHours()), f = SH.FISH[id];
-    mini = { fish: id, zone: zone, rod: rod, g: window.MFMini.create('fish', null, { hard: SH.TIER_HARD[f.tier] * (tired ? 1.2 : 1), ease: (lvl >= 2 ? 0.75 : lvl ? 0.85 : 1) * (window.MF.buff(s, 'steady line') ? 0.75 : 1) }), end: 0 };
+    var SH = window.MFShops, zone = M.fishZone(world, tx, ty), lvl = SH.TOOLS[rod].level, cb = me.sail ? SH.crewBonus(s) : { luck: 0, ease: 1 };
+    var id = SH.pickFish(zone, Math.random, lvl, new Date().getHours(), cb.luck), f = SH.FISH[id];
+    mini = { fish: id, zone: zone, rod: rod, g: window.MFMini.create('fish', null, { hard: SH.TIER_HARD[f.tier] * (tired ? 1.2 : 1), ease: (lvl >= 2 ? 0.75 : lvl ? 0.85 : 1) * (window.MF.buff(s, 'steady line') ? 0.75 : 1) * cb.ease }), end: 0 };
     prevL = !!held.left; prevR = !!held.right; prevB = !!held.b; pressedA = false;
     $('wMini').hidden = false; $('wMini').className = 'wmini k-fish';
     $('wMiniT').textContent = 'FISH · ' + SH.ZONES[zone].name + ' · rod ' + SH.rodLeft(s, rod) + '/' + SH.TOOLS[rod].dur;
@@ -3914,7 +3962,7 @@
     /* a line that turns up while the phone is out (a nudge, a warning) is
        read first: the phone waits under it, or neither A nor B would reach it */
     if (phone && !talkBox) { tickPhone(now); return; }
-    if (now - boatTick > 1000) { boatTick = now; boatWatch(); shareBoat(); pruneRiders(); }
+    if (now - boatTick > 1000) { boatTick = now; boatWatch(); shareBoat(); pruneRiders(); crewPay(); }
     tickLater();
     if (mini) { tickMini(dt, now); return; }
     if (counter) { tickCounter(); return; }
@@ -3942,7 +3990,7 @@
     }
     if (me.moving) {
       var heavy = !me.sail && (window.MFShops.load(s) > 1 || carrying());
-      me.t += dt * SPEED * (me.sail ? (SAIL_SPEED[s.boat && s.boat.kind] || 1.4) : dashing() ? DASH.speed : heavy ? 0.25 : running() ? (window.MF.buff(s, 'fast feet') ? 2.5 : 2) : 1);
+      me.t += dt * SPEED * (me.sail ? (SAIL_SPEED[s.boat && s.boat.kind] || 1.4) * window.MFShops.crewBonus(s).speed : dashing() ? DASH.speed : heavy ? 0.25 : running() ? (window.MF.buff(s, 'fast feet') ? 2.5 : 2) : 1);
       if (dashing() && now - ghostAt > 30) { ghostAt = now; ghosts.push({ x: me.fx + (me.x - me.fx) * Math.min(1, me.t), y: me.fy + (me.y - me.fy) * Math.min(1, me.t), d: me.dir, step: me.step, t0: now }); }
       if (me.t >= 1) {
         me.moving = false; me.t = 0;
@@ -6094,5 +6142,5 @@
   function refresh() { if (!active) return; wallet(); drawBody(); }
   /* the boat's hold, from INV, while you're out on it */
   function openHold() { if (active && atBoat()) openCounter('stash:hold'); }
-  window.MFWorld = { show: show, hide: hide, preview: preview, openPhone: openPhone, devFoe: devFoe, devLaw: devLaw, get foes() { return mobs.map(function (m) { return { name: m.f.name, id: m.f.id, hp: m.f.hp, max: m.f.max, level: m.f.level, x: m.x, y: m.y, civ: !!m.civ, foe: !!m.foe, law: m.law || '', armed: !!m.f.armed, leaving: !!m.leaving, spot: !!m.spot }; }); }, get lawSees() { return lawSees(); }, get helis() { return helis.map(function (h) { return { kind: h.kind, leaving: !!h.leaving, sees: heliSees(h) }; }); }, get charges() { return charges.length; }, get bodies() { return bodies.map(function (b) { return { x: b.x, y: b.y, dead: b.dead, kind: b.n.kind }; }); }, get crowd() { return cityNpcs ? cityNpcs.filter(function (n) { return window.MFLaw && window.MFLaw.attackable(n); }).map(function (n) { return { x: n.x, y: n.y, kind: n.kind, run: !!n.run }; }) : []; }, setOffline: setOffline, refresh: refresh, openHold: openHold, get sailing() { return active && me.sail; }, get riding() { return !!(active && me.ride); }, get seatsFree() { return seatsFree(); }, get offline() { return offline(); }, get active() { return active; }, get me() { return { x: me.x, y: me.y, d: me.dir, moving: me.moving }; }, get untouchable() { return performance.now() < dodgeUntil; }, get swings() { return swingLog.slice(); }, get torchLit() { return torchLit; }, get seen() { return seen(); }, get boat() { return s && s.boat ? { kind: s.boat.kind, x: s.boat.x, y: s.boat.y, moor: s.boat.moor, name: s.boat.name, home: s.boat.home, d: s.boat.d, wood: s.boat.wood, sail: s.boat.sail, sail2: s.boat.sail2, patch: s.boat.patch } : null; }, get naming() { return !!naming; }, nameBoat: function (v) { if (naming) naming.close(v); }, fogged: function (x, y) { return fogged(x, y); }, reef: function (x, y) { return reef(x, y); }, walledFrom: function (x, y, nx, ny) { return !novaOpen() && ne(nx, ny) <= WALL_OUT && ne(x, y) > WALL_OUT; }, novaD: function (x, y) { return nd(x, y); }, reefEdge: function (sea) { for (var y = 2; y < world.H - 2; y++) for (var x = 2; x < world.W - 2; x++) { var ok = sea ? M.water(world, x, y) && M.water(world, x + 1, y) : !M.water(world, x, y) && !M.solid(world, x, y) && !M.water(world, x + 1, y) && !M.solid(world, x + 1, y); if (ok && ne(x, y) > WALL_OUT && ne(x + 1, y) <= WALL_OUT && (!sea || reef(x + 1, y))) return [x, y]; } return null; }, treeAt: function (x, y) { var k = y * world.W + x; if (world.tile[k] !== T.TREE) return ''; var kd = treeKind(x, y) || 'old'; return kd === 'banana' && !inside && bananaPicked(k) ? 'banana-bare' : kd; } };
+  window.MFWorld = { show: show, hide: hide, preview: preview, openPhone: openPhone, devFoe: devFoe, devLaw: devLaw, get foes() { return mobs.map(function (m) { return { name: m.f.name, id: m.f.id, hp: m.f.hp, max: m.f.max, level: m.f.level, x: m.x, y: m.y, civ: !!m.civ, foe: !!m.foe, law: m.law || '', armed: !!m.f.armed, leaving: !!m.leaving, spot: !!m.spot }; }); }, get lawSees() { return lawSees(); }, get helis() { return helis.map(function (h) { return { kind: h.kind, leaving: !!h.leaving, sees: heliSees(h) }; }); }, get charges() { return charges.length; }, get bodies() { return bodies.map(function (b) { return { x: b.x, y: b.y, dead: b.dead, kind: b.n.kind }; }); }, get crowd() { return cityNpcs ? cityNpcs.filter(function (n) { return window.MFLaw && window.MFLaw.attackable(n); }).map(function (n) { return { x: n.x, y: n.y, kind: n.kind, run: !!n.run }; }) : []; }, setOffline: setOffline, refresh: refresh, openHold: openHold, get sailing() { return active && me.sail; }, get riding() { return !!(active && me.ride); }, get seatsFree() { return seatsFree(); }, get offline() { return offline(); }, get active() { return active; }, get me() { return { x: me.x, y: me.y, d: me.dir, moving: me.moving }; }, get untouchable() { return performance.now() < dodgeUntil; }, get swings() { return swingLog.slice(); }, get torchLit() { return torchLit; }, get seen() { return seen(); }, get boat() { return s && s.boat ? { crew: (s.boat.crew || []).map(function (c) { return c.role + ':' + c.name + (c.owed ? ':owed' : ''); }), kind: s.boat.kind, x: s.boat.x, y: s.boat.y, moor: s.boat.moor, name: s.boat.name, home: s.boat.home, d: s.boat.d, wood: s.boat.wood, sail: s.boat.sail, sail2: s.boat.sail2, patch: s.boat.patch } : null; }, get naming() { return !!naming; }, nameBoat: function (v) { if (naming) naming.close(v); }, fogged: function (x, y) { return fogged(x, y); }, reef: function (x, y) { return reef(x, y); }, walledFrom: function (x, y, nx, ny) { return !novaOpen() && ne(nx, ny) <= WALL_OUT && ne(x, y) > WALL_OUT; }, novaD: function (x, y) { return nd(x, y); }, reefEdge: function (sea) { for (var y = 2; y < world.H - 2; y++) for (var x = 2; x < world.W - 2; x++) { var ok = sea ? M.water(world, x, y) && M.water(world, x + 1, y) : !M.water(world, x, y) && !M.solid(world, x, y) && !M.water(world, x + 1, y) && !M.solid(world, x + 1, y); if (ok && ne(x, y) > WALL_OUT && ne(x + 1, y) <= WALL_OUT && (!sea || reef(x + 1, y))) return [x, y]; } return null; }, treeAt: function (x, y) { var k = y * world.W + x; if (world.tile[k] !== T.TREE) return ''; var kd = treeKind(x, y) || 'old'; return kd === 'banana' && !inside && bananaPicked(k) ? 'banana-bare' : kd; } };
 })();

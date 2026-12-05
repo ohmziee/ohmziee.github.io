@@ -32,9 +32,11 @@
      colours and prices are shops.js WOODS / SAILS; these are the names a
      save may hold, in the order the lobby numbers them */
   var BOAT_WOODS = ['pine', 'cedar', 'teak', 'ironwood'], BOAT_SAILS = ['bone', 'black', 'red', 'purple', 'green', 'gold', 'sea', 'rust'], PATCH_MAX = 3;
+  /* hired crew (BOATS.md step 9): each takes a seat. shops.js CREW has the pay and what they do */
+  var CREW_ROLES = ['deckhand', 'angler', 'carpenter'];
   function newBoat(kind, home) {
     kind = BOAT_KINDS[kind] ? kind : 'slip';
-    return { kind: kind, name: '', x: -1, y: -1, d: 'right', moor: 'dock', at: 0, home: HOMES[home] ? home : kind === 'slip' ? 'slip' : 'pier', wood: 'pine', sail: 'bone', sail2: '', patch: 0 };
+    return { kind: kind, name: '', x: -1, y: -1, d: 'right', moor: 'dock', at: 0, home: HOMES[home] ? home : kind === 'slip' ? 'slip' : 'pier', wood: 'pine', sail: 'bone', sail2: '', patch: 0, crew: [] };
   }
   function boatNorm(b) {
     /* a save from before boats had a place: a skiff, back at the slip */
@@ -50,6 +52,10 @@
     if (BOAT_SAILS.indexOf(b.sail) >= 0) n.sail = b.sail;
     if (BOAT_SAILS.indexOf(b.sail2) >= 0 && b.sail2 !== n.sail) n.sail2 = b.sail2;
     if (Number.isInteger(b.patch)) n.patch = Math.max(0, Math.min(PATCH_MAX, b.patch));
+    /* crew: never more than she has seats for besides you */
+    if (Array.isArray(b.crew)) n.crew = b.crew.filter(function (c) { return c && CREW_ROLES.indexOf(c.role) >= 0; }).slice(0, BOAT_SEATS[n.kind] - 1).map(function (c) {
+      return { role: c.role, name: String(c.name || '').replace(/[^A-Za-z' -]/g, '').slice(0, 14) || 'nobody', seed: Number.isInteger(c.seed) ? c.seed : 0, paid: Number.isInteger(c.paid) ? c.paid : 0, owed: c.owed ? 1 : 0 };
+    });
     return n;
   }
   function newState() {
@@ -535,7 +541,7 @@
     return Math.round(v);
   }
 
-  root.MF = { VERSION: VERSION, SAVE_KEY: SAVE_KEY, newState: newState, newBoat: newBoat, boatNorm: boatNorm, BOAT_SEATS: BOAT_SEATS, BOAT_WOODS: BOAT_WOODS, BOAT_SAILS: BOAT_SAILS, PATCH_MAX: PATCH_MAX, boatName: function (v) { return String(v || '').replace(/[^\w '\-.!?]/g, '').replace(/\s+/g, ' ').trim().slice(0, 20); }, test: test, apply: apply,
+  root.MF = { VERSION: VERSION, SAVE_KEY: SAVE_KEY, newState: newState, newBoat: newBoat, boatNorm: boatNorm, BOAT_SEATS: BOAT_SEATS, BOAT_WOODS: BOAT_WOODS, BOAT_SAILS: BOAT_SAILS, PATCH_MAX: PATCH_MAX, CREW_ROLES: CREW_ROLES, boatName: function (v) { return String(v || '').replace(/[^\w '\-.!?]/g, '').replace(/\s+/g, ' ').trim().slice(0, 20); }, test: test, apply: apply,
               SPEEDUP: SPEEDUP, clock: clock, temperature: temperature,
               NORMAL_C: NORMAL_C, COMFORT: COMFORT, CORE_RATE: CORE_RATE, CORE_BACK: CORE_BACK, WX_C: WX_C, SUN_C: SUN_C, FIRE_C: FIRE_C, AI_COLD: AI_COLD, STAGES: STAGES,
               CLOTHES: CLOTHES, LAYERS: LAYERS, worn: worn, putOn: putOn, wear: wear, band: band, feels: feels, bodyTemp: bodyTemp, warmTo: warmTo, stage: stage,
