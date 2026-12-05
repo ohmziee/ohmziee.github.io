@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Aj7Af1kchduGTOW/LiNI3ysJXZtfF97rYdBTfGf6AfU=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Y8TAskWCmAJBm5bfmdVNq6hb9Zw5TJaakE/dcR757Tw=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -3465,6 +3465,180 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
   var CHAT_NIGHT = []; CHAT_POOLS.forEach(function(p, i){ if(p.ghost || p.bot) CHAT_NIGHT.push(i); });
   var EPOCH_MS = CYCLE_MS * SURGE_EVERY, AMBIENT_PER_EPOCH = SURGE_EVERY - 1;
   var DEFAULT_BLOCK = 18; /* slots between turns for a regular with no block set */
+
+  /* ── the crew: a dozen of the crowd are people ──
+     Each keeps New York hours (one clock for every device, so everyone sees
+     the same people online), types its own way, says its own lines about
+     60% of its turns, and lives a running bit: one line of it a day, in
+     order, so "made a beat tonight" turns into "finished the beat" a few
+     nights later. from/to are NY hours (to wraps past midnight); odds is
+     the chance it's on in an hour inside its window. Lines are drafts. */
+  var CHAT_CREW = {
+    dead_modem: { from: 23, to: 7, odds: 85, style: 'lower',
+      lines: ["on break. 15 minutes of freedom", "forklift beeping in my dreams again", "back to the floor. later",
+        "night shift people are a different species", "lunch at 3am hits different", "my boots weigh more than my car",
+        "supervisor walked by. looked busy. was not", "pallet count is a lie", "the warehouse lights hum the same note as the rain",
+        "half the crew called out. it's me and the forklift", "clocked in. clocked out. clocked in again in my head",
+        "radio's on in the break room. couldn't tell you what's playing"],
+      bits: [["vending machine ate my dollar again", "vending machine took another one. it's personal now", "brought exact change. machine still said no",
+              "WON. two bags fell. the machine and i are even"],
+             ["new guy on the shift asks a lot of questions", "new guy learned the forklift. scary", "new guy brought donuts. he can stay"]] },
+    terminal_kid: { from: 20, to: 2, odds: 80, style: 'keys',
+      lines: ["Should be studying. Am not.", "My laptop fan sounds like it's taking off.", "Three tabs of notes and I've read none of them.",
+        "Library closes at midnight. My problems don't.", "Group project update: I am the group.", "Coffee count tonight: four.",
+        "Professor emailed at 11pm. Who does that.", "Okay, ten more minutes here, then I study. For real.",
+        "Roommate's asleep. I'm typing quietly. Spiritually.", "I have a lab report due and a heart that's not in it.",
+        "Learned more from this chat than from my lecture today.", "Pulled up the syllabus. Closed the syllabus."],
+      bits: [["Midterm on Friday. Haven't opened the book.", "Opened the book. It's bigger than I remembered.", "Studied for three hours. Retained one fact.",
+              "Midterm tomorrow. I accept my fate.", "Passed. Barely. Counts."],
+             ["Thinking about switching majors.", "Told my parents I might switch majors. Silence.", "Staying in my major. For now. Don't ask."]] },
+    threeam_: { from: 1, to: 5, odds: 85, style: 'dots',
+      lines: ["can't sleep again", "the quiet is too loud tonight", "headphones on. world off", "writing down melodies in my notes app",
+        "everything sounds better at this hour", "tried counting sheep. they formed a band", "my neighbors think i'm a ghost",
+        "found an old voice memo of myself humming", "the fridge is in the key of b flat. i checked", "kept the window open for the rain sound",
+        "i'll sleep when the idea goes away", "four hours till alarm. math is cruel"],
+      bits: [["made a beat tonight. nobody's heard it", "added drums to the beat", "the beat has a bassline now. it's alive", "stuck on the ending of the beat",
+              "finished the beat. sent it to nobody. proud anyway"],
+             ["old guitar's out of tune", "restrung the guitar. fingers hurt", "played the guitar till the sun came up"]] },
+    saltwaterboy: { from: 4, to: 8, odds: 80, style: 'blunt',
+      lines: ["up before the gulls again", "coffee from a thermos tastes like work", "fog on the water this morning",
+        "boats dont care if youre tired", "salt in everything. hair. coffee. soul", "early shift crew checking in",
+        "my hands smell like rope", "sunrise over the docks never gets old", "rain on a tarp is the best sound there is",
+        "wind picked up. rope burns incoming", "quiet out there today", "home by noon. asleep by one"],
+      bits: [["theres a stray cat at the docks", "fed the dock cat half my sandwich", "dock cat sat on my boots all morning",
+              "named the dock cat. hes captain now", "captain followed me to the truck. might be my cat now"]] },
+    sadgirlsummer: { from: 18, to: 22, odds: 75, style: 'caps',
+      lines: ["off shift. feet are DONE", "12 hours and i ate half a granola bar", "i need a vacation from my vacation days",
+        "someone tell me something nice", "hospital coffee is a crime", "scrubs on, brain off", "i've said 'you'll feel a little pinch' 40 times today",
+        "home. shoes off. chat open", "my car is a nap pod now", "thank a nurse. or just be quiet near one",
+        "ate dinner standing up again", "my phone has 900 unread texts and i love none of them"],
+      bits: [["thinking about a vacation", "looked at beaches online for an hour", "found a cheap flight. didn't book it", "BOOKED IT. i'm going somewhere warm",
+              "two weeks till vacation", "back from vacation. already need another"]] },
+    quietroom: { from: 0, to: 24, odds: 20, style: 'lower', own: 85,
+      lines: ["hi", "...", "still here", "ok", "nice", "mm", "lurking", "yeah", ":)", "night", "hm", "same"],
+      bits: [["first time typing here", "still not sure what to say", "ok. i like it here"]] },
+    velvetstatic: { from: 22, to: 3, odds: 80, style: 'emo',
+      lines: ["paint on my hands again", "drawing the rain from memory", "sketchbook's almost full", "colors look different at night",
+        "trying to draw hands. hands are impossible", "made a little ghost doodle for this chat", "my studio is a corner of my bedroom",
+        "night is the only time the light is right", "brush cleaning water looks like a galaxy", "sold a print today. small win",
+        "art block. staring at a blank wall", "this chat is my art school"],
+      bits: [["got permission to paint a mural on the bakery wall", "primed the mural wall. it's huge", "mural has a sky now",
+              "painted a cat into the mural. nobody asked", "mural's half done. people stop to watch", "finished the mural. cried a little"]] },
+    kernelpanic_: { from: 21, to: 1, odds: 80, style: 'keys',
+      lines: ["On call tonight. Pray for me.", "Restarted it. It's fine. It's always fine.", "Logs say nothing. Logs always say nothing.",
+        "Pager went off during dinner. Again.", "Somebody pushed to production on a Friday.", "Have you tried turning it off and leaving it off.",
+        "The cloud is just someone else's computer having a bad night.", "Ticket says 'urgent'. Ticket was filed in March.",
+        "Coffee is my real uptime.", "Dashboards are all green. Suspicious.", "I fixed it. I don't know how. Nobody touch it.",
+        "Every server has a personality. This one has a grudge."],
+      bits: [["Server 7 went down again.", "Server 7 is back. For now.", "Server 7 went down at the exact same minute. It's doing it on purpose.",
+              "Found the problem with server 7. It was a cron job from 2019.", "Server 7 has been up for three days. I don't trust it."]] },
+    moth2lamp: { from: 0, to: 4, odds: 75, style: 'frag',
+      lines: ["the streetlight hums a lullaby nobody asked for", "rain writes letters on the window", "midnight is a soft animal",
+        "the city breathes slower now", "i keep my heart in a jar by the window", "every lit window is a small story",
+        "the moon is a coin someone forgot to spend", "quiet like snow but it isn't snowing", "my thoughts are moths. you know where they go",
+        "a train somewhere far is saying goodnight", "ink on my wrist from writing in bed", "the dark is just the day with its eyes closed"],
+      bits: [["started a poem about the rain", "the rain poem has three lines now", "cut the rain poem down to one line", "the rain poem is finished. it's one word. rain"]] },
+    nobodysboy: { from: 22, to: 6, odds: 85, style: 'slang',
+      lines: ["gas station shift. vibes are weird tonight", "guy bought 9 lighters and nothing else", "slushie machine broke. riots imminent",
+        "someone paid in quarters. all of it. quarters", "3am customers are a different breed", "the hot dog roller has been going since 8pm. respect",
+        "a guy asked if we sell lottery tickets for yesterday", "restocked the energy drinks. they won't last", "lady tried to return a half eaten sandwich",
+        "pump 4 keeps eating cards", "regular came in. bought gum. left. legend", "night shift wage is crime but the stories are free"],
+      bits: [["some guy comes in every night at 2am and buys one banana", "banana guy came in again. one banana", "banana guy bought TWO bananas tonight. something's up",
+              "asked banana guy why. he said 'potassium'. respect", "banana guy didn't come in. i'm worried about him", "banana guy's back. all is right"]] },
+    offlinehours: { from: 2, to: 5, odds: 80, style: 'sleepy',
+      lines: ["baby's awake so i'm awake", "feeding at 3am. hi everyone", "haven't slept since tuesday",
+        "humming lullabies i don't know the words to", "the baby likes the rain sound on here", "one hand typing other hand rocking",
+        "my coffee went cold four hours ago", "someone tell me it gets easier", "tiny feet. huge lungs", "baby fell asleep on my chest. can't move. stuck here",
+        "nursery night light is my reading lamp now", "sleep is a rumor"],
+      bits: [["baby made a sound that was almost a word", "pretty sure the baby said 'ba'", "baby said 'ba' again. it means everything",
+              "BABY SAID DADA. i'm not okay", "baby only says dada now. partner is jealous"]] },
+    realtalk_88: { from: 19, to: 0, odds: 75, style: 'oldnet',
+      lines: ["This place reminds me of the old BBS days...", "Back in my day we waited ten minutes for one picture to load.",
+        "Remember when your AIM away message was your whole personality...", "Forums were better. Signatures. Avatars. Drama.",
+        "I miss the dial-up sound. Nobody believes me.", "The kids today will never know the joy of a guestbook...",
+        "Logged on after work. Same as always.", "My first username was worse than all of yours combined.",
+        "We used to stay up all night in chat rooms. Guess some things don't change.", "Webrings. Look it up.",
+        "Burned a CD for someone once. That was love.", "Good to see the regulars."],
+      bits: [["Found my old hard drive in the closet.", "Old hard drive still spins. Barely.", "Got the old hard drive working. Photos from 2003.",
+              "Found my first website on the old hard drive. It had a hit counter.", "Showed my kid my first website. They laughed for an hour."]] }
+  };
+  var CHAT_DAY = 86400000;
+  /* New York's offset from UTC at ms, in hours (DST included). Intl where
+     there is one, -5 otherwise; the same answer on every device */
+  var nyFmt = null;
+  try{ nyFmt = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', hourCycle: 'h23', day: 'numeric' }); }catch(e){}
+  function nyOffset(ms){
+    if(!nyFmt) return -5;
+    var h = 0, parts = nyFmt.formatToParts(new Date(ms));
+    for(var i = 0; i < parts.length; i++) if(parts[i].type === 'hour') h = +parts[i].value % 24;
+    var d = (h - new Date(ms).getUTCHours() + 36) % 24 - 12;
+    return d;
+  }
+  function nyHour(ms){ return Math.floor(((ms + nyOffset(ms)*3600000) % CHAT_DAY + CHAT_DAY) % CHAT_DAY / 3600000); }
+  function inWindow(p, h){ return p.from <= p.to ? h >= p.from && h < p.to : h >= p.from || h < p.to; }
+  /* when slot k airs (its cycle's start; the nudge doesn't matter here) */
+  function slotTime(k){ var e = Math.floor(k / AMBIENT_PER_EPOCH); return e*EPOCH_MS + (k - e*AMBIENT_PER_EPOCH)*CYCLE_MS; }
+  function slotAt(ms){ var e = Math.floor(ms / EPOCH_MS); return e*AMBIENT_PER_EPOCH + Math.min(AMBIENT_PER_EPOCH - 1, Math.floor((ms - e*EPOCH_MS) / CYCLE_MS)); }
+  /* the NY day a window belongs to: a window that wraps past midnight
+     belongs to the night it started */
+  function nyDay(ms){ return Math.floor((ms + nyOffset(ms)*3600000) / CHAT_DAY); }
+  /* the one slot on night d where crew member u says its running bit's line */
+  var bitCache = {};
+  function bitSlot(u, d){
+    var key = u + d;
+    if(key in bitCache) return bitCache[key];
+    var p = CHAT_CREW[u], len = ((p.to - p.from + 24) % 24 || 24) * 3600000;
+    var start = d*CHAT_DAY - nyOffset(d*CHAT_DAY + 43200000)*3600000 + p.from*3600000;
+    var at = start + len*0.1 + (hash2(nameHash(u) ^ 0xB17, d) % 1000)/1000 * len*0.8;
+    /* never right next to its own turn, never on a regular's slot */
+    /* ...and not on a slot a crew member listed before it already took (only
+       earlier ones, so this never loops back on itself) */
+    var taken = {}, v, j;
+    for(v in CHAT_CREW){
+      if(v === u) break;
+      for(j = -1; j <= 1; j++) taken[bitSlot(v, d + j)] = 1;
+    }
+    var s = slotAt(at), n = 0;
+    while(n++ < 20 && (taken[s] || regularAt(s) >= 0 || rosterPick(s - 1) === u || rosterPick(s + 1) === u)) s++;
+    return (bitCache[key] = s);
+  }
+  /* the crew member whose bit lands on slot k, and the night it belongs to */
+  function bitAt(k){
+    var d = nyDay(slotTime(k));
+    for(var u in CHAT_CREW){
+      if(bitSlot(u, d) === k) return { u: u, d: d };
+      if(bitSlot(u, d - 1) === k) return { u: u, d: d - 1 };
+    }
+    return null;
+  }
+  /* who takes their own turns in an hour block: up to CHAT_OWN per
+     crew member, numbered, so each turn walks one step through its shuffle and
+     a line can't come back within hours. { slot: line index } */
+  var CHAT_OWN = 2, turnCache = {}, turnOrder = [];
+  function crewTurns(b){
+    if(turnCache[b]) return turnCache[b];
+    var per = AMBIENT_PER_EPOCH * 3, out = {}, seen = {}, s, u;
+    for(s = b*per; s < (b + 1)*per; s++){
+      if(regularAt(s) >= 0 || bitAt(s)) continue;
+      u = rosterPick(s);
+      if(!CHAT_CREW[u] || hash2(0x9E71, s) % 100 >= (CHAT_CREW[u].own || 60)) continue;
+      seen[u] = seen[u] || 0;
+      if(seen[u] < CHAT_OWN) out[s] = b*CHAT_OWN + seen[u]++;
+    }
+    turnCache[b] = out; turnOrder.push(b);
+    while(turnOrder.length > 6) delete turnCache[turnOrder.shift()];
+    return out;
+  }
+  function crewLine(u, i){
+    var P = CHAT_CREW[u];
+    return P.lines[drawAt(P.lines.length, 0x9E70 + nameHash(u) % 997, i)];
+  }
+  /* day d's line of u's running bits: the bits back to back, a line a day */
+  function bitLine(u, d){
+    var all = [];
+    CHAT_CREW[u].bits.forEach(function(b){ all = all.concat(b); });
+    return all[((d % all.length) + all.length) % all.length];
+  }
   /* One deck holds each pool exactly w times, so its size IS the sum of
      the weights. Hardcoding 100 meant adding a pool silently broke the
      index maths unless you remembered to rebalance the others. */
@@ -3614,8 +3788,14 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
   var rosterCache = {}, rosterOrder = [];
   function rosterOf(b){
     if(rosterCache[b]) return rosterCache[b];
-    var on = [], off = [], i, h, len, ph;
+    var on = [], off = [], i, h, len, ph, P, nyH = nyHour(b * 3 * EPOCH_MS);
     for(i = 0; i < CHAT_USERS.length; i++){
+      /* a crew member keeps its own hours, and is never pulled in to fill the room */
+      P = CHAT_CREW[CHAT_USERS[i]];
+      if(P){
+        if(inWindow(P, nyH) && hash2(nameHash(CHAT_USERS[i]) ^ 0x9E7, b) % 100 < P.odds) on.push(CHAT_USERS[i]);
+        continue;
+      }
       h = nameHash(CHAT_USERS[i]); len = 2 + h % 4; ph = (h >>> 3) % len;
       (hash2(0x0AF + i, Math.floor((b + ph) / len)) % 100 < 45 ? on : off).push(CHAT_USERS[i]);
     }
@@ -3643,13 +3823,24 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
      regulars are left exactly as written. */
   function styled(u, t, k){
     var st = nameHash(u) % 10, r = hash2(0x5717, k) % 100;
+    if(CHAT_CREW[u]) return crewStyled(CHAT_CREW[u].style, t, r);
     if(st === 4) return t.toLowerCase().replace(/\.$/, '');
     if(st === 5 && t.length <= 30 && r < 35) return t.toUpperCase();
     if(st === 6 && r < 50) return t + CHAT_LIVE.emotes[r % CHAT_LIVE.emotes.length];
     if(st === 7 && r < 40) return t.replace(/[.!]$/, '') + CHAT_LIVE.tails[r % CHAT_LIVE.tails.length];
     return t;
   }
+  /* a crew member's lines are written in its voice; this only keeps replies
+     and borrowed lines in it */
+  function crewStyled(st, t, r){
+    if(st === 'lower' || st === 'sleepy') return t.toLowerCase().replace(/\.$/, '');
+    if(st === 'dots'){ t = t.toLowerCase().replace(/[.!]$/, ''); return r < 30 && !/\.\.\.$/.test(t) ? t + '...' : t; }
+    if(st === 'blunt') return t.toLowerCase().replace(/['.]/g, '');
+    if(st === 'emo' && r < 40 && !/[<:;]\S*$/.test(t)) return t + CHAT_LIVE.emotes[r % CHAT_LIVE.emotes.length];
+    return t;
+  }
   function typoOf(u, t, k){
+    if(CHAT_CREW[u]) return null;
     if(nameHash(u) % 10 < 8 || hash2(0x7E0, k) % 100 >= 40) return null;
     var w = t.split(' '), c = [], i;
     /* only a word said once: "staying ... just staying." would leave the
@@ -3681,6 +3872,12 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     var pool = CHAT_POOLS[m.p], t = m.t, roll = hash2(0x7AD, k) % 100, pod = partOfDay(at);
     /* the main pool also mixes in hour lines on its own; any other general
        pool only swaps a line that clashes with the hour */
+    /* the crew keep their own hours, so their lines already suit the hour,
+       and the 4am crowd doesn't take their turns */
+    /* they keep New York hours; a reader on another clock gets an hour
+       line instead of one that clashes with theirs */
+    if(m.crew && !(pod === 'day' && CHAT_LIVE.night.test(t)) && !(pod === 'night' && CHAT_LIVE.dayish.test(t)))
+      return { u: m.u, c: m.c, t: styled(m.u, t, k), p: m.p };
     if(!pool.handles && !pool.hater){
       var mix = pool.mood ? roll : 100;
       if(pod === 'day' && (CHAT_LIVE.night.test(t) || mix < 10)) t = CHAT_LIVE.day[drawAt(CHAT_LIVE.day.length, 0xDA7, k)];
@@ -3754,6 +3951,12 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     /* a pool can carry its own handles, so a given voice sounds like the
        kind of person who would say that kind of thing */
     var pool = CHAT_POOLS[pi];
+    /* a crew member's running bit owns its slot; one picked from the room
+       says its own line most turns. Either way it reads as the main crowd */
+    var bit = bitAt(k);
+    if(bit) return { u: bit.u, c: userCol[bit.u], p: 0, crew: 1, t: bitLine(bit.u, bit.d) };
+    var turn = crewTurns(blockOf(k))[k];
+    if(turn !== undefined){ var pu = rosterPick(k); return { u: pu, c: userCol[pu], p: 0, crew: 1, t: crewLine(pu, turn) }; }
     var u = pool.handles ? pool.handles[drawAt(pool.handles.length, 800 + pi, k)] : rosterPick(k);
     return { u: u, c: userCol[u], p: pi,
              t: pool.lines[drawAt(pool.lines.length, pi + 1, idx)] };
