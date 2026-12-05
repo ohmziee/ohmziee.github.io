@@ -99,7 +99,9 @@
     timber: { name: 'timber', what: 'fallen wood from naturia\'s groves.' },
     fibre:  { name: 'palm fibre', what: 'twisted from yucayeque\'s palms. it makes rope.' },
     scrap:  { name: 'scrap metal', what: 'nails, brackets, a hinge. redrum and majinryū throw away good stuff.' },
-    fruit:  { name: 'fruit', what: 'vistadelsol grows most things you can eat.' }
+    fruit:  { name: 'fruit', what: 'vistadelsol grows most things you can eat.' },
+    /* from the jörmun creatures (BOATS.md step 10), kept for upgrades to come */
+    scale:  { name: 'jörmun scale', what: 'big as your hand and harder than anything the yards work with. one day, maybe.' }
   };
   /* two places to get a boat: the boatyard in yucayeque builds a proper one,
      the slip on redrum knocks a skiff together out of scrap, or sells one
@@ -135,7 +137,7 @@
     if (short.length) return { ok: false, why: 'short', short: short };
     if (!MF.spend(s, u.joules)) return { ok: false, why: 'short' };
     takeMats(s, u.key);
-    s.boat.kind = u.to;
+    s.boat.kind = u.to; s.boat.hp = -1;
     return { ok: true, to: u.to };
   }
   /* her looks (BOATS.md step 8b, Oms 2026-12-04: real-world woods, a set
@@ -176,7 +178,7 @@
     if (!s.boat || !c) return { ok: false, why: 'no such wood' };
     if (s.boat.wood === w) return { ok: false, why: 'already' };
     if (!payFor(MF, s, c)) return { ok: false, why: 'short', short: shortFor(MF, s, c) };
-    s.boat.wood = w;
+    s.boat.wood = w; s.boat.hp = -1;
     return { ok: true };
   }
   /* new sails: one colour, or a second one striped through it ('' for none) */
@@ -207,7 +209,7 @@
   var CREW = {
     deckhand:  { name: 'deckhand',  fee: 300, wage: 40, what: 'she sails faster' },
     angler:    { name: 'angler',    fee: 400, wage: 50, what: 'better fish from her deck' },
-    carpenter: { name: 'carpenter', fee: 500, wage: 60, what: 'repairs at sea, once she can take damage' }
+    carpenter: { name: 'carpenter', fee: 500, wage: 60, what: 'mends her hull at sea out of the hold\'s timber' }
   };
   var CREW_NAMES = ['Ana', 'Bex', 'Cato', 'Dima', 'Eli', 'Fen', 'Goro', 'Hana', 'Ilse', 'Joss', 'Kemi', 'Lio', 'Mags', 'Nico', 'Odie', 'Pim', 'Quin', 'Rafa', 'Sol', 'Teo', 'Uma', 'Vik', 'Wren', 'Yara', 'Zed'];
   function crewOf(s) { return (s && s.boat && s.boat.crew) || []; }
@@ -313,7 +315,14 @@
     compass:   { name: 'a compass', what: 'points at the jörmun, whichever way you hold it.', price: 90 },
     cassette:  { name: 'an unlabelled cassette', what: 'somebody humming. it might be the tower\'s song.', price: 45 },
     shell:     { name: 'a big shell', what: 'from vistadelsol. hold it up and you hear the nova sea.', price: 30 },
-    lighter:   { name: 'a scratched zippo', what: 'the lid has a knife engraved on it. the hinge squeaks.', price: 80 }
+    lighter:   { name: 'a scratched zippo', what: 'the lid has a knife engraved on it. the hinge squeaks.', price: 80 },
+    /* sea fights (BOATS.md step 10): cannon shot, bought at the cove yard and
+       kept in the hold, and what smugglers leave behind. never on a shelf;
+       a pawn shop pays half, like any curio. PLACEHOLDER words */
+    shot:      { name: 'cannon shot', what: 'iron balls for the guns. one a gun, every broadside.', price: 20 },
+    smokes:    { name: 'a crate of untaxed smokes', what: 'no stamp, no warning label. the pawn shops don\'t ask.', price: 400 },
+    chips:     { name: 'a bag of grey-market chips', what: 'memory chips, serials filed off. still warm, somehow.', price: 700 },
+    rum:       { name: 'a cask of island rum', what: 'nobody on the islands admits to making it.', price: 500 }
   };
   var STORES = {
     'neon-mart':        { kind: 'general', name: 'NEON MART', district: 'worldwood', line: 'open all night. the lights never flicker. we fixed that.', sells: { timber: 30, fibre: 25, scrap: 40, fruit: 12 }, tools: ['rod', 'tuned', 'jormun'], gear: ['flashlight', 'thermal', 'parka', 'coolvest', 'sunhat'], foods: ['water', 'bar', 'electro'] },
@@ -556,9 +565,9 @@
   /* ── weight: kg per one of a thing. CARRY on foot; over it you crawl, over
      CARRY * FROZEN you can't move. chests and the boat's hold take the rest ── */
   var CARRY = 40, FROZEN = 1.5, STASH_CAP = 200, HOLD_CAP = 40;
-  var RES_KG = { timber: 2, fibre: 0.5, scrap: 1.5, fruit: 0.3 };
+  var RES_KG = { timber: 2, fibre: 0.5, scrap: 1.5, fruit: 0.3, scale: 1 };
   var TIER_KG = { junk: 0.6, common: 0.4, uncommon: 1, rare: 2.5, legendary: 7 };
-  var KG = { pipe: 1.2, knife: 0.3, bat: 1, baton: 0.8, boot: 1, can: 0.1, sardine: 0.2, grouper: 9, glassfish: 4, rod: 1.5, tuned: 2, jormun: 4, snowglobe: 1, flashlight: 0.4, thermal: 0.4, parka: 2, coolvest: 0.8, sunhat: 0.2, compass: 0.3, pager: 0.2, cassette: 0.1, shell: 0.5, lighter: 0.1 };
+  var KG = { pipe: 1.2, knife: 0.3, bat: 1, baton: 0.8, boot: 1, can: 0.1, sardine: 0.2, grouper: 9, glassfish: 4, rod: 1.5, tuned: 2, jormun: 4, snowglobe: 1, flashlight: 0.4, thermal: 0.4, parka: 2, coolvest: 0.8, sunhat: 0.2, compass: 0.3, pager: 0.2, cassette: 0.1, shell: 0.5, lighter: 0.1, shot: 0.5, smokes: 4, chips: 1, rum: 5 };
   function weightOf(key) {
     if (KG[key] !== undefined) return KG[key];
     if (RES_KG[key] !== undefined) return RES_KG[key];

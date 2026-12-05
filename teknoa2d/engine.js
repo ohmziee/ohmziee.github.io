@@ -36,8 +36,12 @@
   var CREW_ROLES = ['deckhand', 'angler', 'carpenter'];
   function newBoat(kind, home) {
     kind = BOAT_KINDS[kind] ? kind : 'slip';
-    return { kind: kind, name: '', x: -1, y: -1, d: 'right', moor: 'dock', at: 0, home: HOMES[home] ? home : kind === 'slip' ? 'slip' : 'pier', wood: 'pine', sail: 'bone', sail2: '', patch: 0, crew: [] };
+    return { kind: kind, name: '', x: -1, y: -1, d: 'right', moor: 'dock', at: 0, home: HOMES[home] ? home : kind === 'slip' ? 'slip' : 'pier', wood: 'pine', sail: 'bone', sail2: '', patch: 0, crew: [], guns: 0, hp: -1, chips: 0 };
   }
+  /* sea fights (BOATS.md step 10): cannons by size (sea.js GUNS), hull HP
+     (-1 is full; sea.js works out the most from wood and patches), and the
+     part-used timber the carpenter's working through */
+  var BOAT_GUNS = { slip: 0, yard: 2, ship: 4 };
   function boatNorm(b) {
     /* a save from before boats had a place: a skiff, back at the slip */
     if (b === 1 || b === true) return newBoat('slip');
@@ -56,6 +60,9 @@
     if (Array.isArray(b.crew)) n.crew = b.crew.filter(function (c) { return c && CREW_ROLES.indexOf(c.role) >= 0; }).slice(0, BOAT_SEATS[n.kind] - 1).map(function (c) {
       return { role: c.role, name: String(c.name || '').replace(/[^A-Za-z' -]/g, '').slice(0, 14) || 'nobody', seed: Number.isInteger(c.seed) ? c.seed : 0, paid: Number.isInteger(c.paid) ? c.paid : 0, owed: c.owed ? 1 : 0 };
     });
+    if (Number.isInteger(b.guns)) n.guns = Math.max(0, Math.min(BOAT_GUNS[n.kind], b.guns));
+    if (Number.isInteger(b.hp) && b.hp >= 0 && b.hp <= 10000) n.hp = b.hp;
+    if (Number.isInteger(b.chips)) n.chips = Math.max(0, Math.min(10, b.chips));
     return n;
   }
   function newState() {

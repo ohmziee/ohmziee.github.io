@@ -75,6 +75,8 @@
              '..kbak......', '.kbbk.......', 'kkbk........', 'kkk.........', '............'],
     baton:  ['..........y.', '.........kyk', '........kaak', '.......kaak.', '......kaak..', '.....kaak...', '....kbak....',
              '...kkkk.....', '..kssk......', '.kssk.......', '.kkk........', '............'],
+    ball:   ['............', '............', '....kkkk....', '...kccaak...', '..kcaaaaak..', '..kaaaaaak..', '..kaaaaabk..',
+             '..kbaaabbk..', '...kbbbbk...', '....kkkk....', '............', '............'],
     crate:  ['............', '............', '.kkkkkkkkkk.', '.kaaaaaaaak.', '.kakbbbbkak.', '.kabkbbkbak.', '.kabbkkbbak.',
              '.kabkbbkbak.', '.kakbbbbkak.', '.kaaaaaaaak.', '.kkkkkkkkkk.', '............']
   };
@@ -99,6 +101,7 @@
     timber: ['log', '#9a6a3a'], fibre: ['bundle', '#9fbf5a'], scrap: ['nut', '#8a8f99'], fruit: ['fruit', '#ff7a45'],
     snowglobe: ['globe', '#bfe9ff'], pager: ['pager', '#3a3f4a'], compass: ['compass', '#c9a24a'], cassette: ['cassette', '#ff4fd8'],
     shell: ['shell', '#ffc6a8'], lighter: ['lighter', '#7cffb2'],
+    shot: ['ball', '#4a4f5a'], smokes: ['bar', '#c4473a'], chips: ['pager', '#5fbf6a'], rum: ['bottle', '#a0602a'], scale: ['shell', '#4fb8a8'],
     '@key': ['key', '#f2c94c'], '@boat': ['boat', '#8a5a32']
   };
   /* a fish's colour when it has no entry: by tier, nudged per kind */

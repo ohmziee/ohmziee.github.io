@@ -1369,6 +1369,8 @@
       if (nx < 0 || ny < 0 || nx >= world.W || ny >= world.H) { edgeOfTheWorld(); return; }
       var crewed = npcs.some(function (n) { return n.x === nx && n.y === ny; });
       if (walled(nx, ny)) { lowTide(); if (L) L.moved(me.x, me.y, dir, sailKind()); return; }
+      /* a threat's hull in the way: you don't sail through it */
+      if (foeAt(nx, ny)) { if (L) L.moved(me.x, me.y, dir, sailKind()); return; }
       if (M.water(world, nx, ny) && !crewed) { step(nx, ny, dir); return; }
       /* run aground: step ashore, if there's ground to step on and somewhere
          to leave her: a pier, a jetty or a beach (BOATS.md step 2) */
@@ -1399,6 +1401,7 @@
     if (me.sail && s.boat) { s.boat.x = nx; s.boat.y = ny; s.boat.d = dir; s.boat.moor = 'sea'; }
     if (!inside) reveal(nx, ny);
     if (L) L.moved(nx, ny, dir, sailKind());
+    if (me.sail) seaStep();
   }
   /* ── the low tide (Oms, 2026-12-03): nova city isn't open yet. a reef
      shows all round it at low tide, far enough out that nova city is never on
@@ -1840,6 +1843,346 @@
     }
   }
 
+  /* ── sea fights (BOATS.md step 10; sea.js has the rules). a threat finds
+     you by the water you sail: smugglers off the coasts, pirates in open
+     sea, a serpent in the jörmun. it's run by the game it found (mine:
+     seaFoes) and shown to the street (theirs: theirFoes, from lobby.js); A
+     at sea fires the side it's on, if you've guns. shots never hurt a
+     player's boat. lose your hull and she's gone, hold and all ── */
+  var seaFoes = {}, theirFoes = {}, seaQuiet = 0, seaSent = 0, reloadAt = 0, carpAcc = 0, carpTold = 0, hullSeen = 0, seaHurt = 0;
+  var SEA_FAR = 16, SEA_NEAR = 9, SEA_SEND = 400, SEA_LOST = 3000;
+  function sea() { return window.MFSea; }
+  /* tiles to the nearest dry ground (to 8), and a pier within 2 (a harbour mouth) */
+  function shoreNear(x, y) {
+    var land = 9, pier = false;
+    for (var oy = -8; oy <= 8; oy++) for (var ox = -8; ox <= 8; ox++) {
+      var nx = x + ox, ny = y + oy, dd = Math.max(Math.abs(ox), Math.abs(oy));
+      if (nx < 0 || ny < 0 || nx >= world.W || ny >= world.H || dd >= land) continue;
+      var t = world.tile[ny * world.W + nx];
+      if (t === T.BRIDGE) { if (dd <= 2) pier = true; land = dd; }
+      else if (!M.water(world, nx, ny)) land = dd;
+    }
+    return { land: land, pier: pier };
+  }
+  function seaZone(x, y) {
+    if (inside || !M.water(world, x, y)) return 'safe';
+    var sn = shoreNear(x, y);
+    return sea().zoneOf({ reef: (!novaOpen() && ne(x, y) <= WALL_OUT) || sn.pier, deep: M.fishZone(world, x, y) === 'jormun', land: sn.land });
+  }
+  function foeCount() { return Object.keys(seaFoes).length; }
+  function foeAt(x, y) {
+    for (var id in seaFoes) if (seaFoes[id].x === x && seaFoes[id].y === y) return seaFoes[id];
+    for (var j in theirFoes) if (theirFoes[j].x === x && theirFoes[j].y === y) return theirFoes[j];
+    return null;
+  }
+  /* each tile sailed: maybe something finds you */
+  function seaStep() {
+    var SE = sea();
+    if (!SE || !me.sail || me.ride || inside || foeCount() || performance.now() < seaQuiet || (s.dev && s.dev.peace)) return;
+    var k = SE.roll(seaZone(me.x, me.y), darkness(novaNow()), Math.random);
+    if (k) seaSpawn(k);
+  }
+  function seaSpawn(k) {
+    var SE = sea(), f = SE.spawn(k, s.boat, Math.random);
+    if (!f) return null;
+    for (var tries = 0; tries < 80; tries++) {
+      var a = Math.random() * Math.PI * 2, r = f.far + Math.floor(Math.random() * 3) - 1;
+      var x = me.x + Math.round(Math.cos(a) * r), y = me.y + Math.round(Math.sin(a) * r);
+      if (!M.water(world, x, y) || (!novaOpen() && ne(x, y) <= WALL_OUT) || foeAt(x, y)) continue;
+      f.id = 'sf' + Math.random().toString(36).slice(2, 10); f.x = f.fx = x; f.y = f.fy = y; f.t = 0; f.moving = false;
+      f.d = Math.abs(me.x - x) >= Math.abs(me.y - y) ? (me.x > x ? 'right' : 'left') : (me.y > y ? 'down' : 'up');
+      f.by = {}; f.mine = true; f.flash = 0;
+      seaFoes[f.id] = f;
+      float(x * TS + 6, y * TS - 4, '!', '#ff4f5e');
+      var line = SE.THREATS[k].hail.slice();
+      line.push(SE.armed(s.boat) ? 'line up a side and press A to fire it.' : 'no guns aboard. run for it.');
+      sayLater('sea:' + f.id, line, '');
+      seaSend(f, true);
+      return f;
+    }
+    return null;
+  }
+  function seaSend(f, now) {
+    if (!L || !L.sea) return;
+    L.sea({ op: 'f', f: sea().pack(f) });
+  }
+  /* the boats it can go for: mine, if i'm at sea, and anyone else sailing */
+  function seaTargets() {
+    var out = [];
+    if (me.sail && !me.ride) out.push({ x: me.x, y: me.y, d: me.dir, me: 1 });
+    if (L) L.list().forEach(function (o) { if (o.boat) out.push({ x: o.tx, y: o.ty, d: o.td || o.dir, id: o.id }); });
+    return out;
+  }
+  function nearest(f, list) {
+    var best = null, bd = 1e9;
+    list.forEach(function (t) { var d = Math.abs(t.x - f.x) + Math.abs(t.y - f.y); if (d < bd) { bd = d; best = t; } });
+    return best && bd <= SEA_FAR ? best : null;
+  }
+  function px0(x) { return x * TS + 8; }
+  function tickSea(dt, now) {
+    var SE = sea();
+    if (!SE) return;
+    /* the street's: a step at a time toward where their runner says */
+    for (var j in theirFoes) {
+      var o = theirFoes[j];
+      if (now - o.seen > SEA_LOST) { delete theirFoes[j]; continue; }
+      seaWalk(o, dt);
+    }
+    var targets = seaTargets();
+    for (var id in seaFoes) {
+      var f = seaFoes[id], T = SE.THREATS[f.k], tg = nearest(f, targets);
+      /* nobody left to chase (ashore, gone, out of reach): it slips away */
+      if (!tg || inside) { seaGone(f, false); continue; }
+      f.cd -= dt;
+      if (f.moving) { seaWalk(f, dt); continue; }
+      var th = SE.think(f, tg.x, tg.y, tg.d);
+      if ((th.fire || th.ram) && f.cd <= 0) {
+        f.cd = T.reload;
+        var dmg = SE.foeDmg(f.k, th.ram ? 'ram' : 'gun', Math.random);
+        seaFx(f.x, f.y, tg.x, tg.y, now, th.ram);
+        if (tg.me) hullHit(dmg, T.name, now);
+        else if (L && L.sea) L.sea({ op: 'h', to: tg.id, id: f.id, k: f.k, dmg: dmg });
+      } else if (th.step) {
+        var d = DIRS[th.step], nx = f.x + d[0], ny = f.y + d[1];
+        f.d = th.step;
+        if (M.water(world, nx, ny) && !(nx === me.x && ny === me.y) && !foeAt(nx, ny) && (novaOpen() || ne(nx, ny) > WALL_OUT)) { f.fx = f.x; f.fy = f.y; f.x = nx; f.y = ny; f.moving = true; f.t = 0; }
+      } else if (th.turn) f.d = th.turn;
+      if (now - seaSent > SEA_SEND) { seaSent = now; seaSend(f); }
+    }
+    seaMend(dt, now);
+  }
+  function seaWalk(f, dt) {
+    if (!f.moving) return;
+    f.t += dt * (f.speed || 6);
+    if (f.t >= 1) { f.moving = false; f.t = 0; }
+  }
+  /* a broadside or a ram: a flash at their end, sparks and a splash at the other */
+  function seaFx(x0, y0, x1, y1, now, ram) {
+    if (!ram) shots.push({ x0: px0(x0), y0: px0(y0) - 2, x1: px0(x1), y1: px0(y1) - 2, t0: now });
+    burst(px0(x1), px0(y1) - 2, ram ? 10 : 6, ram ? ['#c8ccd8', '#7cc8ff'] : ['#ffe97c', '#ff8a3a', '#c8ccd8'], 40);
+  }
+  /* my hull takes it */
+  function hullHit(dmg, by, now) {
+    var SE = sea();
+    if (!me.sail || !s.boat || dmg <= 0) return;
+    var r = SE.hurt(s, dmg, Math.random);
+    seaHurt = now + 140; hullSeen = now; jolt(160, 3);
+    float(me.x * TS + 2, me.y * TS - 8, '-' + dmg, '#ff4f5e');
+    if (r.died) sayLater('sea:died:' + r.died.name, ['the hit throws ' + r.died.name + ' over the side. you look for a long time.\nthe ' + window.MFShops.CREW[r.died.role].name + ' doesn\'t come back up.'], '');
+    if (r.sunk) return sinkMe(by);
+    if (api.save) api.save();
+  }
+  /* she's gone. you swim for the nearest dry ground */
+  /* she goes down; you black out in the water and come round at the doc's
+     (or the hospital's), who tells you how you got there and what it cost */
+  function sinkMe(by) {
+    var SE = sea(), held0 = 0;
+    if (s.hold) ['items', 'res'].forEach(function (k) { var h = s.hold[k] || {}; Object.keys(h).forEach(function (i) { held0 += h[i] > 0 ? h[i] : 0; }); });
+    var b = SE.sink(s);
+    for (var id in seaFoes) seaGone(seaFoes[id], false);
+    me.sail = false; riders = {};
+    var g = nearGround(me.x, me.y);
+    me.fx = me.x = g.x; me.fy = me.y = g.y; me.moving = false; me.t = 0;
+    reveal(g.x, g.y);
+    if (world.dist) enterDistrict(world.dist[g.y * world.W + g.x]);
+    if (L) { L.moved(me.x, me.y, me.dir, 0); L.docked(0); L.boatLook(0); }
+    s.world = here();
+    sunkTo = { name: b && b.name ? '"' + b.name + '"' : 'your ' + (KIND_NAME[b && b.kind] || 'boat'), by: by || 'they', held: held0, crew: b && b.crew ? b.crew.length : 0 };
+    if (api.save) api.save();
+    faint(performance.now(), true);
+  }
+  var sunkTo = null;
+  /* what you wake up to after a sinking (wakeUp puts it first) */
+  function sunkLines() {
+    var k = sunkTo; sunkTo = null;
+    if (!k) return [];
+    return [k.name + ' went down under you. ' + k.by + ' didn\'t stay to watch.',
+            (k.held ? 'the hold went with her: ' + k.held + ' thing' + (k.held === 1 ? '' : 's') + ', gone.' : 'the hold was empty, at least.') + (k.crew ? ' the crew swam off their own way.' : ''),
+            'a fishing crew pulled you out half drowned and dropped you here.\nno boat now. the slip or the cove can build another.'];
+  }
+  /* the nearest ground you could stand on */
+  function nearGround(x0, y0) {
+    for (var rad = 1; rad <= 20; rad++) for (var dy = -rad; dy <= rad; dy++) for (var dx = -rad; dx <= rad; dx++) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) !== rad) continue;
+      var x = x0 + dx, y = y0 + dy;
+      if (x < 0 || y < 0 || x >= world.W || y >= world.H || M.water(world, x, y) || M.solid(world, x, y) || occupied(x, y) || walled(x, y)) continue;
+      return { x: x, y: y };
+    }
+    return { x: world.spawn.x, y: world.spawn.y };
+  }
+  /* mine sank or slipped away: tell the street, and who hit it */
+  function seaGone(f, sunk) {
+    delete seaFoes[f.id];
+    seaQuiet = performance.now() + sea().QUIET_SECS * 1000;
+    var by = Object.keys(f.by || {}).filter(function (k) { return k !== 'me'; });
+    if (L && L.sea) L.sea({ op: 'x', id: f.id, k: f.k, sunk: sunk ? 1 : 0, by: by.slice(0, 12) });
+    if (sunk) { seaSink(f); if (f.by.me) seaLoot(f.k); }
+  }
+  /* a burst of wreckage where it went down */
+  function seaSink(f) { burst(px0(f.x), px0(f.y), 16, ['#8a5a32', '#c8ccd8', '#ffe97c'], 50); burst(px0(f.x), px0(f.y), 10, ['#7cc8ff', '#f4f6ff'], 25); jolt(200, 2); }
+  /* the damage lands on one of mine; who: 'me' or a street id */
+  function foeHit(f, dmg, who) {
+    f.hp = Math.max(0, f.hp - dmg); f.by[who] = 1; f.flash = performance.now() + 90;
+    float(f.x * TS + 2, f.y * TS - 8, '-' + dmg, '#ffe97c');
+    if (f.hp <= 0) seaGone(f, true); else seaSend(f);
+  }
+  /* A at sea with a threat near: fire the side it's on (true: A was used) */
+  function seaFire(now) {
+    var SE = sea();
+    if (!SE || !me.sail || me.ride || talkBox) return false;
+    var all = [], id;
+    for (id in seaFoes) all.push(seaFoes[id]);
+    for (id in theirFoes) all.push(theirFoes[id]);
+    var tg = null, bd = 1e9;
+    all.forEach(function (f) { var d = Math.abs(f.x - me.x) + Math.abs(f.y - me.y); if (d < bd) { bd = d; tg = f; } });
+    if (!tg || bd > SEA_NEAR) return false;
+    if (!SE.armed(s.boat)) { float(me.x * TS - 4, me.y * TS - 10, 'no guns', '#8a8f99'); return true; }
+    var sd = SE.sideOf(me.dir, tg.x - me.x, tg.y - me.y);
+    if (!sd.side) { float(me.x * TS - 8, me.y * TS - 10, 'turn side-on', '#8a8f99'); return true; }
+    if (now < reloadAt) { float(me.x * TS - 6, me.y * TS - 10, 'reloading', '#8a8f99'); return true; }
+    var n = SE.perSide(s.boat);
+    if (!SE.useShot(s, n)) { float(me.x * TS - 4, me.y * TS - 10, 'no shot', '#ff4f5e'); sayLater('sea:noshot', ['no shot in the hold. the guns are just weight now.', 'the cove yard sells it, ten at a time.']); return true; }
+    reloadAt = now + SE.reload(s.boat) * 1000;
+    /* the side it's on, out to the guns' reach */
+    var f0 = DIRS[me.dir], sx = sd.side === 'right' ? -f0[1] : f0[1], sy = sd.side === 'right' ? f0[0] : -f0[0];
+    var reach = sd.hit ? Math.abs(sd.across) : SE.RANGE;
+    shots.push({ x0: px0(me.x), y0: px0(me.y) - 2, x1: px0(me.x + sx * reach), y1: px0(me.y + sy * reach) - 2, t0: now });
+    jolt(90, 1.5);
+    if (!sd.hit) { burst(px0(me.x + sx * reach), px0(me.y + sy * reach), 6, ['#c8ccd8', '#7cc8ff'], 30); float(px0(me.x + sx * reach) - 8, px0(me.y + sy * reach) - 12, 'miss', '#8a8f99'); return true; }
+    var dmg = SE.gunDmg(s.boat, Math.random);
+    burst(px0(tg.x), px0(tg.y) - 2, 8, ['#ffe97c', '#ff8a3a', '#8a5a32'], 40);
+    if (tg.mine) foeHit(tg, dmg, 'me');
+    else {
+      if (L && L.sea) L.sea({ op: 's', to: tg.owner, id: tg.id, dmg: dmg });
+      tg.by = 1; tg.flash = now + 90;
+      float(tg.x * TS + 2, tg.y * TS - 8, '-' + dmg, '#ffe97c');
+    }
+    exp('combat', { xp: 6 });
+    if (api.save) api.save();
+    return true;
+  }
+  /* what they left: joules to you, the rest into the hold while there's room */
+  function seaLoot(k) {
+    var SE = sea(), SH = window.MFShops, MF = window.MF, r = SE.loot(k, Math.random), got = [], lost = 0;
+    if (r.joules) { MF.earn(s, r.joules); wallet('+' + MF.fmtJ(r.joules)); got.push(MF.fmtJ(r.joules)); }
+    var h = SH.stashOf(s, 'hold'), cap = SH.holdCap(s);
+    [['items', r.items], ['res', r.res]].forEach(function (p) {
+      Object.keys(p[1]).forEach(function (key) {
+        for (var i = 0; i < p[1][key]; i++) {
+          if (SH.weighs(h) + SH.weightOf(key) > cap) { lost++; continue; }
+          if (!h[p[0]]) h[p[0]] = {};
+          h[p[0]][key] = (h[p[0]][key] || 0) + 1;
+          got.push(SH.goods(key) ? SH.goods(key).name : key);
+        }
+      });
+    });
+    exp('combat', { xp: k === 'serpent' ? 60 : k === 'pirate' ? 45 : 25 });
+    if (api.save) api.save();
+    var T = SE.THREATS[k];
+    sayLater('sea:loot:' + Date.now(), [(k === 'serpent' ? 'the serpent rolls over and sinks out of sight.' : 'the ' + T.name + ' go down, cursing all the way.'), got.length ? 'you haul aboard: ' + tally(got) + '.' + (lost ? '\nthe hold\'s full. the rest goes down with them.' : '') : 'nothing worth hauling up.'], '');
+  }
+  function tally(list) {
+    var c = {}, order = [];
+    list.forEach(function (n) { if (!c[n]) { c[n] = 0; order.push(n); } c[n]++; });
+    return order.map(function (n) { return c[n] > 1 ? n + ' x' + c[n] : n; }).join(', ');
+  }
+  /* the carpenter: out of a fight, timber from the hold into her hull */
+  function seaMend(dt, now) {
+    var SE = sea();
+    if (!me.sail || !s.boat || !SE.carpenters(s.boat)) { carpAcc = 0; return; }
+    var near = false, id;
+    for (id in seaFoes) near = true;
+    for (id in theirFoes) if (Math.abs(theirFoes[id].x - me.x) + Math.abs(theirFoes[id].y - me.y) <= SEA_FAR) near = true;
+    if (near || SE.hull(s.boat) >= SE.hullMax(s.boat)) { carpAcc = 0; return; }
+    carpAcc += dt;
+    if (carpAcc < SE.CARP_SECS) return;
+    var r = SE.mend(s, carpAcc); carpAcc = 0;
+    if (r.hp) { hullSeen = now; float(me.x * TS + 2, me.y * TS - 8, '+' + r.hp, '#7cffb2'); }
+    if (r.why === 'no timber' && now - carpTold > 120000) { carpTold = now; sayLater('sea:timber', ['the carpenter shows you empty hands.\nno timber in the hold, no mending.']); }
+  }
+  /* the street's side: where their threats are, a hit on mine, a hit on me, one gone */
+  function onSea(q, from) {
+    var SE = sea(), now = performance.now();
+    if (!SE) return;
+    if (q.op === 'f') {
+      var f = SE.unpack(q.f);
+      if (!f || seaFoes[f.id]) return;
+      var o = theirFoes[f.id];
+      if (!o) { o = theirFoes[f.id] = { id: f.id, k: f.k, x: f.x, y: f.y, fx: f.x, fy: f.y, t: 0, moving: false, speed: SE.THREATS[f.k].speed }; float(f.x * TS + 6, f.y * TS - 4, '!', '#ff4f5e'); }
+      if (o.x !== f.x || o.y !== f.y) {
+        var far = Math.abs(o.x - f.x) + Math.abs(o.y - f.y) > 2;
+        o.fx = far ? f.x : o.x; o.fy = far ? f.y : o.y; o.x = f.x; o.y = f.y; o.moving = !far; o.t = 0;
+      }
+      o.d = f.d; o.hp = f.hp; o.max = f.max; o.owner = from.id; o.seen = now;
+    } else if (q.op === 's') {
+      var mine = seaFoes[q.id], dmg = Math.floor(+q.dmg);
+      if (mine && dmg > 0 && dmg <= 200) foeHit(mine, dmg, from.id);
+    } else if (q.op === 'h') {
+      var hd = Math.floor(+q.dmg), T = SE.THREATS[q.k];
+      if (hd > 0 && hd <= 200 && T) { var t0 = theirFoes[q.id]; if (t0) seaFx(t0.x, t0.y, me.x, me.y, now, hd >= T.ram * 0.8 && !T.guns); hullHit(hd, T.name, now); }
+    } else if (q.op === 'x') {
+      var g = theirFoes[q.id];
+      delete theirFoes[q.id];
+      if (!q.sunk) return;
+      if (g) seaSink(g);
+      if (Array.isArray(q.by) && L && q.by.indexOf(L.me) >= 0 && SE.THREATS[q.k]) seaLoot(q.k);
+    }
+  }
+  if (L) L.onSea = onSea;
+  /* where one is drawn this frame, in world pixels */
+  function foePos(f) { return { x: (f.moving ? f.fx + (f.x - f.fx) * f.t : f.x) * TS, y: (f.moving ? f.fy + (f.y - f.fy) * f.t : f.y) * TS }; }
+  function seaShown(list, onScreen) {
+    if (inside) return;
+    var all = [], id;
+    for (id in seaFoes) all.push(seaFoes[id]);
+    for (id in theirFoes) all.push(theirFoes[id]);
+    all.forEach(function (f) { var p = foePos(f); if (onScreen(p.x, p.y)) list.push({ x: p.x, y: p.y, seaFoe: f }); });
+  }
+  function drawFoe(f, x, y, now) {
+    var T = sea().THREATS[f.k];
+    if (!T) return;
+    if (T.kind === 'serpent') drawSerpent(f, x, y, now);
+    else drawBoat(T.kind, f.d, x, y + Math.floor(now / 450) % 2 - 2, { wood: T.wood, sail: T.sail, patch: f.k === 'pirate' ? 2 : 1 });
+    if (now < f.flash) { ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fillRect(x, y - 4, TS, TS); }
+  }
+  /* a jörmun serpent: a head and humps out of the water along the way it faces, rolling */
+  function drawSerpent(f, x, y, now) {
+    var d = DIRS[f.d] || [1, 0], SC = '#2f6a5a', SD = '#1f4a40', SL = '#7cd8b0';
+    for (var i = 4; i >= 0; i--) {
+      var bx = x + 8 - d[0] * i * 6, by = y + 8 - d[1] * i * 6, up = Math.round(Math.sin(now / 220 - i * 1.1) * 2), r = i ? 3 : 4;
+      if (i && up < 0) { px(ctx, 'rgba(220,240,255,.5)', bx - r, by + 2, r * 2, 1); continue; }
+      px(ctx, OUT, bx - r - 1, by - r - 1 - up, r * 2 + 2, r * 2 + 2);
+      px(ctx, i ? SC : SD, bx - r, by - r - up, r * 2, r * 2);
+      px(ctx, SL, bx - r + 1, by - r - up, r * 2 - 2, 1);
+      px(ctx, 'rgba(220,240,255,.6)', bx - r - 1, by + r - up + 1, r * 2 + 2, 1);
+      if (!i) { px(ctx, '#ffe97c', bx - 2 + d[0] * 2, by - 2 - up + d[1] * 2, 2, 2); px(ctx, '#ffe97c', bx + 1 + d[0] * 2, by - 2 - up + d[1] * 2, 1, 2); }
+    }
+  }
+  /* bars over them, her hull over me while it matters, the red of a hit */
+  function drawSea(cx, cy, now, ppx, ppy) {
+    if (inside) return;
+    var SE = sea(), any = false, id;
+    function bar(wx, wy, frac, col, back) {
+      var x = Math.round(wx - cx), y = Math.round(wy - cy);
+      px(ctx, OUT, x - 1, y - 12, 18, 4); px(ctx, back, x, y - 11, 16, 2);
+      px(ctx, col, x, y - 11, Math.max(0, Math.round(16 * frac)), 2);
+    }
+    [seaFoes, theirFoes].forEach(function (set) {
+      for (id in set) { var f = set[id], p = foePos(f); any = true; if (f.max) bar(p.x, p.y - 4, f.hp / f.max, '#ff4f5e', '#3a1218'); }
+    });
+    if (me.sail && s.boat && (any || now - hullSeen < 2500)) {
+      var max = SE.hullMax(s.boat), hp = SE.hull(s.boat);
+      bar(ppx, ppy - (s.boat.kind === 'ship' ? 10 : s.boat.kind === 'yard' ? 6 : 0), max ? hp / max : 0, hp / max < 0.3 ? '#ffb02e' : '#7cc8ff', '#12283a');
+      if (any && SE.armed(s.boat) && now < reloadAt) {
+        ctx.font = 'bold 7px monospace'; ctx.textBaseline = 'bottom'; ctx.textAlign = 'center';
+        ctx.fillStyle = OUT; ctx.fillText('reloading', Math.round(ppx - cx) + 9, Math.round(ppy - cy) + 25);
+        ctx.fillStyle = '#c8ccd8'; ctx.fillText('reloading', Math.round(ppx - cx) + 8, Math.round(ppy - cy) + 24);
+        ctx.textAlign = 'left';
+      }
+    }
+    if (now < seaHurt) { ctx.fillStyle = 'rgba(255,40,60,.2)'; ctx.fillRect(0, 0, VW * TS, VH * TS); }
+  }
+
   /* ── talking ─────────────────────────────────────────────── */
   /* lines nobody asked for (a warning, a nudge, a gift) wait their turn:
      they come once you're free (no phone, game, counter, table or other
@@ -2125,6 +2468,7 @@
   function scrapWork() {
     var SH = window.MFShops, opts = [], u = SH.upgradeFor(s);
     if (u) opts.push(['⬆ make her a ' + KIND_NAME[u.to], scrapUpgrade]);
+    if (sea().repairCost(s.boat)) opts.push(['🔨 repair the hull', function () { repairMenu('SCRAPPER', 'slip'); }]);
     if ((s.boat.patch || 0) < window.MF.PATCH_MAX) opts.push(['🔩 patch her up', patchMenu]);
     if (s.boat.patch) opts.push(['✂ strip the patches', function () { window.MFShops.stripPatches(s); if (api.save) api.save(); shareBoat(); say(['off they come. she looks almost new.'], 'SCRAPPER'); }]);
     opts.push(['✎ ' + (s.boat.name ? 'rename her' : 'name her'), function () { askName(s.boat.name ? 'what\'s she called now?' : 'what\'s she called?', named); }]);
@@ -2251,6 +2595,54 @@
     var head = cr.length ? 'aboard: ' + cr.map(function (c) { return c.name + ' (' + SH.CREW[c.role].name + ')'; }).join(', ') + '.' : 'no crew yet.';
     menu(head + (room ? '\n' + room + ' seat' + (room === 1 ? '' : 's') + ' free.' : '\nevery seat\'s taken.'), opts, W);
   }
+  /* ── guns, shot and repairs (BOATS.md step 10): cannons and shot at the
+     cove yard, the hull put right there or at the scrapper's slip. she has
+     to be tied up at that yard. PLACEHOLDER lines ── */
+  function gunMenu(W) {
+    var SE = sea(), MF = window.MF, b = s.boat, have = SE.guns(b), most = SE.gunsMax(b), c = SE.GUN_COST;
+    if (!most) return say(['a skiff with a cannon on it is a skiff that\'s upside down.\nmake her a sloop first.'], W);
+    if (!atYard('cove')) return say(['bring her round to the pier first.\ni don\'t work on boats i can\'t see.'], W);
+    var terms = 'a gun is ' + MF.fmtJ(c.joules) + ' and ' + c.need.scrap + ' scrap for the mount.\nshe takes ' + most + ' (' + most / 2 + ' a side). she\'s got ' + have + '.';
+    if (have >= most) return say([terms, 'she\'s carrying all she can.'], W);
+    var sh = SE.gunShort(MF, s);
+    if (sh.length) return say([terms, 'you\'re short: ' + shortText(sh) + '.'], W);
+    ask([terms + '\nmount one?'], function () {
+      var r = SE.buyGun(MF, s);
+      if (!r.ok) return say(['short of something. check your pockets.'], W);
+      wallet('-' + MF.fmtJ(c.joules));
+      exp('craft', { xp: 25 });
+      if (api.save) api.save();
+      say(['a crane, a lot of rope, a lot of swearing.', 'there. ' + r.guns + ' gun' + (r.guns === 1 ? '' : 's') + ' aboard.' + (r.guns === 1 ? '\nshot goes in the hold. you\'ll want some.' : '')], W);
+    });
+  }
+  function shotMenu(W) {
+    var SE = sea(), SH = window.MFShops, MF = window.MF, S = SE.SHOT;
+    if (!atYard('cove')) return say(['bring her round to the pier first.\nshot goes straight in the hold.'], W);
+    var room = SH.holdCap(s) - SH.weighs(SH.stashOf(s, 'hold'));
+    var terms = S.n + ' shot for ' + MF.fmtJ(S.joules) + '. one a gun, every broadside.\nthere\'s ' + SE.shotIn(s) + ' in the hold now.';
+    if (MF.joules(s) < S.joules) return say([terms, 'you haven\'t got it.'], W);
+    ask([terms + '\nload ' + S.n + '?'], function () {
+      var r = SE.buyShot(MF, s, room);
+      if (!r.ok) return say([r.why === 'hold full' ? 'no room in the hold for it.' : 'short of something. check your pockets.'], W);
+      wallet('-' + MF.fmtJ(S.joules));
+      if (api.save) api.save();
+      say(['a boy rolls a crate down the pier.', SE.shotIn(s) + ' shot in the hold.'], W);
+    });
+  }
+  function repairMenu(W, home) {
+    var SE = sea(), MF = window.MF, c = SE.repairCost(s.boat);
+    if (!c) return say(['she\'s sound. not a plank out of place.'], W);
+    if (!atYard(home)) return say(['bring her round to ' + (home === 'cove' ? 'the pier' : 'the slip') + ' first.'], W);
+    var terms = 'her hull\'s at ' + SE.hull(s.boat) + ' of ' + SE.hullMax(s.boat) + '. ' + MF.fmtJ(c) + ' to put her right.';
+    if (MF.joules(s) < c) return say([terms, 'you haven\'t got it.'], W);
+    ask([terms + '\ndo it?'], function () {
+      var r = SE.repair(MF, s);
+      if (!r.ok) return say(['short of something. check your pockets.'], W);
+      wallet('-' + MF.fmtJ(r.cost));
+      if (api.save) api.save();
+      say(['planks out, planks in, pitch on everything.', 'good as she was.'], W);
+    });
+  }
   function novaDay() { return Math.floor((novaNow().mins || 0) / 1440); }
   /* a new day's wages, and anyone unpaid leaving once she's at a dock */
   function crewPay() {
@@ -2276,6 +2668,9 @@
       opts.push(['🪵 a new hull', function () { woodMenu(W); }]);
       if (s.boat.kind !== 'slip') opts.push(['⛵ new sails', function () { sailMenu(W); }]);
       if (s.boat.kind !== 'slip') opts.push(['🧑 crew', function () { crewMenu(W); }]);
+      if (s.boat.kind !== 'slip') opts.push(['💣 cannons (' + sea().guns(s.boat) + '/' + sea().gunsMax(s.boat) + ')', function () { gunMenu(W); }]);
+      if (sea().armed(s.boat)) opts.push(['⚫ shot (' + sea().shotIn(s) + ' aboard)', function () { shotMenu(W); }]);
+      if (sea().repairCost(s.boat)) opts.push(['🔨 repair the hull', function () { repairMenu(W, 'cove'); }]);
       opts.push(['✎ ' + (s.boat.name ? 'rename her' : 'name her'), function () { askName(s.boat.name ? 'what\'s she called now?' : 'what\'s she called?', named); }]);
       return menu((s.boat.name ? '"' + s.boat.name + '". ' : '') + 'nice ' + KIND_NAME[s.boat.kind] + '. what are we doing to her?', opts, W);
     }
@@ -2797,7 +3192,7 @@
     me.sail = false;
     if (me.ride) leaveRide(me.x, me.y);
     if (inside) goOut();
-    var beat = lostLines();
+    var sank = !!sunkTo, beat = sunkLines().concat(lostLines());
     var cell = window.MFLaw && window.MFLaw.jailed(s, Date.now());
     if (cell) { var jw = cell.room === 'lockup' ? 'redrum' : 'city'; goIn(cell.room, { x: window.MFLaw.JAILS[jw].cell.x, y: window.MFLaw.JAILS[jw].cell.y, d: 'down' }); line = ['you come round on the cell floor.\nsomeone pushed a cup of water through the bars.']; home = cell.room; }
     else if (home) { goIn(home); line = ['you come round on your own floor.\nsomeone left a glass of water by the door. you don\'t ask who.']; }
@@ -2816,7 +3211,11 @@
       }
       else goIn('hospital');
       wallet(bill ? '-' + MF.fmtJ(bill) : '');
-      if (doc) line = [collapsed ? 'you wake up on a folding table in an alley.\nsomeone stitched you up. the stitches are crooked.' : 'you wake up on a folding table in an alley.\nthe street doc is counting your joules.',
+      if (sank) line = doc ? ['you wake up on a folding table in an alley, coughing up seawater.\nthe street doc is counting your joules.',
+                              bill ? 'medical fees: ' + MF.fmtJ(bill) + '. getting the sea out of you isn\'t free.\nstay off the deep water till you can fight back.' : 'you had nothing to pay with. i did it anyway.\ndon\'t make a habit of drowning.']
+                           : ['you wake up in nova city hospital, lungs full of salt.\na medic is already writing the bill.',
+                              bill ? 'medical fees: ' + MF.fmtJ(bill) + '. near-drowning, two nights\' observation.\nwe\'d rather not see you again tonight.' : 'no charge. you came in with nothing.\nstay out of the water.'];
+      else if (doc) line = [collapsed ? 'you wake up on a folding table in an alley.\nsomeone stitched you up. the stitches are crooked.' : 'you wake up on a folding table in an alley.\nthe street doc is counting your joules.',
                        bill ? 'that\'s ' + MF.fmtJ(bill) + '. eat something.\nnext time, fall down somewhere cheaper.' : 'you had nothing. i did it anyway.\ndon\'t tell anyone.'];
       else line = [collapsed ? 'you wake up in nova city hospital, wired to three machines.\nthey stopped beeping at you an hour ago.' : 'you wake up in nova city hospital.\na medic is already writing the bill.',
               bill ? 'treatment: ' + MF.fmtJ(bill) + '. eat something. drink something.\nwe\'d rather not see you again tonight.' : 'no charge. you didn\'t have anything.\neat something. please.'];
@@ -3976,6 +4375,7 @@
       pressedA = false;
       if (talkBox && talkBox.yes && talkBox.lines.length === 1) answer(true);
       else if (talkBox) nextLine();
+      else if (me.sail && seaFire(now)) { /* a broadside */ }
       else if (!me.moving && !attackTap(now)) interact();
     }
     if (L) { L.step(dt, SPEED); online(now); }
@@ -4021,6 +4421,7 @@
     tickEncounter(dt, now);
     tickLaw(dt, now);
     tickMobs(dt, now);
+    tickSea(dt, now);
     tickCombo(now);
     tickScatter(now);
     /* the others wander a little, near where they stand */
@@ -4943,6 +5344,8 @@
     if (now < hurtUntil) { ctx.fillStyle = 'rgba(255,40,60,.22)'; ctx.fillRect(0, 0, VW * TS, VH * TS); }
   }
   /* DEV: someone, right now (an id, or whoever fits here) */
+  /* DEV: a sea threat, right now (a kind, or whatever this water has) */
+  function devSea(k) { if (!me.sail) return 'not at sea'; var f = seaSpawn(k || sea().threatFor(seaZone(me.x, me.y)) || 'smuggler'); return f ? f.k : 'no water for it'; }
   function devFoe(id) { var zn = zoneNow(); if (!zn) return 'not out here'; var m = spawnFoe(zn, id || false); return m ? m.f.name + ' lv ' + m.f.level : 'nobody fits here'; }
 
   /* ── night: how dark it is, and the city's lights through it ──
@@ -5853,8 +6256,9 @@
       if (now < m.lunge) { var ld = DIRS[m.dir]; mx += ld[0] * 3; my += ld[1] * 3; }
       who.push({ x: mx, y: my, img: sprite(m.look, m.dir, walkFrame(m.moving, m.t, m.step)), mob: m, d: m.dir });
     });
+    seaShown(who, onScreen);
     if (encounter && encounter.state !== 'gone') {
-      var ex = (encounter.moving ? encounter.fx + (encounter.x - encounter.fx) * encounter.t : encounter.x) * TS;
+      var ex =(encounter.moving ? encounter.fx + (encounter.x - encounter.fx) * encounter.t : encounter.x) * TS;
       var ey = (encounter.moving ? encounter.fy + (encounter.y - encounter.fy) * encounter.t : encounter.y) * TS;
       if (onScreen(ex, ey)) who.push({ x: ex, y: ey, enc: encounter });
     }
@@ -5898,6 +6302,7 @@
         return;
       }
       if (p.enc) { drawEncAnimal(ctx, p.enc, Math.round(p.x - cx), Math.round(p.y - cy), now); return; }
+      if (p.seaFoe) { drawFoe(p.seaFoe, Math.round(p.x - cx), Math.round(p.y - cy), now); return; }
       /* your boat, tied up and empty, rocking a little */
       if (p.moored) { drawBoat(p.kind, p.d, Math.round(p.x - cx), Math.round(p.y - cy) + (p.ground ? -4 : Math.floor(now / 700) % 2 - 3), p.look); if (p.name) names.push(p); return; }
       if (p.hull) { drawBoat(p.hull, p.d, Math.round(p.x - cx), Math.round(p.y - cy) + Math.floor(now / 450) % 2 - 2, p.look); return; }
@@ -5944,6 +6349,7 @@
     drawAmbient(now, cx, cy, true);
     drawPrompt(now, cx, cy);
     drawFight(cx, cy, now, ppx, ppy);
+    drawSea(cx, cy, now, ppx, ppy);
     drawAir(cx, cy, now);
     drawWeather(now, cx, cy);
     grade(now, cx, cy, dk);
@@ -6052,7 +6458,7 @@
     if (gift) { s.homes.redrum = 1; s.flags['hex-key'] = 1; }
     if (inside) { world = city; deco = cityDeco; npcs = cityNpcs; inside = null; }
     var wake = s.wake && s.homes[s.wake] ? doorOf(s.wake) : null;
-    me.sail = false; me.ride = null; riders = {}; asking = {};
+    me.sail = false; me.ride = null; riders = {}; asking = {}; seaFoes = {}; theirFoes = {};
     /* back where they stood, unless something is standing there now; else
        outside the apartment they last slept in; else the spawn */
     if (at && at.x >= 0 && at.v === M.V && at.in && canBeIn(at.in)) { var dd = doorOf(at.in); me.x = dd.x; me.y = dd.y; me.dir = 'down'; }
@@ -6142,5 +6548,5 @@
   function refresh() { if (!active) return; wallet(); drawBody(); }
   /* the boat's hold, from INV, while you're out on it */
   function openHold() { if (active && atBoat()) openCounter('stash:hold'); }
-  window.MFWorld = { show: show, hide: hide, preview: preview, openPhone: openPhone, devFoe: devFoe, devLaw: devLaw, get foes() { return mobs.map(function (m) { return { name: m.f.name, id: m.f.id, hp: m.f.hp, max: m.f.max, level: m.f.level, x: m.x, y: m.y, civ: !!m.civ, foe: !!m.foe, law: m.law || '', armed: !!m.f.armed, leaving: !!m.leaving, spot: !!m.spot }; }); }, get lawSees() { return lawSees(); }, get helis() { return helis.map(function (h) { return { kind: h.kind, leaving: !!h.leaving, sees: heliSees(h) }; }); }, get charges() { return charges.length; }, get bodies() { return bodies.map(function (b) { return { x: b.x, y: b.y, dead: b.dead, kind: b.n.kind }; }); }, get crowd() { return cityNpcs ? cityNpcs.filter(function (n) { return window.MFLaw && window.MFLaw.attackable(n); }).map(function (n) { return { x: n.x, y: n.y, kind: n.kind, run: !!n.run }; }) : []; }, setOffline: setOffline, refresh: refresh, openHold: openHold, get sailing() { return active && me.sail; }, get riding() { return !!(active && me.ride); }, get seatsFree() { return seatsFree(); }, get offline() { return offline(); }, get active() { return active; }, get me() { return { x: me.x, y: me.y, d: me.dir, moving: me.moving }; }, get untouchable() { return performance.now() < dodgeUntil; }, get swings() { return swingLog.slice(); }, get torchLit() { return torchLit; }, get seen() { return seen(); }, get boat() { return s && s.boat ? { crew: (s.boat.crew || []).map(function (c) { return c.role + ':' + c.name + (c.owed ? ':owed' : ''); }), kind: s.boat.kind, x: s.boat.x, y: s.boat.y, moor: s.boat.moor, name: s.boat.name, home: s.boat.home, d: s.boat.d, wood: s.boat.wood, sail: s.boat.sail, sail2: s.boat.sail2, patch: s.boat.patch } : null; }, get naming() { return !!naming; }, nameBoat: function (v) { if (naming) naming.close(v); }, fogged: function (x, y) { return fogged(x, y); }, reef: function (x, y) { return reef(x, y); }, walledFrom: function (x, y, nx, ny) { return !novaOpen() && ne(nx, ny) <= WALL_OUT && ne(x, y) > WALL_OUT; }, novaD: function (x, y) { return nd(x, y); }, reefEdge: function (sea) { for (var y = 2; y < world.H - 2; y++) for (var x = 2; x < world.W - 2; x++) { var ok = sea ? M.water(world, x, y) && M.water(world, x + 1, y) : !M.water(world, x, y) && !M.solid(world, x, y) && !M.water(world, x + 1, y) && !M.solid(world, x + 1, y); if (ok && ne(x, y) > WALL_OUT && ne(x + 1, y) <= WALL_OUT && (!sea || reef(x + 1, y))) return [x, y]; } return null; }, treeAt: function (x, y) { var k = y * world.W + x; if (world.tile[k] !== T.TREE) return ''; var kd = treeKind(x, y) || 'old'; return kd === 'banana' && !inside && bananaPicked(k) ? 'banana-bare' : kd; } };
+  window.MFWorld = { show: show, hide: hide, preview: preview, openPhone: openPhone, devFoe: devFoe, devLaw: devLaw, devSea: devSea, get seaFoes() { var out = []; [seaFoes, theirFoes].forEach(function (set, i) { for (var id in set) out.push({ id: id, k: set[id].k, x: set[id].x, y: set[id].y, d: set[id].d, hp: set[id].hp, max: set[id].max, mine: !i }); }); return out; }, seaZone: function (x, y) { return seaZone(x, y); }, seaHit: function (id, dmg) { var f = seaFoes[id]; if (f) foeHit(f, dmg, 'me'); return !!f; }, seaQuiet: function () { seaQuiet = 0; }, seaPut: function (id, x, y, cd) { var f = seaFoes[id]; if (!f) return false; f.x = f.fx = x; f.y = f.fy = y; f.moving = false; f.cd = cd; return true; }, get foes() { return mobs.map(function (m) { return { name: m.f.name, id: m.f.id, hp: m.f.hp, max: m.f.max, level: m.f.level, x: m.x, y: m.y, civ: !!m.civ, foe: !!m.foe, law: m.law || '', armed: !!m.f.armed, leaving: !!m.leaving, spot: !!m.spot }; }); }, get lawSees() { return lawSees(); }, get helis() { return helis.map(function (h) { return { kind: h.kind, leaving: !!h.leaving, sees: heliSees(h) }; }); }, get charges() { return charges.length; }, get bodies() { return bodies.map(function (b) { return { x: b.x, y: b.y, dead: b.dead, kind: b.n.kind }; }); }, get crowd() { return cityNpcs ? cityNpcs.filter(function (n) { return window.MFLaw && window.MFLaw.attackable(n); }).map(function (n) { return { x: n.x, y: n.y, kind: n.kind, run: !!n.run }; }) : []; }, setOffline: setOffline, refresh: refresh, openHold: openHold, get sailing() { return active && me.sail; }, get riding() { return !!(active && me.ride); }, get seatsFree() { return seatsFree(); }, get offline() { return offline(); }, get active() { return active; }, get me() { return { x: me.x, y: me.y, d: me.dir, moving: me.moving }; }, get untouchable() { return performance.now() < dodgeUntil; }, get swings() { return swingLog.slice(); }, get torchLit() { return torchLit; }, get seen() { return seen(); }, get boat() { return s && s.boat ? { crew: (s.boat.crew || []).map(function (c) { return c.role + ':' + c.name + (c.owed ? ':owed' : ''); }), kind: s.boat.kind, x: s.boat.x, y: s.boat.y, moor: s.boat.moor, name: s.boat.name, home: s.boat.home, d: s.boat.d, wood: s.boat.wood, sail: s.boat.sail, sail2: s.boat.sail2, patch: s.boat.patch, guns: s.boat.guns | 0, hull: sea().hull(s.boat), hullMax: sea().hullMax(s.boat) } : null; }, get naming() { return !!naming; }, nameBoat: function (v) { if (naming) naming.close(v); }, fogged: function (x, y) { return fogged(x, y); }, reef: function (x, y) { return reef(x, y); }, walledFrom: function (x, y, nx, ny) { return !novaOpen() && ne(nx, ny) <= WALL_OUT && ne(x, y) > WALL_OUT; }, novaD: function (x, y) { return nd(x, y); }, reefEdge: function (sea) { for (var y = 2; y < world.H - 2; y++) for (var x = 2; x < world.W - 2; x++) { var ok = sea ? M.water(world, x, y) && M.water(world, x + 1, y) : !M.water(world, x, y) && !M.solid(world, x, y) && !M.water(world, x + 1, y) && !M.solid(world, x + 1, y); if (ok && ne(x, y) > WALL_OUT && ne(x + 1, y) <= WALL_OUT && (!sea || reef(x + 1, y))) return [x, y]; } return null; }, treeAt: function (x, y) { var k = y * world.W + x; if (world.tile[k] !== T.TREE) return ''; var kd = treeKind(x, y) || 'old'; return kd === 'banana' && !inside && bananaPicked(k) ? 'banana-bare' : kd; } };
 })();

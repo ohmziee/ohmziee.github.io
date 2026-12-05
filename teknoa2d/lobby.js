@@ -150,6 +150,20 @@
     return true;
   }
 
+  /* ── sea fights (BOATS.md step 10): a threat at sea is run by the game it
+     found, and everyone on the street sees it and can shoot it. op f: here
+     it is and how it's doing; s: a broadside hit it (to its runner); h: it
+     hit your boat (to you); x: it sank or slipped away, and who hit it.
+     Like gifts, each game trusts the others' word ─────────────── */
+  var SEA_OPS = { f: 1, s: 1, h: 1, x: 1 };
+  function sea(body) {
+    if (!body || !SEA_OPS[body.op] || !ws || ws.readyState !== 1 || !room) return false;
+    body.s = sid;
+    send({ topic: topic(), event: 'broadcast', ref: String(++ref), join_ref: String(joinRef),
+           payload: { type: 'broadcast', event: 'sea', payload: body } });
+    return true;
+  }
+
   /* ── the socket ────────────────────────────────────────────── */
   function join() {
     if (!room || !ws || ws.readyState !== 1) return;
@@ -187,6 +201,11 @@
     if (m.event === 'broadcast' && m.payload && HAND[m.payload.event]) {
       var q = m.payload.payload || {}, from = others[q.s];
       if (from && sid && q.to === sid && typeof q.id === 'string' && q.id.length <= 40 && api.onGive) api.onGive(m.payload.event, q, from);
+      return;
+    }
+    if (m.event === 'broadcast' && m.payload && m.payload.event === 'sea') {
+      var b = m.payload.payload || {}, by = others[b.s];
+      if (by && SEA_OPS[b.op] && (!b.to || b.to === sid) && api.onSea) api.onSea(b, by);
       return;
     }
     if (m.event === 'broadcast' && m.payload && m.payload.event === 'at') {
@@ -266,7 +285,7 @@
   /* one of them by id, passenger or not (null if they're not on this street) */
   function who(id) { var o = others[id]; return o && o.x >= 0 ? o : null; }
 
-  var api = root.MFLobby = { start: start, stop: stop, setRoom: setRoom, moved: moved, restyle: restyle, docked: docked, boatLook: boatLook, step: step, list: list, who: who, count: count, tell: tell, onGive: null,
+  var api = root.MFLobby = { start: start, stop: stop, setRoom: setRoom, moved: moved, restyle: restyle, docked: docked, boatLook: boatLook, step: step, list: list, who: who, count: count, tell: tell, onGive: null, sea: sea, onSea: null, get me() { return sid; },
                    get on() { return want; }, get live() { return !!(ws && ws.readyState === 1); },
                    _: { nameOf: nameOf, passText: passText, onMessage: onMessage, place: place, meet: meet, moorOf: moorOf, lookOfBoat: lookOfBoat, setSid: function (v) { sid = v; }, setPub: function (j) { PUB = j; pubKey = null; checked = {}; } } };
 })(typeof window !== 'undefined' ? window : globalThis);
