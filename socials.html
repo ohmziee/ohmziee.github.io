@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EXiLED // socials</title>
+<meta name="description" content="Where the EXiLED signal leaks out: Twitch, Kick, Bluesky, Instagram, TikTok, YouTube, X and Discord.">
+<link rel="canonical" href="https://exiled.world/socials.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--void:#05060B;--deep:#0B0D1A;--violet:#2A1D5E;--lavender:#9F8CFF;--ice:#DCE3FF;--rain:#7A82A0;--glitch-a:#7CF5FF;--glitch-b:#FF4FD8;
+  --font-display:'Rajdhani',"Segoe UI",Arial,sans-serif;--font-mono:'Share Tech Mono',"Courier New",monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{background:radial-gradient(ellipse at 30% 0%,rgba(42,29,94,.35),transparent 60%),var(--void);color:var(--ice);font-family:var(--font-mono);line-height:1.6;padding:clamp(1.4rem,5vw,3.4rem) clamp(1rem,5vw,3rem) 3rem}
+a{color:inherit;text-decoration:none}
+main{max-width:56rem;margin:0 auto}
+.back{display:inline-block;font-size:.74rem;letter-spacing:.16em;color:var(--rain);margin-bottom:1.6rem}
+.back:hover,.back:focus-visible{color:var(--lavender)}
+h1{font-family:var(--font-display);font-weight:700;font-size:clamp(1.6rem,4vw,2.3rem);letter-spacing:.32em;color:var(--lavender);text-transform:uppercase}
+.lede{color:var(--rain);font-size:.86rem;margin:.4rem 0 1.8rem}
+.nodes{list-style:none;display:grid;gap:.7rem}
+@media (min-width:560px){.nodes{grid-template-columns:1fr 1fr}}
+.node{display:grid;grid-template-columns:1.6rem 1fr auto;align-items:center;gap:1rem;min-height:3.8rem;padding:1rem 1.1rem;border:1px solid var(--violet);
+  background:linear-gradient(90deg,rgba(42,29,94,.22),transparent 70%);position:relative;overflow:hidden;transition:border-color .2s,background .2s}
+.node::after{content:'';position:absolute;inset:0;pointer-events:none;transform:translateX(-110%);
+  background:linear-gradient(90deg,transparent 0%,rgba(159,140,255,.18) 42%,rgba(220,227,255,.32) 50%,rgba(159,140,255,.18) 58%,transparent 100%)}
+.node:hover::after,.node:focus-visible::after{animation:scan .55s ease-out forwards}
+@keyframes scan{to{transform:translateX(110%)}}
+.node:hover,.node:focus-visible{border-color:var(--lavender);background:linear-gradient(90deg,rgba(159,140,255,.14),transparent 70%)}
+.node:focus-visible{outline:1px solid var(--glitch-a);outline-offset:2px}
+.node .dot{width:.55rem;height:.55rem;border-radius:50%;background:var(--lavender);box-shadow:0 0 10px var(--lavender),0 0 22px rgba(159,140,255,.5);justify-self:center}
+.node .name{font-family:var(--font-display);font-weight:700;font-size:1.15rem;letter-spacing:.14em}
+.node .name small{display:block;font-family:var(--font-mono);font-weight:400;font-size:.74rem;letter-spacing:.06em;color:var(--rain);margin-top:.15rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.node .state{font-size:.72rem;letter-spacing:.14em;color:var(--lavender)}
+@media (max-width:420px){.node .state{display:none}.node{grid-template-columns:.9rem 1fr;gap:.6rem}}
+@media (prefers-reduced-motion:reduce){.node::after{display:none}}
+footer{margin-top:2.4rem;font-size:.7rem;letter-spacing:.16em;color:var(--rain)}
+</style>
+<script src="/wiki/shell.js"></script>
+</head>
+<body>
+<main>
+  <a class="back" href="/">&larr; back to the signal</a>
+  <h1>Socials</h1>
+  <p class="lede">Where the signal leaks out. Same frequency, other rooms.</p>
+  <ul class="nodes">
+      <li>
+        <a class="node" href="https://twitch.tv/ohmziee" target="_blank" rel="noopener">
+          <span class="dot" aria-hidden="true"></span>
+          <span class="name">TWITCH<small>twitch.tv/ohmziee</small></span>
+          <span class="state">LIVE FEED</span>
+        </a>
+      </li>
+      <li>
+        <a class="node" href="https://kick.com/ohmziee" target="_blank" rel="noopener">
+          <span class="dot" aria-hidden="true"></span>
+          <span class="name">KICK<small>kick.com/ohmziee</small></span>
+          <span class="state">LIVE FEED</span>
+        </a>
+      </li>
+      <li>
+        <a class="node" href="https://bsky.app/profile/ohmziee.bsky.social" target="_blank" rel="noopener">
+          <span class="dot" aria-hidden="true"></span>
+          <span class="name">BLUESKY<small>@ohmziee.bsky.social</small></span>
+          <span class="state">SIGNAL</span>
+        </a>
+      </li>
+      <li>
+        <a class="node" href="https://instagram.com/ohmzieee" target="_blank" rel="noopener">
+          <span class="dot" aria-hidden="true"></span>
+          <span class="name">INSTAGRAM<small>@ohmzieee</small></span>
+          <span class="state">STILLS</span>
+        </a>
+      </li>
+      <li>
+        <a class="node" href="https://tiktok.com/@ohmzieee" target="_blank" rel="noopener">
+          <span class="dot" aria-hidden="true"></span>
+          <span class="name">TIKTOK<small>@ohmzieee</small></span>
+          <span class="state">CLIPS</span>
+        </a>
+      </li>
+      <li>
+        <a class="node" href="https://youtube.com/@ohmziee" target="_blank" rel="noopener">
+          <span class="dot" aria-hidden="true"></span>
+          <span class="name">YOUTUBE<small>youtube.com/@ohmziee</small></span>
+          <span class="state">ARCHIVE</span>
+        </a>
+      </li>
+      <li>
+        <a class="node" href="https://x.com/ohmziee" target="_blank" rel="noopener">
+          <span class="dot" aria-hidden="true"></span>
+          <span class="name">X<small>@ohmziee</small></span>
+          <span class="state">SIGNAL</span>
+        </a>
+      </li>
+      <li>
+        <a class="node" href="https://discord.gg/JW84Wfdw" target="_blank" rel="noopener">
+          <span class="dot" aria-hidden="true"></span>
+          <span class="name">DISCORD<small>discord.gg/JW84Wfdw</small></span>
+          <span class="state">HIDEOUT</span>
+        </a>
+      </li>
+    </ul>
+  <footer>EXiLED &nbsp;//&nbsp; remnant protocol</footer>
+</main>
+</body>
+</html>

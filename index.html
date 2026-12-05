@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-5TJAzkERo2C4y0takD2NluGc0SBZNBhCZGhl5bakSvI=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-oluU8avNXJHqDZ65QQ4V7HhjtCaatqTdZxWsHTznr3E=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -338,7 +338,6 @@ main{position:relative;z-index:3}
 #chatDock .chat.mini .chat-bar{border-bottom:0;cursor:pointer}
 #chatDock .chat.mini .chat-new{display:inline;color:#7CFFB2}
 #chatDock .chat.mini .chat-new:empty{display:none}
-#term.open ~ #chatDock{z-index:39}
 
 /* ── focus menu ── ALL / DEAD AIR / LIVE CHAT. a focus hides the page and
    the sky effects (rain, stars, bolts, trail, scanlines) and their loops
@@ -347,10 +346,9 @@ main{position:relative;z-index:3}
 .focus-card .f-back{display:block;margin:0 auto 1.6rem;font:inherit;font-size:.7rem;letter-spacing:.14em;color:var(--ice);background:none;
   border:1px solid rgba(42,29,94,.9);padding:.45rem .8rem;cursor:pointer}
 .focus-card .f-back:hover,.focus-card .f-back:focus-visible{border-color:var(--lavender)}
-body.focus-da main > *:not(.focus-card),body.focus-chat main > *:not(.focus-card),
-body.focus-da #stage > :not(main),body.focus-chat #stage > :not(main),
 body.focus-da #rain,body.focus-da #bolt,body.focus-da #flash,body.focus-da #glow,body.focus-da #aura,body.focus-da .scanlines,body.focus-da .vignette,body.focus-da #trail,body.focus-da #static,body.focus-da #sky,
-body.focus-chat #rain,body.focus-chat #bolt,body.focus-chat #flash,body.focus-chat #glow,body.focus-chat #aura,body.focus-chat .scanlines,body.focus-chat .vignette,body.focus-chat #trail,body.focus-chat #static,body.focus-chat #sky{display:none !important}
+body.focus-chat #rain,body.focus-chat #bolt,body.focus-chat #flash,body.focus-chat #glow,body.focus-chat #aura,body.focus-chat .scanlines,body.focus-chat .vignette,body.focus-chat #trail,body.focus-chat #static,body.focus-chat #sky,
+body.focus-da #termPane,body.focus-chat #termPane,body.focus-da #colDrag,body.focus-chat #colDrag,body.focus-da:not(.da-chat) #col > :not(.focus-card):not(#radio),body.focus-da.da-chat #col > :not(.focus-card):not(#radio):not(#chatDock),body.focus-chat #col > :not(.focus-card):not(#chatDock):not(#radio){display:none !important}
 body.focus-da .focus-card,body.focus-chat .focus-card{display:block;max-width:34rem;margin:0 auto;padding:calc(1.6rem + env(safe-area-inset-top,0px)) 1rem 2rem;text-align:center;font-family:var(--font-mono)}
 .focus-card h2{margin:0 0 .5rem;font-size:1.1rem;letter-spacing:.3em;color:#7CFFB2}
 .focus-card p{margin:0;font-size:.72rem;letter-spacing:.08em;color:var(--rain)}
@@ -441,14 +439,14 @@ body.focus-chat .focus-card p{font-style:italic;color:#b5823a}
   body.focus-chat #chatDock:not(#x) .chat-who{display:none}
 }
 @media (max-width:560px){
-  body.focus-chat #chatDock:not(#x){width:calc(100% - 1rem);margin-bottom:calc(var(--bar-h) + 1rem)}
+  body.focus-chat #chatDock:not(#x){width:calc(100% - 1rem);margin-bottom:calc(var(--bar-h,0px) + 1rem)}
   body.focus-chat #chatDock:not(#x) .chat{padding:8px 8px 30px;border-radius:14px}
   body.focus-chat #chatDock:not(#x) .chat::after{left:14px;bottom:11px;font-size:.5rem;letter-spacing:.24em}
   body.focus-chat #chatDock:not(#x) .chat::before{right:16px;bottom:11px}
   body.focus-chat #chatDock:not(#x) .chat-inner{border-radius:12px/16px}
   body.focus-chat #chatDock:not(#x) .chat-bar,body.focus-chat #chatDock:not(#x) .chat-sys{padding-left:.8rem;padding-right:.8rem}
   body.focus-chat #chatDock:not(#x) .chat-sys .nd{display:none}
-  body.focus-chat #chatDock:not(#x) .chat-feed{height:max(14rem,calc(100dvh - var(--bar-h) - 23rem));padding:.6rem .8rem}
+  body.focus-chat #chatDock:not(#x) .chat-feed{height:max(14rem,calc(100dvh - var(--bar-h,0px) - 23rem));padding:.6rem .8rem}
   body.focus-chat #chatDock:not(#x) .chat-say{padding:.6rem .8rem .7rem}
 }
 /* desktop with the radio panel open: the monitor moves over to clear it */
@@ -461,58 +459,8 @@ body.focus-chat .focus-card p{font-style:italic;color:#b5823a}
 }
 @media (prefers-reduced-motion:reduce){body.focus-chat #chatDock:not(#x) .chat::before,body.focus-chat .focus-card h2::before{animation:none}}
 
-/* ── chat ghost preview (inline on the landing page) ── */
-#chatGhost{
-  position:relative;z-index:3;max-width:var(--chat-w);
-  margin:clamp(1.4rem,3.5vh,2.4rem) auto 0;padding:0 6vw;cursor:pointer;
-}
-#chatGhost .cg-inner{
-  border:1px solid var(--violet);background:rgba(11,13,26,.5);
-  padding:.5rem .8rem;display:flex;align-items:center;gap:.5rem;
-  transition:border-color .2s,background .2s;
-}
-#chatGhost:hover .cg-inner{border-color:var(--lavender);background:rgba(42,29,94,.25)}
-#chatGhost .cg-dot{
-  width:.5rem;height:.5rem;border-radius:50%;background:#FF3B5C;flex:0 0 auto;
-  box-shadow:0 0 8px #FF3B5C;animation:livepulse 2.2s ease-in-out infinite;
-}
-#chatGhost .cg-title{font-size:.66rem;letter-spacing:.2em;color:#FF3B5C;font-weight:700}
-#chatGhost .cg-feed{
-  flex:1 1 auto;min-width:0;display:flex;gap:1.5rem;overflow:hidden;
-  font-size:clamp(.7rem,.5rem + .22vw,.82rem);color:var(--rain);
-  mask-image:linear-gradient(90deg,transparent,#000 30%);
-  -webkit-mask-image:linear-gradient(90deg,transparent,#000 30%);
-}
-#chatGhost .cg-feed .u{font-weight:700}
-#chatGhost .cg-feed .t{color:var(--ice)}
-#chatGhost .cg-open{margin-left:auto;flex:0 0 auto;font-size:.64rem;letter-spacing:.14em;color:var(--lavender)}
-body.page-open #chatGhost{display:none}
-@media (max-width:560px){#chatGhost{padding:0 5vw;margin-top:1.2rem}#chatGhost .cg-feed{display:none}}
-@media (prefers-reduced-motion:reduce){#chatGhost .cg-dot{animation:none}}
-
-/* ── directory ─────────────────────────────────────── */
-.directory{
-  max-width:calc(var(--text-w) + 12vw);
-  margin:0 auto;
-  padding:clamp(3rem,8vh,6rem) 6vw clamp(4rem,12vh,8rem);
-}
-.directory h2{
-  font-family:var(--font-display);
-  font-weight:600;
-  font-size:clamp(1.4rem,3.4vw,2rem);
-  letter-spacing:.06em;
-  color:var(--ice);
-  margin-bottom:.5rem;
-}
-.directory > p{
-  color:var(--rain);
-  font-size:clamp(.85rem,.65rem + .25vw,1rem);
-  letter-spacing:.06em;
-  margin-bottom:2.4rem;
-  max-width:72ch;
-}
+/* ── doors (the nodes ghostie keeps) ─────────────────── */
 .nodes{list-style:none;display:grid;gap:.6rem;max-width:var(--btn-w)}
-@media (min-width:900px){.directory .nodes{max-width:none;grid-template-columns:1fr 1fr;gap:.7rem}}
 .node{
   display:grid;
   grid-template-columns:1.6rem 1fr auto;
@@ -636,7 +584,7 @@ body.litup .node,body.litup .chat-inner{
 body.stormmax{animation:accentcycle 8s linear infinite}
 body.stormmax .node{border-color:var(--storm-accent)}
 body.stormmax .chat-inner{border-color:var(--storm-accent)}
-body.stormmax .directory h2,body.stormmax .wanted h2,body.stormmax .chat-title{color:var(--storm-accent)}
+body.stormmax .chat-title,body.stormmax #term .t-name{color:var(--storm-accent)}
 body.stormmax .live-dot{background:var(--storm-accent);box-shadow:0 0 12px var(--storm-accent)}
 body.stormmax #ghostie{filter:drop-shadow(0 0 20px var(--storm-accent))}
 body.stormmax .fragments b{color:var(--storm-accent)}
@@ -675,12 +623,9 @@ body.stormmax .vignette{background:radial-gradient(ellipse at center,transparent
 }
 
 /* ── terminal ──────────────────────────────────────── */
-#term{
-  position:fixed;inset:0;z-index:40;display:none;
-  background:rgba(5,6,11,.96);
-  padding:clamp(1rem,4vh,3rem) clamp(.8rem,4vw,3rem);
-}
-#term.open{display:flex;flex-direction:column}
+/* the terminal is the center pane now: always there, never an overlay */
+#term{position:relative;display:flex;flex-direction:column;height:100%;min-height:0;
+  padding:clamp(.6rem,2vh,1.4rem) clamp(.8rem,2.4vw,2rem) clamp(.6rem,1.6vh,1.1rem)}
 #term .bar{display:flex;justify-content:space-between;align-items:center;color:var(--rain);font-size:.7rem;letter-spacing:.16em;margin-bottom:.8rem}
 #term .bar button{background:none;border:1px solid var(--violet);color:var(--lavender);font:inherit;padding:.3rem .7rem;cursor:pointer;letter-spacing:.14em}
 #term .bar button:hover{border-color:var(--lavender)}
@@ -698,7 +643,6 @@ body.stormmax .vignette{background:radial-gradient(ellipse at center,transparent
 #termLine{display:flex;gap:.5rem;align-items:center;margin-top:.6rem;font-size:clamp(.78rem,1.4vw,.92rem)}
 #termLine .p{color:var(--lavender);white-space:nowrap}
 #termIn{flex:1;background:none;border:0;outline:0;color:var(--ice);font:inherit;caret-color:var(--lavender)}
-#term.open ~ #ghostie{z-index:41}
 
 /* ── databytes, opened over the page. under the docks (30) so the radio
    and chat stay usable; ghostie rises above it while it is open. ── */
@@ -723,17 +667,6 @@ body.page-open{overflow:hidden}
    to a corner bar so it never squeezes the screen or covers the pad */
 @media (min-width:1100px) and (min-height:640px){
   body.page-game #pageFrame{left:0;right:0;width:100%}
-}
-@media (max-width:560px){
-  body.page-game #chatDock:has(.chat.mini){left:auto;right:calc(var(--perch) + 3rem);width:auto;height:var(--bar-h);z-index:31}
-  body.page-game #chatDock .chat.mini{height:100%}
-  body.page-game #chatDock .chat.mini .chat-inner{height:100%;border:0;border-left:1px solid rgba(42,29,94,.7);border-top:1px solid var(--violet)}
-  body.page-game #chatDock .chat.mini .chat-bar{height:100%;padding:0 .7rem env(safe-area-inset-bottom,0px);gap:.4rem;letter-spacing:.12em}
-  body.page-game #chatDock .chat.mini .chat-count,body.page-game #chatDock .chat.mini .chat-min{display:none}
-  body.page-game #chatDock .chat.mini .chat-title{font-size:.62rem}
-  body.page-game.chat-folded #radio{right:calc(var(--perch) + 3rem + var(--chat-pill,6.5rem))}
-  /* open, the radio is the full-width sheet again, over the chat pill */
-  body.page-game.chat-folded #radio.open{right:0;z-index:32}
 }
 #ghostie.away{visibility:hidden}
 body.bytes-open{overflow:hidden}
@@ -775,44 +708,6 @@ body.bytes-open{overflow:hidden}
 @media (prefers-reduced-motion:no-preference){
   #bytes .byte{opacity:0;transform:translateY(6px);animation:bytein .5s ease forwards}
   @keyframes bytein{to{opacity:1;transform:none}}
-}
-
-/* ── manifesto ─────────────────────────────────────── */
-.wanted{
-  position:relative;z-index:3;
-  max-width:calc(var(--text-w) + 12vw);margin:0 auto;
-  padding:0 6vw clamp(4rem,12vh,8rem);
-}
-.wanted h2{
-  font-family:var(--font-display);font-weight:600;
-  font-size:clamp(1.4rem,3.4vw,2rem);letter-spacing:.06em;
-  margin-bottom:1.2rem;
-}
-.wanted p{
-  color:var(--ice);font-size:clamp(.9rem,.7rem + .3vw,1.08rem);line-height:1.75;letter-spacing:.03em;
-  max-width:80ch;margin-bottom:1.1rem;
-}
-.wanted p.dim{color:var(--rain)}
-.wanted p.mark{color:var(--lavender);border-left:2px solid var(--violet);padding-left:1rem}
-.wanted .creed{
-  margin-top:1.8rem;display:grid;gap:.45rem;
-  font-size:clamp(.78rem,.6rem + .22vw,.92rem);letter-spacing:.12em;color:var(--rain);
-}
-.wanted .creed span::before{content:'// ';color:var(--violet)}
-.socials{margin-top:clamp(2.6rem,7vh,4rem);scroll-margin-top:2rem}
-.socials .nodes{max-width:none}
-@media (min-width:560px){.socials .nodes{grid-template-columns:1fr 1fr;gap:.7rem}}
-.socials h3{
-  font-family:var(--font-display);font-weight:600;
-  font-size:clamp(1.15rem,2.6vw,1.5rem);letter-spacing:.06em;
-  color:var(--ice);margin-bottom:.4rem;
-}
-.wanted .socials p.dim{font-size:.82rem;margin-bottom:1.2rem}
-body.stormmax .socials h3{color:var(--storm-accent)}
-@keyframes outflash{0%,100%{border-color:var(--violet);box-shadow:none}35%{border-color:var(--lavender);box-shadow:0 0 18px -6px var(--lavender)}}
-.socials:target .node{animation:outflash 1.4s ease-out .5s 1}
-@media (prefers-reduced-motion:reduce){.socials:target .node{animation:none}}
-@media (max-width:560px){
 }
 
 /* ── radio ───────────────────────────────────────────
@@ -1237,7 +1132,6 @@ body.focus-da.da-audio .focus-card h2::before{animation:none !important}
 body.focus-da .focus-card .f-back{border-color:#6e4f1f;color:#e9d9b6}
 body.focus-da .focus-card .f-back:hover,body.focus-da .focus-card .f-back:focus-visible{border-color:#ffd58a;color:#ffd58a}
 body.focus-da .focus-card p{color:#a8916a;font-style:italic}
-body.focus-da #dockStrip{display:none}
 /* list view: the station tabs stay, the bar loses list/min/hide; off lives on the console */
 body.focus-da #radio #radioList,body.focus-da #radio #radioMini,body.focus-da #radio #radioHide{display:none}
 body.focus-da #radio.src-da #radioClose{display:none}
@@ -1329,7 +1223,6 @@ body.focus-da #radio .j-tracks{max-height:min(55dvh,32rem)}
 #radio .r-note{padding:.6rem .75rem;font-size:.7rem;color:var(--rain)}
 #radio .r-back{display:block;width:100%;text-align:left;padding:.5rem .75rem;font-size:.7rem;letter-spacing:.12em;color:#7CFFB2;border-top:1px solid rgba(42,29,94,.7)}
 #radio .r-back[hidden]{display:none}
-#term.open ~ #radio{z-index:39}
 body.stormmax #radioPanel,body.stormmax #radioTab{border-color:var(--storm-accent)}
 /* ambience: a small mixer under the radio controls, one row until opened */
 #radio .r-amb{border-top:1px solid rgba(42,29,94,.7)}
@@ -1363,65 +1256,6 @@ body.stormmax #radioPanel,body.stormmax #radioTab{border-color:var(--storm-accen
 @keyframes tabcall{0%,100%{border-color:var(--violet);box-shadow:none}50%{border-color:#7CFFB2;box-shadow:0 0 18px -4px rgba(124,255,178,.6)}}
 #radio.fresh #radioTab{animation:tabcall 2.6s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){#radio.on .r-dot{animation:none}#radio.fresh #radioTab{animation:none;border-color:#7CFFB2}}
-/* phones: a dock bar along the bottom instead of floating boxes.
-   - the bar is the radio tab, full width but for ghostie's perch at the
-     right end (--perch), with a matching strip under her so the bar reads
-     as one piece
-   - opening the radio turns it into a full-width sheet from the bottom
-   - the page gets the bar's height as bottom padding, so nothing hides
-     under it */
-#dockStrip{display:none}
-@media (max-width:560px){
-  :root{--bar-h:calc(48px + env(safe-area-inset-bottom,0px));--perch:84px}
-  body{padding-bottom:var(--bar-h)}
-  #dockStrip{display:block;position:fixed;left:0;right:0;bottom:0;height:var(--bar-h);z-index:29;
-    background:#0B0D1A;border-top:1px solid var(--violet);pointer-events:none}
-  #radio{left:0;right:calc(var(--perch) + 4.5rem);bottom:0}
-  #radio.open{right:0}
-  #radioTab{flex:1 1 auto;min-width:0;width:auto;height:var(--bar-h);padding:0 1rem env(safe-area-inset-bottom,0px);
-    border:0;border-top:1px solid var(--violet);background:#0B0D1A;font-size:.78rem}
-  #radioTab .r-tabnow{max-width:none;flex:1 1 auto;min-width:0;font-size:.68rem}
-  #radioTab .r-tabnow:empty{display:block}
-  #radioTab .r-tabnow:empty::before{content:'tap to tune in';color:var(--rain)}
-  #radio.fresh #radioTab{animation:none;color:#7CFFB2}
-  #radio #radioPower{width:3rem;height:var(--bar-h);padding-bottom:env(safe-area-inset-bottom,0px);border:0;border-top:1px solid var(--violet);border-left:1px solid rgba(42,29,94,.7);background:#0B0D1A}
-  #radioPanel,#radio.mini #radioPanel{width:100%;border-left:0;border-right:0;border-bottom:0;
-    max-height:calc(88dvh - env(safe-area-inset-top,0px));padding-bottom:env(safe-area-inset-bottom,0px)}
-  #radio .r-tracks{max-height:22vh}
-  /* body-prefixed: the base #ghostie rule comes later in the sheet */
-  body #ghostie{z-index:31;bottom:calc(4px + env(safe-area-inset-bottom,0px) + var(--gh-lift,0px))}
-  /* a page in the frame drops her to 26 (over the page, under the docks);
-     here she perches on the bar itself, so she stays over it */
-  body #pageView.open ~ #ghostie{z-index:31}
-  body #term.open ~ #ghostie{z-index:41}
-  #bytes .b-main{padding-bottom:calc(var(--bar-h) + 3rem)}
-  #pageView{bottom:var(--bar-h)}
-  /* phone: the chat tab sits in the dock strip as a pill to the left of
-     ghostie, mirroring the game-mode behaviour at all times */
-  #chatDock{left:auto;bottom:0;width:4.5rem;
-    right:var(--perch);height:var(--bar-h);z-index:31}
-  #chatDock .chat.mini{height:100%}
-  #chatDock .chat.mini .chat-inner{height:100%;border:0;border-left:1px solid rgba(42,29,94,.7);border-top:1px solid var(--violet);
-    background:#0B0D1A;box-shadow:none}
-  #chatDock .chat.mini .chat-bar{height:100%;padding:0 .7rem env(safe-area-inset-bottom,0px);gap:.4rem;letter-spacing:.12em}
-  #chatDock .chat.mini .chat-count,#chatDock .chat.mini .chat-min{display:none}
-  #chatDock .chat.mini .chat-title{font-size:.62rem}
-  /* open (not mini): overlay from the bottom, above the dock strip */
-  #chatDock:not(:has(.chat.mini)){right:0;left:0;width:auto;height:auto;bottom:var(--bar-h)}
-  #chatDock .chat:not(.mini) .chat-inner{border-left:0;border-right:0;box-shadow:none}
-  #chatDock .chat:not(.mini) .chat-feed{height:min(16rem,38vh)}
-  /* with a page open the bar sits on the radio bar */
-  body.page-open #chatDock{left:0;right:0;width:auto;height:auto;bottom:var(--bar-h)}
-  body.page-open #chatDock .chat-inner{border-left:0;border-right:0;box-shadow:none}
-  body.page-open #pageView{bottom:calc(var(--bar-h) + var(--chat-bar,2.3rem))}
-  /* socials: two to a row, name and handle only */
-  .socials .nodes{grid-template-columns:1fr 1fr;gap:.5rem}
-  .socials .node{grid-template-columns:.9rem 1fr;gap:.5rem;padding:.7rem .65rem}
-  .socials .node .state{display:none}
-  .socials .node .name{font-size:.88rem;letter-spacing:.08em}
-  .socials .node .name small{font-size:.64rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .socials .node .dot{width:.45rem;height:.45rem}
-}
 
 /* ── baby ──────────────────────────────────────────── */
 #babyPerch{position:relative;z-index:3;max-width:calc(var(--text-w) + 12vw);margin:-2rem auto 0;padding:0 6vw clamp(2rem,6vh,4rem);display:none;justify-content:flex-end}
@@ -1511,14 +1345,6 @@ body.stormmax #radioPanel,body.stormmax #radioTab{border-color:var(--storm-accen
 
 #clock{color:var(--lavender);display:inline-block;min-width:8ch;text-align:left}
 #clock .x{color:var(--glitch-b)}
-footer{
-  position:relative;z-index:3;
-  text-align:center;
-  padding:2rem 5vw 3rem;
-  color:var(--rain);
-  font-size:.7rem;
-  letter-spacing:.18em;
-}
 
 /* ── accessibility ─────────────────────────────────── */
 @media (prefers-reduced-motion:reduce){
@@ -1535,7 +1361,7 @@ footer{
 /* -- mobile fit / safe areas ------------------------ */
 html{-webkit-text-size-adjust:100%}
 body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
-@supports (height:100dvh){body{min-height:100dvh}#term{height:100dvh}}
+@supports (height:100dvh){body{min-height:100dvh}}
 
 /* -- ghostie: draggable ----------------------------- */
 #ghostie{touch-action:none}
@@ -1545,9 +1371,6 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
 }
 #ghostie.dragging .say{opacity:0}
 
-@media (max-width:760px){
-  .directory,.wanted{padding-left:5vw;padding-right:5vw}
-}
 @media (max-width:560px){
   .chat{padding-left:5vw;padding-right:5vw;margin-top:1.2rem}
   .chat-feed{height:9.5rem;font-size:.7rem;padding:.55rem .65rem}
@@ -1555,14 +1378,9 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
   .chat-msg{gap:.4rem}
   .hero{padding:.6rem 4vw 0}
   .signal img{mask-image:var(--signal-mask);-webkit-mask-image:var(--signal-mask)}
-  .directory{padding-top:2.4rem;padding-bottom:3.2rem}
-  .directory h2,.wanted h2{font-size:1.35rem}
-  .directory > p{font-size:.78rem;margin-bottom:1.6rem}
   .node{padding:.85rem .9rem}
   .node .name{font-size:1rem;letter-spacing:.1em}
   .node .name small{font-size:.66rem}
-  .wanted p{font-size:.86rem;line-height:1.7}
-  .wanted .creed{font-size:.72rem}
   #babyPerch{margin-top:-1rem}
   #ghostie{width:clamp(56px,17vw,86px)}
   /* width:max-content, or the bubble shrinks to ghostie's own width and
@@ -1570,8 +1388,6 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
   #ghostie .say{font-size:.64rem;white-space:normal;width:max-content;max-width:46vw;text-align:right}
   #ghostie.flip .say{text-align:left}
   #baby .purr{font-size:.64rem;white-space:normal;max-width:38vw}
-  footer{font-size:.62rem;letter-spacing:.12em;padding:1.6rem 5vw calc(2rem + env(safe-area-inset-bottom,0px))}
-  #term{padding:calc(1rem + env(safe-area-inset-top,0px)) 4vw calc(1rem + env(safe-area-inset-bottom,0px))}
   #termOut{font-size:.8rem}
   #termIn,#termLine{font-size:16px}
   #boot{font-size:.8rem}
@@ -1585,6 +1401,262 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
   .hero-copy{letter-spacing:.08em;font-size:.68rem}
   .node{grid-template-columns:1rem 1fr;gap:.6rem}
   .fragments{font-size:.62rem}
+}
+
+/* ═══════════════════════════════════════════════════════
+   THE LANDING: two panes. the column (the signal, DEAD AIR, the chat)
+   on the left, the terminal everywhere else. the page never scrolls,
+   the panes do. on a phone the column folds into a strip on top.
+   ═══════════════════════════════════════════════════════ */
+:root{--col-w:27rem;--col-min:340px}
+html,body{height:100%}
+body{overflow:hidden}
+#stage{position:fixed;left:0;right:0;top:0;bottom:0;z-index:3;display:flex;min-height:0}
+#col{position:relative;flex:0 0 var(--col-w);width:var(--col-w);min-width:var(--col-min);max-width:60vw;
+  display:flex;flex-direction:column;min-height:0;overflow:hidden;
+  background:linear-gradient(180deg,rgba(11,13,26,.74),rgba(5,6,11,.84));border-right:1px solid var(--violet)}
+#colDrag{flex:0 0 9px;margin:0 -5px 0 -4px;position:relative;z-index:4;cursor:col-resize;touch-action:none}
+#colDrag::after{content:'';position:absolute;top:0;bottom:0;left:3px;width:2px;background:transparent;transition:background .2s}
+#colDrag:hover::after,#colDrag:focus-visible::after,#colDrag.on::after{background:var(--lavender)}
+#colDrag:focus-visible{outline:0}
+#termPane{position:relative;flex:1 1 auto;min-width:0;min-height:0;display:flex;flex-direction:column;background:rgba(5,6,11,.58)}
+
+/* the column: a compact hero, then the radio (it leads), then the chat */
+#col .hero{flex:0 0 auto;padding:.8rem .9rem 0;will-change:auto}
+#col .signal{width:min(100%,44vh);margin:0 auto}
+#col .hero-copy{white-space:normal;font-size:.66rem;letter-spacing:.12em;margin-top:.25rem;min-height:2.6em}
+#col .fragments{flex:0 0 auto;margin:.55rem 0 0;max-width:none;font-size:.66rem;padding:.4rem 0}
+/* the column's ticker barely drifts: about a seventh of the old speed, phones included */
+#col .fragments .track{animation-duration:300s}
+#miniDA{display:none}
+body:not(.focus-da):not(.focus-chat) #col #radio{position:relative;left:auto;right:auto;bottom:auto;z-index:auto;
+  flex:0 1 auto;min-height:0;margin:.75rem .9rem 0}
+body:not(.focus-da):not(.focus-chat) #col #radio.open{flex-direction:column}
+body:not(.focus-da):not(.focus-chat) #col #radioTab{flex:1 1 auto;min-width:0}
+body:not(.focus-da):not(.focus-chat) #col #radioPanel{width:100%;max-height:none;flex:1 1 auto;min-height:0;overflow-y:auto}
+body:not(.focus-da):not(.focus-chat) #col #chatDock{position:relative;left:auto;right:auto;bottom:auto;width:auto;z-index:auto;
+  flex:0 0 auto;min-height:0;margin:.75rem .9rem .9rem;display:flex;flex-direction:column}
+body:not(.focus-da):not(.focus-chat) #col #chatDock:has(.chat:not(.mini)){flex:1 1 15rem;min-height:12rem}
+body:not(.focus-da):not(.focus-chat) #col #chatDock .chat{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
+body:not(.focus-da):not(.focus-chat) #col #chatDock .chat-inner{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;box-shadow:none}
+body:not(.focus-da):not(.focus-chat) #col #chatDock .chat-feed{flex:1 1 auto;height:auto;min-height:5rem}
+/* ghostie gone: the doors drop down from here */
+#colMenu{flex:0 0 auto;padding:.7rem .9rem 0}
+#colMenu[hidden]{display:none}
+#colMenuBtn{display:block;width:100%;text-align:left;cursor:pointer;font:700 .86rem/1 var(--font-display);letter-spacing:.26em;color:var(--ice);
+  background:rgba(11,13,26,.9);border:1px solid var(--violet);padding:.7rem .9rem;transition:border-color .2s,background .2s}
+#colMenuBtn:hover,#colMenuBtn:focus-visible,#colMenuBtn[aria-expanded="true"]{border-color:var(--lavender);background:rgba(42,29,94,.5)}
+#colMenu.fold{animation:menuin .45s ease-out}
+@keyframes menuin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+
+/* the terminal, in its pane */
+#term .bar{gap:.9rem;margin-bottom:.55rem;padding-bottom:.5rem;border-bottom:1px solid rgba(42,29,94,.6);font-size:.64rem;letter-spacing:.14em;white-space:nowrap}
+#term .t-name{color:var(--lavender);flex:0 0 auto}
+#term .t-clock{flex:0 0 auto}
+#term .bar #chatGhost{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:.55rem;padding:.25rem .55rem;cursor:pointer;
+  font:inherit;font-size:.64rem;letter-spacing:.12em;color:var(--rain);background:none;border:1px solid transparent}
+#term .bar #chatGhost:hover,#term .bar #chatGhost:focus-visible{border-color:var(--violet);background:rgba(42,29,94,.25)}
+#chatGhost .cg-dot{width:.45rem;height:.45rem;border-radius:50%;background:#FF3B5C;flex:0 0 auto;box-shadow:0 0 8px #FF3B5C;animation:livepulse 2.2s ease-in-out infinite}
+#chatGhost .cg-title{color:#FF3B5C;font-weight:700;letter-spacing:.2em;flex:0 0 auto}
+#chatGhost .cg-feed{flex:1 1 auto;min-width:0;display:flex;gap:1.4rem;overflow:hidden;letter-spacing:.04em;font-size:.7rem;
+  mask-image:linear-gradient(90deg,transparent,#000 22%);-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%)}
+#chatGhost .cg-feed > span{flex:0 0 auto}
+#chatGhost .cg-feed .u{font-weight:700}
+#chatGhost .cg-feed .t{color:var(--ice)}
+#chatGhost .cg-count{flex:0 0 auto;margin-left:auto}
+#chatGhost .cg-count b{color:var(--lavender);font-weight:400}
+#term .bar .t-fx{display:inline-flex;align-items:center;gap:.12rem;flex:0 0 auto;color:var(--rain)}
+#term .bar .t-fx button{font:inherit;font-size:.6rem;letter-spacing:.12em;color:var(--rain);background:none;border:1px solid transparent;padding:.18rem .36rem;cursor:pointer;margin-left:.1rem}
+#term .bar .t-fx button:hover,#term .bar .t-fx button:focus-visible{color:var(--ice);border-color:var(--violet)}
+#term .bar .t-fx button[aria-pressed="true"]{color:var(--ice);border-color:var(--lavender)}
+#term .bar .t-fx button[data-fx="full"][aria-pressed="true"]{color:#FFE97C;border-color:#FFE97C;text-shadow:0 0 6px rgba(255,233,124,.6)}
+@media (max-width:1180px){#chatGhost .cg-feed{display:none}}
+@media (max-width:980px) and (min-width:761px){#term .t-name{display:none}}
+#termOut{padding-right:.4rem;overscroll-behavior:contain}
+/* the home screen */
+#termOut .home{margin:.2rem 0 1.1rem;max-width:72ch}
+#termOut .home .hk{color:var(--ice)}
+#termOut .home .mk{display:block;margin:.8rem 0;padding-left:.9rem;border-left:2px solid var(--violet);color:var(--lavender)}
+#termOut .home .cr{display:block;color:var(--rain);letter-spacing:.1em}
+#termOut .home .cr::before{content:'// ';color:var(--violet)}
+#termOut .home .hint{display:block;margin-top:.9rem;color:var(--rain)}
+#termOut .tune{display:inline-block;margin:1rem 0 .3rem;padding:.6rem 1.1rem;cursor:pointer;color:#7CFFB2;
+  font:700 clamp(.92rem,1.5vw,1.15rem)/1.1 var(--font-display);letter-spacing:.24em;
+  border:1px solid #7CFFB2;background:rgba(124,255,178,.06);animation:tunepulse 2.4s ease-in-out infinite}
+#termOut .tune:hover,#termOut .tune:focus-visible{background:rgba(124,255,178,.14)}
+@keyframes tunepulse{50%{box-shadow:0 0 24px -4px rgba(124,255,178,.7);background:rgba(124,255,178,.13)}}
+#termOut .tune.np{animation:none;cursor:default;border-style:dashed;border-color:rgba(124,255,178,.45);font:400 clamp(.78rem,1.3vw,.92rem)/1.4 var(--font-mono);letter-spacing:.08em;background:rgba(124,255,178,.04)}
+#termOut .tune.np b{font-weight:400;color:var(--ice)}
+#termOut .mani p{margin:0 0 .75rem;max-width:78ch}
+#termOut .mani p.mark{color:var(--lavender);border-left:2px solid var(--violet);padding-left:.9rem}
+#termOut .mani p.dim{color:var(--rain)}
+#termOut .mani .creed span{display:block;color:var(--rain);letter-spacing:.1em}
+#termOut .mani .creed span::before{content:'// ';color:var(--violet)}
+#termOut .door{color:#7CFFB2;cursor:pointer;border-bottom:1px dotted #7CFFB2}
+#termOut .chatl .u{font-weight:700}
+/* quick commands: touch screens tap instead of typing */
+#termChips{display:none;flex-wrap:wrap;gap:.35rem;margin-top:.45rem}
+#termChips button{font:inherit;font-size:.72rem;letter-spacing:.1em;color:#7CFFB2;background:rgba(124,255,178,.05);
+  border:1px solid rgba(124,255,178,.35);padding:.4rem .65rem;cursor:pointer;touch-action:manipulation}
+#termChips button:active{background:rgba(124,255,178,.16)}
+@media (pointer:coarse),(max-width:760px){#termChips{display:flex}}
+#termPane #babyPerch{position:absolute;top:3rem;right:1.2rem;z-index:2;margin:0;padding:0;max-width:none}
+#termPane #baby{width:clamp(108px,10vw,150px)}
+/* every other page opens over the terminal pane only: the column plays on */
+#pageView,#bytes{left:var(--col-w)}
+body #pageView #pageFrame,body.page-game #pageView #pageFrame{left:0;right:0;width:100%}
+body #bytes .b-main{max-width:960px}
+
+/* ghostie: home is the terminal's corner, above the command line */
+#ghostie{right:clamp(.8rem,2vw,1.6rem);bottom:calc(4.4rem + var(--gh-lift,0px))}
+#ghostie.away,#ghostie.gone{visibility:hidden;pointer-events:none}
+/* fade: a shimmer outline. the body goes almost clear and the edge turns
+   slowly through the spectrum, oil on water. the outline is an SVG filter
+   (ghOutline), the turning a registered angle so it can animate */
+@property --gh-hue{syntax:'<angle>';inherits:true;initial-value:0deg}
+#ghostie.fade{filter:drop-shadow(0 0 10px rgba(159,140,255,.32));animation:bob 4.2s ease-in-out infinite,ghhue 7s linear infinite}
+#ghostie.fade .frame img{filter:url(#ghOutline) hue-rotate(var(--gh-hue))}
+#ghostie.fade .phones{opacity:.4}
+@keyframes ghhue{to{--gh-hue:360deg}}
+#ghostie.summon{transition:opacity .5s ease,scale .55s cubic-bezier(.2,.9,.3,1.3),filter .5s ease,left 3.8s cubic-bezier(.45,.05,.3,1),top 3.8s cubic-bezier(.45,.05,.3,1)}
+@media (prefers-reduced-motion:reduce){#ghostie.fade{animation:none}}
+
+/* the doors: her speech bubble */
+#doors{position:fixed;left:0;top:0;z-index:46;width:min(21rem,calc(100vw - 1.2rem));max-height:min(82vh,34rem);overflow-y:auto;overscroll-behavior:contain;
+  background:rgba(11,13,26,.97);border:1px solid var(--violet);box-shadow:0 0 44px -10px rgba(159,140,255,.55);padding:.7rem .7rem .6rem;
+  opacity:0;transform:translateY(6px) scale(.98);transform-origin:var(--ox,100%) var(--oy,100%);transition:opacity .18s ease,transform .18s ease}
+#doors[hidden]{display:none}
+#doors.on{opacity:1;transform:none}
+#doors .d-say{font-size:.74rem;letter-spacing:.1em;color:var(--ice);margin:0 0 .55rem;padding:.1rem .2rem;min-height:1.3em}
+#doors .d-say::before{content:'> ';color:var(--lavender)}
+#doors .nodes{gap:.35rem;max-width:none}
+#doors .node{min-height:0;padding:.55rem .65rem;gap:.6rem;grid-template-columns:1rem minmax(0,1fr) auto;cursor:pointer}
+#doors .node .name{font-size:.92rem;letter-spacing:.12em;min-width:0}
+#doors .node .name small{font-size:.6rem;letter-spacing:.04em}
+#doors .node .state{grid-column:auto;justify-self:end;margin-top:0;font-size:.56rem;letter-spacing:.12em;white-space:nowrap}
+#doors .node .dot{width:.45rem;height:.45rem}
+#doors .node.dead{cursor:pointer}
+#doors .d-modes{display:flex;gap:.35rem;margin-top:.55rem;padding-top:.5rem;border-top:1px dashed rgba(42,29,94,.9)}
+#doors .d-modes button{flex:1 1 0;font:inherit;font-size:.64rem;letter-spacing:.16em;color:var(--lavender);background:none;border:1px solid var(--violet);padding:.45rem .5rem;cursor:pointer}
+#doors .d-modes button:hover,#doors .d-modes button:focus-visible{border-color:var(--lavender);color:var(--ice)}
+#doors.drop{border-top:0;box-shadow:0 14px 34px -12px rgba(0,0,0,.8)}
+#doors.drop .d-say{display:none}
+@media (prefers-reduced-motion:reduce){#doors{transition:none}}
+/* the skip link: first in the tab order, opens the doors */
+.skip{position:fixed;left:.6rem;top:.6rem;z-index:80;padding:.5rem .8rem;background:var(--deep);border:1px solid var(--lavender);color:var(--ice);
+  font-size:.75rem;letter-spacing:.16em;transform:translateY(-300%)}
+.skip:focus{transform:none}
+
+/* focus modes: the column takes the whole window, the terminal steps out */
+body.focus-da #col,body.focus-chat #col{flex:1 1 auto;width:auto;min-width:0;max-width:none;display:block;overflow-y:auto;background:none;border:0}
+
+/* ── FX modes ── FULL (party) / REGULAR (the default) / LITE / CLI ── */
+#fxDust{position:fixed;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;display:none}
+body.fx-full #fxDust{display:block}
+body.fx-full .scanlines{background:repeating-linear-gradient(0deg,transparent 0 1px,rgba(0,0,0,.4) 1px 3px)}
+body.fx-full #termOut,body.fx-full #termLine{text-shadow:0 0 7px rgba(220,227,255,.38)}
+body.fx-full #stage:not(.jolt){animation:fxsplit 7s steps(1,end) infinite}
+@keyframes fxsplit{0%,100%{text-shadow:none}22%{text-shadow:-1.6px 0 rgba(255,79,216,.75),1.6px 0 rgba(124,245,255,.75)}22.8%{text-shadow:none}
+  58%{text-shadow:2px 0 rgba(255,79,216,.7),-2px 0 rgba(124,245,255,.7)}58.6%{text-shadow:none}83%{text-shadow:-1px 0 rgba(255,79,216,.8),1px 0 rgba(124,245,255,.8)}83.5%{text-shadow:none}}
+body.fx-full #aura{opacity:calc(.4 + .6 * var(--fx-beat,0))}
+body.fx-full #rain{filter:brightness(calc(1 + .9 * var(--fx-beat,0))) saturate(calc(1.2 + var(--fx-beat,0)))}
+body.fx-full #sky,body.fx-full #rain,body.fx-full #fxDust{transition:transform .35s ease-out}
+@media (prefers-reduced-motion:reduce){body.fx-full #stage{animation:none}}
+/* FULL is party mode everywhere: the radio's disco beams and drop confetti
+   leave the DEAD AIR page and light the whole landing (the strobe stays
+   off), and the room cycles a rainbow that kicks with the bass */
+@property --fx-hue{syntax:'<angle>';inherits:true;initial-value:0deg}
+@keyframes fxhue{to{--fx-hue:360deg}}
+body.fx-full{animation:fxhue 9s linear infinite}
+body.fx-full.da-party:not(.da-audio):has(#radio.on.src-da) #daDisco{display:block;position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+body.fx-full.da-party:not(.da-audio):has(#radio.on.src-da) #daConfetti{display:block;position:fixed;inset:0;width:100%;height:100%;z-index:50;pointer-events:none}
+body.fx-full #term{border-color:hsl(calc(var(--fx-hue) + 0deg) 90% 62% / .55);box-shadow:0 0 calc(18px + 40px * var(--fx-beat,0)) hsl(var(--fx-hue) 100% 60% / calc(.18 + .4 * var(--fx-beat,0))),inset 0 0 calc(30px * var(--fx-beat,0)) hsl(calc(var(--fx-hue) + 120deg) 100% 60% / .18)}
+body.fx-full #colDrag::after{content:'';position:absolute;top:0;bottom:0;left:4px;width:1px;pointer-events:none;
+  background:linear-gradient(hsl(var(--fx-hue) 100% 65%),hsl(calc(var(--fx-hue) + 120deg) 100% 65%),hsl(calc(var(--fx-hue) + 240deg) 100% 65%));
+  box-shadow:0 0 calc(8px + 18px * var(--fx-beat,0)) hsl(var(--fx-hue) 100% 60%)}
+body.fx-full #col .signal{filter:hue-rotate(calc(var(--fx-hue) * .35)) saturate(calc(1.2 + .8 * var(--fx-beat,0))) drop-shadow(0 0 calc(10px + 30px * var(--fx-beat,0)) hsl(var(--fx-hue) 100% 60% / .5));
+  transform:scale(calc(1 + .045 * var(--fx-beat,0)));transition:transform .08s ease-out}
+body.fx-full .fragments b{color:hsl(var(--fx-hue) 100% 74%)}
+body.fx-full .fragments i{color:hsl(calc(var(--fx-hue) + 150deg) 100% 72%)}
+body.fx-full #termOut .tune:not(.np){color:hsl(var(--fx-hue) 100% 75%);border-color:hsl(var(--fx-hue) 100% 65%);
+  box-shadow:0 0 calc(14px + 30px * var(--fx-beat,0)) hsl(var(--fx-hue) 100% 60% / .55),inset 0 0 18px hsl(calc(var(--fx-hue) + 180deg) 100% 60% / .25);
+  text-shadow:-2px 0 rgba(255,79,216,.7),2px 0 rgba(124,245,255,.7)}
+body.fx-full #termOut .tune.np{color:hsl(var(--fx-hue) 100% 76%);text-shadow:0 0 calc(6px + 14px * var(--fx-beat,0)) currentColor}
+body.fx-full #termOut .cr{color:hsl(calc(var(--fx-hue) + 200deg) 70% 78%)}
+body.fx-full #term .t-name{color:hsl(var(--fx-hue) 100% 76%);text-shadow:-1.5px 0 rgba(255,79,216,.8),1.5px 0 rgba(124,245,255,.8)}
+body.fx-full #radio{box-shadow:0 0 calc(16px + 40px * var(--fx-beat,0)) hsl(calc(var(--fx-hue) + 60deg) 100% 60% / calc(.2 + .45 * var(--fx-beat,0)))}
+body.fx-full #ghostie:not(.fade) .frame{transform:translateY(calc(-8px * var(--fx-beat,0))) scale(calc(1 + .06 * var(--fx-beat,0)))}
+body.fx-full #ghostie:not(.fade){filter:drop-shadow(0 0 calc(14px + 26px * var(--fx-beat,0)) hsl(var(--fx-hue) 100% 65% / calc(.5 + .45 * var(--fx-beat,0))))}
+body.fx-full #doors{box-shadow:0 0 30px hsl(var(--fx-hue) 100% 60% / .35)}
+@media (prefers-reduced-motion:reduce){body.fx-full{animation:none}body.fx-full #col .signal,body.fx-full #ghostie .frame{transform:none}}
+/* LITE: the same look, standing still */
+body.fx-lite #rain,body.fx-lite #bolt,body.fx-lite #trail{display:none !important}
+body.fx-lite::before{content:'';position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.2;
+  background:repeating-linear-gradient(103deg,transparent 0 23px,rgba(159,140,255,.4) 23px 24px,transparent 24px 61px),
+    repeating-linear-gradient(97deg,transparent 0 41px,rgba(124,245,255,.25) 41px 42px,transparent 42px 97px)}
+body.fx-lite .fragments .track,body.fx-lite .hero-copy .flicker,body.fx-lite #chatGhost .cg-dot,body.fx-lite .live-dot{animation:none}
+body.fx-lite #ghostie.fade{animation:bob 4.2s ease-in-out infinite;--gh-hue:300deg}
+/* CLI: just the terminal */
+body.fx-cli #col,body.fx-cli #colDrag,body.fx-cli #ghostie,body.fx-cli #sky,body.fx-cli #rain,body.fx-cli #bolt,body.fx-cli #trail,
+body.fx-cli #aura,body.fx-cli #glow,body.fx-cli #flash,body.fx-cli #babyPerch,body.fx-cli #chatGhost,body.fx-cli .vignette,body.fx-cli::before{display:none !important}
+body.fx-cli #termPane{background:#030504}
+body.fx-cli #termOut{color:#c9ffe0}
+body.fx-cli #termOut,body.fx-cli #termLine,body.fx-cli #term .bar{text-shadow:0 0 5px rgba(124,255,178,.5),0 0 1px rgba(124,255,178,.8)}
+body.fx-cli #termIn{caret-color:#7CFFB2}
+body.fx-cli #pageView,body.fx-cli #bytes{left:0}
+body.fx-cli #term .t-name{display:inline}
+
+/* ── phones: the column is a strip on top, the terminal under it ── */
+@media (max-width:760px){
+  #stage{flex-direction:column;top:var(--vv-top,0px);bottom:auto;height:var(--vv-h,100%)}
+  #col{flex:0 0 auto;width:auto;min-width:0;max-width:none;overflow:visible;z-index:6;border-right:0;border-bottom:1px solid var(--violet);
+    display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"hero hero hero" "menu mini chat";background:rgba(8,9,18,.94)}
+  #colDrag{display:none}
+  #col .hero{grid-area:hero;height:60px;padding:0;overflow:hidden}
+  #col .signal{width:100%;height:60px;margin:0}
+  #col .signal img{height:60px;object-fit:cover;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+  #col .signal .ghost{background-size:cover !important;-webkit-mask-image:none;mask-image:none}
+  #col .hero-copy{display:none}
+  #col .fragments{grid-area:hero;align-self:end;z-index:1;margin:0;border:0;padding:.22rem 0;font-size:.58rem;background:linear-gradient(transparent,rgba(5,6,11,.9))}
+  #colMenu{grid-area:menu;padding:0}
+  #colMenuBtn{height:100%;padding:0 .75rem;border:0;border-right:1px solid var(--violet);font-size:.7rem;letter-spacing:.2em;background:none}
+  #miniDA{grid-area:mini;display:flex;min-width:0;align-items:stretch;border-top:1px solid rgba(42,29,94,.7)}
+  #miniPlay{flex:0 0 2.9rem;font-size:.95rem;color:#7CFFB2;background:none;border:0;border-right:1px solid rgba(42,29,94,.7);cursor:pointer}
+  #miniPlay[aria-pressed="true"]{text-shadow:0 0 8px rgba(124,255,178,.7)}
+  #miniNow{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:.55rem;padding:.7rem .7rem;cursor:pointer;text-align:left;
+    font:inherit;font-size:.66rem;letter-spacing:.04em;color:var(--ice);background:none;border:0}
+  #miniNow b{flex:0 0 auto;font:700 .74rem/1 var(--font-display);letter-spacing:.18em;color:#7CFFB2}
+  #miniNow span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--rain)}
+  #miniDA.on #miniNow span{color:var(--ice)}
+  /* the full radio and the chat open as sheets under the strip */
+  body:not(.focus-da):not(.focus-chat) #col #radio{position:absolute;left:0;right:0;top:100%;margin:0;z-index:7;display:none}
+  body.radio-sheet:not(.focus-da):not(.focus-chat) #col #radio{display:flex;flex-direction:column}
+  body:not(.focus-da) #col #radioTab,body:not(.focus-da) #col #radioPower{display:none}
+  body:not(.focus-da):not(.focus-chat) #col #radioPanel{max-height:calc(var(--vv-h,100dvh) - var(--strip-h,104px) - 3rem);border-left:0;border-right:0}
+  body:not(.focus-da):not(.focus-chat) #col #chatDock{grid-area:chat;margin:0;border-top:1px solid rgba(42,29,94,.7)}
+  body:not(.focus-da):not(.focus-chat) #col #chatDock .chat.mini .chat-inner{border:0;border-left:1px solid var(--violet);height:100%;background:none}
+  body:not(.focus-da):not(.focus-chat) #col #chatDock .chat.mini .chat-bar{height:100%;padding:0 .8rem;gap:.45rem}
+  #col #chatDock .chat.mini .chat-count,#col #chatDock .chat.mini .chat-min{display:none}
+  body:not(.focus-da):not(.focus-chat) #col #chatDock .chat:not(.mini){position:absolute;left:0;right:0;top:100%;z-index:7;padding:0}
+  body:not(.focus-da):not(.focus-chat) #col #chatDock .chat:not(.mini) .chat-inner{border-left:0;border-right:0;background:#0B0D1A}
+  body:not(.focus-da):not(.focus-chat) #col #chatDock .chat:not(.mini) .chat-feed{flex:none;height:min(16rem,36vh)}
+  body.focus-chat #col #radio{display:none}
+  #term{padding:.5rem .7rem calc(.55rem + env(safe-area-inset-bottom,0px))}
+  #term .bar{gap:.5rem;font-size:.58rem;margin-bottom:.4rem;padding-bottom:.4rem}
+  #term .t-name,#term .bar #chatGhost{display:none}
+  #term .bar .t-fx{margin-right:auto}
+  #term .bar .t-fx button{padding:.15rem .3rem;font-size:.56rem}
+  #termOut{font-size:.8rem}
+  #termOut .tune{font-size:.95rem;padding:.6rem .9rem}
+  #termPane #babyPerch{top:2.4rem;right:.6rem}
+  #termPane #baby{width:96px}
+  #termPane #baby figcaption{display:none}
+  #pageView,#bytes{left:0;top:var(--strip-h,104px)}
+  #ghostie{bottom:calc(6.6rem + env(safe-area-inset-bottom,0px))}
+  /* keyboard up: the strip shrinks to its bar, the terminal takes the rest */
+  body.kb #col .hero,body.kb #col .fragments{display:none}
+  body.kb #termChips{display:none}
+  body.kb #ghostie{visibility:hidden}
 }
 </style>
 </head>
@@ -1610,20 +1682,20 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
 <canvas id="trail" aria-hidden="true"></canvas>
 <canvas id="static" aria-hidden="true"></canvas>
 
-<!-- ═══ TERMINAL ═══ -->
-<div id="term" role="dialog" aria-label="terminal">
-  <div class="bar"><span>remnant shell // v0.1</span><button type="button" id="termClose">exit</button></div>
-  <div id="termOut" role="log" aria-live="polite" aria-label="terminal output"></div>
-  <div id="termLine"><span class="p" id="termPrompt">guest@exiled:~$</span><input id="termIn" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="command"></div>
-</div>
+<a class="skip" href="#doors" id="skipMenu">menu</a>
 
 <!-- ═══ BOOT SEQUENCE (runs once per page load) ═══ -->
 <div id="boot" aria-hidden="true"><pre id="bootText"></pre></div>
 
+<!-- ═══ THE LANDING ═══
+     two panes. the column (the signal, DEAD AIR, the chat) on the left,
+     the terminal everywhere else. on a phone the column is a strip on top.
+     every other page of the site opens over the terminal pane only, so the
+     column keeps playing. -->
 <div id="stage">
-<main>
-  <h1 class="sr-only">EXiLED // high-tech / low-life. remnant protocol.</h1>
+<aside id="col" aria-label="the signal">
   <div class="focus-card" id="focusCard" aria-live="polite"><button type="button" class="f-back" data-focus="all">&larr; back to the signal</button><h2 id="focusTitle"></h2><p id="focusLine">effects off. lighter on your battery.</p><p class="chat-offnote" id="chatOffNote">chat is off<button type="button" id="chatOnB">turn on</button></p></div>
+  <div id="colMenu" hidden><button type="button" id="colMenuBtn" aria-expanded="false" aria-controls="doors">MENU<span aria-hidden="true"> &#x25BE;</span></button></div>
 
   <!-- ═══ HERO / SIGNAL ═══ -->
   <section class="hero" aria-label="EXiLED">
@@ -1635,275 +1707,22 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     <p class="hero-copy" id="heroCopy"><span class="flicker">signal origin unknown</span> &nbsp;//&nbsp; you shouldn't be here</p>
   </section>
 
+
   <!-- ═══ RECOVERED FRAGMENTS ═══
        edit the text inside <span> to change the ticker. it's duplicated once for the loop. -->
   <div class="fragments" aria-hidden="true"><div class="track"><span id="frag"></span><span id="frag2"></span></div></div>
 
-  <!-- ═══ CHAT GHOST (preview; the real feed lives in the dock) ═══ -->
-  <div id="chatGhost" role="button" tabindex="0" aria-label="open chat">
-    <div class="cg-inner">
-      <span class="cg-dot" aria-hidden="true"></span>
-      <span class="cg-title">LIVE CHAT</span>
-      <span class="cg-feed" id="cgFeed" aria-hidden="true"></span>
-      <span class="cg-open">open &rsaquo;</span>
-    </div>
+  <!-- ═══ DEAD AIR MINI PLAYER ═══ phones only: one line, always there -->
+  <div id="miniDA" aria-label="DEAD AIR">
+    <button type="button" id="miniPlay" aria-label="tune in to DEAD AIR">&#x25B6;</button>
+    <button type="button" id="miniNow" aria-expanded="false" aria-controls="radioPanel"><b>DEAD AIR</b><span id="miniNowT">tap to tune in</span></button>
   </div>
-
-  <!-- ═══ CHAT ═══
-       lines and handles live in the script below. add to CHAT_LINES freely. -->
-  <section class="chat" aria-label="chat">
-    <div class="chat-inner">
-      <div class="chat-bar">
-        <span class="live-dot" aria-hidden="true"></span>
-        <span class="chat-title">LIVE CHAT</span>
-        <span class="chat-count"><b id="chatCount">41</b> watching</span>
-        <span class="chat-new" id="chatNew"></span>
-        <button type="button" class="chat-min" id="chatOffB" title="turn chat off (on every page, this device)" aria-label="turn chat off">off</button><button type="button" class="chat-min" id="chatMin" aria-expanded="true" title="minimise chat" aria-label="minimise chat">min</button>
-      </div>
-      <!-- the night terminal's status line, LAST HEARD and dial-up hello: only on LIVE CHAT's own page -->
-      <div class="chat-sys" aria-hidden="true"><span>EXiLED BBS</span><span class="nd">NODE 01</span><span class="tp" id="chatTopic"></span><span class="ck" id="chatClock"></span></div>
-      <div class="chat-feed" id="chatFeed" role="log" aria-live="off" aria-label="chat messages"></div>
-      <aside class="chat-who" aria-label="last heard"><b>LAST HEARD</b><ol id="chatWhoList"></ol><small id="chatLurk"></small><b class="reg">REGULARS</b><ol id="chatRegList"></ol><small class="reg-note">nights here this week</small></aside>
-      <!-- hidden until LIVE.url + LIVE.anon are filled in below -->
-      <form class="chat-say" id="chatSay" hidden autocomplete="off">
-        <button type="button" class="bdg" id="chatBadge" aria-label="badge" aria-expanded="false" title="your badge"></button>
-        <button type="button" class="c" id="chatCol" aria-label="name colour" aria-expanded="false"></button>
-        <input class="h" id="chatHandle" maxlength="25" placeholder="name" aria-label="your name">
-        <input class="m" id="chatInput" maxlength="400" placeholder="say something" aria-label="message">
-        <button type="submit">SEND</button>
-        <div class="cols" id="chatCols" role="group" aria-label="pick a name colour" hidden></div>
-        <div class="bdgs" id="chatBadges" role="group" aria-label="pick a badge" hidden></div>
-        <div class="prize" id="chatPrize" role="dialog" aria-label="badge prize" hidden></div>
-        <div class="note" id="chatNote" role="status" hidden></div>
-        <div class="rules" id="chatRules" role="dialog" aria-labelledby="chatRulesT" hidden>
-          <b id="chatRulesT">before you speak</b>
-          <ul>
-            <li>everything you post is public, and it's kept.</li>
-            <li>no real names, addresses, numbers or socials. yours or anyone else's.</li>
-            <li>be decent. hate, threats and harassment get wiped.</li>
-            <li>you're responsible for your own words. anything can be removed, anytime.</li>
-            <li>13 and up only.</li>
-            <li>this feed is part of the EXiLED story. not everyone here is who they seem.</li>
-          </ul>
-          <button type="button" id="chatRulesOk">got it</button>
-        </div>
-      </form>
-      <div class="chat-dial" id="chatDial" aria-hidden="true"></div>
-    </div>
-  </section>
-
-  <!-- ═══ DIRECTORY ═══
-       To add a section later (posts, media, whatever):
-       copy a <li class="node live"> block, point href at the new page,
-       and delete the matching "dead" placeholder. That's it. -->
-  <section class="directory" aria-labelledby="dir-title">
-    <h2 id="dir-title">Open channels</h2>
-    <p>The rest of this place is still being carved out of the static. These are the doors that work. Socials are at the bottom.</p>
-
-    <ul class="nodes">
-
-      <li>
-        <a class="node live" href="#deadair" data-focus="da">
-          <span class="dot" aria-hidden="true"></span>
-          <span class="name">DEAD AIR<small>the radio and nothing else // lighter on your phone</small></span>
-          <span class="state">TUNE IN</span>
-        </a>
-      </li>
-      <li>
-        <a class="node live" href="#livechat" data-focus="chat">
-          <span class="dot" aria-hidden="true"></span>
-          <span class="name">LIVE CHAT<small>the chat and nothing else // lighter on your phone</small></span>
-          <span class="state">OPEN</span>
-        </a>
-      </li>
-      <li>
-        <a class="node live" href="#terminal" id="termOpen">
-          <span class="dot" aria-hidden="true"></span>
-          <span class="name">TERMINAL<small>remnant shell // type help // rain lives here now</small></span>
-          <span class="state">OPEN</span>
-        </a>
-      </li>
-      <li>
-        <a class="node live" href="databytes.html" id="bytesOpen">
-          <span class="dot" aria-hidden="true"></span>
-          <span class="name">DATABYTES<small>case files, stills, footage, transmissions</small></span>
-          <span class="state">RECOVERING</span>
-        </a>
-      </li>
-      <li>
-        <a class="node dead" id="wikiNode" role="button" tabindex="0" aria-disabled="true">
-          <span class="dot" aria-hidden="true"></span>
-          <span class="name">WIKI<small>the lore vault // characters, places, the world</small></span>
-          <span class="state" id="wikiTag">NO SIGNAL</span>
-        </a>
-      </li>
-      <li>
-        <a class="node live" href="teknoa2d/" id="t2dOpen">
-          <span class="dot" aria-hidden="true"></span>
-          <span class="name">TEKNOA 2D<small>nova city, from above // walk it, meet who lives there</small></span>
-          <span class="state">EARLY ACCESS</span>
-        </a>
-      </li>
-      <li>
-        <a class="node dead redacted" id="redacted" aria-disabled="true">
-          <span class="dot" aria-hidden="true"></span>
-          <span class="name" id="redName">[REDACTED]<small id="redSub">404 // this file does not exist</small></span>
-          <span class="state" id="redState">NOT FOUND</span>
-        </a>
-      </li>
-      <li>
-        <a class="node live" href="#socials">
-          <span class="dot" aria-hidden="true"></span>
-          <span class="name">SOCIALS<small>twitch, kick, bluesky, instagram, tiktok, youtube, x</small></span>
-          <span class="state">SIGNAL &darr;</span>
-        </a>
-      </li>
-    </ul>
-  </section>
-
-</main>
-
-<!-- ═══ BABY (summoned from the terminal) ═══
-     frames are whole-image swaps. to add a state (e.g. sleep): add an <img class="f-sleep">
-     and a case in the JS. -->
-<div id="babyPerch" aria-hidden="true">
-  <figure id="baby" role="img" aria-label="Baby" title="Baby">
-    <div class="frames">
-      <img class="f-open show" src="img/baby-open.jpg" alt="">
-      <img class="f-closed" src="img/baby-closed.jpg" alt="">
-      <img class="f-blep" src="img/baby-blep.jpg" alt="">
-      <img class="f-up" src="img/baby-up.jpg" alt="">
-      <img class="f-blur" src="img/baby-blur.jpg" alt="">
-    </div>
-    <figcaption>recovered still // she's still here</figcaption>
-    <span class="purr" id="purr"></span>
-  </figure>
-</div>
-
-<!-- ═══ JOIN THE EXiLED // manifesto ═══ -->
-<section class="wanted" aria-labelledby="wanted-title">
-  <h2 id="wanted-title">Join the EXiLED</h2>
-  <p class="dim">Notice recovered from the signal. Origin unknown. Reproduced as found.</p>
-
-  <p>You know the feeling. The room is full and you are still the only one in it. You learned to be fine with that. You got very good at it. Too good.</p>
-
-  <p>You are the one who always texts first. You went quiet once, just to see if anyone would notice. Nobody did. You told yourself that was fine, and most days it is.</p>
-
-  <p>Maybe the group you had dissolved without anyone deciding to end it. Maybe you have people and still feel like a guest in your own life. Maybe it is three in the morning and you are reading this instead of sleeping. That part is not an accident.</p>
-
-  <p class="mark">This place exists because someone wanted it to exist for them, and it didn't. So they built it.</p>
-
-  <p>They spent years putting things into the silence. Music, photographs, art, all of it sent out into a room with no echo. The work was never the problem. The problem was that nothing ever answered back.</p>
-
-  <p>So this time the answer comes first. EXiLED is not a brand, not a persona, not a product. It is a frequency. Outcasts, ghosts, the ones who read the manual and still didn't fit. Nobody is coming to save us. That was never the point. The point is that we found each other in the dark.</p>
-
-  <p>There is nothing to join. No application, no vibe check, no bar to clear. Show up. Say nothing for a year if that is what you need. Lurking counts. Being here counts. You are already one of us, you just haven't been told yet.</p>
-
-  <p>The stream is the campfire. Bring nothing. Stay anyway.</p>
-
-  <div class="creed">
-    <span>we're all alone here. together.</span>
-    <span>nothing is deleted. only exiled.</span>
-    <span>no one is coming. we came anyway.</span>
-    <span>lurking is loyalty.</span>
-    <span>if you feel it, you're one of us.</span>
-  </div>
-
-
-  <!-- socials. order is deliberate: twitch, kick, bluesky, instagram, tiktok, youtube, x, discord -->
-  <div class="socials" id="socials">
-    <h3>Socials</h3>
-    <p class="dim">Where the signal leaks out. Same frequency, other rooms.</p>
-    <ul class="nodes">
-      <li>
-        <a class="node live" href="https://twitch.tv/ohmziee" target="_blank" rel="noopener">
-          <span class="dot" aria-hidden="true"></span>
-          <span class="name">TWITCH<small>twitch.tv/ohmziee</small></span>
-          <span class="state">LIVE FEED</span>
-        </a>
-      </li>
-      <li>
-        <a class="node live" href="https://kick.com/ohmziee" target="_blank" rel="noopener">
-          <span class="dot" aria-hidden="true"></span>
-          <span class="name">KICK<small>kick.com/ohmziee</small></span>
-          <span class="state">LIVE FEED</span>
-        </a>
-      </li>
-      <li>
-        <a class="node live" href="https://bsky.app/profile/ohmziee.bsky.social" target="_blank" rel="noopener">
-          <span class="dot" aria-hidden="true"></span>
-          <span class="name">BLUESKY<small>@ohmziee.bsky.social</small></span>
-          <span class="state">SIGNAL</span>
-        </a>
-      </li>
-      <li>
-        <a class="node live" href="https://instagram.com/ohmzieee" target="_blank" rel="noopener">
-          <span class="dot" aria-hidden="true"></span>
-          <span class="name">INSTAGRAM<small>@ohmzieee</small></span>
-          <span class="state">STILLS</span>
-        </a>
-      </li>
-      <li>
-        <a class="node live" href="https://tiktok.com/@ohmzieee" target="_blank" rel="noopener">
-          <span class="dot" aria-hidden="true"></span>
-          <span class="name">TIKTOK<small>@ohmzieee</small></span>
-          <span class="state">CLIPS</span>
-        </a>
-      </li>
-      <li>
-        <a class="node live" href="https://youtube.com/@ohmziee" target="_blank" rel="noopener">
-          <span class="dot" aria-hidden="true"></span>
-          <span class="name">YOUTUBE<small>youtube.com/@ohmziee</small></span>
-          <span class="state">ARCHIVE</span>
-        </a>
-      </li>
-      <li>
-        <a class="node live" href="https://x.com/ohmziee" target="_blank" rel="noopener">
-          <span class="dot" aria-hidden="true"></span>
-          <span class="name">X<small>@ohmziee</small></span>
-          <span class="state">SIGNAL</span>
-        </a>
-      </li>
-      <li>
-        <a class="node live" href="https://discord.gg/JW84Wfdw" target="_blank" rel="noopener">
-          <span class="dot" aria-hidden="true"></span>
-          <span class="name">DISCORD<small>discord.gg/JW84Wfdw</small></span>
-          <span class="state">HIDEOUT</span>
-        </a>
-      </li>
-    </ul>
-  </div>
-</section>
-
-
-<footer>EXiLED &nbsp;//&nbsp; remnant protocol &nbsp;//&nbsp; <span id="yr"></span> &nbsp;//&nbsp; <span id="clock">--:--:--</span></footer>
-</div>
-
-<!-- ═══ DATABYTES ═══ opened over the page, so the radio and chat keep going -->
-<div id="bytes" role="dialog" aria-labelledby="bytesTitle">
-  <div class="b-main">
-    <div class="b-top"><button type="button" id="bytesClose">&larr; back to the signal</button><span id="bytesCount"></span></div>
-    <h1 id="bytesTitle">Databytes<small>recovered fragments // case files, stills, footage, transmissions</small></h1>
-    <div class="b-filters" id="bytesFilters"></div>
-    <div class="b-grid" id="bytesGrid"></div>
-  </div>
-</div>
-
-<!-- ═══ THE SHELL'S FRAME ═══ the wiki opens in here, so nothing else reloads -->
-<div id="pageView"><iframe id="pageFrame" title="EXiLED wiki" src="about:blank"></iframe></div>
-
-<!-- ═══ CHAT WINDOW ═══ the chat moves in here on wide screens -->
-<div id="chatDock"></div>
-
-<div id="dockStrip" aria-hidden="true"></div>
 
 <!-- ═══ RADIO ═══
      three sources, as tabs. DEAD AIR (the default) is the radio station:
      a dynamic broadcast loop mixing songs with recorded transitions.
      JUKEBOX plays the site's own tracks (pick your own). YOUTUBE plays the
      youtube playlist (RADIO_LIST); edit that one on youtube. -->
-<div id="daDisco" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-<canvas id="daConfetti" width="0" height="0" aria-hidden="true"></canvas><div id="daStrobe" aria-hidden="true"></div>
 <div id="radio" class="src-da">
   <button type="button" id="radioTab" aria-expanded="false" aria-controls="radioPanel"><span class="r-dot" aria-hidden="true"></span>RADIO<span class="r-tabnow" id="radioTabNow"></span></button>
   <button type="button" id="radioPower" aria-pressed="false" title="radio and ambience on" aria-label="radio and ambience on">&#x23FB;</button>
@@ -1963,6 +1782,195 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
   </div>
 </div>
 
+  <!-- ═══ CHAT ═══
+       lines and handles live in the script below. add to CHAT_LINES freely. -->
+  <div id="chatDock">
+  <section class="chat" aria-label="chat">
+    <div class="chat-inner">
+      <div class="chat-bar">
+        <span class="live-dot" aria-hidden="true"></span>
+        <span class="chat-title">LIVE CHAT</span>
+        <span class="chat-count"><b id="chatCount">41</b> watching</span>
+        <span class="chat-new" id="chatNew"></span>
+        <button type="button" class="chat-min" id="chatOffB" title="turn chat off (on every page, this device)" aria-label="turn chat off">off</button><button type="button" class="chat-min" id="chatMin" aria-expanded="true" title="minimise chat" aria-label="minimise chat">min</button>
+      </div>
+      <!-- the night terminal's status line, LAST HEARD and dial-up hello: only on LIVE CHAT's own page -->
+      <div class="chat-sys" aria-hidden="true"><span>EXiLED BBS</span><span class="nd">NODE 01</span><span class="tp" id="chatTopic"></span><span class="ck" id="chatClock"></span></div>
+      <div class="chat-feed" id="chatFeed" role="log" aria-live="off" aria-label="chat messages"></div>
+      <aside class="chat-who" aria-label="last heard"><b>LAST HEARD</b><ol id="chatWhoList"></ol><small id="chatLurk"></small><b class="reg">REGULARS</b><ol id="chatRegList"></ol><small class="reg-note">nights here this week</small></aside>
+      <!-- hidden until LIVE.url + LIVE.anon are filled in below -->
+      <form class="chat-say" id="chatSay" hidden autocomplete="off">
+        <button type="button" class="bdg" id="chatBadge" aria-label="badge" aria-expanded="false" title="your badge"></button>
+        <button type="button" class="c" id="chatCol" aria-label="name colour" aria-expanded="false"></button>
+        <input class="h" id="chatHandle" maxlength="25" placeholder="name" aria-label="your name">
+        <input class="m" id="chatInput" maxlength="400" placeholder="say something" aria-label="message">
+        <button type="submit">SEND</button>
+        <div class="cols" id="chatCols" role="group" aria-label="pick a name colour" hidden></div>
+        <div class="bdgs" id="chatBadges" role="group" aria-label="pick a badge" hidden></div>
+        <div class="prize" id="chatPrize" role="dialog" aria-label="badge prize" hidden></div>
+        <div class="note" id="chatNote" role="status" hidden></div>
+        <div class="rules" id="chatRules" role="dialog" aria-labelledby="chatRulesT" hidden>
+          <b id="chatRulesT">before you speak</b>
+          <ul>
+            <li>everything you post is public, and it's kept.</li>
+            <li>no real names, addresses, numbers or socials. yours or anyone else's.</li>
+            <li>be decent. hate, threats and harassment get wiped.</li>
+            <li>you're responsible for your own words. anything can be removed, anytime.</li>
+            <li>13 and up only.</li>
+            <li>this feed is part of the EXiLED story. not everyone here is who they seem.</li>
+          </ul>
+          <button type="button" id="chatRulesOk">got it</button>
+        </div>
+      </form>
+      <div class="chat-dial" id="chatDial" aria-hidden="true"></div>
+    </div>
+  </section>
+  </div>
+</aside>
+<div id="colDrag" role="separator" aria-orientation="vertical" aria-label="column width" tabindex="0"></div>
+
+<!-- ═══ TERMINAL ═══ the center of the page -->
+<main id="termPane">
+  <h1 class="sr-only">EXiLED // high-tech / low-life. remnant protocol.</h1>
+  <div id="term" role="region" aria-label="terminal">
+    <div class="bar">
+      <span class="t-name">remnant shell // v1.0</span>
+      <!-- the chat, heard through the wall. a click opens it in the column -->
+      <button type="button" id="chatGhost" aria-label="open chat"><span class="cg-dot" aria-hidden="true"></span><span class="cg-title">LIVE CHAT</span><span class="cg-feed" id="cgFeed" aria-hidden="true"></span><span class="cg-count"><b id="cgCount">41</b> watching</span></button>
+      <span class="t-fx" role="group" aria-label="effects">FX<button type="button" data-fx="full" aria-pressed="false" title="party mode">FULL</button><button type="button" data-fx="regular" aria-pressed="true" title="the usual">REG</button><button type="button" data-fx="lite" aria-pressed="false" title="easier on your battery">LITE</button><button type="button" data-fx="cli" aria-pressed="false" title="just the terminal">CLI</button></span>
+      <span class="t-clock">EXiLED // <span id="yr"></span> // <span id="clock">--:--:--</span></span>
+    </div>
+    <div id="termOut" role="log" aria-live="polite" aria-label="terminal output"></div>
+    <div id="termChips" role="group" aria-label="quick commands"></div>
+    <div id="termLine"><span class="p" id="termPrompt">guest@exiled:~$</span><input id="termIn" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="command"></div>
+  </div>
+
+<!-- ═══ BABY (summoned from the terminal) ═══
+     frames are whole-image swaps. to add a state (e.g. sleep): add an <img class="f-sleep">
+     and a case in the JS. -->
+  <div id="babyPerch" aria-hidden="true">
+  <figure id="baby" role="img" aria-label="Baby" title="Baby">
+    <div class="frames">
+      <img class="f-open show" src="img/baby-open.jpg" alt="">
+      <img class="f-closed" src="img/baby-closed.jpg" alt="">
+      <img class="f-blep" src="img/baby-blep.jpg" alt="">
+      <img class="f-up" src="img/baby-up.jpg" alt="">
+      <img class="f-blur" src="img/baby-blur.jpg" alt="">
+    </div>
+    <figcaption>recovered still // she's still here</figcaption>
+    <span class="purr" id="purr"></span>
+  </figure>
+</div>
+</main>
+</div>
+
+<!-- ═══ THE DOORS ═══ ghostie keeps them. a click on her opens this as her
+     speech bubble; with her gone it drops down from MENU in the column.
+     real links in the page, so screen readers, no-script visitors and
+     search engines see every door. -->
+<nav id="doors" aria-label="doors" hidden>
+  <p class="d-say" id="doorsSay">where to?</p>
+  <ul class="nodes">
+    <li>
+      <a class="node live" href="#deadair" data-focus="da">
+        <span class="dot" aria-hidden="true"></span>
+        <span class="name">DEAD AIR<small>the radio and nothing else // lighter on your phone</small></span>
+        <span class="state">TUNE IN</span>
+      </a>
+    </li>
+    <li>
+      <a class="node live" href="#livechat" data-focus="chat">
+        <span class="dot" aria-hidden="true"></span>
+        <span class="name">LIVE CHAT<small>the chat and nothing else // lighter on your phone</small></span>
+        <span class="state">OPEN</span>
+      </a>
+    </li>
+    <li>
+      <a class="node live" href="databytes.html" id="bytesOpen">
+        <span class="dot" aria-hidden="true"></span>
+        <span class="name">DATABYTES<small>case files, stills, footage, transmissions</small></span>
+        <span class="state">RECOVERING</span>
+      </a>
+    </li>
+    <li>
+      <a class="node dead" id="wikiNode" role="button" tabindex="0" aria-disabled="true">
+        <span class="dot" aria-hidden="true"></span>
+        <span class="name">WIKI<small>the lore vault // characters, places, the world</small></span>
+        <span class="state" id="wikiTag">NO SIGNAL</span>
+      </a>
+    </li>
+    <li>
+      <a class="node live" href="teknoa2d/" id="t2dOpen">
+        <span class="dot" aria-hidden="true"></span>
+        <span class="name">TEKNOA 2D<small>nova city, from above // walk it, meet who lives there</small></span>
+        <span class="state">EARLY ACCESS</span>
+      </a>
+    </li>
+    <li>
+      <a class="node dead redacted" id="redacted" aria-disabled="true">
+        <span class="dot" aria-hidden="true"></span>
+        <span class="name" id="redName">[REDACTED]<small id="redSub">404 // this file does not exist</small></span>
+        <span class="state" id="redState">NOT FOUND</span>
+      </a>
+    </li>
+    <li>
+      <a class="node live" href="socials.html" id="socialsOpen">
+        <span class="dot" aria-hidden="true"></span>
+        <span class="name">SOCIALS<small>twitch, kick, bluesky, instagram, tiktok, youtube, x</small></span>
+        <span class="state">OTHER ROOMS</span>
+      </a>
+    </li>
+  </ul>
+  <div class="d-modes" id="doorsModes"></div>
+</nav>
+
+<!-- ═══ JOIN THE EXiLED // manifesto ═══ printed by the terminal's manifesto command -->
+<template id="manifestoText">
+  <p class="dim">Notice recovered from the signal. Origin unknown. Reproduced as found.</p>
+
+  <p>You know the feeling. The room is full and you are still the only one in it. You learned to be fine with that. You got very good at it. Too good.</p>
+
+  <p>You are the one who always texts first. You went quiet once, just to see if anyone would notice. Nobody did. You told yourself that was fine, and most days it is.</p>
+
+  <p>Maybe the group you had dissolved without anyone deciding to end it. Maybe you have people and still feel like a guest in your own life. Maybe it is three in the morning and you are reading this instead of sleeping. That part is not an accident.</p>
+
+  <p class="mark">This place exists because someone wanted it to exist for them, and it didn't. So they built it.</p>
+
+  <p>They spent years putting things into the silence. Music, photographs, art, all of it sent out into a room with no echo. The work was never the problem. The problem was that nothing ever answered back.</p>
+
+  <p>So this time the answer comes first. EXiLED is not a brand, not a persona, not a product. It is a frequency. Outcasts, ghosts, the ones who read the manual and still didn't fit. Nobody is coming to save us. That was never the point. The point is that we found each other in the dark.</p>
+
+  <p>There is nothing to join. No application, no vibe check, no bar to clear. Show up. Say nothing for a year if that is what you need. Lurking counts. Being here counts. You are already one of us, you just haven't been told yet.</p>
+
+  <p>The stream is the campfire. Bring nothing. Stay anyway.</p>
+
+  <div class="creed">
+    <span>we're all alone here. together.</span>
+    <span>nothing is deleted. only exiled.</span>
+    <span>no one is coming. we came anyway.</span>
+    <span>lurking is loyalty.</span>
+    <span>if you feel it, you're one of us.</span>
+  </div>
+</template>
+
+
+<!-- ═══ DATABYTES ═══ opened over the page, so the radio and chat keep going -->
+<div id="bytes" role="dialog" aria-labelledby="bytesTitle">
+  <div class="b-main">
+    <div class="b-top"><button type="button" id="bytesClose">&larr; back to the signal</button><span id="bytesCount"></span></div>
+    <h1 id="bytesTitle">Databytes<small>recovered fragments // case files, stills, footage, transmissions</small></h1>
+    <div class="b-filters" id="bytesFilters"></div>
+    <div class="b-grid" id="bytesGrid"></div>
+  </div>
+</div>
+
+<!-- ═══ THE SHELL'S FRAME ═══ the wiki opens in here, so nothing else reloads -->
+<div id="pageView"><iframe id="pageFrame" title="EXiLED wiki" src="about:blank"></iframe></div>
+
+<div id="daDisco" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<canvas id="daConfetti" width="0" height="0" aria-hidden="true"></canvas><div id="daStrobe" aria-hidden="true"></div>
+
+
 <!-- ═══ GHOSTIE (blink + talk frames) ═══ -->
 <div id="ghostie" role="complementary" aria-label="ghostie" title="ghostie">
   <span class="say" id="say"></span>
@@ -1979,6 +1987,20 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     </svg>
   </div>
 </div>
+<!-- fade mode: her outline. a ring cut from her own shape, the body left
+     at a whisper. the colour turns in CSS (--gh-hue) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <filter id="ghOutline" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+    <feMorphology in="SourceAlpha" operator="dilate" radius="1.6" result="fat"/>
+    <feComposite in="fat" in2="SourceAlpha" operator="out" result="ring"/>
+    <feFlood flood-color="#7CF5FF"/><feComposite in2="ring" operator="in" result="edge"/>
+    <feGaussianBlur in="edge" stdDeviation="1.4" result="halo"/>
+    <feComponentTransfer in="SourceGraphic" result="whisper"><feFuncA type="linear" slope=".1"/></feComponentTransfer>
+    <feMerge><feMergeNode in="whisper"/><feMergeNode in="halo"/><feMergeNode in="edge"/></feMerge>
+  </filter>
+</svg>
+<!-- FULL mode: embers and static drifting through the room -->
+<canvas id="fxDust" aria-hidden="true"></canvas>
 
 
 <script>
@@ -2006,7 +2028,9 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     var vp = document.querySelector('meta[name=viewport]');
     if(ios && vp && !/maximum-scale/.test(vp.content)) vp.content += ', maximum-scale=1';
   })();
-  function covered(){ var c = document.body.classList; return document.hidden || c.contains('page-open') || c.contains('focus-da') || c.contains('focus-chat'); }
+  function covered(){ var c = document.body.classList; return document.hidden || c.contains('page-open') || c.contains('focus-da') || c.contains('focus-chat') || c.contains('fx-cli'); }
+  /* LITE keeps the look and stops the motion: no rain, no lightning, no tears in the signal */
+  function fxLite(){ return document.body.classList.contains('fx-lite'); }
   document.getElementById('yr').textContent = new Date().getFullYear();
 
   var signal = document.getElementById('signal');
@@ -2128,7 +2152,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     tl = (tl + 1) % taglines.length;
     heroCopy.style.opacity = 0;
     setTimeout(function(){ glitchReveal(heroCopy, taglines[tl]); }, 320);
-  }, 7500);
+  }, 15000);
   document.addEventListener('keydown', function(e){
     if(e.key.length !== 1 || e.target.tagName === 'INPUT') return;
     typed = (typed + e.key.toLowerCase()).slice(-6);
@@ -2155,9 +2179,12 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     if(!talking){ gframe('closed'); setTimeout(function(){ if(!talking) gframe('idle'); }, 110 + Math.random()*70); }
     setTimeout(blink, 2200 + Math.random()*3800);
   }
-  var sayId = 0, flapIv = 0, poofed = false, poofUntil = 0;
+  var sayId = 0, flapIv = 0, poofed = false;
+  /* while her doors are open she talks inside the bubble, not beside it */
+  var doorsSpeak = null;
   function speak(text, ms){
     if(poofed) return;                              /* nobody home */
+    if(doorsSpeak && doorsSpeak(text, ms || 2600)) return;
     var id = ++sayId;
     clearInterval(flapIv);
     talking = true; say.textContent = text; say.classList.add('on');
@@ -2170,93 +2197,89 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
   var mutters = ['boo.', 'you found the door before the door.', 'choomba? choomba.', 'nostalgia is a curse.',
                  'still building. still haunting.', 'the rain never stops here.', 'xo', 'ghosts in the machine.',
                  "there's a file in the vault even i can't read."];
-  /* two or more taps inside TAP_QUICK is one strike (a whole burst counts
-     once). three strikes, each inside STRIKE_RUN of the last, and ghostie
-     poofs for POOF_MS. the return time is saved so a reload doesn't cheat. */
-  var TAP_QUICK = 400, STRIKE_RUN = 20000, POOF_MS = 60000;
-  var lastTap = 0, burstHit = false, strikes = 0, lastStrike = 0;
-  var cheekLines = ['hands OFF.', 'personal space, choom.', "i'm not a button.", 'one tap. ONE.',
-                    'ow. rude.', 'easy. i bruise. probably.'];
-  var warnLines  = ['last warning.', "do that again and i'm gone.", 'i will leave. i have done it before.',
-                    'third time and i vanish. try me.'];
-  var backLines  = ["...ok. i'm back. don't do that again.", 'a whole minute in the static. thanks for that.',
-                    'did you miss me? you should have.', 'i came back for the view. not for you.',
-                    'the static says hi. it also says you owe me.'];
   function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
+  /* a tap opens her doors (the menu), another closes them. taps that land
+     while the bubble is still opening or closing don't count, so a fast
+     double tap is one tap. she no longer runs off when you spam her. */
+  var doorsToggle = null, doorsShut = null, lastDoorTap = 0;
   gh.addEventListener('click', function(){
     if(gMoved){ gMoved = false; return; }          /* that was a drag, not a tap */
-    if(quickOpen){                                  /* the vault's window: this tap is the answer */
-      lastTap = Date.now(); burstHit = true;        /* and a double-tap here is not a strike */
-      return quickTaken();
-    }
+    if(quickOpen) return quickTaken();             /* the vault's window: this tap is the answer */
     if(poofed) return;
-    var t = Date.now(), quick = t - lastTap < TAP_QUICK;
-    lastTap = t;
-    if(quick){ if(!burstHit){ burstHit = true; tapStrike(); } return; }
-    burstHit = false;
-    if(!talking) speak(pick(mutters));
-  });
-  function tapStrike(){
     var t = Date.now();
-    strikes = t - lastStrike < STRIKE_RUN ? strikes + 1 : 1;
-    lastStrike = t;
-    if(strikes >= 3){ strikes = 0; return poof(); }
-    speak(pick(strikes === 1 ? cheekLines : warnLines), 2400);
-    dash();
-  }
-  function dash(){
-    var r = gh.getBoundingClientRect(), cx = r.left + r.width/2, cy = r.top + r.height/2;
-    var far = haunts().map(function(p){ return { p: p, d: Math.hypot(p[0] - cx, p[1] - cy) }; })
-      .filter(function(h){ return !hitsBaby(h.p[0], h.p[1], r.width, r.height); })
-      .sort(function(a, b){ return b.d - a.d; }).slice(0, 3);
-    if(!far.length) return;
-    var to = far[Math.floor(Math.random()*far.length)].p;
-    placeGhostie(r.left, r.top);                    /* pin where she is so the dash animates */
-    void gh.offsetWidth;
-    gh.classList.add('dash');
-    var q = placeGhostie(to[0], to[1]);
-    if(gPlaced){ try{ localStorage.setItem('exiled.ghostiePos', JSON.stringify({ x: q[0], y: q[1] })); }catch(e){} }
-    setTimeout(function(){ gh.classList.remove('dash'); }, 700);
-  }
+    if(t - lastDoorTap < 260) return;
+    lastDoorTap = t;
+    if(doorsToggle) doorsToggle('ghost');
+  });
+  gh.addEventListener('keydown', function(e){
+    if(e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault(); if(doorsToggle && !poofed) doorsToggle('ghost', true);
+  });
+  gh.setAttribute('tabindex', '0'); gh.setAttribute('role', 'button'); gh.setAttribute('aria-label', 'ghostie: the doors'); gh.setAttribute('aria-controls', 'doors');
+  /* the poof, on its own: a glitch, then a smudge where she was */
   var smudge = null;
-  function poof(){
-    speak("that's it. i'm out.", 1100);
-    poofed = true; poofUntil = Date.now() + POOF_MS;
-    try{ localStorage.setItem('exiled.ghostiePoof', String(poofUntil)); }catch(e){}
+  function smudgeAt(r){
+    var d = Math.max(r.width, r.height) * 1.5;
+    if(!smudge){ smudge = document.createElement('div'); smudge.id = 'gsmudge'; document.body.appendChild(smudge); }
+    smudge.style.width = smudge.style.height = d + 'px';
+    smudge.style.left = (r.left + r.width/2 - d/2) + 'px';
+    smudge.style.top = (r.top + r.height/2 - d/2) + 'px';
+    smudge.classList.remove('on'); void smudge.offsetWidth; smudge.classList.add('on');
+  }
+  /* ── her three modes ──
+     full: as she's always been. fade: a shimmer outline, still clickable.
+     gone: she poofs, and the doors move to MENU at the top of the column
+     until someone summons her back. remembered: exiled.ghostieMode. */
+  var gMode = 'full', colMenu = document.getElementById('colMenu'), colMenuBtn = document.getElementById('colMenuBtn');
+  try{ localStorage.removeItem('exiled.ghostiePoof'); }catch(e){}        /* the old sulk timer, retired */
+  function ghostMode(m, quiet){
+    if(m !== 'fade' && m !== 'gone') m = 'full';
+    var was = gMode; gMode = m;
+    try{ localStorage.setItem('exiled.ghostieMode', m); }catch(e){}
+    if(doorsShut) doorsShut(true);
+    gh.classList.toggle('fade', m === 'fade');
+    if(m === 'gone' && was !== 'gone') return ghostVanish(quiet);
+    if(m !== 'gone' && was === 'gone') return ghostSummon(quiet);
+    if(!quiet && m === 'fade' && was !== 'fade') speak(pick(['half here. better?', 'just the outline. like a rumour.', 'see-through suits me.']), 2600);
+    if(!quiet && m === 'full' && was === 'fade') speak(pick(['solid again.', 'all of me. you missed it.']), 2400);
+  }
+  function ghostVanish(quiet){
+    poofed = true;
+    if(quiet){ gh.classList.add('poof', 'gone'); colMenu.hidden = false; return; }
+    clearInterval(flapIv); talking = true; say.textContent = pick(["fine. i'll be in the menu.", 'poof. find me up top.', 'out of sight. not out of reach.']); say.classList.add('on'); gframe('talk');
     gh.classList.add('glitch');
     setTimeout(function(){
+      say.classList.remove('on'); talking = false; gframe('idle');
       gh.classList.remove('glitch');
-      var r = gh.getBoundingClientRect(), d = Math.max(r.width, r.height) * 1.5;
-      if(!smudge){ smudge = document.createElement('div'); smudge.id = 'gsmudge'; document.body.appendChild(smudge); }
-      smudge.style.width = smudge.style.height = d + 'px';
-      smudge.style.left = (r.left + r.width/2 - d/2) + 'px';
-      smudge.style.top = (r.top + r.height/2 - d/2) + 'px';
-      smudge.classList.remove('on'); void smudge.offsetWidth; smudge.classList.add('on');
+      smudgeAt(gh.getBoundingClientRect());
       gh.classList.add('poof');
-    }, 1000);
-    setTimeout(unpoof, POOF_MS);
+      setTimeout(function(){ if(gMode === 'gone') gh.classList.add('gone'); }, 480);
+      colMenu.hidden = false; colMenu.classList.remove('fold'); void colMenu.offsetWidth; colMenu.classList.add('fold');
+    }, 900);
+  }
+  /* the reverse poof: a puff where MENU was, and out she drifts */
+  function ghostSummon(quiet){
+    poofed = false;
+    var r = colMenu.hidden ? null : colMenuBtn.getBoundingClientRect();
+    colMenu.hidden = true;
+    gh.classList.remove('gone');
+    if(quiet || !r || !r.width){ gh.classList.remove('poof'); return; }
+    smudgeAt(r);
+    gh.classList.add('summon');
+    placeGhostie(r.left + r.width/2 - gh.offsetWidth/2, r.top);
+    void gh.offsetWidth;
+    gh.classList.remove('poof');
+    setTimeout(function(){
+      speak(pick(['you rang?', 'missed me. say it.', 'back. the menu was cramped.']), 2600);
+      var sp = haunts(), p = sp[Math.floor(Math.random()*sp.length)];
+      var q = placeGhostie(p[0], p[1]);
+      if(gPlaced){ try{ localStorage.setItem('exiled.ghostiePos', JSON.stringify({ x: q[0], y: q[1] })); }catch(e){} }
+      setTimeout(function(){ gh.classList.remove('summon'); }, 3900);
+    }, 650);
   }
   /* the vault needs them now: back at once, no comeback line */
-  function ghostieRecall(){
-    if(!poofed) return;
-    poofed = false; poofUntil = 0;
-    try{ localStorage.removeItem('exiled.ghostiePoof'); }catch(e){}
-    if(smudge) smudge.classList.remove('on');
-    gh.classList.remove('poof');
-  }
-  function unpoof(){
-    if(!poofed || Date.now() < poofUntil - 50) return;   /* a stale timer, or not yet */
-    poofed = false; poofUntil = 0;
-    try{ localStorage.removeItem('exiled.ghostiePoof'); }catch(e){}
-    gh.classList.remove('poof');
-    if(smudge) smudge.classList.remove('on');
-    setTimeout(function(){ speak(pick(backLines), 3200); }, 2400);   /* once she has faded back in */
-  }
-  try{
-    var pu = +localStorage.getItem('exiled.ghostiePoof') || 0;
-    if(pu > Date.now()){ poofed = true; poofUntil = pu; gh.classList.add('poof'); setTimeout(unpoof, pu - Date.now()); }
-    else if(pu) localStorage.removeItem('exiled.ghostiePoof');
-  }catch(e){}
+  function ghostieRecall(){ if(gMode === 'gone') ghostMode('full', true); }
+  try{ var gm0 = localStorage.getItem('exiled.ghostieMode'); if(gm0 === 'fade' || gm0 === 'gone') ghostMode(gm0, true); }catch(e){}
   /* the wiki tells them when you have read their page (exiled.readFile).
      they bring it up once, on a later visit, when they are free to talk */
   /* checked on load, and again whenever the wiki frame closes, since the
@@ -2278,10 +2301,24 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
   var gDrag = null, gMoved = false, gPlaced = false;
   var dragLines = ['better view?', 'fine. i live here now.', 'put me down gently.', 'ok. new haunt.', 'carried. rude. nice.'];
 
+  /* her room: the terminal pane, above the command line (and the quick
+     commands under it). with the pane out of sight (a focus mode, CLI) the
+     whole window */
+  function ghostArea(){
+    var W = window.innerWidth, H = window.innerHeight;
+    var pane = document.getElementById('termPane'), r = pane && pane.getBoundingClientRect();
+    if(!r || !r.width || !r.height) return { l: 0, t: 0, r: W, b: H };
+    var b = r.bottom;
+    ['termChips', 'termLine'].forEach(function(id){
+      var el = document.getElementById(id), q = el && el.getBoundingClientRect();
+      if(q && q.height) b = Math.min(b, q.top - 6);
+    });
+    return { l: r.left, t: r.top, r: Math.min(r.right, W), b: b };
+  }
   function clampGhostie(x, y){
-    var m = 4, w = gh.offsetWidth, h = gh.offsetHeight;
-    return [Math.max(m, Math.min(window.innerWidth - w - m, x)),
-            Math.max(m, Math.min(window.innerHeight - h - m, y))];
+    var m = 4, w = gh.offsetWidth, h = gh.offsetHeight, a = ghostArea();
+    return [Math.max(a.l + m, Math.min(a.r - w - m, x)),
+            Math.max(a.t + m, Math.min(a.b - h, y))];
   }
   function placeGhostie(x, y){
     var p = clampGhostie(x, y);
@@ -2342,14 +2379,8 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
      them: her corner rises above whatever is docked under it, haunts that
      would land on one are moved up, and when a dock opens, grows, folds or
      closes she drifts clear or settles back down. */
-  function dockRects(){
-    var out = [];
-    ['radio', 'chatDock'].forEach(function(id){
-      var el = document.getElementById(id), r = el && el.getBoundingClientRect && el.getBoundingClientRect();
-      if(r && r.width && r.height) out.push(r);
-    });
-    return out;
-  }
+  /* the docks live in the column now, out of her room: nothing to dodge */
+  function dockRects(){ return []; }
   function aboveDocks(x, y, w, h){
     var rs = dockRects(), moved = true, guard = 0;
     while(moved && guard++ < 4){
@@ -2402,19 +2433,17 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
   }
 
   /* wander: drift to a random haunt every so often */
-  function onPhone(){ return !!(window.matchMedia && window.matchMedia('(max-width:560px)').matches); }
+  function onPhone(){ return !!(window.matchMedia && window.matchMedia('(max-width:760px)').matches); }
   function haunts(){
-    var w = window.innerWidth, h = window.innerHeight, gw = gh.offsetWidth, ghh = gh.offsetHeight, m = 14;
-    /* phones: the text column is the whole screen, so she keeps to the top
-       corners and her perch on the dock bar */
-    if(onPhone()) return [[m, m], [w-gw-m, m], [w-gw-12, h-ghh-4], [w-gw-12, h-ghh-4]];
-    return [
-      [m, m], [w-gw-m, m], [m, h-ghh-m], [w-gw-m, h-ghh-m],
-      [m, h*.45], [w-gw-m, h*.45], [w*.5-gw/2, h-ghh-m]
-    ];
+    /* the right-hand side of the terminal: the text runs down the left */
+    var a = ghostArea(), gw = gh.offsetWidth, ghh = gh.offsetHeight, m = 14, w = a.r - a.l, h = a.b - a.t;
+    var R = a.r - gw - m, T = a.t + 44, B = a.b - ghh - m;
+    var out = [[R, T], [R, a.t + h * .45], [R, B], [R, B]];
+    if(w > 700) out.push([a.l + w * .62, T], [a.l + w * .62, B], [a.l + w * .78, a.t + h * .3]);
+    return out;
   }
   function wander(){
-    if(gPlaced || gDrag || poofed){ setTimeout(wander, 18000 + Math.random()*22000); return; }
+    if(gPlaced || gDrag || poofed || fxLite() || !document.getElementById('doors').hidden){ setTimeout(wander, 18000 + Math.random()*22000); return; }
     var w = window.innerWidth, gw = gh.offsetWidth, ghh = gh.offsetHeight, spots = haunts();
     var p, tries = 0;
     do { p = spots[Math.floor(Math.random()*spots.length)]; tries++; } while(tries < 12 && hitsBaby(p[0], p[1], gw, ghh));
@@ -2430,7 +2459,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     setTimeout(wander, 16000);
     setTimeout(blink, 3000);
     setInterval(function(){
-      if(talking || document.hidden) return;
+      if(talking || document.hidden || !document.getElementById('doors').hidden) return;
       if(intensity >= 100 && Math.random() < .5){
         gh.classList.add('glitch');
         setTimeout(function(){ gh.classList.remove('glitch'); }, 900);
@@ -2534,6 +2563,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
 
   /* ── glitch tear ── */
   function tear(){
+    if(fxLite()) return;
     signal.classList.add('tear');
     setTimeout(function(){ signal.classList.remove('tear'); }, 90 + Math.random()*120);
     if(Math.random() < .5){
@@ -2764,6 +2794,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     })();
   }
   function flashPulse(col, op, ms){
+    if(reduce) return;                            /* no strobing for reduced motion, even in FULL */
     flash.style.background = col; flash.style.opacity = op;
     setTimeout(function(){ flash.style.opacity = 0; }, ms);
   }
@@ -2773,6 +2804,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     setTimeout(function(){ flashPulse(b, .2, 45); }, 62);
   }
   function sheet(col, op){
+    if(reduce) return;
     glowEl.style.background =
       'radial-gradient(ellipse 70% 55% at ' + (18 + Math.random()*64) + '% 10%,' + col + ',transparent 70%)';
     glowEl.style.opacity = op;
@@ -2785,7 +2817,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
   function strike(){
     if(document.hidden) return;
     var heavy = intensity >= 100, col = pickCol(heavy);
-    if(covered()) return ambThunder(heavy ? .85 : .45 + Math.random()*.3);
+    if(covered() || fxLite()) return ambThunder(heavy ? .85 : .45 + Math.random()*.3);
     flashPulse(col, heavy ? .3 : .14, 70);
     if(heavy || Math.random() < .5) addBolt(W*.1 + Math.random()*W*.8, col, heavy ? (LOWPOWER ? 1 : 2) : 0, 2);
     if(heavy && Math.random() < .6) setTimeout(function(){ flashPulse(pickCol(true), .18, 50); }, 120);
@@ -2794,7 +2826,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
   /* at 100 the sky puts on a whole event: staggered multi-colour strikes */
   function stormEvent(){
     if(document.hidden || intensity < 100) return;
-    if(covered()) return ambThunder(1, .12);
+    if(covered() || fxLite()) return ambThunder(1, .12);
     var n = LOWPOWER ? 3 : 4 + Math.floor(Math.random()*3);
     sheet('rgba(159,140,255,.7)', .55);
     ambThunder(1, .12);
@@ -3241,7 +3273,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
   var rainOdd = false;
   (function draw(){
     rainOdd = !rainOdd;
-    if(intensity && !covered() && (!LOWPOWER || rainOdd)){
+    if(intensity && !covered() && !fxLite() && (!LOWPOWER || rainOdd)){
       var step = LOWPOWER ? 2 : 1;
       ctx.clearRect(0,0,W,H);
       ctx.lineWidth = intensity >= 100 ? 1.7 : 1;
@@ -3284,7 +3316,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
       }
     }
     /* covered (a focus page, the frame): check twice a second instead of every frame */
-    if(covered() && !bolts.length) setTimeout(function(){ requestAnimationFrame(draw); }, 500);
+    if((covered() || fxLite()) && !bolts.length) setTimeout(function(){ requestAnimationFrame(draw); }, 500);
     else requestAnimationFrame(draw);
   })();
 
@@ -5020,7 +5052,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
   function prompt(){ return (mindscapeOpen ? 'root@mindscape' : whoAmI() + '@exiled') + ':~$'; }
 
   var CMDS = {
-    help: function(){ tprint('commands:\n  help      this\n  ls        list files\n  cat FILE  read a file\n  whoami    identify\n  rain N    set rain 0-100 (75+ lightning, 100 storm)\n  ghostie   she answers  //  ghostie reset  send her home\n  radio     tune in  //  radio next, radio off\n  summon X  ...\n  unlock    ...\n  backup    keep a copy of what you earned\n  restore   bring a copy back\n  clear     wipe\n  exit      leave', 'dim'); },
+    help: function(){ tprint('commands:\n  help       this\n  tune       DEAD AIR. same as radio\n  radio      tune in  //  radio next, radio off\n  manifesto  the notice, in full\n  menu       the doors, as links\n  socials    where the signal leaks out\n  chat       listen in on the chat\n  ls         list files\n  cat FILE   read a file\n  whoami     identify\n  rain N     set rain 0-100 (75+ lightning, 100 storm)\n  fx MODE    full, regular, lite or cli\n  ghostie    she answers  //  ghostie fade, vanish, summon, reset\n  summon X   ...\n  unlock     ...\n  backup     keep a copy of what you earned\n  restore    bring a copy back\n  clear      wipe\n  exit       leave', 'dim'); },
     ls: function(a){ var all = /^-\w*a/.test(a || ''); tprint(Object.keys(FILES).filter(function(f){ return f[0] !== '.' || mindscapeOpen || all; }).map(function(f){ return (FILES[f].locked && !mindscapeOpen ? '<span class="err">-r--------</span>  ' : '<span class="ok">-rw-r--r--</span>  ') + f; }).join('\n')); },
     cat: function(a){
       if(!a) return tprint('cat: what file?', 'err');
@@ -5041,17 +5073,28 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
       tprint('rain set to ' + intensity + (intensity >= 100 ? '  // FULL STORM. something is awake in it.' : intensity >= 75 ? '  // lightning' : intensity ? '' : '  // silence'), 'ok');
     },
     ghostie: function(a){
-      if(poofed){
-        var left = Math.max(0, Math.ceil((poofUntil - Date.now()) / 1000));
-        return tprint('no signal. try again in ' + Math.floor(left/60) + ':' + ('0' + left%60).slice(-2) + '.', 'dim');
-      }
       var k = (a || '').toLowerCase();
+      if(k === 'summon' || k === 'back' || k === 'full' || k === 'solid'){
+        if(gMode === 'full') return tprint('she is already here. all of her.', 'dim');
+        var wasGone = gMode === 'gone';
+        ghostMode('full');
+        return tprint(wasGone ? '...a puff of static by the menu. she drifts out.' : 'solid again.', 'ok');
+      }
+      if(k === 'fade' || k === 'outline'){
+        if(gMode === 'fade') return tprint('she is already just an outline.', 'dim');
+        ghostMode('fade'); return tprint('she thins to an outline. still there. still listening.', 'ok');
+      }
+      if(k === 'vanish' || k === 'gone' || k === 'poof'){
+        if(gMode === 'gone') return tprint('already gone. the doors are under MENU.', 'dim');
+        ghostMode('gone'); return tprint('poof. the doors are under MENU now.  // ghostie summon brings her back', 'ok');
+      }
+      if(poofed) return tprint('no one answers. she is gone.  // ghostie summon brings her back', 'dim');
       if(k === 'reset' || k === 'home'){
         releaseGhostie(); speak('back to my corner, then.', 2400);
         return tprint('ghostie returned to her corner. she is free to drift again.', 'ok');
       }
       speak('you rang?', 2200);
-      tprint('...something is looking at you.\n(drag her anywhere. ghostie reset sends her home.)', 'dim');
+      tprint('...something is looking at you.\n(tap her for the doors. drag her anywhere. ghostie reset sends her home.)', 'dim');
     },
     unlock: function(a){
       var k = (a||'').toLowerCase();
@@ -5098,7 +5141,38 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
         if(radio.src === 'da') return tprint('dead air doesn\'t skip. you listen or you leave.', 'dim');
         radioSkip(1); return tprint('skipping.', 'ok');
       }
-      radioOpen(true); tprint('tuning in... EXiLED RADIO, bottom left.\n(radio next skips. radio off ends it.)', 'ok');
+      tuneIn(); tprint('tuning in... EXiLED RADIO, ' + (onPhone() ? 'up top' : 'in the column') + '.\n(radio next skips. radio off ends it.)', 'ok');
+    },
+    tune: function(a){ CMDS.radio(a); },
+    manifesto: function(){
+      var t = document.getElementById('manifestoText');
+      tprint('JOIN THE EXiLED', 'p');
+      var d = tprint(t ? t.innerHTML : '', 'mani');
+      tOut.scrollTop = d.offsetTop - 8;
+    },
+    socials: function(){
+      if(pageOpen('socials.html', true)) tprint('opening the other rooms.', 'ok');
+    },
+    menu: function(){
+      tprint('doors:\n' + DOORS.map(function(d){ return '  <span class="door" data-door="' + d.id + '">' + d.name + '</span>  <span class="dim">' + d.what + '</span>'; }).join('\n'));
+    },
+    chat: function(a){
+      var k = (a || '').toLowerCase();
+      if(k === 'off' || k === 'stop'){ chatTail = false; return tprint('stopped listening.', 'dim'); }
+      var fd = document.getElementById('chatFeed'), rows = fd ? [].slice.call(fd.children, -8) : [];
+      tprint('LIVE CHAT // read only. say something in the chat itself.' + (rows.length ? '' : '\n(quiet right now)'), 'dim');
+      rows.forEach(function(r){
+        var u = r.querySelector && r.querySelector('.u'), t = r.querySelector && r.querySelector('.t');
+        if(u && t) chatLine(u.textContent, u.style.color, t.textContent);
+      });
+      chatTail = true;
+      tprint('(new lines keep coming in. chat off stops it.)', 'dim');
+    },
+    fx: function(a){
+      var k = (a || '').toLowerCase().replace(/^reg$/, 'regular');
+      if(FX_MODES.indexOf(k) < 0) return tprint('fx: ' + (k ? esc(k) + ': ' : '') + 'pick one. full, regular, lite or cli.  // now: ' + fxMode, k ? 'err' : 'dim');
+      fxSet(k);
+      tprint({ full: 'FX FULL. party mode. everything on, everything loud.', regular: 'FX REGULAR. the usual haunting.', lite: 'FX LITE. the same place, standing still. easier on your battery.', cli: 'FX CLI. just the shell.  // fx regular brings the rest back' }[k], 'ok');
     },
     /* backup / restore: everything this browser has earned, as one code or
        file (teknoa2d/backup.js). restore checks every key against its seal */
@@ -5141,8 +5215,8 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
       termTrap = function(line){ apply(line); };
     },
     sudo: function(){ tprint('sudo: you are not on the list. nobody is.', 'err'); },
-    clear: function(){ tOut.innerHTML = ''; },
-    exit: function(){ closeTerm(); },
+    clear: function(){ tOut.innerHTML = ''; termHome(true); },
+    exit: function(){ tprint(pick(['there is no exit. you\'re already outside.', 'exit where? this is the outside.', 'nobody leaves. some people just stop typing.']), 'dim'); },
     exiled: function(){ CMDS.unlock('exiled'); }
   };
 
@@ -5292,7 +5366,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     function guess(line){
       if(id !== breachId) return;
       var w = line.trim().toLowerCase();
-      if(w === 'exit' || w === 'quit'){ return closeTerm(); }
+      if(w === 'exit' || w === 'quit'){ return vaultReset('you pulled the plug. the vault forgets you.'); }
       if(d.words.indexOf(w) < 0){ tprint((w ? esc(w) : 'nothing') + ': not in the dump. pick one of the words.', 'dim'); termTrap = guess; return; }
       if(tried[w]){ tprint('already tried ' + w.toUpperCase() + '.', 'dim'); termTrap = guess; return; }
       tried[w] = 1;
@@ -5333,6 +5407,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
       gh.classList.add('beckon');                   /* before the recall, so a poofed ghostie snaps back */
       ghostieRecall();
       quickOpen = true;
+      if(doorsShut) doorsShut(true);              /* her own bubble, not the menu: this one is the moment */
       speak('QUICK click me!', QUICK_MS);
       setTimeout(function(){
         if(id !== quickId || !quickOpen) return;
@@ -5588,6 +5663,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     setTimeout(function(){ try { tIn.setSelectionRange(end, end); } catch(e){} }, 0);
   }
   function run(line){
+    if(chatTail && !/^\s*chat(\s|$)/i.test(line)) chatTail = false;
     if(!termTrap) remember(line);
     if(termTrap){
       var trap = termTrap; termTrap = null;
@@ -5600,17 +5676,12 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     if(CMDS[cmd]) CMDS[cmd](arg); else tprint(esc(cmd) + ': command not found. type help.', 'err');
   }
   var termReturn = null;
+  /* the shell is the page now: it's always open. this just puts the
+     cursor on the command line */
   function openTerm(){
-    if(!term.classList.contains('open')) termReturn = document.activeElement;
-    term.classList.add('open'); tPrompt.textContent = prompt();
-    if(!tOut.children.length) tprint('remnant shell. connection unstable.\ntype <span class="p">help</span> to begin.', 'dim');
+    tPrompt.textContent = prompt();
+    if(!tOut.children.length) termHome();
     setTimeout(function(){ tIn.focus(); }, 50);
-  }
-  function closeTerm(){
-    term.classList.remove('open'); if(location.hash === '#terminal') history.replaceState(null, '', ' ');
-    if(termReturn && termReturn.focus){ try { termReturn.focus(); } catch(e){} } termReturn = null;
-    if(vault.step) vaultReset('the connection dropped. the vault forgets you.');
-    else if(termTrap) playStop();
   }
   /* ── EXiLED RADIO ──────────────────────────────────────────
      Plays a public YouTube playlist through the IFrame API, full tracks,
@@ -7836,6 +7907,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     for(i = 0; i < lis.length; i++) lis[i].classList.toggle('now', i === radio.idx);
     lis = juke.rows;
     for(i = 0; i < lis.length; i++) if(lis[i]) lis[i].classList.toggle('now', juke.started && i === juke.idx);
+    landingPaint();
   }
   function radioTitle(id, cb, dead){
     if(radio.titles[id]) return cb(radio.titles[id]);
@@ -8008,7 +8080,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
   function radioFirstTouch(e){
     if(radio.armed === false) return;
     var t = e && e.target;
-    if(radioPref === 'off' || radio.yt || radio.loading) return radioDisarm();
+    if(radioPref !== 'on' || radio.yt || radio.loading) return radioDisarm();
     if(da.started || juke.started){
       if(!radio.want) return radioDisarm();
       if(radio.src === 'da' && da.el && !da.el.paused) return radioDisarm();
@@ -8019,7 +8091,6 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     if(t && t.closest && t.closest('#radio')) return radioDisarm();
     radio.fade = true;
     if((radio.src === 'da' || radio.src === 'juke') && radioSmall()){ radio.want = true; if(radio.src === 'da') daPlay(); else jukePlay(); return; }
-    if(!rEl.classList.contains('mini')) radioMini(true, true);
     radioOpen(true);
   }
   radioListen(document);
@@ -8202,6 +8273,11 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
   /* phones: the radio is a bar, or a taller sheet while it plays, so the
      chat bar sits on whatever height it is now, and the page stops above both */
   function chatLift(){
+    /* the chat sits in the column now: nothing floats, nothing to lift */
+    if(chatDock) chatDock.style.bottom = '';
+    var pv0 = document.getElementById('pageView'); if(pv0) pv0.style.bottom = '';
+    document.body.classList.remove('chat-folded');
+    return;
     if(!chatDock || !rEl || !rEl.getBoundingClientRect) return;
     var pv = document.getElementById('pageView');
     if(!chatNarrowDock || !onPhone()){ chatDock.style.bottom = ''; if(pv) pv.style.bottom = ''; if(rEl && rEl.style.removeProperty) rEl.style.removeProperty('--chat-over'); document.body.classList.remove('chat-folded'); return; }
@@ -8416,6 +8492,10 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
   var focusBtns = [].slice.call(document.querySelectorAll('[data-focus]'));
   function setFocus(f, nosave){
     if(f !== 'da' && f !== 'chat') f = 'all';
+    if(doorsShut) doorsShut(true);
+    document.body.classList.remove('radio-sheet');
+    /* a focus mode takes the whole window: whatever was open over the terminal closes */
+    if(f !== 'all'){ if(pageIsOpen()) pageClose(); if(bytesIsOpen()) bytesShut(false); }
     var c = document.body.classList;
     c.toggle('focus-da', f === 'da'); c.toggle('focus-chat', f === 'chat');
     var ft = document.getElementById('focusTitle');
@@ -8443,6 +8523,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
   var cgLines = [];
   function cgUpdate(handle, col, text){
     if(!cgLines) return;
+    if(chatTail) chatLine(handle, col, text);
     cgLines.push({ u: handle, c: col, t: text });
     if(cgLines.length > 3) cgLines.shift();
     if(!cgFeed) return;
@@ -8565,6 +8646,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
   var bytesReturn = null;
   function bytesOpen(push){
     if(bytesIsOpen()) return;
+    if(pageIsOpen()) pageClose();                  /* one room at a time: the frame gives way */
     bytesReturn = document.activeElement;
     bytesEl.classList.add('open'); document.body.classList.add('bytes-open');
     bytesEl.scrollTop = 0; bytesLoad();
@@ -8595,8 +8677,11 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     else if(here() !== 'databytes.html') bytesShut(true);
   });
   document.addEventListener('keydown', function(e){
-    if(e.key === 'Escape' && bytesIsOpen() && !term.classList.contains('open')) bytesShut(false);
-    else if(e.key === 'Escape' && pageIsOpen() && !term.classList.contains('open')) pageClose();
+    if(e.key !== 'Escape') return;
+    if(doorsIsOpen()){ doorsShut(); return; }
+    if(document.activeElement === tIn) return;     /* the shell's own Escape, below */
+    if(bytesIsOpen()) bytesShut(false);
+    else if(pageIsOpen()) pageClose();
   });
   /* databytes.html opened on its own hops here as /#databytes: open it and
      put the real address back */
@@ -8626,7 +8711,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
   }
   function pagePath(p){
     p = String(p || '').replace(/^#?\/*/, '');
-    return /^(?:wiki\/(?:[\w-]+\.html)?|(?:mindscape|teknoa2d)\/(?:index\.html)?)(?:#[\w-]*)?$/.test(p) ? p : null;
+    return /^(?:wiki\/(?:[\w-]+\.html)?|(?:mindscape|teknoa2d)\/(?:index\.html)?|socials\.html)(?:#[\w-]*)?$/.test(p) ? p : null;
   }
   function pageIsOpen(){ return pageView.classList.contains('open'); }
   var pageReturn = null;
@@ -8703,15 +8788,13 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     e.preventDefault(); pageOpen('teknoa2d/', true);
   });
 
-  document.getElementById('termOpen').addEventListener('click', function(e){ e.preventDefault(); openTerm(); });
-  document.getElementById('termClose').addEventListener('click', closeTerm);
   /* tab completion, PowerShell-style: Tab fills in the first match, Tab
      again cycles, Shift+Tab goes back. Commands are only the ones help
      lists, so the hidden ones stay hidden, and summon / unlock targets are
      never offered. After cat: the files ls would show. During the password
      crack: the words in the dump on screen. */
-  var tabCmds = ['help', 'ls', 'cat', 'whoami', 'rain', 'ghostie', 'summon', 'unlock', 'radio', 'backup', 'restore', 'clear', 'exit'];
-  var tabArgs = { ghostie: ['reset'], radio: ['next', 'off'] }, tabCycle = null, breachWords = null;
+  var tabCmds = ['help', 'tune', 'radio', 'manifesto', 'menu', 'socials', 'chat', 'ls', 'cat', 'whoami', 'rain', 'fx', 'ghostie', 'summon', 'unlock', 'backup', 'restore', 'clear', 'exit'];
+  var tabArgs = { ghostie: ['fade', 'vanish', 'summon', 'reset'], radio: ['next', 'off'], tune: ['next', 'off'], fx: ['full', 'regular', 'lite', 'cli'], chat: ['off'] }, tabCycle = null, breachWords = null;
   function tabOptions(line){
     if(termTrap) return vault.step === 2 && breachWords && /^\S*$/.test(line) ? { head: '', word: line, list: breachWords } : null;
     var m = /^(\s*)(\S*)$/.exec(line);
@@ -8751,7 +8834,9 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
       return;
     }
     if(e.key !== 'Shift') tabCycle = null;
-    if(e.key === 'Enter'){ run(tIn.value); tIn.value = ''; } if(e.key === 'Escape') closeTerm();
+    if(e.key === 'Enter'){ run(tIn.value); tIn.value = ''; }
+    /* Escape drops whatever the shell is in the middle of (the vault, a game), then lets go of the cursor */
+    if(e.key === 'Escape'){ if(vault.step) vaultReset('the connection dropped. the vault forgets you.'); else if(termTrap) playStop(); tIn.blur(); }
     if((e.key === 'ArrowUp' || e.key === 'ArrowDown') && !termTrap){
       if(e.preventDefault) e.preventDefault();
       recall(e.key === 'ArrowUp' ? -1 : 1);
@@ -8777,7 +8862,459 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     if(window.getSelection && String(window.getSelection())) return;
     if(finePointer || t === term || t === tOut) tIn.focus();
   });
-  if(location.hash === '#terminal') setTimeout(openTerm, 2400);
+
+  /* ═══ THE LANDING ═══════════════════════════════════════════
+     the doors (ghostie's menu), the terminal's home screen, the column's
+     width, the phone strip and its sheets, and the four FX modes. */
+  var rootEl = document.documentElement, stageEl = document.getElementById('stage'), colEl = document.getElementById('col');
+
+  /* ── the doors ──
+     one <nav> of real links. a tap on ghostie opens it as her speech bubble;
+     with her gone it drops down from MENU in the column. a tap outside, a
+     tap on her again or Escape closes it. a door closes it on the way out,
+     except WIKI while it's still jammed (the three taps happen in here)
+     and [REDACTED] before it opens. */
+  var doorsEl = document.getElementById('doors'), doorsSayEl = document.getElementById('doorsSay'), doorsModesEl = document.getElementById('doorsModes');
+  var doorsFrom = null, doorsSayT = 0, doorsReturn = null, doorsCloseT = 0;
+  var DOORS_HELLO = ['where to?', 'pick a door.', 'go on then. where?', 'doors. all of them mine.'];
+  var DOORS = [
+    { id: 'deadair', name: 'DEAD AIR', what: 'the radio and nothing else', el: document.querySelector('#doors [data-focus="da"]') },
+    { id: 'livechat', name: 'LIVE CHAT', what: 'the chat and nothing else', el: document.querySelector('#doors [data-focus="chat"]') },
+    { id: 'databytes', name: 'DATABYTES', what: 'case files, stills, footage', el: document.getElementById('bytesOpen') },
+    { id: 'wiki', name: 'WIKI', what: 'the lore vault', el: document.getElementById('wikiNode') },
+    { id: 'teknoa2d', name: 'TEKNOA 2D', what: 'nova city, from above', el: document.getElementById('t2dOpen') },
+    { id: 'redacted', name: '[REDACTED]', what: '404', el: red },
+    { id: 'socials', name: 'SOCIALS', what: 'the other rooms', el: document.getElementById('socialsOpen') }
+  ];
+  function doorsIsOpen(){ return !!doorsEl && !doorsEl.hidden; }
+  function doorsModesPaint(){
+    var b = gMode === 'gone' ? [['summon', 'summon ghostie']] : gMode === 'fade' ? [['full', 'solid'], ['vanish', 'vanish']] : [['fade', 'fade'], ['vanish', 'vanish']];
+    doorsModesEl.innerHTML = b.map(function(x){ return '<button type="button" data-mode="' + x[0] + '">' + x[1] + '</button>'; }).join('');
+  }
+  function doorsPlace(){
+    var W = window.innerWidth, H = window.innerHeight, m = 8, w = doorsEl.offsetWidth, h = doorsEl.offsetHeight, x, y;
+    if(doorsFrom === 'menu' && !colMenu.hidden){
+      var r = colMenuBtn.getBoundingClientRect();
+      doorsEl.classList.add('drop');
+      x = Math.max(m, Math.min(W - w - m, r.left)); y = r.bottom;
+      doorsEl.style.setProperty('--ox', '0%'); doorsEl.style.setProperty('--oy', '0%');
+    } else {
+      doorsEl.classList.remove('drop');
+      var g = gh.getBoundingClientRect();
+      if(!g.width){ x = m; y = 48; }
+      else {
+        var right = g.left + g.width / 2 > W / 2;   /* she's on the right: the bubble opens to her left */
+        x = right ? g.left - w - 10 : g.right + 10;
+        y = g.top + g.height * .55 - h;
+        if(x < m || x + w > W - m){                  /* no room beside her: above or below */
+          x = Math.max(m, Math.min(W - w - m, g.left + g.width / 2 - w / 2));
+          y = g.top - h - 8; if(y < m) y = g.bottom + 8;
+        }
+        doorsEl.style.setProperty('--ox', right ? '100%' : '0%'); doorsEl.style.setProperty('--oy', '100%');
+      }
+      y = Math.max(m, Math.min(H - h - m, y));
+    }
+    doorsEl.style.left = Math.round(x) + 'px'; doorsEl.style.top = Math.round(y) + 'px';
+  }
+  function doorsOpen(from, kb){
+    clearTimeout(doorsCloseT);
+    doorsFrom = from === 'menu' || (from === 'skip' && gMode === 'gone') ? 'menu' : 'ghost';
+    doorsReturn = document.activeElement;
+    doorsModesPaint();
+    doorsSayEl.textContent = pick(DOORS_HELLO);
+    /* whatever she was saying, the bubble becomes the doors */
+    ++sayId; clearInterval(flapIv); talking = false; say.classList.remove('on');
+    doorsEl.hidden = false; doorsEl.classList.remove('on');
+    doorsPlace();
+    requestAnimationFrame(function(){ doorsEl.classList.add('on'); });
+    colMenuBtn.setAttribute('aria-expanded', String(doorsFrom === 'menu'));
+    gh.setAttribute('aria-expanded', String(doorsFrom === 'ghost'));
+    if(doorsFrom === 'ghost' && !talking){ gframe('talk'); setTimeout(function(){ if(!talking) gframe('idle'); }, 160); }
+    if(gh.classList.contains('calling')){ gh.classList.remove('calling'); try{ localStorage.setItem('exiled.doorsSeen', '1'); }catch(e){} }
+    if(kb){ var first = doorsEl.querySelector('a.node'); if(first) setTimeout(function(){ first.focus(); }, 30); }
+  }
+  doorsShut = function(instant){
+    if(!doorsIsOpen()) return;
+    doorsEl.classList.remove('on'); clearTimeout(doorsSayT);
+    colMenuBtn.setAttribute('aria-expanded', 'false'); gh.setAttribute('aria-expanded', 'false');
+    var back = doorsEl.contains(document.activeElement) ? doorsReturn : null;
+    var done = function(){ if(!doorsEl.classList.contains('on')) doorsEl.hidden = true; };
+    if(instant) done(); else doorsCloseT = setTimeout(done, 190);
+    if(back && back.focus && back !== document.body){ try{ back.focus(); }catch(e){} }
+  };
+  doorsToggle = function(from, kb){ if(doorsIsOpen() && doorsFrom === (from === 'menu' ? 'menu' : 'ghost')) doorsShut(); else doorsOpen(from, kb); };
+  doorsSpeak = function(text, ms){
+    if(!doorsIsOpen() || doorsFrom !== 'ghost') return false;
+    doorsSayEl.textContent = text; clearTimeout(doorsSayT);
+    doorsSayT = setTimeout(function(){ doorsSayEl.textContent = pick(DOORS_HELLO); }, ms);
+    return true;
+  };
+  colMenuBtn.addEventListener('click', function(){ doorsToggle('menu'); });
+  document.getElementById('skipMenu').addEventListener('click', function(e){ e.preventDefault(); doorsOpen('skip', true); });
+  document.addEventListener('pointerdown', function(e){
+    if(!doorsIsOpen()) return;
+    var t = e.target;
+    if(doorsEl.contains(t) || gh.contains(t) || colMenuBtn.contains(t)) return;
+    doorsShut();
+  }, true);
+  window.addEventListener('resize', function(){ if(doorsIsOpen()) doorsPlace(); });
+  /* WIKI, jammed: each tap jolts the line. NO SIGNAL, then static, then it gives */
+  var WIKI_STATIC = ['JAMMED', 'STATIC ▓▒░', '░▒▓ GIVING'], wikiJoltT = 0;
+  function wikiJolt(){
+    if(wikiState !== 1 || !wikiLabel) return;
+    wikiNode.classList.remove('hit'); void wikiNode.offsetWidth; wikiNode.classList.add('hit');
+    wikiLabel.textContent = WIKI_STATIC[Math.min(wikiTaps, WIKI_STATIC.length - 1)];
+    clearTimeout(wikiJoltT); wikiJoltT = setTimeout(function(){ wikiNode.classList.remove('hit'); paintWiki(); }, WIKI_TAP_GAP);
+  }
+  doorsEl.addEventListener('click', function(e){
+    var mb = e.target.closest && e.target.closest('[data-mode]');
+    if(mb){ var m = mb.getAttribute('data-mode'); ghostMode(m === 'vanish' ? 'gone' : m === 'summon' ? 'full' : m); return; }
+    var a = e.target.closest && e.target.closest('a.node');
+    if(!a) return;
+    if(a === wikiNode && wikiState < 2){ wikiJolt(); return; }        /* stays open: the taps happen here */
+    if(a === wikiNode){ doorsCloseT = setTimeout(doorsShut, 700); return; }   /* it gave: let her say so first */
+    if(a === red && !red.getAttribute('href')){
+      e.preventDefault();
+      speak(pick(['what file? there is no file.', 'never heard of it.', "don't. touch. that.", '...404. obviously. move along.', 'that one is not a door. forget it.']), 2600);
+      return;
+    }
+    doorsShut();
+  });
+  document.getElementById('socialsOpen').addEventListener('click', function(e){
+    if(e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault(); pageOpen('socials.html', true);
+  });
+  /* the doors, read out by the terminal's menu command */
+  function doorGo(id){
+    var d = DOORS.filter(function(x){ return x.id === id; })[0];
+    if(!d || !d.el) return;
+    if(id === 'wiki' && wikiState < 2) return tprint(wikiState ? 'wiki: jammed. the door needs hitting. tap ghostie, then WIKI, three times.' : 'wiki: no signal. the channel is sealed.', 'dim');
+    if(id === 'redacted' && !red.getAttribute('href')) return tprint('[REDACTED]: 404 // this file does not exist', 'err');
+    d.el.click();
+  }
+  /* first visit: she tells you where the doors are, once */
+  function doorsTeach(){
+    var seen = null; try{ seen = localStorage.getItem('exiled.doorsSeen'); }catch(e){}
+    if(seen || gMode === 'gone' || fxMode === 'cli') return;
+    gh.classList.add('calling');
+    setTimeout(function(){ if(gh.classList.contains('calling')) speak('psst. the doors are with me. tap me.', 4600); }, 1200);
+  }
+
+  /* ── the terminal's home screen ──
+     the notice, cut short, the creed, where the doors are, and the big
+     TUNE IN. once DEAD AIR is on, the button turns into what's playing */
+  var homeTune = null;
+  function termHome(compact){
+    tPrompt.textContent = prompt();
+    tprint('remnant shell // v1.0. connection unstable.', 'dim');
+    var h = document.createElement('div'); h.className = 'home';
+    var doors = gMode === 'gone' ? 'the doors are under MENU.' : 'the doors are with the ghost.';
+    h.innerHTML = (compact ? '' :
+      '<span class="hk">You know the feeling. The room is full and you are still the only one in it.</span>' +
+      '<span class="mk">This place exists because someone wanted it to exist for them, and it didn\'t. So they built it.</span>' +
+      ["we're all alone here. together.", 'nothing is deleted. only exiled.', 'no one is coming. we came anyway.', 'lurking is loyalty.', "if you feel it, you're one of us."]
+        .map(function(c){ return '<span class="cr">' + c + '</span>'; }).join('')) +
+      '<span class="hint">' + doors + ' type <span class="p">help</span> to begin, or read the <span class="act" data-act="manifesto">manifesto</span>.</span>';
+    tOut.appendChild(h);
+    homeTune = document.createElement('div'); homeTune.setAttribute('data-act', 'tune');
+    tOut.appendChild(homeTune);
+    landingPaint();
+    tOut.scrollTop = 0;
+  }
+  function stationName(){ return radio.src === 'da' ? 'DEAD AIR' : radio.src === 'juke' ? 'JUKEBOX' : 'YOUTUBE'; }
+  /* TUNE IN means DEAD AIR: switch to it first, unless something's already playing */
+  function tuneIn(){
+    if(!radio.playing && radio.src !== 'da') radioSource('da');
+    radioStopBg();
+    radioOpen(true);
+  }
+  var miniDA = document.getElementById('miniDA'), miniPlay = document.getElementById('miniPlay'), miniNow = document.getElementById('miniNow'), miniNowT = document.getElementById('miniNowT');
+  /* called from radioPaint: everything outside the radio that shows what's on */
+  function landingPaint(){
+    if(typeof radio === 'undefined' || !radio || !rEl) return;
+    var on = !!radio.playing, title = rNow.textContent || '', by = (rBy.textContent || '').replace(/^by /, '');
+    if(homeTune){
+      if(on){
+        homeTune.className = 'tune np'; homeTune.removeAttribute('tabindex'); homeTune.setAttribute('role', 'status');
+        homeTune.innerHTML = '♪ ' + stationName() + ' // now: <b>' + esc(title) + '</b>' + (by ? ' — ' + esc(by) : '');
+      } else {
+        homeTune.className = 'tune'; homeTune.setAttribute('tabindex', '0'); homeTune.setAttribute('role', 'button');
+        homeTune.textContent = '[ TUNE IN TO DEAD AIR ]';
+      }
+    }
+    if(miniDA){
+      miniDA.classList.toggle('on', on);
+      miniNowT.textContent = on && title ? title + (by ? ' · ' + by : '') : radioLive() ? 'paused // tap ▶' : 'tap ▶ to tune in';
+      miniPlay.innerHTML = on ? '&#x275A;&#x275A;' : '&#x25B6;';
+      miniPlay.setAttribute('aria-pressed', String(on));
+      miniPlay.setAttribute('aria-label', on ? 'pause' : 'tune in to DEAD AIR');
+    }
+  }
+  /* the shell's clickable bits: TUNE IN, the manifesto, the doors, go lite */
+  tOut.addEventListener('click', function(e){
+    var t = e.target && e.target.closest && e.target.closest('[data-act], [data-door]');
+    if(!t) return;
+    var door = t.getAttribute('data-door');
+    if(door) return doorGo(door);
+    var act = t.getAttribute('data-act');
+    if(act === 'tune' && !radio.playing){ tuneIn(); }
+    else if(act === 'manifesto') run('manifesto');
+    else if(act === 'lite') run('fx lite');
+  });
+  tOut.addEventListener('keydown', function(e){
+    if((e.key === 'Enter' || e.key === ' ') && e.target === homeTune && !radio.playing){ e.preventDefault(); tuneIn(); }
+  });
+  /* quick commands: a tap runs it, the keyboard stays down */
+  var chipsEl = document.getElementById('termChips');
+  ['tune', 'help', 'ls', 'manifesto', 'menu', 'socials', 'clear'].forEach(function(c){
+    var b = document.createElement('button'); b.type = 'button'; b.textContent = c; b.setAttribute('data-cmd', c);
+    chipsEl.appendChild(b);
+  });
+  chipsEl.addEventListener('click', function(e){
+    var b = e.target.closest && e.target.closest('[data-cmd]');
+    if(b) run(b.getAttribute('data-cmd'));
+  });
+  /* the chat, heard from the shell: chat prints the last few lines and keeps listening until the next command */
+  var chatTail = false;
+  function chatLine(u, c, t){
+    var d = document.createElement('div'), us = document.createElement('span'), ts = document.createElement('span');
+    d.className = 'chatl'; us.className = 'u'; us.style.color = c || ''; us.textContent = u; ts.textContent = ' ' + t;
+    d.appendChild(us); d.appendChild(ts); tOut.appendChild(d); tOut.scrollTop = tOut.scrollHeight;
+  }
+  var cgCount = document.getElementById('cgCount'), chatCountEl = document.getElementById('chatCount');
+  if(cgCount && chatCountEl){
+    cgCount.textContent = chatCountEl.textContent;
+    if(window.MutationObserver) new MutationObserver(function(){ cgCount.textContent = chatCountEl.textContent; }).observe(chatCountEl, { childList: true, characterData: true, subtree: true });
+  }
+
+  /* ── the column's width: drag the edge, or arrow keys on it. remembered ── */
+  var colDrag = document.getElementById('colDrag');
+  function colClamp(px){ var max = Math.max(340, Math.min(window.innerWidth * .6, window.innerWidth - 380)); return Math.round(Math.max(340, Math.min(max, px))); }
+  function colSet(px, save){
+    px = colClamp(px);
+    rootEl.style.setProperty('--col-w', px + 'px');
+    colDrag.setAttribute('aria-valuenow', String(px)); colDrag.setAttribute('aria-valuemin', '340'); colDrag.setAttribute('aria-valuemax', String(colClamp(1e5)));
+    if(save){ try{ localStorage.setItem('exiled.colW', String(px)); }catch(e){} }
+    if(gPlaced && !gDrag){ var r = gh.getBoundingClientRect(); placeGhostie(r.left, r.top); }
+    if(doorsIsOpen()) doorsPlace();
+  }
+  var colDragging = null;
+  colDrag.addEventListener('pointerdown', function(e){
+    if(e.pointerType === 'mouse' && e.button !== 0) return;
+    colDragging = { id: e.pointerId }; colDrag.classList.add('on'); document.body.style.cursor = 'col-resize';
+    try{ colDrag.setPointerCapture(e.pointerId); }catch(err){}
+    e.preventDefault();
+  });
+  colDrag.addEventListener('pointermove', function(e){ if(colDragging) colSet(e.clientX); });
+  function colDragEnd(e){
+    if(!colDragging) return;
+    colDragging = null; colDrag.classList.remove('on'); document.body.style.cursor = '';
+    try{ colDrag.releasePointerCapture(e.pointerId); }catch(err){}
+    colSet(colEl.getBoundingClientRect().width, true);
+  }
+  colDrag.addEventListener('pointerup', colDragEnd);
+  colDrag.addEventListener('pointercancel', colDragEnd);
+  colDrag.addEventListener('keydown', function(e){
+    var d = e.key === 'ArrowLeft' ? -24 : e.key === 'ArrowRight' ? 24 : 0;
+    if(!d) return;
+    e.preventDefault(); colSet(colEl.getBoundingClientRect().width + d, true);
+  });
+  if(!onPhone()){ try{ var cw0 = +localStorage.getItem('exiled.colW'); colSet(cw0 || colEl.getBoundingClientRect().width || 432); }catch(e){} }
+  window.addEventListener('resize', function(){ if(!onPhone()) colSet(colEl.getBoundingClientRect().width); });
+
+  /* ── phones: a strip on top, the terminal under it ──
+     the strip holds a slim banner, the DEAD AIR mini player and the chat
+     tab. the full radio and the chat open as sheets under it. with the
+     keyboard up the banner goes, the sheets fold, and the terminal gets
+     everything down to the keyboard (visualViewport) */
+  function closeSheets(){
+    document.body.classList.remove('radio-sheet'); miniNow.setAttribute('aria-expanded', 'false');
+    if(onPhone() && chatSec && !chatSec.classList.contains('mini')) chatMini(true, true);
+  }
+  miniNow.addEventListener('click', function(){
+    var open = !document.body.classList.contains('radio-sheet');
+    closeSheets();
+    if(!open) return;
+    if(!rEl.classList.contains('open')) radioOpen(false);
+    document.body.classList.add('radio-sheet'); miniNow.setAttribute('aria-expanded', 'true');
+  });
+  miniPlay.addEventListener('click', function(){ if(radio.playing) rPlay.click(); else tuneIn(); });
+  if(chatBarEl) chatBarEl.addEventListener('click', function(){ if(onPhone()){ document.body.classList.remove('radio-sheet'); miniNow.setAttribute('aria-expanded', 'false'); } });
+  document.getElementById('termPane').addEventListener('pointerdown', function(){ if(onPhone()) closeSheets(); });
+  function stripSync(){
+    if(!onPhone()){
+      stageEl.style.removeProperty('--vv-h'); stageEl.style.removeProperty('--vv-top');
+      document.body.classList.remove('kb', 'radio-sheet');
+      return;
+    }
+    var vv = window.visualViewport, h = vv ? vv.height : window.innerHeight;
+    stageEl.style.setProperty('--vv-h', Math.round(h) + 'px');
+    stageEl.style.setProperty('--vv-top', Math.round(vv ? vv.offsetTop : 0) + 'px');
+    var kb = document.activeElement === tIn && h < window.innerHeight * .8;
+    if(kb !== document.body.classList.contains('kb')){
+      document.body.classList.toggle('kb', kb);
+      if(kb) closeSheets();
+    }
+    rootEl.style.setProperty('--strip-h', Math.round(colEl.getBoundingClientRect().bottom) + 'px');
+    if(kb) setTimeout(function(){ tOut.scrollTop = tOut.scrollHeight; }, 60);
+  }
+  if(window.visualViewport){ window.visualViewport.addEventListener('resize', stripSync); window.visualViewport.addEventListener('scroll', stripSync); }
+  window.addEventListener('resize', stripSync);
+  tIn.addEventListener('focus', function(){ setTimeout(stripSync, 320); });
+  tIn.addEventListener('blur', function(){ setTimeout(stripSync, 120); });
+  if(window.ResizeObserver) new ResizeObserver(function(){ if(onPhone()) rootEl.style.setProperty('--strip-h', Math.round(colEl.getBoundingClientRect().bottom) + 'px'); }).observe(colEl);
+  stripSync();
+
+  /* ── FX modes ── FULL (party), REGULAR (the default), LITE (the same,
+     standing still), CLI (just the shell). remembered: exiled.fx.
+     reduced motion starts on LITE. ghostie suggests LITE once on a weak
+     device, low battery or a data saver; she never switches it herself */
+  var FX_MODES = ['full', 'regular', 'lite', 'cli'], fxMode = 'regular';
+  var fxBtns = [].slice.call(document.querySelectorAll('.t-fx [data-fx]'));
+  function fxSet(m, quiet){
+    if(FX_MODES.indexOf(m) < 0) m = 'regular';
+    var was = fxMode, cl = document.body.classList;
+    fxMode = m;
+    FX_MODES.forEach(function(k){ cl.toggle('fx-' + k, k === m); });
+    fxBtns.forEach(function(b){ b.setAttribute('aria-pressed', String(b.getAttribute('data-fx') === m)); });
+    if(!quiet){ try{ localStorage.setItem('exiled.fx', m); }catch(e){} }
+    if(m === 'full' && was !== 'full'){
+      /* the storm maxes out; the visitor's own level waits to come back */
+      try{ if(localStorage.getItem('exiled.rainPreFull') === null) localStorage.setItem('exiled.rainPreFull', String(intensity)); }catch(e){}
+      if(intensity < 100) setRain(100);
+      fxDustStart();
+      /* the radio parties too; the visitor's own party setting waits to come back */
+      try{ if(localStorage.getItem('exiled.partyPreFull') === null) localStorage.setItem('exiled.partyPreFull', daPartyOn ? '1' : ''); }catch(e){}
+      daPartySet(true, true);
+      var warned = null; try{ warned = localStorage.getItem('exiled.fxFullWarned'); }catch(e){}
+      if(!quiet && onPhone() && !warned){
+        try{ localStorage.setItem('exiled.fxFullWarned', '1'); }catch(e){}
+        setTimeout(function(){ speak('your battery will hate this. worth it.', 3400); }, 600);
+      }
+    }
+    if(was === 'full' && m !== 'full'){
+      var pr = null; try{ pr = localStorage.getItem('exiled.rainPreFull'); localStorage.removeItem('exiled.rainPreFull'); }catch(e){}
+      if(pr !== null && !isNaN(+pr)) setRain(+pr);
+      fxDustStop();
+      var pp = null; try{ pp = localStorage.getItem('exiled.partyPreFull'); localStorage.removeItem('exiled.partyPreFull'); }catch(e){}
+      if(pp !== null) daPartySet(pp === '1', true);
+    }
+    if(m === 'cli'){ doorsShut(true); closeSheets(); }
+    if(m === 'lite' || m === 'cli') signal.classList.remove('tear');
+    setTimeout(function(){ build(); if(gPlaced && !gDrag){ var r = gh.getBoundingClientRect(); placeGhostie(r.left, r.top); } if(onPhone()) stripSync(); }, 60);
+  }
+  fxBtns.forEach(function(b){ b.addEventListener('click', function(){ fxSet(b.getAttribute('data-fx')); }); });
+  /* flipping party mode by hand during FULL is their call: leaving FULL keeps it */
+  if(daPartyBtn) daPartyBtn.addEventListener('click', function(){ if(fxMode === 'full'){ try{ localStorage.removeItem('exiled.partyPreFull'); }catch(e){} } });
+  /* FULL: embers and static on their own canvas, a parallax that follows
+     the pointer (or the tilt of a phone), and the room pulsing with DEAD AIR */
+  var dust = { on: false, ps: [], raf: 0, mx: 0, my: 0, x: 0, y: 0, beat: 0, shown: -1, t: 0 };
+  var dustC = document.getElementById('fxDust'), dustX = dustC && dustC.getContext('2d');
+  var skyC = document.getElementById('sky');
+  function dustSize(){ if(!dustC) return; dustC.width = window.innerWidth; dustC.height = window.innerHeight; }
+  function dustSeed(){
+    var n = LOWPOWER ? 36 : 84, W = window.innerWidth, H = window.innerHeight;
+    dust.ps = [];
+    for(var i = 0; i < n; i++) dust.ps.push({ x: Math.random() * W, y: Math.random() * H, r: .6 + Math.random() * 1.9, vy: .15 + Math.random() * .55,
+      ph: Math.random() * 6.3, hue: [265, 185, 315, 150, 50][Math.floor(Math.random() * 5)], a: .25 + Math.random() * .55, ember: Math.random() < .35 });
+  }
+  function fxDustStart(){
+    if(dust.on || !dustX || reduce) return;
+    dust.on = true; dustSize(); if(!dust.ps.length) dustSeed();
+    dust.t = performance.now(); dust.raf = requestAnimationFrame(dustTick);
+  }
+  function fxDustStop(){
+    dust.on = false; cancelAnimationFrame(dust.raf);
+    if(dustX) dustX.clearRect(0, 0, dustC.width, dustC.height);
+    [skyC, c, dustC].forEach(function(el){ if(el) el.style.transform = ''; });
+    document.body.style.removeProperty('--fx-beat'); dust.shown = -1;
+  }
+  var dustFd = null;
+  function dustTick(now){
+    if(!dust.on) return;
+    var dt = Math.min(.05, (now - dust.t) / 1000); dust.t = now;
+    if(!covered()){
+      var W = dustC.width, H = dustC.height;
+      /* the beat: bass against its running level, the way party mode hears it */
+      var lvl = 0;
+      if(radio.playing && radio.src === 'da' && da.analyser){
+        if(!dustFd || dustFd.length !== da.analyser.frequencyBinCount) dustFd = new Uint8Array(da.analyser.frequencyBinCount);
+        da.analyser.getByteFrequencyData(dustFd);
+        lvl = (dustFd[0] + dustFd[1] + dustFd[2] + dustFd[3]) / 1020;
+      }
+      dust.avg = dust.avg === undefined ? lvl : dust.avg + (lvl - dust.avg) * Math.min(1, dt * 2.5);
+      if(lvl > .32 && lvl > dust.avg * 1.15) dust.beat = Math.min(1, .5 + (lvl - dust.avg) * 3);
+      else dust.beat *= Math.exp(-dt * 5);
+      var b = Math.round(dust.beat * 20) / 20;
+      if(b !== dust.shown){ dust.shown = b; document.body.style.setProperty('--fx-beat', String(b)); }
+      dustX.clearRect(0, 0, W, H);
+      for(var i = 0; i < dust.ps.length; i++){
+        var p = dust.ps[i];
+        p.y -= p.vy * (1 + dust.beat * 2.2) * 60 * dt; p.ph += dt * 1.3; p.x += Math.sin(p.ph) * .35;
+        if(p.y < -6){ p.y = H + 6; p.x = Math.random() * W; }
+        var a = p.a * (.6 + .4 * Math.sin(p.ph * 2.1)) * (1 + dust.beat * .6);
+        dustX.fillStyle = 'hsla(' + (p.ember ? 22 + Math.sin(p.ph) * 14 : p.hue) + ',100%,' + (p.ember ? 62 : 72) + '%,' + Math.min(1, Math.max(0, a)).toFixed(2) + ')';
+        dustX.beginPath(); dustX.arc(p.x, p.y, p.r * (1 + dust.beat * .5), 0, 6.283); dustX.fill();
+      }
+      dust.x += (dust.mx - dust.x) * Math.min(1, dt * 4); dust.y += (dust.my - dust.y) * Math.min(1, dt * 4);
+      if(skyC) skyC.style.transform = 'translate(' + (dust.x * -12).toFixed(1) + 'px,' + (dust.y * -8).toFixed(1) + 'px) scale(1.03)';
+      c.style.transform = 'translate(' + (dust.x * -22).toFixed(1) + 'px,' + (dust.y * -14).toFixed(1) + 'px) scale(1.05)';
+      dustC.style.transform = 'translate(' + (dust.x * -38).toFixed(1) + 'px,' + (dust.y * -24).toFixed(1) + 'px)';
+    }
+    dust.raf = requestAnimationFrame(dustTick);
+  }
+  window.addEventListener('pointermove', function(e){ if(!dust.on || e.pointerType !== 'mouse') return; dust.mx = e.clientX / window.innerWidth - .5; dust.my = e.clientY / window.innerHeight - .5; }, { passive: true });
+  window.addEventListener('deviceorientation', function(e){ if(!dust.on || e.gamma == null) return; dust.mx = Math.max(-.5, Math.min(.5, e.gamma / 60)); dust.my = Math.max(-.5, Math.min(.5, (e.beta - 40) / 80)); });
+  window.addEventListener('resize', function(){ if(dust.on){ dustSize(); dustSeed(); } });
+  /* a weak device: offer LITE, once */
+  function fxSuggest(){
+    try{ if(localStorage.getItem('exiled.fx') || localStorage.getItem('exiled.fxHint')) return; }catch(e){ return; }
+    var offered = false;
+    function offer(why){
+      if(offered || fxMode !== 'regular') return;
+      offered = true;
+      try{ localStorage.setItem('exiled.fxHint', '1'); }catch(e){}
+      speak(pick(['this place runs hot on your device. lite?', 'i can tone it down. say lite.']), 3600);
+      tprint(why + '  <span class="act" data-act="lite">[ go lite ]</span>  <span class="dim">(or fx lite. fx regular undoes it.)</span>', 'dim');
+    }
+    var cn = navigator.connection;
+    if((cn && cn.saveData) || (navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2))
+      return setTimeout(function(){ offer('this place runs heavy on your device.'); }, 9000);
+    if(navigator.getBattery) navigator.getBattery().then(function(bt){ if(bt.level < .2 && !bt.charging) setTimeout(function(){ offer('your battery is low.'); }, 9000); }).catch(function(){});
+    /* or it drops frames: a few seconds of timing after the boot */
+    var n = 0, t0 = 0, slow = 0;
+    setTimeout(function(){
+      requestAnimationFrame(function f(t){
+        if(t0 && t - t0 > 40) slow++;
+        t0 = t;
+        if(++n < 150 && !document.hidden) return requestAnimationFrame(f);
+        if(slow > 60) offer('this place is dropping frames on your device.');
+      });
+    }, 5000);
+  }
+  var fx0 = null; try{ fx0 = localStorage.getItem('exiled.fx'); }catch(e){}
+  fxSet(fx0 || (reduce ? 'lite' : 'regular'), true);
+
+  /* ── where things start ── */
+  /* the radio opens in the column (not playing) unless they tucked it away;
+     the chat starts folded unless they left it open. phones start with both folded */
+  var rPanelPref = null; try{ rPanelPref = localStorage.getItem('exiled.radioPanel'); }catch(e){}
+  if(!onPhone() && rPanelPref !== 'closed' && !rEl.classList.contains('open')) radioOpen(false);
+  rTab.addEventListener('click', function(){ try{ localStorage.setItem('exiled.radioPanel', 'open'); }catch(e){} });
+  ['radioHide', 'radioClose'].forEach(function(id){ document.getElementById(id).addEventListener('click', function(){ try{ localStorage.setItem('exiled.radioPanel', 'closed'); }catch(e){} }); });
+  var cm0 = null; try{ cm0 = localStorage.getItem('exiled.chatMini'); }catch(e){}
+  if(cm0 === '' && !onPhone()) chatMini(false, true);
+  termHome();
+  /* old links: #socials, #terminal, #deadair, #livechat */
+  (function(){
+    var h = location.hash;
+    if(h === '#socials'){ pageOpen('socials.html', false); try{ history.replaceState({ page: 1 }, '', '/socials.html'); }catch(e){} }
+    else if(h === '#terminal'){ try{ history.replaceState(null, '', '/'); }catch(e){} setTimeout(openTerm, 2400); }
+    else if(h === '#deadair' || h === '#livechat'){ try{ history.replaceState(null, '', '/'); }catch(e){} setFocus(h === '#deadair' ? 'da' : 'chat', true); }
+  })();
+  /* after the boot lifts */
+  var booted0 = false; try{ booted0 = !!sessionStorage.getItem('exiled.booted'); }catch(e){}
+  setTimeout(function(){ doorsTeach(); fxSuggest(); }, booted0 ? 1800 : 4200);
 })();
 </script>
 <!-- the vault's check blob and salt. ciphertext only — built by wiki/build.mjs -->
