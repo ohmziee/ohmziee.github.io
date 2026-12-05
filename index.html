@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-AsEgXu2bP+fZD91dMOi2Cf6bASXrrBz7Y0z8i3ldEIY=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-u/qkmGYEXKLfydTzRdRkomx281XEDAow3fMuwwTHTyo=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -3863,11 +3863,33 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
        right spelling standing next to the typo and the fix reads wrong */
     for(i = 0; i < w.length; i++) if(/^[a-z]{5,}$/.test(w[i]) && t.split(w[i]).length === 2) c.push(i);
     if(!c.length) return null;
-    var wi = c[hash2(0x7E1, k) % c.length], x = w[wi], j = 1 + hash2(0x7E2, k) % (x.length - 3);
-    if(x.charAt(j) === x.charAt(j + 1)) return null;
-    w[wi] = x.slice(0, j) + x.charAt(j + 1) + x.charAt(j) + x.slice(j + 2);
-    return { t: w.join(' '), fix: '*' + x };
+    var wi = c[hash2(0x7E1, k) % c.length], x = w[wi], j = 1 + hash2(0x7E2, k) % (x.length - 3), y;
+    /* the slip: an autocorrect word if there is one, else swapped, dropped
+       or doubled letters, whichever this slot rolls */
+    var kind = hash2(0x7E3, k) % 4;
+    if(CHAT_SLIPS[x] && kind < 2) y = CHAT_SLIPS[x];
+    else if(kind === 1 || kind === 0) y = x.charAt(j) === x.charAt(j + 1) ? null : x.slice(0, j) + x.charAt(j + 1) + x.charAt(j) + x.slice(j + 2);
+    else if(kind === 2) y = x.charAt(j) === x.charAt(j - 1) || x.charAt(j) === x.charAt(j + 1) ? null : x.slice(0, j) + x.slice(j + 1);
+    else y = x.slice(0, j + 1) + x.charAt(j) + x.slice(j + 1);
+    if(!y || y === x || y.indexOf(x) >= 0) return null;
+    w[wi] = y;
+    /* only the tidy half of the typo-prone bother to correct themselves */
+    return nameHash(u) % 10 === 8 ? { t: w.join(' '), fix: '*' + x } : { t: w.join(' ') };
   }
+  /* autocorrect turning a word into another real word */
+  var CHAT_SLIPS = { there: 'their', where: 'were', quiet: 'quite', whole: 'hole', right: 'write', weird: 'wired',
+    later: 'latter', every: 'very', world: 'word', sleep: 'sleek', alone: 'along', still: 'stall',
+    think: 'thing', thought: 'though', night: 'nigh', place: 'palace', heart: 'hear', being: 'begin' };
+  /* how a handle sends: some split one thought over two quick lines, a few
+     double-send now and then. general crowd only, like the other styling */
+  function splitOf(u, t, k){
+    if(CHAT_CREW[u] || (nameHash(u) >>> 8) % 4 !== 0 || hash2(0x5B1, k) % 100 >= 45) return null;
+    var m = /^(.{6,}?)(\. |, | but | and )(.{6,})$/.exec(t);
+    if(!m) return null;
+    var rest = (m[2] === ' but ' || m[2] === ' and ' ? m[2].trim() + ' ' : '') + m[3];
+    return { t: m[1], more: rest };
+  }
+  function doubleOf(u, k){ return !CHAT_CREW[u] && (nameHash(u) >>> 12) % 10 === 0 && hash2(0xD5B, k) % 100 < 15; }
 
   /* the reader's clock, for {time} */
   function clockAt(at){
@@ -3917,9 +3939,13 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     t = t.replace('{time}', clockAt(at));
     var out = { u: m.u, c: m.c, t: t, p: m.p };
     if(!pool.handles){
-      var ty = typoOf(m.u, t, k);
-      if(ty){ out.t = ty.t; out.fix = ty.fix; }
-      else out.t = styled(m.u, t, k);
+      var ty = typoOf(m.u, t, k), sp;
+      if(ty){ out.t = ty.t; if(ty.fix) out.fix = ty.fix; }
+      else if((sp = splitOf(m.u, t, k))){ out.t = styled(m.u, sp.t, k); out.more = styled(m.u, sp.more, k); }
+      else {
+        out.t = styled(m.u, t, k);
+        if(doubleOf(m.u, k)) out.dbl = 1;
+      }
     }
     return out;
   }
@@ -3955,6 +3981,9 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     if(v.p < 0) return null;
     var r = rngFrom(hash2(0xF011, k)), roll = Math.floor(r() * 100), set, sid;
     if(v.fix) return { at: at + 2500 + Math.floor(r() * 4000), m: { u: v.u, c: v.c, t: v.fix }, f: 1 };
+    /* the rest of a split thought, or the same line sent twice */
+    if(v.more) return { at: at + 2500 + Math.floor(r() * 3000), m: { u: v.u, c: v.c, t: v.more }, f: 1 };
+    if(v.dbl) return { at: at + 2500 + Math.floor(r() * 1000), m: { u: v.u, c: v.c, t: v.t }, f: 1 };
     if(v.t.indexOf('?') >= 0){ if(roll >= 50) return null; set = CHAT_LIVE.answers; sid = 1; }
     else if(CHAT_POOLS[v.p].hater){ if(roll >= 45) return null; set = CHAT_LIVE.clapbacks; sid = 2; }
     else { if(roll >= 20) return null; set = CHAT_LIVE.reacts; sid = 3; }
@@ -6718,7 +6747,12 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     { t: 'Ketchup Packets', f: 'Monologue _ Ketchup Packets [ANY].m4a', cat: 'monologue', tag: 'ANY', d: 28 },
     { t: 'Sticky Notes', f: 'Monologue _ Sticky Notes [ANY].m4a', cat: 'monologue', tag: 'ANY', d: 29 },
     { t: 'Holding the Door', f: 'Monologue _ Holding the Door [ANY].m4a', cat: 'monologue', tag: 'ANY', d: 30 },
-    { t: 'The Voice Memo', f: 'Short Segment _ The Voice Memo [ANY].m4a', cat: 'short_segment', tag: 'ANY', d: 113 }
+    { t: 'The Voice Memo', f: 'Short Segment _ The Voice Memo [ANY].m4a', cat: 'short_segment', tag: 'ANY', d: 113 },
+    { t: 'Back From the Fridge', f: 'Cold Open _ Back From the Fridge [PRE].m4a', cat: 'cold_open', tag: 'PRE', d: 24 },
+    { t: 'Still Chewing', f: 'Cold Open _ Still Chewing [PRE].m4a', cat: 'cold_open', tag: 'PRE', d: 25 },
+    { t: 'The Autocorrect', f: 'Short Segment _ The Autocorrect [ANY].m4a', cat: 'short_segment', tag: 'ANY', d: 102 },
+    { t: 'The Spare Plate', f: 'Short Segment _ The Spare Plate [ANY].m4a', cat: 'short_segment', tag: 'ANY', d: 109 },
+    { t: 'The Crossword', f: 'Short Segment _ The Crossword [ANY].m4a', cat: 'short_segment', tag: 'ANY', d: 113 }
   ];
   var da = { el: null, queue: [], idx: -1, started: false, phase: 'off', errs: 0, ac: null, analyser: null, src: null, raf: 0, morph: 0, morphing: false, spinAngle: 0 };
   var daPhaseEl = document.getElementById('daPhase');
