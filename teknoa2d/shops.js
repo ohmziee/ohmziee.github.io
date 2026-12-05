@@ -110,7 +110,10 @@
     yard: { joules: 3000, need: { timber: 24, fibre: 16, scrap: 12 } },
     slip: { joules: 800, need: { scrap: 40 }, buy: 5000 },
     /* the ship (BOATS.md step 6): the shipwright's late-game build */
-    ship: { joules: 12000, need: { timber: 60, fibre: 40, scrap: 50 } }
+    ship: { joules: 12000, need: { timber: 60, fibre: 40, scrap: 50 } },
+    /* the cove yard at port tropics (BOATS.md step 8, outside the reef): the
+       same sloop as the shipwright's, and she calls the cove home */
+    cove: { joules: 3000, need: { timber: 24, fibre: 16, scrap: 12 }, kind: 'yard', home: 'cove' }
   };
   /* while nova city's shut, the redrum scrapper rebuilds the boat you've got
      into the next size up, keeping her name and her hold (Oms 2026-12-03).
@@ -170,7 +173,7 @@
     if (short.length) return { ok: false, why: 'short', short: short };
     if (!MF.spend(s, BOAT.joules)) return { ok: false, why: 'short' };
     takeMats(s, yard || 'yard');
-    s.boat = MF.newBoat(yard || 'yard');
+    s.boat = MF.newBoat(BOAT.kind || yard || 'yard', BOAT.home);
     return { ok: true };
   }
   /* what they're holding goes in first, your pockets make up the rest */

@@ -24,8 +24,9 @@
      builder's dock. 0 is no boat */
   var BOAT_KINDS = { slip: 1, yard: 1, ship: 1 }, MOORS = { dock: 1, beach: 1, shore: 1, sea: 1, carried: 1, ground: 1 };
   /* seats (BOATS.md step 6): the skiff is you alone; home is the dock a new
-     or towed boat waits at: the redrum slip, or the shipwright's pier */
-  var BOAT_SEATS = { slip: 1, yard: 3, ship: 6 }, HOMES = { slip: 1, pier: 1 };
+     or towed boat waits at: the redrum slip, the shipwright's pier, or the
+     port tropics cove yard (step 8) */
+  var BOAT_SEATS = { slip: 1, yard: 3, ship: 6 }, HOMES = { slip: 1, pier: 1, cove: 1 };
   function newBoat(kind, home) {
     kind = BOAT_KINDS[kind] ? kind : 'slip';
     return { kind: kind, name: '', x: -1, y: -1, d: 'right', moor: 'dock', at: 0, home: HOMES[home] ? home : kind === 'slip' ? 'slip' : 'pier' };

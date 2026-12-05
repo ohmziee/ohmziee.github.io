@@ -1034,7 +1034,7 @@
     naming = { close: close };
     setTimeout(function () { try { inp.focus(); } catch (e) {} }, 30);
   }
-  function named(n) { return n ? say(['"' + n + '". she wears it well.\nyou can change it at the slip, any time.']) : say(['no name yet. the scrapper on the slip\ncan paint one on whenever you like.']); }
+  function named(n) { return n ? say(['"' + n + '". she wears it well.\nyou can change it at the slip or the cove yard, any time.']) : say(['no name yet. the scrapper on the slip\nor the boatwright at port tropics can paint one on.']); }
 
   /* ── people: 16x16, four directions, two frames ───────────── */
   var BODY = {
@@ -1531,7 +1531,7 @@
      A. a new one (x < 0) waits at its builder's dock ── */
   function boatAt(x, y) { return !!(s.boat && !me.sail && s.boat.x === x && s.boat.y === y); }
   function dockOf(home) {
-    var end = home === 'slip' ? world.slip : world.pier;
+    var end = home === 'slip' ? world.slip : home === 'cove' ? world.cove : world.pier;
     if (!end) return null;
     /* the water off the pier's end: straight on first, then round it */
     var tries = [[1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [2, 0], [-1, 1]];
@@ -1913,6 +1913,7 @@
       n.dir = { up: 'down', down: 'up', left: 'right', right: 'left' }[me.dir];
       if (n.shop && api.shop) { api.shop(n.shop); return; }
       if (n.wright === 'slip') return scrapper();
+      if (n.wright === 'cove') return coveYard();
       if (n.wright) return shipwright();
       if (n.store) return openCounter(n.store);
       if (n.scene === 'hex') {
@@ -2083,23 +2084,53 @@
     opts.push(['✎ ' + (s.boat.name ? 'rename her' : 'name her'), function () { askName(s.boat.name ? 'what\'s she called now?' : 'what\'s she called?', named); }]);
     menu((s.boat.name ? '"' + s.boat.name + '". ' : '') + 'what can i do for your ' + KIND_NAME[s.boat.kind] + '?\nthe city\'s off, mind. tide\'s out, reef all round it.', opts, 'SCRAPPER');
   }
-  function scrapUpgrade() {
+  function scrapUpgrade() { upgradeAt('SCRAPPER', 'slip'); }
+  /* a size up from whoever's yard you're at: she has to be tied up there */
+  function upgradeAt(who, home) {
     var SH = window.MFShops, MF = window.MF, u = SH.upgradeFor(s), nm = KIND_NAME[u.to];
     var short = SH.boatShort(MF, s, u.key);
-    if (short.length && canLeave(u.key)) return leaveWith(u.key, 'SCRAPPER');
+    if (short.length && canLeave(u.key)) return leaveWith(u.key, who);
     var terms = 'a ' + nm + '? ' + Object.keys(u.need).map(function (k) { return u.need[k] + ' ' + SH.RES[k].name; }).join(', ') + ',\nand ' + MF.fmtJ(u.joules) + ' for the labour. same name, same hold, bigger.';
-    if (short.length) return say([terms, 'what i\'m holding or you\'ve got:\n' + Object.keys(u.need).map(function (k) { return SH.RES[k].name + ' ' + SH.haveFor(s, u.key, k) + '/' + u.need[k]; }).join('\n') + '\n' + MF.fmtJ(MF.joules(s)) + ' of ' + MF.fmtJ(u.joules), 'bring it a load at a time. i\'ll keep it for you.'], 'SCRAPPER');
-    var b = s.boat, sl = world.slip, here = carrying() || (b.moor === 'dock' && sl && Math.abs(b.x - sl.x) <= 3 && Math.abs(b.y - sl.y) <= 3);
-    if (!here) return say([terms, 'everything\'s here but her.\nbring her round to the slip and i\'ll get started.'], 'SCRAPPER');
+    if (short.length) return say([terms, 'what i\'m holding or you\'ve got:\n' + Object.keys(u.need).map(function (k) { return SH.RES[k].name + ' ' + SH.haveFor(s, u.key, k) + '/' + u.need[k]; }).join('\n') + '\n' + MF.fmtJ(MF.joules(s)) + ' of ' + MF.fmtJ(u.joules), 'bring it a load at a time. i\'ll keep it for you.'], who);
+    var b = s.boat, sl = home === 'cove' ? world.cove : world.slip, at = home === 'cove' ? 'the pier' : 'the slip', here = carrying() || (b.moor === 'dock' && sl && Math.abs(b.x - sl.x) <= 3 && Math.abs(b.y - sl.y) <= 3);
+    if (!here) return say([terms, 'everything\'s here but her.\nbring her round to ' + at + ' and i\'ll get started.'], who);
     ask([terms, 'that\'s everything. do it?'], function () {
       var r = SH.upgradeBoat(MF, s);
-      if (!r.ok) return say(['short of something. check your pockets.'], 'SCRAPPER');
-      s.boat.home = 'slip'; s.boat.x = -1; s.boat.y = -1; s.boat.moor = 'dock';
+      if (!r.ok) return say(['short of something. check your pockets.'], who);
+      s.boat.home = home; s.boat.x = -1; s.boat.y = -1; s.boat.moor = 'dock';
       placeBoat();
       wallet('-' + MF.fmtJ(u.joules));
       exp('craft', { xp: u.to === 'ship' ? 150 : 80 });
       if (api.save) api.save();
-      say(['three days of noise in about an hour.\nyou don\'t ask how.', 'she\'s a ' + nm + ' now: ' + MF.BOAT_SEATS[u.to] + ' seats, a bigger hold.\ntied up off the slip.'], 'SCRAPPER');
+      say(['three days of noise in about an hour.\nyou don\'t ask how.', 'she\'s a ' + nm + ' now: ' + MF.BOAT_SEATS[u.to] + ' seats, a bigger hold.\ntied up off ' + at + '.'], who);
+    });
+  }
+  /* the cove yard at port tropics (BOATS.md step 8): outside the reef, so
+     it does what the shipwright would: a new sloop, a size up, a name.
+     PLACEHOLDER lines */
+  function coveYard() {
+    var SH = window.MFShops, MF = window.MF, B = SH.BOATS.cove, W = 'BOATWRIGHT';
+    if (s.boat) {
+      var opts = [], u = SH.upgradeFor(s);
+      if (u) opts.push(['⬆ make her a ' + KIND_NAME[u.to], function () { upgradeAt(W, 'cove'); }]);
+      opts.push(['✎ ' + (s.boat.name ? 'rename her' : 'name her'), function () { askName(s.boat.name ? 'what\'s she called now?' : 'what\'s she called?', named); }]);
+      return menu((s.boat.name ? '"' + s.boat.name + '". ' : '') + 'nice ' + KIND_NAME[s.boat.kind] + '. what are we doing to her?', opts, W);
+    }
+    var short = SH.boatShort(MF, s, 'cove');
+    if (short.length && canLeave('cove')) return leaveWith('cove', W);
+    var pitch = 'out here past the reef, a boat\'s the only road.\ni build sloops. three seats, a proper hold.';
+    var terms = B.need.timber + ' timber, ' + B.need.fibre + ' palm fibre, ' + B.need.scrap + ' scrap, and ' + MF.fmtJ(B.joules) + ' for the work.';
+    var list = Object.keys(B.need).map(function (k) { return SH.RES[k].name + ' ' + SH.haveFor(s, 'cove', k) + '/' + B.need[k]; }).join('\n') + '\n' + MF.fmtJ(MF.joules(s)) + ' of ' + MF.fmtJ(B.joules);
+    if (short.length) return say([pitch, terms, 'what you\'ve got:\n' + list, 'bring it a load at a time. i\'ll keep it for you.'], W);
+    ask([pitch, terms + '\nthat\'s everything. build her?'], function () {
+      var r = SH.buildBoat(MF, s, 'cove');
+      if (!r.ok) return say(['short of something. check your pockets.'], W);
+      wallet('-' + MF.fmtJ(B.joules));
+      exp('craft', { xp: 60 });
+      if (api.save) api.save();
+      placeBoat();
+      say(['sawing, hammering, the radio on loud.', 'there. she\'s tied up off the end of the pier.\nface her and press A to climb in.', 'she needs a name.'], W);
+      talkBox.after = function () { askName('what\'s she called?', named); };
     });
   }
   /* the crowd: their district's pool, in their own order, and now and then

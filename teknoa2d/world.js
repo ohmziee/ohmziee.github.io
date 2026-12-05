@@ -819,7 +819,7 @@
     /* the landings round the coast, named for vistadelsol's towns on the
        terranova map. a pier, a beach, a grove, someone who lives there. the
        towns themselves aren't open yet. PLACEHOLDER lines */
-    var landings2 = [];
+    var landings2 = [], coveEnd = null;
     LANDINGS.forEach(function (l) {
       /* from out in the water, head for land until there is some */
       /* the town's shore: the nearest beach to it on the map, approached from the water */
@@ -859,6 +859,15 @@
       signs.push({ x: sgx, y: sgy, text: l.name.toUpperCase() + '\n' + l.sign });
       npcs.push({ id: 'landing-' + l.id, x: cx + 2, y: cy, dir: 'down', look: l.look, lines: l.lines, pool: '', kind: 'novan', coast: true, roam: 3 });
       landings2.push({ id: l.id, name: l.name, x: sx, y: sy, cx: cx, cy: cy });
+      /* the cove yard (BOATS.md step 8, Oms 2026-12-04): a boatwright at
+         port tropics, outside the reef, across the beach from the sign.
+         builds sloops, sizes boats up, paints names. PLACEHOLDER lines */
+      if (l.id === 'port-tropics') {
+        var bwx = sx + l.dir[0] * 2 - (l.dir[1] ? 1 : 0), bwy = sy + l.dir[1] * 2 - (l.dir[0] ? 1 : 0);
+        set(bwx, bwy, T.GRASS, -2);
+        npcs.push({ id: 'boatwright', x: bwx, y: bwy, dir: l.dir[0] ? (l.dir[0] > 0 ? 'left' : 'right') : (l.dir[1] > 0 ? 'up' : 'down'), look: 'local', name: 'BOATWRIGHT', wright: 'cove', still: true });
+        coveEnd = { x: sx - l.dir[0] * 4, y: sy - l.dir[1] * 4 };
+      }
     });
 
     /* yucayeque's market: stalls round the hall */
@@ -991,7 +1000,7 @@
       }
     });
 
-    return { W: W, H: H, tile: tile, dist: dist, marks: marks, signs: signs, npcs: npcs, spawn: spawn, hub: { x: W0.cx, y: W0.cy }, landings: landings2, pier: pierEnd, slip: slipEnd };
+    return { W: W, H: H, tile: tile, dist: dist, marks: marks, signs: signs, npcs: npcs, spawn: spawn, hub: { x: W0.cx, y: W0.cy }, landings: landings2, pier: pierEnd, slip: slipEnd, cove: coveEnd };
   }
 
   /* no islets of our own: the terranova map has none in the bay */
