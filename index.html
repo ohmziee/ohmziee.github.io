@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-xDQijN78VaU6dWCi4iePPyyXY6zWeUhl/ilf6Ch5PW4=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-5TJAzkERo2C4y0takD2NluGc0SBZNBhCZGhl5bakSvI=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -356,6 +356,19 @@ body.focus-da .focus-card,body.focus-chat .focus-card{display:block;max-width:34
 .focus-card p{margin:0;font-size:.72rem;letter-spacing:.08em;color:var(--rain)}
 body.focus-chat .focus-card h2{color:#FF3B5C}
 body.focus-da #chatDock,body.focus-da #chatGhost{display:none}
+/* DEAD AIR's CHAT button: the same chat, slid out beside the set (a bottom sheet on phones) */
+body.focus-da.da-chat:not(.chat-off) #chatDock{display:block;z-index:40;animation:daChatIn .25s ease-out}
+@keyframes daChatIn{from{transform:translateX(24px);opacity:0}to{transform:none;opacity:1}}
+@media (max-width:900px){body.focus-da.da-chat:not(.chat-off) #chatDock{left:0;right:0;bottom:0;width:auto;animation-name:daChatUp}
+  body.focus-da.da-chat:not(.chat-off) #chatDock .chat-feed{height:min(16rem,38vh)}}
+@keyframes daChatUp{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){body.focus-da.da-chat #chatDock{animation:none}}
+/* the chat OFF switch: no window, no ghost preview, anywhere */
+body.chat-off #chatDock:not(#x):not(#y),body.chat-off #chatGhost:not(#x){display:none}
+.chat-offnote{display:none}
+body.chat-off.focus-chat .chat-offnote{display:block;margin-top:1.4rem;font-size:.72rem;letter-spacing:.12em;color:var(--rain)}
+.chat-offnote button{font:inherit;color:#7CFFB2;background:none;border:1px solid rgba(124,255,178,.4);padding:.3rem .6rem;margin-left:.6rem;cursor:pointer}
+.chat-offnote button:hover,.chat-offnote button:focus-visible{border-color:#7CFFB2}
 @media (max-width:900px){#chatDock{width:min(360px,calc(100vw - 2rem))}}
 @media (max-width:900px){#chatDock .chat-feed{height:min(16rem,38vh)}}
 /* game in the frame: the chat starts folded so it doesn't cover the pad */
@@ -1019,6 +1032,11 @@ body.focus-da #radio .da-vlabel{width:4rem;height:4rem}
 #radio #daOff{flex:0 0 auto;min-width:6.4rem;font:700 .62rem/1 var(--font-mono);letter-spacing:.16em;color:#7CFFB2;background:#1a0f08;border:1px solid #3f7a5a;padding:0 .9rem;cursor:pointer;border-radius:4px;box-shadow:0 2px 0 #0a0603}
 #radio #daOff:hover,#radio #daOff:focus-visible{border-color:#7CFFB2}
 #radio #daOff.on{color:#ffd58a;border-color:#b08a4a}
+#radio #daChat{flex:0 0 auto;font:700 .62rem/1 var(--font-mono);letter-spacing:.16em;color:#FF6B85;background:#1a0f08;border:1px solid #6e2f3a;padding:0 .7rem;cursor:pointer;border-radius:4px;box-shadow:0 2px 0 #0a0603}
+#radio #daChat:hover,#radio #daChat:focus-visible{border-color:#FF6B85}
+#radio #daChat[aria-pressed=true]{color:#1a0f08;background:#FF6B85;box-shadow:inset 0 2px 3px rgba(0,0,0,.5)}
+/* the chat beside the set: on a desktop the set steps left to make room */
+@media (min-width:901px){body.focus-da.da-chat:not(.chat-off) #radio{margin-left:max(1rem,calc((100vw - min(46rem,100vw - 2rem)) / 2 - clamp(150px,12vw,210px) - .8rem))}}
 /* the volume sits in the grille: a brass track and a knob */
 #radio .dv-lbl{font:700 .55rem/1 var(--font-mono);letter-spacing:.16em;color:#ffd58a;text-shadow:0 0 6px rgba(255,190,90,.6)}
 #radio #daVol{flex:1 1 auto;min-width:0;height:1.4rem;margin:0;background:none;-webkit-appearance:none;appearance:none;cursor:pointer}
@@ -1265,7 +1283,7 @@ body.focus-da #radio .j-tracks{max-height:min(55dvh,32rem)}
   #radio .dd-scale span{top:.25rem}
   #radio .da-row{gap:.35rem;margin-top:.4rem}
   #radio .da-grille{padding:0 .45rem;gap:.35rem;min-height:2rem}
-  #radio #daAudio,#radio #daParty,#radio #daOff{padding:0 .45rem;letter-spacing:.1em;min-width:0;font-size:.56rem}
+  #radio #daAudio,#radio #daParty,#radio #daOff,#radio #daChat{padding:0 .45rem;letter-spacing:.1em;min-width:0;font-size:.56rem}
   #radio .da-eps{margin-top:.5rem}
   #radio .da-eps summary{padding:.4rem .6rem;font-size:.56rem}
   body.focus-da #radio .r-bar{padding:.4rem .6rem;font-size:.64rem}
@@ -1605,7 +1623,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
 <div id="stage">
 <main>
   <h1 class="sr-only">EXiLED // high-tech / low-life. remnant protocol.</h1>
-  <div class="focus-card" id="focusCard" aria-live="polite"><button type="button" class="f-back" data-focus="all">&larr; back to the signal</button><h2 id="focusTitle"></h2><p id="focusLine">effects off. lighter on your battery.</p></div>
+  <div class="focus-card" id="focusCard" aria-live="polite"><button type="button" class="f-back" data-focus="all">&larr; back to the signal</button><h2 id="focusTitle"></h2><p id="focusLine">effects off. lighter on your battery.</p><p class="chat-offnote" id="chatOffNote">chat is off<button type="button" id="chatOnB">turn on</button></p></div>
 
   <!-- ═══ HERO / SIGNAL ═══ -->
   <section class="hero" aria-label="EXiLED">
@@ -1640,7 +1658,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
         <span class="chat-title">LIVE CHAT</span>
         <span class="chat-count"><b id="chatCount">41</b> watching</span>
         <span class="chat-new" id="chatNew"></span>
-        <button type="button" class="chat-min" id="chatMin" aria-expanded="true" title="minimise chat" aria-label="minimise chat">min</button>
+        <button type="button" class="chat-min" id="chatOffB" title="turn chat off (on every page, this device)" aria-label="turn chat off">off</button><button type="button" class="chat-min" id="chatMin" aria-expanded="true" title="minimise chat" aria-label="minimise chat">min</button>
       </div>
       <!-- the night terminal's status line, LAST HEARD and dial-up hello: only on LIVE CHAT's own page -->
       <div class="chat-sys" aria-hidden="true"><span>EXiLED BBS</span><span class="nd">NODE 01</span><span class="tp" id="chatTopic"></span><span class="ck" id="chatClock"></span></div>
@@ -1905,7 +1923,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     </div>
     <div class="r-screen r-yt"><div id="radioYT"></div></div>
     <div class="r-screen r-da" aria-hidden="true"><div class="da-embers" id="daEmbers"></div><canvas class="da-wave" id="daWave"></canvas><canvas class="da-line" id="daLine"></canvas><span class="da-freq">FRQ 000.0</span><span class="da-on" id="daOn"><b></b><small></small></span><div class="da-vinyl"><span class="da-vlabel">DEAD<br>AIR</span></div><span class="da-phase" id="daPhase"></span><span class="da-timer" id="daTimer"></span><div class="da-crt-veil" id="daCrt"></div></div>
-    <div class="da-console r-da"><div class="da-dial" aria-hidden="true"><div class="dd-scale"><i class="dd-ticks"></i><span>0</span><span>88</span><span>92</span><span>96</span><span>100</span><span>104</span><span>108</span></div><span class="dd-needle" id="daNeedle"></span></div><div class="da-row"><div class="da-grille"><span class="dv-lbl">VOL</span><input type="range" id="daVol" min="0" max="100" value="70" aria-label="volume"><span class="da-eye" aria-hidden="true" title="tuning eye"></span></div><button type="button" id="daAudio" aria-pressed="true" title="turn visuals off">VFX</button><button type="button" id="daParty" aria-pressed="false" title="party mode">&#x2726;</button><button type="button" id="daOff" title="tune in">TUNE IN</button></div>
+    <div class="da-console r-da"><div class="da-dial" aria-hidden="true"><div class="dd-scale"><i class="dd-ticks"></i><span>0</span><span>88</span><span>92</span><span>96</span><span>100</span><span>104</span><span>108</span></div><span class="dd-needle" id="daNeedle"></span></div><div class="da-row"><div class="da-grille"><span class="dv-lbl">VOL</span><input type="range" id="daVol" min="0" max="100" value="70" aria-label="volume"><span class="da-eye" aria-hidden="true" title="tuning eye"></span></div><button type="button" id="daAudio" aria-pressed="true" title="turn visuals off">VFX</button><button type="button" id="daParty" aria-pressed="false" title="party mode">&#x2726;</button><button type="button" id="daChat" aria-pressed="false" title="live chat">CHAT</button><button type="button" id="daOff" title="tune in">TUNE IN</button></div>
       <details class="da-eps"><summary>EPISODES</summary><ol><li class="soon"><b>PILOT</b><small>not on air yet</small></li></ol></details><details class="da-eps" id="daTop"><summary>MOST STARRED</summary><ol id="daTopList"><li class="soon"><b>tuning in</b><small>…</small></li></ol></details></div>
     <div class="r-screen r-juke" aria-hidden="true"><canvas id="jukeScene"></canvas></div>
     <div class="r-now"><small>NOW PLAYING</small><span id="radioNow">dead air // press tune in</span><span class="r-by" id="radioBy"></span><button type="button" class="r-star" id="daStar" aria-pressed="false" hidden>&#9734;</button></div>
@@ -4143,6 +4161,10 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
      to be more than the tallest chat can show: the docked desktop window
      fits about 17 short lines, the inline one about 9 */
   var CHAT_KEEP = 24;
+  /* the chat OFF switch, saved per device: no feed, no polling, no
+     ticker. read once here so everything below can check it */
+  var chatOff = false, chatRewind = null;
+  try { chatOff = !!localStorage.getItem('exiled.chatOff'); } catch(e){}
   /* the two regulars wear their own badges; nobody else can (chat-post refuses them) */
   var regularBadges = { slater: '🦈', ghostgirl222: '👻' };
   function regularBadge(h){ var k = String(h || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, ''); return regularBadges[k] || ''; }
@@ -4199,6 +4221,8 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
 
     setInterval(function(){
       var now = Date.now(), due = [], e;
+      /* chat off: nothing plays; turning it back on rebuilds from the clock */
+      if(chatOff){ lastT = now; return; }
       /* a tab asleep for an hour must not dump an hour of backlog */
       if(now - lastT > EPOCH_MS) lastT = now - EPOCH_MS;
       for(e = Math.floor(lastT/EPOCH_MS); e <= Math.floor(now/EPOCH_MS); e++){
@@ -4223,7 +4247,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
       return Math.max(16, watchTarget() + Math.round(w0 + (w1 - w0)*f));
     }
     chatCountEl.textContent = watchAt(Date.now());
-    setInterval(function(){ if(!document.hidden) chatCountEl.textContent = watchAt(Date.now()); }, 5200);
+    setInterval(function(){ if(!document.hidden && !chatOff) chatCountEl.textContent = watchAt(Date.now()); }, 5200);
   }
 
   /* ── live chat bridge ─────────────────────────────────────────
@@ -4675,7 +4699,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
       plan.forEach(function(p){
         var wait = saidAt + p.after - now;
         if(wait <= 0) renderMessage(p.m, true);
-        else setTimeout(function(){ renderMessage(p.m, true); }, wait);
+        else setTimeout(function(){ if(!chatOff) renderMessage(p.m, true); }, wait);
       });
     }
 
@@ -4706,7 +4730,9 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
 
     function poll(){
       /* a hidden tab doesn't ask: one forgotten tab was ~900 calls an hour */
-      if(document.hidden || document.body.classList.contains('focus-da')) return;
+      /* DEAD AIR's page hides the chat unless its CHAT panel is open */
+      var bc = document.body.classList;
+      if(chatOff || document.hidden || (bc.contains('focus-da') && !bc.contains('da-chat'))) return;
       msgs('&status=eq.approved&handle=neq.smoketest&id=gt.' + lastId +
           '&order=id.asc&limit=20').then(function(rows){
         if(!rows || !rows.length) return;
@@ -4819,7 +4845,9 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
        real lines, and the room's answers to them, into the backfill so a
        refresh or a late arrival shows what everyone else is looking at.
        After the harvest, so the rebuilt backfill already includes it. */
-    harvest().then(function(){ return msgs('&status=eq.approved&handle=neq.smoketest' +
+    /* also how chat comes back after being switched off: the same rebuild,
+       minus the harvest (that's once a page load) */
+    function rewind(first){ return (first ? harvest() : Promise.resolve()).then(function(){ return msgs('&status=eq.approved&handle=neq.smoketest' +
         '&order=id.desc&limit=' + CHAT_KEEP); }).then(function(rows){
       rows = (rows || []).reverse();
       if(rows.length) lastId = rows[rows.length - 1].id;
@@ -4852,7 +4880,13 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
         refill(extra);
         later.forEach(function(x){ stage([x.p], x.at); });
       });
-    }).then(function(){ setInterval(poll, LIVE.pollMs); }, function(){ setInterval(poll, LIVE.pollMs); });
+    }); }
+    var harvested = !chatOff;
+    chatRewind = function(){ var f = !harvested; harvested = true; return rewind(f); };
+    /* chat off at load: no calls at all until it's switched back on */
+    function pollOn(){ setInterval(poll, LIVE.pollMs); }
+    if(chatOff) pollOn();
+    else rewind(true).then(pollOn, pollOn);
     /* coming back to the tab catches up at once instead of on the next tick */
     document.addEventListener('visibilitychange', function(){ if(!document.hidden) poll(); });
 
@@ -6824,14 +6858,36 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
   var RADIO_DA_CHAINS = [
     ['The Gerald Situation', 'The Pigeon', 'The Bird']
   ];
-  function daChain(tx){
+  /* the talk between songs: a shuffled deck of the whole pool, dealt with
+     spacing rules. never the same kind twice running, long pieces (90s+)
+     at least DA_LONG_GAP breaks apart, a chain's clips in story order, and
+     each clip once per deck. when nothing left in the deck fits, the
+     spacing gives way first, the story order never */
+  var DA_LONG = 90, DA_LONG_GAP = 6;
+  var DA_CHAIN_PREV = (function(){
+    var on = {}, m = {};
+    RADIO_DA_TX.forEach(function(t){ on[t.t] = 1; });
     RADIO_DA_CHAINS.forEach(function(c){
-      var pos = [], items = [];
-      c.forEach(function(t){ for(var i = 0; i < tx.length; i++) if(tx[i].t === t){ pos.push(i); items.push(tx[i]); break; } });
-      pos.sort(function(x, y){ return x - y; });
-      for(var j = 0; j < pos.length; j++) tx[pos[j]] = items[j];
+      c = c.filter(function(t){ return on[t]; });
+      for(var i = 1; i < c.length; i++) m[c[i]] = c.slice(0, i);
     });
-    return tx;
+    return m;
+  })();
+  function daTxDealer(rng){
+    var deck = [], at = 0, aired = {}, prev = null, sinceLong = DA_LONG_GAP;
+    function inOrder(t){ var p = DA_CHAIN_PREV[t.t]; if(p) for(var i = 0; i < p.length; i++) if(!aired[p[i]]) return false; return true; }
+    function spaced(t){ return (!prev || t.cat !== prev.cat) && (t.d < DA_LONG || sinceLong >= DA_LONG_GAP); }
+    function find(test){ for(var j = at; j < deck.length; j++) if(test(deck[j])) return j; return -1; }
+    return function(){
+      if(!RADIO_DA_TX.length) return null;
+      if(at >= deck.length){ deck = daShuffle(RADIO_DA_TX, rng); at = 0; aired = {}; }
+      var j = find(function(t){ return t !== prev && inOrder(t) && spaced(t); });
+      if(j < 0) j = find(function(t){ return t !== prev && inOrder(t); });
+      if(j < 0) j = find(inOrder);
+      var t = deck[j]; deck[j] = deck[at]; deck[at++] = t;
+      aired[t.t] = 1; prev = t; sinceLong = t.d >= DA_LONG ? 0 : sinceLong + 1;
+      return t;
+    };
   }
   function daBuild(seed){
     var rng = daMul32(seed);
@@ -6851,20 +6907,13 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
       order.push(songs[i]);
     }
     /* every song is followed by exactly one transition, so two songs never
-       run back to back. there are more songs than transitions, so the pool
-       reshuffles when it runs dry (never repeating the one just played) */
-    var tx = daChain(daShuffle(RADIO_DA_TX, rng)), txIdx = 0;
+       run back to back. the dealer reshuffles when its deck runs dry */
+    var deal = daTxDealer(rng);
     var queue = [];
     for(var k = 0; k < order.length; k++){
       queue.push({ type: 'song', item: order[k], phase: 'show' });
-      if(!tx.length) continue;
-      if(txIdx >= tx.length){
-        var last = tx[tx.length - 1];
-        tx = daShuffle(RADIO_DA_TX, rng); txIdx = 0;
-        if(tx.length > 1 && tx[0] === last){ tx[0] = tx[1]; tx[1] = last; }
-        daChain(tx);
-      }
-      queue.push({ type: 'tx', item: tx[txIdx++], phase: 'show' });
+      var t = deal();
+      if(t) queue.push({ type: 'tx', item: t, phase: 'show' });
     }
     /* the broadcast's last word is a sign-off, in place of the final transition */
     if(RADIO_DA_SIGNOFF.length && queue.length && queue[queue.length - 1].type === 'tx')
@@ -6873,13 +6922,27 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
   }
   function daDur(item){ return item.item.d || (item.type === 'tx' ? DA_TX_DUR : 200); }
   function daTotalDur(q){ var s = 0; for(var i = 0; i < q.length; i++) s += daDur(q[i]); return s; }
-  var DA_PASS_DUR = (function(){ return daTotalDur(daBuild(1)); })();
+  /* passes differ in length (the rare picks, the sign-off), so each one
+     starts where the last really ended: start times are summed from the
+     epoch once, then extended as the clock runs. daStarts[p] is when pass p
+     (built from seed p + 1) begins, in seconds after DA_EPOCH */
+  var daStarts = null;
+  function daPassAt(elapsed){
+    if(!daStarts) daStarts = [0];
+    while(daStarts[daStarts.length - 1] <= elapsed){
+      var n = daStarts.length - 1;
+      daStarts.push(daStarts[n] + daTotalDur(daBuild(n + 1)));
+    }
+    var lo = 0, hi = daStarts.length - 2;
+    while(lo < hi){ var mid = (lo + hi + 1) >> 1; if(daStarts[mid] <= elapsed) lo = mid; else hi = mid - 1; }
+    return { pass: lo, offset: elapsed - daStarts[lo] };
+  }
   /* what's on air at any moment (ms): the same clock daSync plays from,
      so the chat can talk about it. { item, type, since (s into it) } */
   var daAtCache = {};
   function daAt(ms){
     var elapsed = Math.max(0, ms / 1000 - DA_EPOCH);
-    var pass = Math.floor(elapsed / DA_PASS_DUR), offset = elapsed - pass * DA_PASS_DUR;
+    var pa = daPassAt(elapsed), pass = pa.pass, offset = pa.offset;
     var q = daAtCache[pass] || (daAtCache = {}, daAtCache[pass] = daBuild(pass + 1));
     for(var i = 0, acc = 0; i < q.length; i++){
       var d = daDur(q[i]);
@@ -6892,8 +6955,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     var now = Date.now() / 1000;
     var elapsed = now - DA_EPOCH;
     if(elapsed < 0) elapsed = 0;
-    var pass = Math.floor(elapsed / DA_PASS_DUR);
-    var offset = elapsed - pass * DA_PASS_DUR;
+    var pa = daPassAt(elapsed), pass = pa.pass, offset = pa.offset;
     var q = daBuild(pass + 1);
     var acc = 0;
     for(var i = 0; i < q.length; i++){
@@ -7567,6 +7629,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     if(!on) setTimeout(daVizKick, 0);
     if(daAudioBtn){ daAudioBtn.setAttribute('aria-pressed', String(!on)); daAudioBtn.textContent = 'VFX'; daAudioBtn.title = on ? 'turn visuals on' : 'turn visuals off'; }
     if(nosave) return;
+    chatAudioOnly(on);
     try { localStorage.setItem('exiled.daAudio', on ? '1' : ''); } catch(e){}
   }
   var daOffBtn = document.getElementById('daOff'), daVolEl = document.getElementById('daVol');
@@ -8180,6 +8243,49 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
   /* always start mini — the ghost preview already shows recent lines */
   chatMini(true, true);
   chatPlace();
+
+  /* ── the chat OFF switch ──
+     off everywhere, saved per device as exiled.chatOff: '1' when you
+     switched it off, 'audio' when AUDIO ONLY did (so ending AUDIO ONLY
+     brings it back, and only then). Off means no feed timers playing, no
+     polling and no window or ghost preview. Back on rebuilds the room from
+     the clock, so it's the same room everyone else is in. */
+  var chatOffB = document.getElementById('chatOffB'), chatOnB = document.getElementById('chatOnB'), daChatB = document.getElementById('daChat');
+  function chatOffWhy(){ try { return localStorage.getItem('exiled.chatOff') || ''; } catch(e){ return chatOff ? '1' : ''; } }
+  function chatSetOff(off, why){
+    var was = chatOff;
+    chatOff = off;
+    document.body.classList.toggle('chat-off', off);
+    try { if(off) localStorage.setItem('exiled.chatOff', why || '1'); else localStorage.removeItem('exiled.chatOff'); } catch(e){}
+    if(daChatB){ daChatB.textContent = off ? 'CHAT OFF' : 'CHAT'; daChatB.title = off ? 'chat is off. tap to turn it on' : 'live chat'; }
+    if(was && !off && chatFeed){ if(chatRewind) chatRewind(); else refill([]); }
+    chatLift();
+  }
+  if(chatOffB) chatOffB.addEventListener('click', function(e){ if(e && e.stopPropagation) e.stopPropagation(); chatSetOff(true); });
+  if(chatOnB) chatOnB.addEventListener('click', function(){ chatSetOff(false); });
+  /* AUDIO ONLY takes the chat with it, and gives it back as it was */
+  function chatAudioOnly(on){
+    if(on && !chatOff) chatSetOff(true, 'audio');
+    else if(!on && chatOff && chatOffWhy() === 'audio') chatSetOff(false);
+  }
+
+  /* ── DEAD AIR's CHAT button ── opens the same chat beside the set.
+     closed by default, remembered when left open */
+  function daChatOpen(on, nosave){
+    if(!daChatB) return;
+    if(on && chatOff) chatSetOff(false);
+    document.body.classList.toggle('da-chat', on);
+    daChatB.setAttribute('aria-pressed', String(on));
+    if(on) chatMini(false, true);
+    if(nosave) return;
+    try { localStorage.setItem('exiled.daChat', on ? '1' : ''); } catch(e){}
+  }
+  if(daChatB) daChatB.addEventListener('click', function(){
+    daChatOpen(chatOff || !document.body.classList.contains('da-chat'));
+  });
+  chatSetOff(chatOff, chatOffWhy() || '1');
+  try { if(localStorage.getItem('exiled.daChat') && !chatOff) daChatOpen(true, true); } catch(e){}
+  if(document.body.classList.contains('da-audio')) chatAudioOnly(true);
 
   /* ── LIVE CHAT's own page: the night terminal ──
      a status line with a topic that turns every 10 minutes (the same on
