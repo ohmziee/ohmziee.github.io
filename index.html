@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-RUHTZbmhmz/wqqQ5pGEpCW5RNSrX2SIcrRn0AcNQ7aI=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-AUSF43fb4K3i1/K6DCrCo5p+yeITEDaTA5I6cXBYNHI=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -5773,6 +5773,8 @@ body.fx-cli #term .t-name{display:inline}
     { t: 'Ash Garden', f: 'jukebox/deadair/ash-garden-1.mp3', d: 210, a: 'Tekna' },
     { t: 'Bass Religion', f: 'jukebox/deadair/bass-religion-1.mp3', d: 195, a: 'Gilly' },
     { t: 'Sunday Sermon', f: 'jukebox/deadair/bass-religion-2.mp3', d: 195, a: 'Gilly' },
+    { t: 'Bubble Up', f: 'jukebox/deadair/bubble-up-1.mp3', d: 120, a: 'Gilly' },
+    { t: 'Lighthouse Rave', f: 'jukebox/deadair/lighthouse-rave-3.mp3', d: 120, a: 'Gilly' },
     { t: 'Black Harbor', f: 'jukebox/deadair/black-harbor-2.mp3', d: 200, a: 'Tekna' },
     { t: 'Black Lights', f: 'jukebox/deadair/black-lights-1.mp3', d: 200, a: 'Tekna' },
     { t: 'UV Burn', f: 'jukebox/deadair/black-lights-2.mp3', d: 200, a: 'Tekna' },
@@ -5968,12 +5970,19 @@ body.fx-cli #term .t-name{display:inline}
     { t: 'Son of a Witch', f: 'jukebox/deadair/son-of-a-witch.mp3', d: 255, a: 'øms' },
     { t: 'Magnetic', f: 'jukebox/deadair/magnetic.mp3', d: 265, a: 'øms' },
     { t: "Morningstar's Bastard", f: 'jukebox/deadair/morningstars-bastard.mp3', d: 277, a: 'øms' },
-    { t: 'Let It Fall', f: 'jukebox/deadair/let-it-fall.mp3', d: 200, a: 'øms' }
+    { t: 'Let It Fall', f: 'jukebox/deadair/let-it-fall.mp3', d: 200, a: 'øms' },
+    /* PLAGUE (p: 1): rarer still, one per broadcast against Oms's two */
+    { t: 'Blood Money', f: 'jukebox/deadair/blood-money-2.mp3', d: 120, a: 'PLAGUE', p: 1 },
+    { t: 'Bodycam Off', f: 'jukebox/deadair/bodycam-off-1.mp3', d: 120, a: 'PLAGUE', p: 1 },
+    { t: 'Eyes Everywhere', f: 'jukebox/deadair/eyes-everywhere-1.mp3', d: 120, a: 'PLAGUE', p: 1 },
+    { t: 'Fuck the Police', f: 'jukebox/deadair/fuck-the-police-1.mp3', d: 120, a: 'PLAGUE', p: 1 },
+    { t: 'Snitch in Your Pocket', f: 'jukebox/deadair/snitch-in-your-pocket-2.mp3', d: 120, a: 'PLAGUE', p: 1 },
+    { t: 'Thin Blue Lie', f: 'jukebox/deadair/thin-blue-lie-2.mp3', d: 120, a: 'PLAGUE', p: 1 }
   ];
   /* every DEAD AIR song is in the jukebox too (the jazz noir first), so a
      song cut from the station leaves both. paths drop the "jukebox/" the
      station needs, since the jukebox plays from jukebox/ already. the rare
-     songs (Oms's vocals) stay rare: DEAD AIR only, never in the jukebox */
+     songs (Oms's and PLAGUE's vocals) stay rare: DEAD AIR only, never in the jukebox */
   var RADIO_JUKE = (function(){
     var seen = {}, out = [];
     RADIO_DA_SONGS.forEach(function(t){
@@ -6174,7 +6183,7 @@ body.fx-cli #term .t-name{display:inline}
   }
   jOne.addEventListener('click', function(){ juke.one = !juke.one; jukeSave(); jukePicks(); });
   var daStarEl = document.getElementById('daStar');
-  /* jukebox songs star into the jukebox loop. the rare ones (Oms's vocals)
+  /* jukebox songs star into the jukebox loop. the rare ones (Oms's and PLAGUE's vocals)
      star too, onto their own list (exiled.daRareStars) that the star
      leaderboard reads, but never into the jukebox: they stay DEAD AIR only */
   var daRareStars = [];
@@ -6341,6 +6350,8 @@ body.fx-cli #term .t-name{display:inline}
     { t: 'Sponsor', f: 'Stinger _ Sponsor [ANY].m4a', cat: 'stinger', tag: 'ANY', d: 7 },
     { t: 'Static Drop', f: 'Stinger _ Static Drop [ANY].m4a', cat: 'stinger', tag: 'ANY', d: 8 },
     { t: 'Station ID', f: 'Stinger _ Station ID [ANY].m4a', cat: 'stinger', tag: 'ANY', d: 7 },
+    { t: 'Gilly ID', f: 'Stinger _ Gilly ID [ANY].m4a', cat: 'stinger', tag: 'ANY', d: 12 },
+    { t: 'PLAGUE ID', f: 'Stinger _ PLAGUE ID [ANY].m4a', cat: 'stinger', tag: 'ANY', d: 12 },
     { t: 'Time Stamp', f: 'Stinger _ Time Stamp [ANY].m4a', cat: 'stinger', tag: 'ANY', d: 9 },
     { t: 'Verdict', f: 'Stinger _ Verdict [POST].m4a', cat: 'stinger', tag: 'POST', d: 8 },
     { t: 'Weather Update', f: 'Stinger _ Weather Update [ANY].m4a', cat: 'stinger', tag: 'ANY', d: 6 },
@@ -6550,7 +6561,9 @@ body.fx-cli #term .t-name{display:inline}
   function daBuild(seed){
     var rng = daMul32(seed);
     var songs = daShuffle(RADIO_DA_SONGS, rng);
-    var rare = daShuffle(RADIO_DA_RARE, rng).slice(0, 2);
+    /* two of Oms's rare songs per broadcast, and one of PLAGUE's (rarer: six tracks, one slot) */
+    var rare = daShuffle(RADIO_DA_RARE.filter(function(t){ return !t.p; }), rng).slice(0, 2)
+      .concat(daShuffle(RADIO_DA_RARE.filter(function(t){ return t.p; }), rng).slice(0, 1));
     var rareSlots = {};
     var used = [];
     for(var r = 0; r < rare.length; r++){
