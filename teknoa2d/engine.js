@@ -27,9 +27,14 @@
      or towed boat waits at: the redrum slip, the shipwright's pier, or the
      port tropics cove yard (step 8) */
   var BOAT_SEATS = { slip: 1, yard: 3, ship: 6 }, HOMES = { slip: 1, pier: 1, cove: 1 };
+  /* her looks (BOATS.md step 8b): the wood her hull's made of, her sails'
+     colour and a stripe in a second one, scrap patches on the hull. the
+     colours and prices are shops.js WOODS / SAILS; these are the names a
+     save may hold, in the order the lobby numbers them */
+  var BOAT_WOODS = ['pine', 'cedar', 'teak', 'ironwood'], BOAT_SAILS = ['bone', 'black', 'red', 'purple', 'green', 'gold', 'sea', 'rust'], PATCH_MAX = 3;
   function newBoat(kind, home) {
     kind = BOAT_KINDS[kind] ? kind : 'slip';
-    return { kind: kind, name: '', x: -1, y: -1, d: 'right', moor: 'dock', at: 0, home: HOMES[home] ? home : kind === 'slip' ? 'slip' : 'pier' };
+    return { kind: kind, name: '', x: -1, y: -1, d: 'right', moor: 'dock', at: 0, home: HOMES[home] ? home : kind === 'slip' ? 'slip' : 'pier', wood: 'pine', sail: 'bone', sail2: '', patch: 0 };
   }
   function boatNorm(b) {
     /* a save from before boats had a place: a skiff, back at the slip */
@@ -41,6 +46,10 @@
     if (b.d === 'up' || b.d === 'down' || b.d === 'left' || b.d === 'right') n.d = b.d;
     if (MOORS[b.moor]) n.moor = b.moor;
     if (typeof b.at === 'number' && isFinite(b.at)) n.at = b.at;
+    if (BOAT_WOODS.indexOf(b.wood) >= 0) n.wood = b.wood;
+    if (BOAT_SAILS.indexOf(b.sail) >= 0) n.sail = b.sail;
+    if (BOAT_SAILS.indexOf(b.sail2) >= 0 && b.sail2 !== n.sail) n.sail2 = b.sail2;
+    if (Number.isInteger(b.patch)) n.patch = Math.max(0, Math.min(PATCH_MAX, b.patch));
     return n;
   }
   function newState() {
@@ -526,7 +535,7 @@
     return Math.round(v);
   }
 
-  root.MF = { VERSION: VERSION, SAVE_KEY: SAVE_KEY, newState: newState, newBoat: newBoat, boatNorm: boatNorm, BOAT_SEATS: BOAT_SEATS, boatName: function (v) { return String(v || '').replace(/[^\w '\-.!?]/g, '').replace(/\s+/g, ' ').trim().slice(0, 20); }, test: test, apply: apply,
+  root.MF = { VERSION: VERSION, SAVE_KEY: SAVE_KEY, newState: newState, newBoat: newBoat, boatNorm: boatNorm, BOAT_SEATS: BOAT_SEATS, BOAT_WOODS: BOAT_WOODS, BOAT_SAILS: BOAT_SAILS, PATCH_MAX: PATCH_MAX, boatName: function (v) { return String(v || '').replace(/[^\w '\-.!?]/g, '').replace(/\s+/g, ' ').trim().slice(0, 20); }, test: test, apply: apply,
               SPEEDUP: SPEEDUP, clock: clock, temperature: temperature,
               NORMAL_C: NORMAL_C, COMFORT: COMFORT, CORE_RATE: CORE_RATE, CORE_BACK: CORE_BACK, WX_C: WX_C, SUN_C: SUN_C, FIRE_C: FIRE_C, AI_COLD: AI_COLD, STAGES: STAGES,
               CLOTHES: CLOTHES, LAYERS: LAYERS, worn: worn, putOn: putOn, wear: wear, band: band, feels: feels, bodyTemp: bodyTemp, warmTo: warmTo, stage: stage,

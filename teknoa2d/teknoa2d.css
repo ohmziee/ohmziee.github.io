@@ -229,6 +229,7 @@ a{color:var(--lavender)}
 .wname button.ok{border-color:#ffd36a;color:#ffd36a}
 .wtalk p{margin:.15rem 0 0}
 .wtalk .wmenu{display:flex;flex-direction:column;align-items:flex-start;margin-top:.3rem}
+.wtalk .wmenu.many{display:grid;grid-template-columns:1fr 1fr;align-items:start}
 .wtalk .wmenu[hidden]{display:none}
 .wtalk.menu .more{display:none}
 .wtalk .more{position:absolute;right:.6rem;bottom:.3rem;color:#f4f6ff;font-size:.6rem;animation:moreblink 1s steps(2) infinite}

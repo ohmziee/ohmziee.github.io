@@ -138,6 +138,66 @@
     s.boat.kind = u.to;
     return { ok: true, to: u.to };
   }
+  /* her looks (BOATS.md step 8b, Oms 2026-12-04: real-world woods, a set
+     sail palette). a new hull in another wood and new sails are cove-yard
+     work; scrap patches are the scrapper's. wood will set hull HP once sea
+     fights come (step 10): hp is here for then. bigger boats cost more
+     (LOOK_MULT). paid from your pockets, all or nothing. PLACEHOLDER prices */
+  var WOODS = {
+    pine:     { name: 'pine',     hull: '#b8854e', deck: '#e2c792', dark: '#8a5e30', hp: 60,  timber: 0,  joules: 0 },
+    cedar:    { name: 'cedar',    hull: '#9a4e30', deck: '#d0a07a', dark: '#6e3420', hp: 80,  timber: 10, joules: 400 },
+    teak:     { name: 'teak',     hull: '#8a5a32', deck: '#c8a878', dark: '#6a4422', hp: 100, timber: 16, joules: 900 },
+    ironwood: { name: 'ironwood', hull: '#4a3a32', deck: '#8a7462', dark: '#2e241e', hp: 140, timber: 24, joules: 2000 }
+  };
+  var SAILS = {
+    bone: { name: 'bone', col: '#e8e0c8' }, black: { name: 'black', col: '#2c2832' }, red: { name: 'red', col: '#b8383a' },
+    purple: { name: 'purple', col: '#6e3c9e' }, green: { name: 'green', col: '#3a8a4a' }, gold: { name: 'gold', col: '#d8a838' },
+    sea: { name: 'sea blue', col: '#3a6aa8' }, rust: { name: 'rust', col: '#a85a2a' }
+  };
+  var LOOK_MULT = { slip: 1, yard: 2, ship: 4 }, SAIL_COST = { fibre: 4, joules: 100 }, PATCH = { scrap: 5, joules: 50 };
+  function lookMult(s) { return LOOK_MULT[s.boat && s.boat.kind] || 1; }
+  function woodCost(s, w) { var W = WOODS[w], m = lookMult(s); return W ? { joules: W.joules * m, need: W.timber ? { timber: W.timber * m } : {} } : null; }
+  function sailCost(s) { var m = lookMult(s); return { joules: SAIL_COST.joules * m, need: { fibre: SAIL_COST.fibre * m } }; }
+  function patchCost() { return { joules: PATCH.joules, need: { scrap: PATCH.scrap } }; }
+  /* what's missing for a job: [] when it can be done */
+  function shortFor(MF, s, c) {
+    var out = [];
+    Object.keys(c.need).forEach(function (k) { var h = (s.res || {})[k] || 0; if (h < c.need[k]) out.push({ kind: k, have: h, need: c.need[k] }); });
+    if (MF.joules(s) < c.joules) out.push({ kind: 'joules', have: MF.joules(s), need: c.joules });
+    return out;
+  }
+  function payFor(MF, s, c) {
+    if (shortFor(MF, s, c).length || !MF.spend(s, c.joules)) return false;
+    Object.keys(c.need).forEach(function (k) { s.res[k] -= c.need[k]; if (!s.res[k]) delete s.res[k]; });
+    return true;
+  }
+  function refit(MF, s, w) {
+    var c = woodCost(s, w);
+    if (!s.boat || !c) return { ok: false, why: 'no such wood' };
+    if (s.boat.wood === w) return { ok: false, why: 'already' };
+    if (!payFor(MF, s, c)) return { ok: false, why: 'short', short: shortFor(MF, s, c) };
+    s.boat.wood = w;
+    return { ok: true };
+  }
+  /* new sails: one colour, or a second one striped through it ('' for none) */
+  function dyeSails(MF, s, col, stripe) {
+    if (!s.boat || s.boat.kind === 'slip') return { ok: false, why: 'no sails' };
+    if (!SAILS[col] || (stripe && (!SAILS[stripe] || stripe === col))) return { ok: false, why: 'no such colour' };
+    if (s.boat.sail === col && (s.boat.sail2 || '') === (stripe || '')) return { ok: false, why: 'already' };
+    var c = sailCost(s);
+    if (!payFor(MF, s, c)) return { ok: false, why: 'short', short: shortFor(MF, s, c) };
+    s.boat.sail = col; s.boat.sail2 = stripe || '';
+    return { ok: true };
+  }
+  function patchBoat(MF, s) {
+    if (!s.boat) return { ok: false, why: 'no boat' };
+    if ((s.boat.patch || 0) >= MF.PATCH_MAX) return { ok: false, why: 'full' };
+    var c = patchCost();
+    if (!payFor(MF, s, c)) return { ok: false, why: 'short', short: shortFor(MF, s, c) };
+    s.boat.patch = (s.boat.patch || 0) + 1;
+    return { ok: true };
+  }
+  function stripPatches(s) { if (!s.boat || !s.boat.patch) return false; s.boat.patch = 0; return true; }
   /* the hold grows with the boat */
   var HOLD_CAPS = { slip: 40, yard: 120, ship: 300 };
   function holdCap(s) { return (s && s.boat && HOLD_CAPS[s.boat.kind]) || HOLD_CAP; }
@@ -709,6 +769,6 @@
                    TOOLS: TOOLS, GEAR: GEAR, FISH: FISH, ZONES: ZONES, TIER_HARD: TIER_HARD, pickFish: pickFish, bestRod: bestRod, goods: goods,
                    WEAR: WEAR, rodLeft: rodLeft, wearRod: wearRod,
                    UPKEEP: UPKEEP, LEVY: LEVY, levy: levy, bill: bill, treasury: treasury,
-                   CARRY: CARRY, cap: cap, FROZEN: FROZEN, STASH_CAP: STASH_CAP, HOLD_CAP: HOLD_CAP, HOLD_CAPS: HOLD_CAPS, holdCap: holdCap, specOf: specOf, UPGRADE: UPGRADE, upgradeFor: upgradeFor, upgradeBoat: upgradeBoat, weightOf: weightOf, weighs: weighs, carried: carried, load: load, stashOf: stashOf, drop: drop,
+                   CARRY: CARRY, cap: cap, FROZEN: FROZEN, STASH_CAP: STASH_CAP, HOLD_CAP: HOLD_CAP, HOLD_CAPS: HOLD_CAPS, holdCap: holdCap, specOf: specOf, UPGRADE: UPGRADE, upgradeFor: upgradeFor, upgradeBoat: upgradeBoat, WOODS: WOODS, SAILS: SAILS, LOOK_MULT: LOOK_MULT, woodCost: woodCost, sailCost: sailCost, patchCost: patchCost, shortFor: shortFor, refit: refit, dyeSails: dyeSails, patchBoat: patchBoat, stripPatches: stripPatches, weightOf: weightOf, weighs: weighs, carried: carried, load: load, stashOf: stashOf, drop: drop,
                    price: price, quote: quote, HAGGLE: HAGGLE, haggle: haggle, allowed: allowed, buy: buy };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -88,12 +88,21 @@
     if (x < 0 || y < 0) return null;
     return { x: x, y: y, d: DIR4[m[2]] || 'right', g: m[3] === 1, k: BOAT_K[m[4]] || 'slip' };
   }
+  /* their boat's looks: [wood, sail, stripe (-1 none), patches, name] as
+     numbers into engine.js BOAT_WOODS / BOAT_SAILS (BOATS.md step 8b) */
+  function lookOfBoat(v) {
+    if (!Array.isArray(v) || v.length < 4) return null;
+    var n = function (x, hi) { x = Math.floor(+x); return x >= 0 && x <= hi ? x : -1; };
+    var name = typeof v[4] === 'string' ? v[4].replace(/[^\w '\-.!?]/g, '').replace(/\s+/g, ' ').trim().slice(0, 20) : '';
+    return { w: Math.max(0, n(v[0], 15)), s: Math.max(0, n(v[1], 15)), s2: n(v[2], 15), p: Math.max(0, n(v[3], 3)), name: name };
+  }
   function meet(id, meta) {
     if (id === sid || !meta) return;
     if (!others[id] && Object.keys(others).length >= MAX_SHOWN) return;
     var o = others[id] || (others[id] = { id: id, x: -1, y: -1, tx: -1, ty: -1, fx: 0, fy: 0, t: 1, dir: 'down', step: 0, name: '', look: {} });
     o.look = meta.l && typeof meta.l === 'object' ? meta.l : {};
     o.moor = moorOf(meta.m);
+    o.bv = lookOfBoat(meta.v);
     place(o, meta.x, meta.y, meta.d, meta.b, meta.r);
     nameOf(meta.pass, id).then(function (n) { o.name = n; });
   }
@@ -116,7 +125,7 @@
   }
 
   /* ── me ────────────────────────────────────────────────────── */
-  function meta() { return { pass: pass, l: me.look, x: me.x, y: me.y, d: me.d, b: me.b | 0, m: me.m || 0, r: me.r ? 1 : 0 }; }
+  function meta() { return { pass: pass, l: me.look, x: me.x, y: me.y, d: me.d, b: me.b | 0, m: me.m || 0, r: me.r ? 1 : 0, v: me.v || 0 }; }
   /* where i stand goes out at most every SEND_MS; force answers a newcomer */
   function say(force) {
     if (!me || !ws || ws.readyState !== 1 || !room) return;
@@ -242,6 +251,14 @@
     me.m = m || 0;
     if (ws && ws.readyState === 1 && room) track();
   }
+  /* what my boat looks like (presence only: re-sent only when it changes) */
+  function boatLook(v) {
+    if (!me) return;
+    var k = JSON.stringify(v || 0);
+    if (k === JSON.stringify(me.v || 0)) return;
+    me.v = v || 0;
+    if (ws && ws.readyState === 1 && room) track();
+  }
   /* everyone else playing right now, wherever they are */
   function count() { return Object.keys(everyone).filter(function (id) { return id !== sid; }).length; }
   /* the ones you can see: a passenger is inside a hull */
@@ -249,7 +266,7 @@
   /* one of them by id, passenger or not (null if they're not on this street) */
   function who(id) { var o = others[id]; return o && o.x >= 0 ? o : null; }
 
-  var api = root.MFLobby = { start: start, stop: stop, setRoom: setRoom, moved: moved, restyle: restyle, docked: docked, step: step, list: list, who: who, count: count, tell: tell, onGive: null,
+  var api = root.MFLobby = { start: start, stop: stop, setRoom: setRoom, moved: moved, restyle: restyle, docked: docked, boatLook: boatLook, step: step, list: list, who: who, count: count, tell: tell, onGive: null,
                    get on() { return want; }, get live() { return !!(ws && ws.readyState === 1); },
-                   _: { nameOf: nameOf, passText: passText, onMessage: onMessage, place: place, meet: meet, moorOf: moorOf, setSid: function (v) { sid = v; }, setPub: function (j) { PUB = j; pubKey = null; checked = {}; } } };
+                   _: { nameOf: nameOf, passText: passText, onMessage: onMessage, place: place, meet: meet, moorOf: moorOf, lookOfBoat: lookOfBoat, setSid: function (v) { sid = v; }, setPub: function (j) { PUB = j; pubKey = null; checked = {}; } } };
 })(typeof window !== 'undefined' ? window : globalThis);
