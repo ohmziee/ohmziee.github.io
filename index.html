@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-+gicfjs17e8Rj/r/+V7THK1v2mrFuNCSX94zQL5UF5c=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-HFCOxwteGfjVesy+ygFA4jN/x+bzwrt4pQCN9T4gjuM=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -983,6 +983,9 @@ body.da-party.focus-da #radio.on.src-da .r-scene{border-color:color-mix(in oklab
   pointer-events:auto;background:transparent;border:0;border-radius:50%;box-shadow:none;color:transparent;font-size:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #radio .r-scene .da-knobs > .r-star{border:0;border-radius:6px;background:transparent;color:transparent;text-shadow:none}
 #radio .r-scene .da-knobs > .r-star:disabled{opacity:1;cursor:default}
+#radio .r-scene .da-knobs > .r-star{border:1px solid #8a6a2c;border-radius:4px;background:linear-gradient(#2a1c0f,#140b05);color:#e0bd78;font:700 15px/1 var(--font-mono);box-shadow:0 2px 0 #0a0603}
+#radio .r-scene .da-knobs > .r-star:disabled{color:#5a4320;border-color:#4a3416}
+#radio .r-scene .da-knobs > .r-star[aria-pressed=true]{color:#FFE97C;border-color:#FFE97C;text-shadow:0 0 6px rgba(255,233,124,.7)}
 #radio .r-scene #daGhostK{z-index:3;border-radius:40%}
 #radio .r-scene .da-knobs > :focus-visible,#radio .r-scene #daGhostK:focus-visible{outline:2px solid #ffd58a;outline-offset:2px}
 #radio .r-scene .knob{cursor:grab;touch-action:none;box-shadow:none;background:transparent}
@@ -1728,23 +1731,26 @@ body.da-full #radio .da-console > :not(.da-row),body.da-full #radio .da-row > :n
 body.da-full #radio #daParty{position:absolute;left:var(--px,50%);top:var(--py,0);width:var(--pw,28px);height:var(--pw,28px);transform:translate(-50%,-50%);z-index:3;padding:0;margin:0;
   border:0;border-radius:50%;background:transparent;box-shadow:none;color:transparent;font-size:0;cursor:pointer}
 body.da-full #radio #daParty:focus-visible{outline:2px solid #ffd58a;outline-offset:2px}
-/* AUDIO ONLY: a quiet corner switch, top right; ← TERMINAL is top left */
-body.da-full #radio #daAudio,body.da-full #radio #radioPanel > .da-exit{display:block;position:fixed;top:calc(.7rem + env(safe-area-inset-top,0px));z-index:25;height:auto;padding:.4rem .7rem;
+/* VFX and CHAT: brass buttons on the speaker grilles, under the star and LIST */
+body.da-full #radio #daAudio,body.da-full #radio #daChat{display:block;position:absolute;left:var(--x,0);top:var(--y,0);width:var(--w,28px);height:var(--h,28px);transform:translate(-50%,-50%);z-index:3;margin:0;padding:0;
+  writing-mode:horizontal-tb;font-size:0;letter-spacing:0;border:1px solid #8a6a2c;border-radius:4px;background:linear-gradient(#2a1c0f,#140b05);color:#e0bd78;box-shadow:0 2px 0 #0a0603;cursor:pointer}
+body.da-full #radio #daAudio::before{content:'\2726';font:700 14px/1 var(--font-mono)}
+body.da-full #radio #daChat::before{content:'\2709\FE0E';font:700 14px/1 var(--font-mono)}
+body.da-full #radio #daAudio:hover,body.da-full #radio #daAudio:focus-visible,body.da-full #radio #daChat:hover,body.da-full #radio #daChat:focus-visible{color:#ffd58a;border-color:#ffd58a;outline-offset:2px}
+/* ← TERMINAL: top left */
+body.da-full #radio #radioPanel > .da-exit{display:block;position:fixed;top:calc(.7rem + env(safe-area-inset-top,0px));z-index:25;height:auto;padding:.4rem .7rem;
   font:700 .62rem/1 var(--font-mono);letter-spacing:.16em;color:#a8916a;background:rgba(10,7,4,.55);border:1px solid rgba(110,79,31,.7);border-radius:4px;box-shadow:none;cursor:pointer}
 body.da-full #radio #radioPanel > .da-exit{left:calc(.7rem + env(safe-area-inset-left,0px))}
-body.da-full #radio #daAudio{right:calc(.7rem + env(safe-area-inset-right,0px))}
-body.da-full #radio #daAudio::after{content:' ON'}
-body.da-full #radio #daAudio:hover,body.da-full #radio #daAudio:focus-visible,body.da-full #radio #radioPanel > .da-exit:hover,body.da-full #radio #radioPanel > .da-exit:focus-visible{color:#ffd58a;border-color:#ffd58a}
-/* chat: a folded tab on the right edge; open, the chat slides out over the woods */
-body.da-full #radio #daChat{display:block;position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:25;padding:.9rem .45rem;writing-mode:vertical-rl;
-  font:700 .62rem/1 var(--font-mono);letter-spacing:.24em;color:#FF6B85;background:rgba(10,7,4,.7);border:1px solid #6e2f3a;border-right:0;border-radius:6px 0 0 6px;box-shadow:none}
-body.da-full #radio #daChat[aria-pressed=true]{color:#1a0f08;background:#FF6B85}
-body.da-full.da-chat:not(.chat-off) #radio #daChat{right:min(25rem,calc(100vw - 2.2rem))}
+body.da-full #radio #radioPanel > .da-exit:hover,body.da-full #radio #radioPanel > .da-exit:focus-visible{color:#ffd58a;border-color:#ffd58a}
+/* chat open: the button becomes a folded tab on the panel's edge, so it can always close it */
+body.da-full.da-chat:not(.chat-off) #radio #daChat{position:fixed;left:auto;right:min(25rem,calc(100vw - 2.2rem));top:50%;width:auto;height:auto;transform:translateY(-50%);z-index:25;padding:.9rem .45rem;writing-mode:vertical-rl;
+  font:700 .62rem/1 var(--font-mono);letter-spacing:.24em;color:#1a0f08;background:#FF6B85;border:1px solid #6e2f3a;border-right:0;border-radius:6px 0 0 6px;box-shadow:none}
+body.da-full.da-chat:not(.chat-off) #radio #daChat::before{content:none}
 @media (min-width:901px){body.da-full.da-chat:not(.chat-off) #radio{margin-left:0}
   body.da-full.da-chat:not(.chat-off) #chatDock{position:fixed;top:0;bottom:0;right:0;left:auto;width:min(25rem,calc(100vw - 2.2rem));margin:0;z-index:40}
   body.da-full.da-chat:not(.chat-off) #chatDock .chat,body.da-full.da-chat:not(.chat-off) #chatDock .chat-inner{height:100%}}
-/* phones: CHAT joins the top row, between ← TERMINAL and VFX, off the set */
-@media (max-width:760px){body.da-full #radio #daChat,body.da-full.da-chat:not(.chat-off) #radio #daChat{top:calc(.7rem + env(safe-area-inset-top,0px));right:auto;left:50%;bottom:auto;transform:translateX(-50%);writing-mode:horizontal-tb;padding:.4rem .7rem;border:1px solid #6e2f3a;border-radius:4px}}
+/* phones, chat open: the close tab sits top centre */
+@media (max-width:760px){body.da-full.da-chat:not(.chat-off) #radio #daChat{top:calc(.7rem + env(safe-area-inset-top,0px));right:auto;left:50%;bottom:auto;transform:translateX(-50%);writing-mode:horizontal-tb;padding:.4rem .7rem;border:1px solid #6e2f3a;border-radius:4px}}
 /* the browse panel: tabs, one page of the list, page arrows. it covers the
    screen exactly, so opening or closing it never moves the set */
 body.da-full #radio #radioPanel > .da-browse:not([hidden]){flex-direction:column;background:linear-gradient(#1a1108,#0d0804);box-shadow:inset 0 0 0 1px #6e4f1f,inset 0 0 30px rgba(0,0,0,.8);z-index:4;font-family:var(--font-mono)}
@@ -7123,7 +7129,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     var fd = null, td = null, vigC = null, skyC = null, treeC = null, stillC = null, stillKey = '', blinkAt = 3, blinkOn = false;
     var sparks = [], smoke = [];
     var pwrK = document.getElementById('daPowerK'), volK = document.getElementById('daVolK'), ghK = document.getElementById('daGhostK');
-    var bandK = document.getElementById('daBandK'), backK = document.getElementById('daBackK'), listB = document.getElementById('daBrowseB'), partyB = document.getElementById('daParty');
+    var bandK = document.getElementById('daBandK'), backK = document.getElementById('daBackK'), listB = document.getElementById('daBrowseB'), partyB = document.getElementById('daParty'), vfxB = document.getElementById('daAudio'), chatB = document.getElementById('daChat');
     var ghImg = { idle: document.querySelector('#ghostie .f-idle'), closed: document.querySelector('#ghostie .f-closed') };
     var timerEl = document.getElementById('daTimer');
     var clamp = function(v, a, b){ return v < a ? a : v > b ? b : v; };
@@ -7138,7 +7144,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     var DA_BAND_ANG = [-Math.PI / 2 - 0.85, -Math.PI / 2, -Math.PI / 2 + 0.85];
 
     function active(){ var b = document.body.classList; return b.contains('da-full') && !rPanel.hidden && !document.hidden; }
-    function mode(){ var m = typeof daBackMode === 'string' ? daBackMode : 'react'; if(daPartyOn && !reduce && m !== 'off') return 'react'; return m === 'react' && (reduce || LOWPOWER) ? 'still' : m; }
+    function mode(){ var m = typeof daBackMode === 'string' ? daBackMode : 'react'; if(daPartyOn && !reduce && m !== 'off') return 'react'; return m === 'react' && reduce ? 'still' : m; }
     function fit(){
       var w = box.clientWidth, h = box.clientHeight;
       if(w < 40 || h < 40) return false;
@@ -7202,7 +7208,8 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       rPanel.style.setProperty('--px', (setX + 320 * R).toFixed(1) + 'px'); rPanel.style.setProperty('--py', (setY + 92 * R).toFixed(1) + 'px'); rPanel.style.setProperty('--pw', Math.max(32, 24 * R).toFixed(1) + 'px');
       at(pwrK, 196, knobY, 40); at(volK, 444, knobY, 40); at(bandK, 250, knobY, 34); at(backK, 392, knobY, 24, 32);
       at(listB, 457, 338, 20, 26, 28);
-      if(daStarEl && daStarEl.parentNode === document.getElementById('daKnobs')) at(daStarEl, 320, knobY, 84, 26);
+      if(daStarEl && daStarEl.parentNode === document.getElementById('daKnobs')) at(daStarEl, 183, 338, 20, 26, 28);
+      at(vfxB, 183, 410, 20, 26, 28); at(chatB, 457, 410, 20, 26, 28);
     }
     /* the controls sit over what they look like: set units to css px */
     function at(el, x, y, w, h, min){
@@ -7598,22 +7605,21 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       var ly = knobY - 9 + bmi * 9;
       c.strokeStyle = '#c9a25a'; c.lineWidth = 3; c.lineCap = 'round'; c.beginPath(); c.moveTo(392, knobY); c.lineTo(392, ly); c.stroke();
       c.fillStyle = '#e9d9b6'; c.beginPath(); c.arc(392, ly, 3.5, 0, tau); c.fill();
-      /* the nameplate is the star (on DEAD AIR); otherwise it names the band */
+      /* the nameplate names the band; the star has its own button on the left grille */
       rr(278, knobY - 12, 84, 24, 4); c.fillStyle = '#1f1209'; c.fill();
-      c.strokeStyle = starred ? '#FFE97C' : '#8a6a2c'; c.lineWidth = 1.5; c.stroke();
+      c.strokeStyle = '#8a6a2c'; c.lineWidth = 1.5; c.stroke();
       c.font = '700 9px ' + monoFont; c.textAlign = 'center'; c.textBaseline = 'middle';
       if('letterSpacing' in c) c.letterSpacing = '2px';
-      if(starred && !LOWPOWER){ c.shadowColor = '#FFE97C'; c.shadowBlur = 8; }
-      c.fillStyle = starred ? '#FFE97C' : starOk ? '#e0bd78' : '#8a6a2c';
-      c.fillText(bi === 0 ? (starred ? '★' : '☆') + ' DEAD AIR' : bi === 1 ? 'JUKEBOX' : 'YOUTUBE', 321, knobY + 1);
+      c.fillStyle = '#e0bd78';
+      c.fillText(bi === 0 ? 'DEAD AIR' : bi === 1 ? 'JUKEBOX' : 'YOUTUBE', 321, knobY + 1);
       c.shadowBlur = 0;
       if('letterSpacing' in c) c.letterSpacing = '0px';
       /* engraved labels, so a first visit knows what's what. never smaller than 9px on screen */
       var fu = Math.max(6.5, 9 / R);
       c.font = '700 ' + fu + 'px ' + monoFont; c.textBaseline = 'middle';
       var lab = function(txt, x, y, al){ c.textAlign = al || 'center'; c.fillStyle = 'rgba(0,0,0,.7)'; c.fillText(txt, x + 0.6, y + 0.8); c.fillStyle = '#d9b46a'; c.fillText(txt, x, y); };
-      lab('POWER', 196, knobY + 28); lab('STATION', 250, knobY + 28); lab(bi === 0 ? 'STAR IT' : 'BAND', 320, knobY + 22); lab('SCENE', 392, knobY + 28); lab('VOLUME', 444, knobY + 28);
-      lab('PARTY', 335, 92, 'left'); lab('LIST', 457, 362);
+      lab('POWER', 196, knobY + 28); lab('STATION', 250, knobY + 28); lab('SCENE', 392, knobY + 28); lab('VOLUME', 444, knobY + 28);
+      lab('PARTY', 335, 92, 'left'); lab('LIST', 457, 362); lab('VFX', 183, 434); lab('CHAT', 457, 434);
       c.textAlign = 'center';
     }
 
