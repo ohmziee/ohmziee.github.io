@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-z+9VR2m0KZxqIpeeIQav+1sYnDkTfNtKlTLeRhMszFw=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-+gicfjs17e8Rj/r/+V7THK1v2mrFuNCSX94zQL5UF5c=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -989,7 +989,6 @@ body.da-party.focus-da #radio.on.src-da .r-scene{border-color:color-mix(in oklab
 #radio .r-scene .knob::before,#radio .r-scene .knob::after{display:none}
 #radio.novol .dk-vol{display:none}
 /* one ghostie, ever: on this page she's the one in the set */
-body.focus-da:not(.da-audio):has(#radio.src-da) #ghostie{visibility:hidden;pointer-events:none}
 /* the console: the set has the power, volume and star now, so the grille
    only shows for AUDIO ONLY, where it holds them as a row of knobs */
 body.focus-da:not(.da-audio) #radio .da-grille{display:none}
@@ -1688,8 +1687,10 @@ body.fx-cli #term .t-name{display:inline}
    AUDIO ONLY keeps phase 1's compact cabinet. */
 #radio .r-jk,#radio .da-browse,#radio .da-exit,#radio .da-set-ctl{display:none}
 body.da-full #radio{position:fixed;inset:0;width:auto;margin:0;z-index:20}
-/* one ghostie, ever: on every band she's the one drifting in the woods */
-body.da-full #ghostie{visibility:hidden;pointer-events:none}
+/* ghostie floats free over the page, as everywhere else: drag her where you like */
+body.da-full #ghostie{z-index:30}
+body.da-full #radio #daGhostK{display:none}
+@media (max-width:760px){body.da-full #ghostie{top:calc(3.4rem + env(safe-area-inset-top,0px));bottom:auto}}
 body.da-full #radio #radioPanel{position:absolute;inset:0;width:auto;max-height:none;border:0;border-image:none;box-shadow:none;background:#020203;overflow:hidden;display:block}
 body.da-full #radio #radioPanel::before,body.da-full #radio #radioPanel::after{display:none}
 body.da-full #radio #radioPanel > *{display:none}
@@ -1742,7 +1743,8 @@ body.da-full.da-chat:not(.chat-off) #radio #daChat{right:min(25rem,calc(100vw - 
 @media (min-width:901px){body.da-full.da-chat:not(.chat-off) #radio{margin-left:0}
   body.da-full.da-chat:not(.chat-off) #chatDock{position:fixed;top:0;bottom:0;right:0;left:auto;width:min(25rem,calc(100vw - 2.2rem));margin:0;z-index:40}
   body.da-full.da-chat:not(.chat-off) #chatDock .chat,body.da-full.da-chat:not(.chat-off) #chatDock .chat-inner{height:100%}}
-@media (max-width:900px){body.da-full.da-chat:not(.chat-off) #radio #daChat{right:0;top:auto;bottom:calc(min(16rem,38vh) + 7rem)}}
+/* phones: CHAT joins the top row, between ← TERMINAL and VFX, off the set */
+@media (max-width:760px){body.da-full #radio #daChat,body.da-full.da-chat:not(.chat-off) #radio #daChat{top:calc(.7rem + env(safe-area-inset-top,0px));right:auto;left:50%;bottom:auto;transform:translateX(-50%);writing-mode:horizontal-tb;padding:.4rem .7rem;border:1px solid #6e2f3a;border-radius:4px}}
 /* the browse panel: tabs, one page of the list, page arrows. it covers the
    screen exactly, so opening or closing it never moves the set */
 body.da-full #radio #radioPanel > .da-browse:not([hidden]){flex-direction:column;background:linear-gradient(#1a1108,#0d0804);box-shadow:inset 0 0 0 1px #6e4f1f,inset 0 0 30px rgba(0,0,0,.8);z-index:4;font-family:var(--font-mono)}
@@ -7117,7 +7119,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     var boxW = 0, boxH = 0, D = 1, R = 1, setX = 0, setY = 0, floorY = 0, hz = 0, fx = 0, fy = 0;
     var ghBox = { x: 0, y: 0, w: 0, h: 0 };
     var raf = 0, last = 0, since = 1, t = 0;
-    var warm = 0, lvl = 0, env = 0, eye = 0, wph = 0, sway = 0, beat = 0, hop = 0, tilt = 0, lastBeat = 0, flash = 0, flick = 1;
+    var beatWas = 0, warm = 0, lvl = 0, env = 0, eye = 0, wph = 0, sway = 0, beat = 0, hop = 0, tilt = 0, lastBeat = 0, flash = 0, flick = 1;
     var fd = null, td = null, vigC = null, skyC = null, treeC = null, stillC = null, stillKey = '', blinkAt = 3, blinkOn = false;
     var sparks = [], smoke = [];
     var pwrK = document.getElementById('daPowerK'), volK = document.getElementById('daVolK'), ghK = document.getElementById('daGhostK');
@@ -7127,16 +7129,16 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     var clamp = function(v, a, b){ return v < a ? a : v > b ? b : v; };
     var hh = function(n){ var s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
     function rr(x, y, w, h, r){ c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
-    /* the set, in its own units: cabinet x 150..490, y 70..556, feet to 572.
+    /* the set, in its own units: cabinet x 150..490, y 70..566, feet to 582.
        the screen is 200..440 x 322..502 */
     var scrX = 200, scrY = 322, scrW = 240, scrH = 180, knobY = 530;
-    function cabinetPath(inset){ var l = 150 + inset, r = 490 - inset, top = 70 + inset, b = 556 - inset, rad = (r - l) / 2, cy = top + rad; c.beginPath(); c.moveTo(l, b); c.lineTo(l, cy); c.arc(320, cy, rad, Math.PI, 0); c.lineTo(r, b); c.closePath(); }
+    function cabinetPath(inset){ var l = 150 + inset, r = 490 - inset, top = 70 + inset, b = 566 - inset, rad = (r - l) / 2, cy = top + rad; c.beginPath(); c.moveTo(l, b); c.lineTo(l, cy); c.arc(320, cy, rad, Math.PI, 0); c.lineTo(r, b); c.closePath(); }
     function winPath(){ c.beginPath(); c.moveTo(190, 290); c.lineTo(190, 235); c.arc(320, 235, 130, Math.PI, 0); c.lineTo(450, 290); c.closePath(); }
     var dialA0 = Math.PI + 0.3, dialA1 = tau - 0.3, dialLabels = ['55', '60', '70', '80', '100', '120', '140', '160'];
     var DA_BAND_ANG = [-Math.PI / 2 - 0.85, -Math.PI / 2, -Math.PI / 2 + 0.85];
 
     function active(){ var b = document.body.classList; return b.contains('da-full') && !rPanel.hidden && !document.hidden; }
-    function mode(){ var m = typeof daBackMode === 'string' ? daBackMode : 'react'; return m === 'react' && (reduce || LOWPOWER) ? 'still' : m; }
+    function mode(){ var m = typeof daBackMode === 'string' ? daBackMode : 'react'; if(daPartyOn && !reduce && m !== 'off') return 'react'; return m === 'react' && (reduce || LOWPOWER) ? 'still' : m; }
     function fit(){
       var w = box.clientWidth, h = box.clientHeight;
       if(w < 40 || h < 40) return false;
@@ -7146,9 +7148,9 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       cv.width = Math.round(w * d); cv.height = Math.round(h * d);
       /* the set fills the window: most of the height on a desktop, the
          width on a phone (its screen stays near youtube's 200px minimum) */
-      R = Math.min(h * 0.84 / 502, w * (w < 600 ? 0.98 : 0.9) / 340);
+      R = Math.min(h * 0.84 / 512, w * (w < 600 ? 0.98 : 0.9) / 340);
       floorY = h * 0.93;
-      setX = w / 2 - 320 * R; setY = floorY - 572 * R;
+      setX = w / 2 - 320 * R; setY = floorY - 582 * R;
       hz = floorY - 70 * R;
       fx = setX + 20 * R; fy = floorY + 14 * R;
       ghBox.w = w < 600 ? Math.max(72, Math.min(96, (setY + 40 * R - 56) * 0.95)) : Math.max(84, 115 * R); ghBox.h = ghBox.w * 263 / 256;
@@ -7201,7 +7203,6 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       at(pwrK, 196, knobY, 40); at(volK, 444, knobY, 40); at(bandK, 250, knobY, 34); at(backK, 392, knobY, 24, 32);
       at(listB, 457, 338, 20, 26, 28);
       if(daStarEl && daStarEl.parentNode === document.getElementById('daKnobs')) at(daStarEl, 320, knobY, 84, 26);
-      ghPlace();
     }
     /* the controls sit over what they look like: set units to css px */
     function at(el, x, y, w, h, min){
@@ -7257,7 +7258,9 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       env += (e - env) * Math.min(1, dt * (e > env ? 30 : 9));
       eye += (l - eye) * Math.min(1, dt * (l > eye ? 16 : 4.5));
       var pb = daPartyOn && on && radio.src === 'da';
-      beat = pb ? (da.beat || 0) : daPartyOn && on ? Math.max(0, Math.sin(t * 8.4)) * 0.6 : beat * Math.exp(-dt * 6);
+      beat = pb ? (da.beat || 0) : daPartyOn ? Math.max(0, Math.sin(t * 8.4)) * (on ? 0.6 : 0.45) : beat * Math.exp(-dt * 6);
+      if(daPartyOn && !pb && !reduce && beat > 0.4 && beatWas <= 0.4){ hop = 1; tilt = -Math.sign(tilt || 1) * 0.08; burst(6); }
+      beatWas = beat;
       if(pb && da.beatAt && da.beatAt !== lastBeat){ lastBeat = da.beatAt; tilt = -Math.sign(tilt || 1) * (0.1 + 0.08 * (da.beat || 0)); hop = 1; burst(10); }
       hop *= Math.exp(-dt * 7); tilt *= Math.exp(-dt * 2.5);
     }
@@ -7445,7 +7448,12 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
 
     function knob(x, y, r, ang){
       c.save(); c.translate(x, y);
-      c.fillStyle = 'rgba(0,0,0,.5)'; c.beginPath(); c.arc(2, 4, r + 2, 0, tau); c.fill();
+      c.fillStyle = 'rgba(0,0,0,.5)'; c.beginPath(); c.arc(2, 4, r + 5, 0, tau); c.fill();
+      /* a brass skirt with a scale of ticks */
+      var bk = c.createLinearGradient(-r, -r, r, r); bk.addColorStop(0, '#e0bd78'); bk.addColorStop(0.5, '#8a6a2c'); bk.addColorStop(1, '#3a2810');
+      c.fillStyle = bk; c.beginPath(); c.arc(0, 0, r + 4, 0, tau); c.fill();
+      c.strokeStyle = 'rgba(40,24,8,.8)'; c.lineWidth = 0.8;
+      for(var tk = 0; tk <= 10; tk++){ var ta = -Math.PI / 2 - 2.36 + tk / 10 * 4.71; c.beginPath(); c.moveTo(Math.cos(ta) * (r + 1), Math.sin(ta) * (r + 1)); c.lineTo(Math.cos(ta) * (r + 3.6), Math.sin(ta) * (r + 3.6)); c.stroke(); }
       var kg = c.createRadialGradient(-r * 0.3, -r * 0.35, 2, 0, 0, r);
       kg.addColorStop(0, '#4a423a'); kg.addColorStop(0.6, '#1d1814'); kg.addColorStop(1, '#0a0807');
       c.fillStyle = kg; c.beginPath(); c.arc(0, 0, r, 0, tau); c.fill();
@@ -7460,26 +7468,50 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     function set(lamp, party, hue, voice, starred, starOk, hint, fl, cold){
       var cl = clamp(lamp, 0, 1.2);
       /* the glow pool on the stump, the shadow, the feet */
-      c.fillStyle = 'rgba(255,170,70,' + (0.22 * cl) + ')'; c.beginPath(); c.ellipse(320, 568, 190, 12, 0, 0, tau); c.fill();
-      c.fillStyle = 'rgba(0,0,0,.6)'; c.beginPath(); c.ellipse(320, 572, 205, 11, 0, 0, tau); c.fill();
-      c.fillStyle = '#1a0d06'; c.fillRect(170, 554, 42, 16); c.fillRect(428, 554, 42, 16);
+      c.fillStyle = 'rgba(255,170,70,' + (0.22 * cl) + ')'; c.beginPath(); c.ellipse(320, 578, 190, 12, 0, 0, tau); c.fill();
+      c.fillStyle = 'rgba(0,0,0,.6)'; c.beginPath(); c.ellipse(320, 582, 205, 11, 0, 0, tau); c.fill();
+      /* turned feet */
+      for(var ft = 0; ft < 2; ft++){
+        var fx0 = ft ? 424 : 166, fgr = c.createLinearGradient(fx0, 0, fx0 + 50, 0);
+        fgr.addColorStop(0, '#120804'); fgr.addColorStop(0.45, '#4a2a12'); fgr.addColorStop(1, '#100703');
+        c.fillStyle = fgr; rr(fx0, 562, 50, 20, 7); c.fill();
+        c.fillStyle = 'rgba(255,210,150,.12)'; c.fillRect(fx0 + 6, 565, 38, 2);
+      }
       if(party){ c.save(); c.shadowColor = 'hsl(' + hue + ',100%,60%)'; c.shadowBlur = (LOWPOWER ? 0 : 30 + 60 * beat) * R; }
       var wg = c.createLinearGradient(150, 0, 490, 0); wg.addColorStop(0, '#24120a'); wg.addColorStop(0.3, '#5b3519'); wg.addColorStop(0.55, '#3c2210'); wg.addColorStop(1, '#1d0f07');
       cabinetPath(0); c.fillStyle = wg; c.fill();
       if(party) c.restore();
       c.save(); cabinetPath(0); c.clip();
-      for(var i = 0; i < 31; i++){ var y0 = 70 + i * 16; c.beginPath(); c.moveTo(150, y0); c.bezierCurveTo(250, y0 + 8 * Math.sin(i), 380, y0 - 8 * Math.cos(i), 490, y0 + 4); c.strokeStyle = i % 2 ? 'rgba(0,0,0,.2)' : 'rgba(255,200,140,.05)'; c.lineWidth = 1.5; c.stroke(); }
+      for(var i = 0; i < 32; i++){ var y0 = 70 + i * 16; c.beginPath(); c.moveTo(150, y0); c.bezierCurveTo(250, y0 + 8 * Math.sin(i), 380, y0 - 8 * Math.cos(i), 490, y0 + 4); c.strokeStyle = i % 2 ? 'rgba(0,0,0,.2)' : 'rgba(255,200,140,.05)'; c.lineWidth = 1.5; c.stroke(); }
       var fg = c.createRadialGradient(320, 300, 20, 320, 300, 270); fg.addColorStop(0, 'rgba(255,170,80,' + (0.16 * cl) + ')'); fg.addColorStop(1, 'rgba(255,170,80,0)');
-      c.fillStyle = fg; c.fillRect(150, 70, 340, 486);
+      c.fillStyle = fg; c.fillRect(150, 70, 340, 496);
+      /* burl knots and a little wear in the veneer */
+      for(var kn = 0; kn < 7; kn++){ c.fillStyle = 'rgba(20,8,2,' + (0.18 + 0.12 * hh(kn * 5.1)) + ')'; c.beginPath(); c.ellipse(160 + hh(kn * 3.3) * 320, 90 + hh(kn * 7.9) * 460, 4 + hh(kn) * 9, 2 + hh(kn * 2) * 4, hh(kn * 4) * 3, 0, tau); c.fill(); }
+      c.strokeStyle = 'rgba(255,220,170,.05)'; c.lineWidth = 0.8;
+      for(var sc = 0; sc < 9; sc++){ var sx0 = 160 + hh(sc * 9.1) * 310, sy0 = 120 + hh(sc * 6.7) * 420; c.beginPath(); c.moveTo(sx0, sy0); c.lineTo(sx0 + 6 + hh(sc) * 14, sy0 + (hh(sc * 3) - 0.5) * 6); c.stroke(); }
       /* the campfire catches the cabinet's left side */
       if(fl[0] > 0){
         var sg0 = c.createLinearGradient(150, 0, 330, 0); sg0.addColorStop(0, 'rgba(' + fl[1] + ',' + (0.28 * fl[0]) + ')'); sg0.addColorStop(1, 'rgba(' + fl[1] + ',0)');
-        c.globalCompositeOperation = 'lighter'; c.fillStyle = sg0; c.fillRect(150, 70, 180, 486); c.globalCompositeOperation = 'source-over';
+        c.globalCompositeOperation = 'lighter'; c.fillStyle = sg0; c.fillRect(150, 70, 180, 496); c.globalCompositeOperation = 'source-over';
       }
       c.restore();
       cabinetPath(3); c.strokeStyle = 'rgba(138,90,44,.6)'; c.lineWidth = 2; c.stroke();
+      /* a sheen along the crown of the arch */
+      c.save(); cabinetPath(1); c.clip();
+      var ash = c.createLinearGradient(0, 70, 0, 200); ash.addColorStop(0, 'rgba(255,225,180,.16)'); ash.addColorStop(1, 'rgba(255,225,180,0)');
+      cabinetPath(1); c.strokeStyle = ash; c.lineWidth = 6; c.stroke(); c.restore();
+      cabinetPath(9); c.strokeStyle = party ? 'hsla(' + ((hue + 40) % 360) + ',80%,62%,.5)' : 'rgba(201,162,90,.4)'; c.lineWidth = 1.2; c.stroke();
       cabinetPath(14); c.strokeStyle = 'rgba(0,0,0,.5)'; c.lineWidth = 3; c.stroke();
       cabinetPath(20); c.fillStyle = '#140a05'; c.fill();
+      /* fluted pilasters down the face, either side */
+      for(var pl = 0; pl < 2; pl++){
+        var px0 = pl ? 474 : 158;
+        for(var fl2 = 0; fl2 < 3; fl2++){
+          var gx = px0 + fl2 * 3, pg = c.createLinearGradient(gx, 0, gx + 3, 0);
+          pg.addColorStop(0, 'rgba(0,0,0,.55)'); pg.addColorStop(0.5, 'rgba(255,200,140,.10)'); pg.addColorStop(1, 'rgba(0,0,0,.35)');
+          c.fillStyle = pg; c.fillRect(gx, 250, 2.4, 290);
+        }
+      }
       /* the dial: dark brown glass cold, amber when the lamp is lit */
       winPath(); c.fillStyle = '#1e0d03'; c.fill();
       var dg = c.createRadialGradient(320, 285, 10, 320, 285, 150);
@@ -7532,14 +7564,23 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
         var bg = c.createRadialGradient(GX + GW / 2, GY + GHh / 2, 4, GX + GW / 2, GY + GHh / 2, 100);
         bg.addColorStop(0, bcol + ((0.08 + 0.5 * breath) * warm * (party ? 1.5 : 1)) + ')'); bg.addColorStop(1, bcol + '0)');
         c.fillStyle = bg; c.fillRect(GX, GY, GW, GHh);
-        c.fillStyle = 'rgba(8,4,2,0.9)';
-        for(var sy = GY + 4; sy < GY + GHh; sy += 7) c.fillRect(GX, sy + breath * warm * 0.8 * Math.sin(sy * 0.3), GW, 2.5);
+        /* art-deco fretwork over the cloth: chevrons, breathing with the signal */
+        c.strokeStyle = 'rgba(30,16,6,0.95)'; c.lineWidth = 2.6; c.lineJoin = 'miter';
+        for(var sy = GY + 2; sy < GY + GHh + 8; sy += 9){ var by2 = sy + breath * warm * 0.8 * Math.sin(sy * 0.3); c.beginPath(); c.moveTo(GX - 2, by2); c.lineTo(GX + GW / 2, by2 + 6); c.lineTo(GX + GW + 2, by2); c.stroke(); }
+        c.fillStyle = 'rgba(30,16,6,0.95)'; c.fillRect(GX + GW / 2 - 1.2, GY, 2.4, GHh);
         c.restore();
         rr(GX, GY, GW, GHh, 6); c.strokeStyle = '#8a6a2c'; c.lineWidth = 2; c.stroke();
       }
       /* the screen's bezel (the screen itself is the DOM box over it) */
-      rr(scrX - 6, scrY - 6, scrW + 12, scrH + 12, 9); c.fillStyle = '#2a1a0a'; c.fill();
-      c.strokeStyle = party ? 'hsl(' + ((hue + 40) % 360) + ',80%,62%)' : '#c9a25a'; c.lineWidth = 2.5; c.stroke();
+      var bz = c.createLinearGradient(scrX, scrY - 6, scrX + scrW, scrY + scrH + 6);
+      bz.addColorStop(0, '#8a6a2c'); bz.addColorStop(0.35, '#e0bd78'); bz.addColorStop(0.6, '#7a5a24'); bz.addColorStop(1, '#4a3414');
+      rr(scrX - 7, scrY - 7, scrW + 14, scrH + 14, 10); c.fillStyle = party ? 'hsl(' + ((hue + 40) % 360) + ',70%,45%)' : bz; c.fill();
+      rr(scrX - 3, scrY - 3, scrW + 6, scrH + 6, 8); c.fillStyle = '#1a1006'; c.fill();
+      for(var sw2 = 0; sw2 < 4; sw2++){
+        var scx = sw2 % 2 ? scrX + scrW + 2 : scrX - 2, scy = sw2 < 2 ? scrY - 2 : scrY + scrH + 2;
+        c.fillStyle = '#c9a25a'; c.beginPath(); c.arc(scx, scy, 2.6, 0, tau); c.fill();
+        c.strokeStyle = '#4a3414'; c.lineWidth = 0.9; c.beginPath(); c.moveTo(scx - 1.8, scy - 1); c.lineTo(scx + 1.8, scy + 1); c.stroke();
+      }
       rr(scrX, scrY, scrW, scrH, 6); c.fillStyle = '#030303'; c.fill();
       /* power knob: off points down-left, on points up-right. a soft halo
          asks for the first tap */
@@ -7567,6 +7608,13 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       c.fillText(bi === 0 ? (starred ? '★' : '☆') + ' DEAD AIR' : bi === 1 ? 'JUKEBOX' : 'YOUTUBE', 321, knobY + 1);
       c.shadowBlur = 0;
       if('letterSpacing' in c) c.letterSpacing = '0px';
+      /* engraved labels, so a first visit knows what's what. never smaller than 9px on screen */
+      var fu = Math.max(6.5, 9 / R);
+      c.font = '700 ' + fu + 'px ' + monoFont; c.textBaseline = 'middle';
+      var lab = function(txt, x, y, al){ c.textAlign = al || 'center'; c.fillStyle = 'rgba(0,0,0,.7)'; c.fillText(txt, x + 0.6, y + 0.8); c.fillStyle = '#d9b46a'; c.fillText(txt, x, y); };
+      lab('POWER', 196, knobY + 28); lab('STATION', 250, knobY + 28); lab(bi === 0 ? 'STAR IT' : 'BAND', 320, knobY + 22); lab('SCENE', 392, knobY + 28); lab('VOLUME', 444, knobY + 28);
+      lab('PARTY', 335, 92, 'left'); lab('LIST', 457, 362);
+      c.textAlign = 'center';
     }
 
     /* what's on, glowing in the dial glass: band or frequency, title,
@@ -7627,8 +7675,8 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       if(warm < 0.002) warm = 0;
       listen(dt, on);
       var md = mode(), cold = radio.src === 'juke';
-      var voice = on && radio.src === 'da' && daVizMode() === 'tx', party = daPartyOn && on ? 1 : 0, hue = typeof daDiscoHue === 'number' ? daDiscoHue : 250;
-      if(party && radio.src !== 'da' && !reduce) hue = (t * 40) % 360;
+      var voice = on && radio.src === 'da' && daVizMode() === 'tx', party = daPartyOn ? 1 : 0, hue = typeof daDiscoHue === 'number' ? daDiscoHue : 250;
+      if(party && !(on && radio.src === 'da') && !reduce) hue = (t * 40) % 360;
       var stutter = on && warm < 0.6 ? (Math.sin(warm * 40) > 0.6 ? 0.55 : 1) : 1;
       var lamp = warm * stutter * (voice ? 0.85 : 0.72 + 0.4 * lvl) * (1 + (hh(Math.floor(t * 12)) - 0.5) * 0.06 * lvl);
       var rain = md === 'off' ? 0 : typeof intensity === 'number' ? intensity / 100 : 0.5;
@@ -7636,7 +7684,6 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       flash *= Math.exp(-dt * 7);
       flick += ((0.82 + Math.random() * 0.3) - flick) * Math.min(1, dt * 12);
       var st = daStarEl && !daStarEl.hidden && !daStarEl.disabled, starred = st && daStarEl.getAttribute('aria-pressed') === 'true';
-      ghPlace();
       c.setTransform(D, 0, 0, D, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.shadowBlur = 0;
       var fl = [0, '255,95,25'];
       if(md === 'off'){
@@ -7666,13 +7713,12 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       if(flash > 0.01){ c.fillStyle = 'rgba(200,215,255,' + (flash * 0.35) + ')'; c.fillRect(0, 0, boxW, boxH); }
       var bx = 0, by = 0, bs = 1;
       if(party){ by = -beat * 7; bs = 1 + 0.035 * beat; }
-      c.setTransform(D * R * bs, 0, 0, D * R * bs, D * (setX + 320 * R * (1 - bs) + bx), D * (setY + 572 * R * (1 - bs) + by * R));
+      c.setTransform(D * R * bs, 0, 0, D * R * bs, D * (setX + 320 * R * (1 - bs) + bx), D * (setY + 582 * R * (1 - bs) + by * R));
       wisps(dt, party, hue, voice);
       set(lamp, party, hue, voice, starred, st, !radio.playing && !(radio.src === 'da' && da.started), fl, cold);
       c.setTransform(D, 0, 0, D, 0, 0);
       glass(lamp);
       if(md !== 'off') rainDraw(md === 'react' ? t : 0, rain);
-      ghostie(dt, party, hue);
       c.setTransform(1, 0, 0, 1, 0, 0);
       if(vigC) c.drawImage(vigC, 0, 0);
     }
