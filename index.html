@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ZZ6j0G0+iet7bnMT+s3r8B8/drKIKNTXOz9rF3Q8zWU=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-42y5cuQp6pO8ze9R2fD/b9OyQd6RnBFw359681j5nK0=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -1735,6 +1735,15 @@ body.da-full #radio.on #radioPanel > .r-bar{border-color:#c9a25a}
 body.da-full #radio.on.src-da.da-live #radioPanel > .r-bar{border-color:#cc1133;box-shadow:inset 0 0 10px rgba(204,17,51,.35),0 0 14px rgba(255,45,85,.25),0 2px 0 #0a0603}
 body.da-full #radio #radioPanel > .r-bar > :not(.r-dot):not(.r-state){display:none}
 body.da-full #radio.on.src-da.da-live #radioPanel > .r-bar{padding-top:1.15rem}
+/* the VFD readout: a control's new setting glows at the top of the screen,
+   then fades. DSEG14 (SIL OFL 1.1, keshikan) is served from deadair/fonts */
+@font-face{font-family:'DSEG14';src:url('deadair/fonts/DSEG14Classic-Bold.woff2') format('woff2');font-weight:700;font-display:swap}
+#radio .da-vfd{display:none}
+body.da-full #radio #radioPanel > .da-vfd{display:block;position:absolute;left:var(--sx,0);top:var(--sy,0);width:var(--sw,0);z-index:3;padding-top:calc(var(--sh,180px) * .07);
+  text-align:center;white-space:nowrap;overflow:hidden;pointer-events:none;font:700 calc(var(--sh,180px) * .075)/1 'DSEG14',var(--font-mono);letter-spacing:.12em;
+  color:#7dffa6;text-shadow:0 0 4px rgba(125,255,166,.9),0 0 12px rgba(60,255,130,.55),0 0 24px rgba(60,255,130,.25);opacity:0;transition:opacity .4s ease-out}
+body.da-full #radio #radioPanel > .da-vfd.on{opacity:1;transition:none}
+@media (prefers-reduced-motion:reduce){body.da-full #radio #radioPanel > .da-vfd{transition:none}}
 body.da-full #radio #radioPanel > .r-now{display:block;position:absolute;width:1px;height:1px;min-height:0;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* the console holds party, AUDIO ONLY and CHAT: placed on their own */
 body.da-full #radio.src-da #radioPanel > .da-console,body.da-full #radio #radioPanel > .da-console{display:block;position:static;padding:0;height:0;overflow:visible}
@@ -1887,6 +1896,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     <div class="r-screen r-jk" id="daJkScr" aria-hidden="true"><div class="da-vinyl"><span class="da-vlabel">JUKE<br>BOX</span></div></div>
     <div class="da-browse" id="daBrowse" role="region" aria-label="browse" hidden><div class="db-tabs" role="tablist" aria-label="browse"><button type="button" role="tab" data-tab="eps" aria-selected="true">EPISODES</button><button type="button" role="tab" data-tab="top" aria-selected="false" aria-label="most starred">&#9733;</button><button type="button" role="tab" data-tab="juke" aria-selected="false">JUKEBOX</button><button type="button" role="tab" data-tab="yt" aria-selected="false">YOUTUBE</button><button type="button" role="tab" data-tab="amb" aria-selected="false" aria-label="ambience">AMB</button></div><div class="db-pane" data-pane="eps" role="tabpanel"></div><div class="db-pane" data-pane="top" role="tabpanel" hidden></div><div class="db-pane" data-pane="juke" role="tabpanel" hidden></div><div class="db-pane" data-pane="yt" role="tabpanel" hidden><button type="button" class="db-tune" id="dbYtTune">TUNE IN TO YOUTUBE</button><p class="db-note" id="dbYtNote">the playlist loads when you tune in</p></div><div class="db-pane" data-pane="amb" role="tabpanel" hidden></div><div class="db-foot"><button type="button" class="db-pg" data-pg="-1" aria-label="previous page">&lsaquo;</button><span class="db-pn" id="dbPn">1 / 1</span><button type="button" class="db-pg" data-pg="1" aria-label="next page">&rsaquo;</button><button type="button" class="db-x" id="dbClose" aria-label="close browse">&times;</button></div></div>
     <button type="button" class="da-exit" id="daExit" data-focus="all">&larr; TERMINAL</button>
+    <div class="da-vfd" id="daVfd" aria-hidden="true"></div>
     <div class="da-console r-da"><div class="da-dial" aria-hidden="true"><div class="dd-scale"><i class="dd-ticks"></i><span>0</span><span>88</span><span>92</span><span>96</span><span>100</span><span>104</span><span>108</span></div><span class="dd-needle" id="daNeedle"></span></div><div class="da-row"><div class="da-grille"><span class="da-eye" aria-hidden="true" title="tuning eye"></span></div><button type="button" id="daAudio" aria-pressed="true" title="turn visuals off">VFX</button><button type="button" id="daParty" aria-pressed="false" title="party mode">&#x2726;</button><button type="button" id="daChat" aria-pressed="false" title="live chat">CHAT</button></div>
       <details class="da-eps" id="daEps"><summary>EPISODES</summary><ol><li class="soon"><b>PILOT</b><small>not on air yet</small></li></ol></details><details class="da-eps" id="daTop"><summary>MOST STARRED</summary><ol id="daTopList"><li class="soon"><b>tuning in</b><small>…</small></li></ol></details></div>
     <div class="r-now"><small>NOW PLAYING</small><span id="radioNow">dead air // press tune in</span><span class="r-by" id="radioBy"></span><button type="button" class="r-star" id="daStar" aria-pressed="false" hidden>&#9734;</button></div>
@@ -6393,6 +6403,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       songStarSend(s.k, i < 0).catch(function(){});
     } else jukePick(s.k);
     daStarPaint();
+    if(typeof daVfd === 'function') daVfd(daStarEl.getAttribute('aria-pressed') === 'true' ? '\u2605 STARRED' : 'UNSTARRED');
   });
   /* stars made before the board existed: sent until the server takes them
      all (a page that went live before the function did keeps trying on
@@ -7780,6 +7791,18 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   try { var dbm = localStorage.getItem('exiled.daBack'); if(dbm === 'still' || dbm === 'off') daBackMode = dbm; } catch(e){}
   var daBandEl = document.getElementById('daBandK'), daBackEl = document.getElementById('daBackK');
   var DA_BANDS = ['da', 'juke', 'yt'], DA_BAND_NAMES = ['DEAD AIR', 'JUKEBOX', 'YOUTUBE'];
+  /* the VFD readout: holds about 1.2s, then fades; a knob turn keeps it
+     alive and rewrites it in place. skipped while LIST or CHAT has the screen */
+  var daVfdEl = document.getElementById('daVfd'), daVfdT = 0;
+  function daVfd(txt){
+    if(!daVfdEl) return;
+    var bc = document.body.classList, br = document.getElementById('daBrowse');
+    if(!bc.contains('da-full') || bc.contains('da-chat') || (br && !br.hidden)) return;
+    daVfdEl.textContent = txt;
+    daVfdEl.classList.add('on');
+    clearTimeout(daVfdT);
+    daVfdT = setTimeout(function(){ daVfdEl.classList.remove('on'); }, 1200);
+  }
   var DA_BACK_NAMES = { react: 'reactive', still: 'still', off: 'off' };
   function daSetCtlPaint(){
     if(daBandEl){ var i = Math.max(0, DA_BANDS.indexOf(radio.src)); daBandEl.setAttribute('aria-valuenow', String(i)); daBandEl.setAttribute('aria-valuetext', DA_BAND_NAMES[i]); }
@@ -7792,6 +7815,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     radioSource(s); radioStopBg();
     if(was && !radio.playing) rPlay.click();
     daSetCtlPaint(); if(daSet) daSet.kick();
+    daVfd(DA_BAND_NAMES[i].toUpperCase());
   }
   if(daBandEl){
     daBandEl.setAttribute('role', 'slider'); daBandEl.tabIndex = 0;
@@ -7809,6 +7833,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     daBackMode = daBackMode === 'react' ? 'still' : daBackMode === 'still' ? 'off' : 'react';
     try { localStorage.setItem('exiled.daBack', daBackMode === 'react' ? '' : daBackMode); } catch(e){}
     daSetCtlPaint(); if(daSet) daSet.kick();
+    daVfd('SCENE ' + DA_BACK_NAMES[daBackMode].toUpperCase());
   });
   daSetCtlPaint();
 
@@ -7933,7 +7958,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
      through the same Web Audio gain as before and still works on iPhones */
   var daPowerK = document.getElementById('daPowerK'), daGhostK = document.getElementById('daGhostK');
   var volKnob = knobMake(document.getElementById('daVolK'), function(){ return rVol.value; }, function(v){ rVol.value = v; rVol.dispatchEvent(new Event('input')); });
-  if(daPowerK) daPowerK.addEventListener('click', function(){ rPlay.click(); });
+  if(daPowerK) daPowerK.addEventListener('click', function(){ var was = radio.playing; rPlay.click(); daVfd(was ? 'OFF' : 'TUNING IN'); });
   /* the ambience sliders become knobs on the DEAD AIR page; the column keeps the sliders */
   var rangeKnobs = [];
   [].forEach.call(document.querySelectorAll('#ambBody input[type=range]'), function(r){
@@ -8314,7 +8339,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     if(nosave) return;
     try { localStorage.setItem('exiled.daAudio', on ? '1' : ''); } catch(e){}
   }
-  if(daAudioBtn) daAudioBtn.addEventListener('click', function(){ daAudioOnly(!document.body.classList.contains('da-audio')); });
+  if(daAudioBtn) daAudioBtn.addEventListener('click', function(){ daAudioOnly(!document.body.classList.contains('da-audio')); if(typeof daVfd === 'function') daVfd(document.body.classList.contains('da-audio') ? 'VFX OFF' : 'VFX ON'); });
   try { if(localStorage.getItem('exiled.daAudio')) daAudioOnly(true, true); } catch(e){}
   var daPartyBtn = document.getElementById('daParty');
   var daPartyOn = false;
@@ -8324,7 +8349,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     if(daPartyBtn){ daPartyBtn.setAttribute('aria-pressed', String(on)); daPartyBtn.title = on ? 'party mode off' : 'party mode'; }
     if(!nosave) try { localStorage.setItem('exiled.daParty', on ? '1' : ''); } catch(e){}
   }
-  if(daPartyBtn) daPartyBtn.addEventListener('click', function(){ daPartySet(!daPartyOn); });
+  if(daPartyBtn) daPartyBtn.addEventListener('click', function(){ daPartySet(!daPartyOn); if(typeof daVfd === 'function') daVfd(daPartyOn ? 'PARTY ON' : 'PARTY OFF'); });
   try { if(localStorage.getItem('exiled.daParty')) daPartySet(true, true); } catch(e){}
   function daScreenOff(){ var c = document.body.classList; return rPanel.hidden || (c.contains('da-audio') && c.contains('focus-da')); }
   var daCrtEl = document.getElementById('daCrt');
@@ -9200,6 +9225,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   rListPaint();
   rVol.addEventListener('input', function(){
     radioVolume(+rVol.value);
+    if(typeof daVfd === 'function') daVfd('VOL ' + Math.round(+rVol.value));
     try { localStorage.setItem('exiled.radioVol', rVol.value); } catch(e){}
   });
   volPaint();
