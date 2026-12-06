@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Ow2Z/Cjstvaggi9D/QJcM59ii/pbrzCBGtWXwgJM4Xk=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ZZ6j0G0+iet7bnMT+s3r8B8/drKIKNTXOz9rF3Q8zWU=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -1727,9 +1727,12 @@ body.da-full #radio #radioPanel > .r-jk{align-items:center;justify-content:cente
 #radio.on.src-juke .r-jk .da-vinyl{animation:jspin 3.6s linear infinite}
 @media (prefers-reduced-motion:reduce){#radio.on.src-juke .r-jk .da-vinyl{animation:none}}
 /* the title line stays for screen readers; the set's dial glass shows it */
-/* the on-air badge: the old title bar's dot and state (NOT LIVE / DEAD on DEAD AIR), top right */
-body.da-full #radio #radioPanel > .r-bar{display:flex;position:fixed;top:calc(.7rem + env(safe-area-inset-top,0px));right:calc(.7rem + env(safe-area-inset-right,0px));z-index:25;gap:.45rem;padding:.4rem .7rem;
-  border:1px solid rgba(110,79,31,.7);border-radius:4px;background:rgba(10,7,4,.55);font:700 .62rem/1 var(--font-mono);letter-spacing:.16em;color:#a8916a;pointer-events:none}
+/* the on-air sign: the old title bar's dot and state (NOT LIVE / DEAD on DEAD AIR),
+   standing on a brass mount on the cabinet's crown (daSet puts it at --bx/--by) */
+body.da-full #radio #radioPanel > .r-bar{display:flex;align-items:center;position:absolute;left:var(--bx,50%);top:var(--by,0);transform:translate(-50%,-100%);z-index:3;gap:.45rem;padding:.4rem .7rem;
+  border:2px solid #8a6a2c;border-radius:5px;background:linear-gradient(#1f1209,#0d0703);box-shadow:inset 0 0 8px rgba(0,0,0,.8),0 2px 0 #0a0603;font:700 .62rem/1 var(--font-mono);letter-spacing:.16em;color:#a8916a;white-space:nowrap;pointer-events:none}
+body.da-full #radio.on #radioPanel > .r-bar{border-color:#c9a25a}
+body.da-full #radio.on.src-da.da-live #radioPanel > .r-bar{border-color:#cc1133;box-shadow:inset 0 0 10px rgba(204,17,51,.35),0 0 14px rgba(255,45,85,.25),0 2px 0 #0a0603}
 body.da-full #radio #radioPanel > .r-bar > :not(.r-dot):not(.r-state){display:none}
 body.da-full #radio.on.src-da.da-live #radioPanel > .r-bar{padding-top:1.15rem}
 body.da-full #radio #radioPanel > .r-now{display:block;position:absolute;width:1px;height:1px;min-height:0;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -7230,10 +7233,11 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       rs.setProperty('--da-sx', (pr.left + setX + scrX * R).toFixed(1) + 'px'); rs.setProperty('--da-sy', (pr.top + setY + scrY * R).toFixed(1) + 'px');
       rs.setProperty('--da-sw', (scrW * R).toFixed(1) + 'px'); rs.setProperty('--da-sh', (scrH * R).toFixed(1) + 'px');
       rPanel.style.setProperty('--px', (setX + 320 * R).toFixed(1) + 'px'); rPanel.style.setProperty('--py', (setY + 306 * R).toFixed(1) + 'px'); rPanel.style.setProperty('--pw', Math.max(30, 28 * R).toFixed(1) + 'px');
-      at(pwrK, 196, knobY, 40); at(volK, 444, knobY, 40); at(bandK, 250, knobY, 34); at(backK, 392, knobY, 24, 32);
-      at(listB, 274, 306, 40, 18, 26);
-      if(daStarEl && daStarEl.parentNode === document.getElementById('daKnobs')) at(daStarEl, 228, 306, 22, 18, 26);
-      at(vfxB, 366, 306, 40, 18, 26); at(chatB, 412, 306, 40, 18, 26);
+      at(pwrK, 196, knobY, 40); at(volK, 444, knobY, 40); at(bandK, 250, knobY, 34); at(backK, 390, knobY, 24, 32);
+      rPanel.style.setProperty('--bx', (setX + 320 * R).toFixed(1) + 'px'); rPanel.style.setProperty('--by', (setY + 62 * R).toFixed(1) + 'px');
+      at(listB, 274, 306, 40, 17, 22);
+      if(daStarEl && daStarEl.parentNode === document.getElementById('daKnobs')) at(daStarEl, 228, 306, 40, 17, 22);
+      at(vfxB, 366, 306, 40, 17, 22); at(chatB, 412, 306, 40, 17, 22);
     }
     /* the controls sit over what they look like: set units to css px */
     function at(el, x, y, w, h, min){
@@ -7569,9 +7573,11 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       c.fillStyle = sg; c.fillRect(190, 105, 260, 190);
       c.restore();
       winPath(); c.strokeStyle = '#6e4f1f'; c.lineWidth = 7; c.stroke(); c.strokeStyle = party ? 'hsl(' + ((hue + 40) % 360) + ',80%,62%)' : '#c9a25a'; c.lineWidth = 3; c.stroke();
-      /* the crown: a plain brass finial */
+      /* the crown: a plain brass finial, and the mount the on-air sign stands on */
       c.fillStyle = '#1a1007'; c.beginPath(); c.arc(320, 92, 8, 0, tau); c.fill(); c.strokeStyle = '#8a6a2c'; c.lineWidth = 2; c.stroke();
       c.fillStyle = 'rgba(255,220,160,.25)'; c.beginPath(); c.arc(318, 90, 2, 0, tau); c.fill();
+      c.fillStyle = '#8a6a2c'; c.fillRect(306, 58, 3, 14); c.fillRect(331, 58, 3, 14);
+      rr(296, 68, 48, 5, 2); c.fillStyle = '#c9a25a'; c.fill();
       /* the magic eye: the green fan closes as the signal comes in. it is
          also the party switch: a rainbow ring pulses round it while it's on */
       c.fillStyle = '#1a1007'; c.beginPath(); c.arc(320, 306, 13, 0, tau); c.fill();
@@ -7624,11 +7630,11 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       knob(250, knobY, 14, DA_BAND_ANG[bi]);
       /* the backdrop switch: a lever, up react, middle still, down off */
       var bm = typeof daBackMode === 'string' ? daBackMode : 'react', bmi = bm === 'off' ? 2 : bm === 'still' ? 1 : 0;
-      rr(383, knobY - 15, 18, 30, 4); c.fillStyle = '#1f1209'; c.fill(); c.strokeStyle = '#8a6a2c'; c.lineWidth = 1.5; c.stroke();
-      for(var dd = 0; dd < 3; dd++){ c.fillStyle = dd === bmi ? '#ffd58a' : '#4a3416'; c.beginPath(); c.arc(405, knobY - 9 + dd * 9, 1.5, 0, tau); c.fill(); }
+      rr(381, knobY - 15, 18, 30, 4); c.fillStyle = '#1f1209'; c.fill(); c.strokeStyle = '#8a6a2c'; c.lineWidth = 1.5; c.stroke();
+      for(var dd = 0; dd < 3; dd++){ c.fillStyle = dd === bmi ? '#ffd58a' : '#4a3416'; c.beginPath(); c.arc(403, knobY - 9 + dd * 9, 1.5, 0, tau); c.fill(); }
       var ly = knobY - 9 + bmi * 9;
-      c.strokeStyle = '#c9a25a'; c.lineWidth = 3; c.lineCap = 'round'; c.beginPath(); c.moveTo(392, knobY); c.lineTo(392, ly); c.stroke();
-      c.fillStyle = '#e9d9b6'; c.beginPath(); c.arc(392, ly, 3.5, 0, tau); c.fill();
+      c.strokeStyle = '#c9a25a'; c.lineWidth = 3; c.lineCap = 'round'; c.beginPath(); c.moveTo(390, knobY); c.lineTo(390, ly); c.stroke();
+      c.fillStyle = '#e9d9b6'; c.beginPath(); c.arc(390, ly, 3.5, 0, tau); c.fill();
       /* the nameplate names the band; the star has its own button on the left grille */
       rr(278, knobY - 12, 84, 24, 4); c.fillStyle = '#1f1209'; c.fill();
       c.strokeStyle = '#8a6a2c'; c.lineWidth = 1.5; c.stroke();
@@ -7642,7 +7648,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       var fu = Math.max(6.5, 9 / R);
       c.font = '700 ' + fu + 'px ' + monoFont; c.textBaseline = 'middle';
       var lab = function(txt, x, y, al){ c.textAlign = al || 'center'; c.fillStyle = 'rgba(0,0,0,.7)'; c.fillText(txt, x + 0.6, y + 0.8); c.fillStyle = '#d9b46a'; c.fillText(txt, x, y); };
-      lab('POWER', 196, knobY + 28); lab('STATION', 250, knobY + 28); lab('SCENE', 392, knobY + 28); lab('VOLUME', 444, knobY + 28);
+      lab('POWER', 196, knobY + 28); lab('STATION', 250, knobY + 28); lab('SCENE', 390, knobY + 28); lab('VOLUME', 444, knobY + 28);
       
       c.textAlign = 'center';
     }
