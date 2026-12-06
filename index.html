@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-42y5cuQp6pO8ze9R2fD/b9OyQd6RnBFw359681j5nK0=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Mt6Hv98tzHMSv9l+3YIL/6LFsUS7K9GJFTLZ+M12PWU=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -2418,24 +2418,35 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       colMenu.hidden = false; colMenu.classList.remove('fold'); void colMenu.offsetWidth; colMenu.classList.add('fold');
     }, 900);
   }
+  /* iOS WebKit keeps the bitmap it drew while she was shrunk and blurred by
+     the poof, and scales that back up: she comes back soft until a reload.
+     ghRepaint nudges her artwork so it is drawn again at full size;
+     ghRebuild (only once she's still) rebuilds her layer outright */
+  function ghRepaint(){
+    var im = gh.querySelectorAll('.frame img');
+    for(var i = 0; i < im.length; i++) im[i].style.opacity = '.999';
+    requestAnimationFrame(function(){ for(var i = 0; i < im.length; i++) im[i].style.opacity = ''; });
+  }
+  function ghRebuild(){ var d = gh.style.display; gh.style.display = 'none'; void gh.offsetHeight; gh.style.display = d; }
   /* the reverse poof: a puff where MENU was, and out she drifts */
   function ghostSummon(quiet){
     poofed = false;
     var r = colMenu.hidden ? null : colMenuBtn.getBoundingClientRect();
     colMenu.hidden = true;
     gh.classList.remove('gone');
-    if(quiet || !r || !r.width){ gh.classList.remove('poof'); return; }
+    if(quiet || !r || !r.width){ gh.classList.remove('poof'); setTimeout(function(){ ghRepaint(); ghRebuild(); }, 600); return; }
     smudgeAt(r);
     gh.classList.add('summon');
     placeGhostie(r.left + r.width/2 - gh.offsetWidth/2, r.top);
     void gh.offsetWidth;
     gh.classList.remove('poof');
+    setTimeout(ghRepaint, 700);
     setTimeout(function(){
       speak(pick(['you rang?', 'missed me. say it.', 'back. the menu was cramped.']), 2600);
       var sp = haunts(), p = sp[Math.floor(Math.random()*sp.length)];
       var q = placeGhostie(p[0], p[1]);
       if(gPlaced){ try{ localStorage.setItem('exiled.ghostiePos', JSON.stringify({ x: q[0], y: q[1] })); }catch(e){} }
-      setTimeout(function(){ gh.classList.remove('summon'); }, 3900);
+      setTimeout(function(){ gh.classList.remove('summon'); ghRebuild(); ghRepaint(); }, 3900);
     }, 650);
   }
   /* the vault needs them now: back at once, no comeback line */
