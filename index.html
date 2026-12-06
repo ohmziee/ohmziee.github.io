@@ -1725,6 +1725,11 @@ body.da-full #radio #radioPanel > .r-jk{align-items:center;justify-content:cente
 #radio.on.src-juke .r-jk .da-vinyl{animation:jspin 3.6s linear infinite}
 @media (prefers-reduced-motion:reduce){#radio.on.src-juke .r-jk .da-vinyl{animation:none}}
 /* the title line stays for screen readers; the set's dial glass shows it */
+/* the on-air badge: the old title bar's dot and state (NOT LIVE / DEAD on DEAD AIR), top right */
+body.da-full #radio #radioPanel > .r-bar{display:flex;position:fixed;top:calc(.7rem + env(safe-area-inset-top,0px));right:calc(.7rem + env(safe-area-inset-right,0px));z-index:25;gap:.45rem;padding:.4rem .7rem;
+  border:1px solid rgba(110,79,31,.7);border-radius:4px;background:rgba(10,7,4,.55);font:700 .62rem/1 var(--font-mono);letter-spacing:.16em;color:#a8916a;pointer-events:none}
+body.da-full #radio #radioPanel > .r-bar > :not(.r-dot):not(.r-state){display:none}
+body.da-full #radio.on.src-da.da-live #radioPanel > .r-bar{padding-top:1.15rem}
 body.da-full #radio #radioPanel > .r-now{display:block;position:absolute;width:1px;height:1px;min-height:0;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* the console holds party, AUDIO ONLY and CHAT: placed on their own */
 body.da-full #radio.src-da #radioPanel > .da-console,body.da-full #radio #radioPanel > .da-console{display:block;position:static;padding:0;height:0;overflow:visible}
