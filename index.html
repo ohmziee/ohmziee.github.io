@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-iXjP6m8meyHFtiFXtW0vwCFgLlkINqdYisaDLs3Zbk8=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ojkIvJAJFrz2Imfh4l3Nljx5xpSII4iLjzKozKksCVY=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -1689,7 +1689,7 @@ body.fx-cli #term .t-name{display:inline}
    set's screen is (--sx --sy --sw --sh, css px) on #radioPanel, and
    everything that lives in that screen sits there: the DEAD AIR visuals,
    the jukebox vinyl, the youtube video, and the browse panel over them.
-   AUDIO ONLY keeps phase 1's compact cabinet. */
+   VFX off (da-audio) keeps the set and only drops the effects. */
 #radio .r-jk,#radio .da-browse,#radio .da-exit,#radio .da-set-ctl{display:none}
 body.da-full #radio{position:fixed;inset:0;width:auto;margin:0;z-index:20}
 /* ghostie floats free over the page, as everywhere else: drag her where you like */
@@ -1715,6 +1715,8 @@ body.da-full #radio #radioPanel > .da-browse:not([hidden]){display:flex;position
   aspect-ratio:auto;min-height:0;box-shadow:inset 0 0 30px rgba(0,0,0,.9);z-index:2;overflow:hidden}
 body.da-full #radio.src-yt #radioPanel > .r-screen.r-yt{display:block;background:#000;min-height:min(200px,var(--sh,200px))}
 body.da-full #radio #radioPanel > .r-screen::after{border-radius:inherit}
+/* VFX off: the DEAD AIR visuals go dark; the glass of the set shows through */
+body.da-full.da-audio #radio.src-da #radioPanel > .r-screen.r-da{display:none}
 body.da-full #radio #radioPanel .r-screen.r-da .da-freq,body.da-full #radio #radioPanel .r-screen.r-da .da-on,body.da-full #radio #radioPanel .r-screen.r-da .da-phase,body.da-full #radio #radioPanel .r-screen.r-da .da-timer,body.da-full #radio #radioPanel .r-screen.r-da .da-crt-veil{display:none}
 body.da-full #radio .r-screen.r-da::before{display:none}
 body.da-full #radio .r-da .da-vinyl,body.da-full #radio .r-jk .da-vinyl{--vs:calc(var(--sh,160px) * .64);width:var(--vs);height:var(--vs);min-width:var(--vs);min-height:var(--vs);max-width:var(--vs);max-height:var(--vs);flex:0 0 var(--vs)}
@@ -1741,6 +1743,7 @@ body.da-full #radio #daParty:focus-visible{outline:2px solid #ffd58a;outline-off
 /* VFX and CHAT: brass plaques in the row between the dial and the screen, right of the magic eye */
 body.da-full #radio #daAudio,body.da-full #radio #daChat{display:block;position:absolute;left:var(--x,0);top:var(--y,0);width:var(--w,28px);height:var(--h,28px);transform:translate(-50%,-50%);z-index:3;margin:0;padding:0;
   writing-mode:horizontal-tb;font:700 9px/1 var(--font-mono);letter-spacing:.14em;border:1px solid #8a6a2c;border-radius:4px;background:linear-gradient(#2a1c0f,#140b05);color:#e0bd78;box-shadow:0 2px 0 #0a0603;cursor:pointer}
+body.da-full #radio #daAudio[aria-pressed=false]{color:#6e5530;border-color:#4a3416;background:#140b05;box-shadow:inset 0 2px 3px rgba(0,0,0,.5)}
 body.da-full #radio #daAudio:hover,body.da-full #radio #daAudio:focus-visible,body.da-full #radio #daChat:hover,body.da-full #radio #daChat:focus-visible{color:#ffd58a;border-color:#ffd58a;outline-offset:2px}
 /* ← TERMINAL: top left */
 body.da-full #radio #radioPanel > .da-exit{display:block;position:fixed;top:calc(.7rem + env(safe-area-inset-top,0px));z-index:25;height:auto;padding:.4rem .7rem;
@@ -7150,7 +7153,8 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     var DA_BAND_ANG = [-Math.PI / 2 - 0.85, -Math.PI / 2, -Math.PI / 2 + 0.85];
 
     function active(){ var b = document.body.classList; return b.contains('da-full') && !rPanel.hidden && !document.hidden; }
-    function mode(){ var m = typeof daBackMode === 'string' ? daBackMode : 'react'; if(daPartyOn && !reduce && m !== 'off') return 'react'; return m === 'react' && reduce ? 'still' : m; }
+    function vfxOff(){ return document.body.classList.contains('da-audio'); }
+    function mode(){ var m = typeof daBackMode === 'string' ? daBackMode : 'react'; if(vfxOff()) return 'off'; if(daPartyOn && !reduce && m !== 'off') return 'react'; return m === 'react' && reduce ? 'still' : m; }
     function fit(){
       var w = box.clientWidth, h = box.clientHeight;
       if(w < 40 || h < 40) return false;
@@ -7687,7 +7691,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       if(warm < 0.002) warm = 0;
       listen(dt, on);
       var md = mode(), cold = radio.src === 'juke';
-      var voice = on && radio.src === 'da' && daVizMode() === 'tx', party = daPartyOn ? 1 : 0, hue = typeof daDiscoHue === 'number' ? daDiscoHue : 250;
+      var voice = on && radio.src === 'da' && daVizMode() === 'tx', party = daPartyOn && !vfxOff() ? 1 : 0, hue = typeof daDiscoHue === 'number' ? daDiscoHue : 250;
       if(party && !(on && radio.src === 'da') && !reduce) hue = (t * 40) % 360;
       var stutter = on && warm < 0.6 ? (Math.sin(warm * 40) > 0.6 ? 0.55 : 1) : 1;
       var lamp = warm * stutter * (voice ? 0.85 : 0.72 + 0.4 * lvl) * (1 + (hh(Math.floor(t * 12)) - 0.5) * 0.06 * lvl);
@@ -7726,7 +7730,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       var bx = 0, by = 0, bs = 1;
       if(party){ by = -beat * 7; bs = 1 + 0.035 * beat; }
       c.setTransform(D * R * bs, 0, 0, D * R * bs, D * (setX + 320 * R * (1 - bs) + bx), D * (setY + 582 * R * (1 - bs) + by * R));
-      wisps(dt, party, hue, voice);
+      if(!vfxOff()) wisps(dt, party, hue, voice);
       set(lamp, party, hue, voice, starred, st, !radio.playing && !(radio.src === 'da' && da.started), fl, cold);
       c.setTransform(D, 0, 0, D, 0, 0);
       glass(lamp);
@@ -7801,7 +7805,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   var dbTabs = dbEl ? [].slice.call(dbEl.querySelectorAll('[role=tab]')) : [];
   function dbPane(t){ return dbEl ? dbEl.querySelector('[data-pane="' + t + '"]') : null; }
   function daFullPaint(){
-    var c = document.body.classList, full = c.contains('focus-da') && !c.contains('da-audio');
+    var c = document.body.classList, full = c.contains('focus-da');
     c.toggle('da-full', full);
     if(!dbEl) return;
     if(full && !dbHome.length){
@@ -7928,7 +7932,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   var daKnobsEl = document.getElementById('daKnobs'), daSceneEl = document.getElementById('daScene'), daGrilleEl = document.querySelector('#radio .da-grille');
   function daKnobsHome(){
     if(!daKnobsEl) return;
-    var to = document.body.classList.contains('da-audio') ? daGrilleEl : daSceneEl;
+    var bc = document.body.classList, to = bc.contains('da-audio') && !bc.contains('da-full') ? daGrilleEl : daSceneEl;
     if(to && to.insertBefore && daKnobsEl.parentNode !== to) to.insertBefore(daKnobsEl, to.firstChild);
     if(daSet) daSet.place();
   }
