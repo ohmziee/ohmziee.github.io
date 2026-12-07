@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-KYycyR1gMbzO725T7xtw3R3psMm/nqLPOAkMmWPd8cU=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Uw9eKb1/91/nGHWvcfYpn6lkhBbs4/iOlEqacDvPCiQ=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -1737,10 +1737,13 @@ body.da-full #radio #radioPanel > .da-guide:not([hidden]){display:flex;flex-dire
 /* the VFX menu: an all switch like AMBIENCE's, one row per effect, RESTORE DEFAULTS */
 #radio .da-vfx .dv-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:.5rem}
 #radio .da-vfx .dv-head .dg-h{margin:0}
-#radio .da-vfx .dv-list{display:flex;flex-direction:column;gap:.3rem}
-#radio .da-vfx button[aria-pressed]{display:flex;justify-content:space-between;align-items:center;gap:.6rem;padding:.32rem .6rem;font:700 .6rem/1 var(--font-mono);letter-spacing:.14em;text-align:left;color:#8a6a2c;background:#140b05;border:1px solid #4a3414;border-radius:4px;cursor:pointer}
-#radio .da-vfx .dv-list button::after{content:'OFF';letter-spacing:.1em}
-#radio .da-vfx .dv-list button[aria-pressed="true"]::after{content:'ON'}
+#radio .da-vfx .dv-list{display:grid;grid-template-columns:1fr 1fr;gap:.28rem}
+#radio .da-vfx .dv-sub{display:block;margin:.5rem 0 .3rem;font-weight:700;letter-spacing:.24em;font-size:.62rem;color:#ffd58a}
+#radio .da-vfx .dv-sub small{font-weight:400;letter-spacing:.1em;color:#8a6a2c}
+#radio .da-vfx button[aria-pressed]{display:flex;justify-content:space-between;align-items:center;gap:.35rem;padding:.34rem .45rem;font:700 .54rem/1.15 var(--font-mono);letter-spacing:.06em;text-align:left;color:#8a6a2c;background:#140b05;border:1px solid #4a3414;border-radius:4px;cursor:pointer}
+/* a small lamp per row: lit green while that effect is on */
+#radio .da-vfx .dv-list button::after{content:'';flex:0 0 auto;width:.42rem;height:.42rem;border-radius:50%;background:#2a1c0f;box-shadow:inset 0 0 0 1px #4a3414}
+#radio .da-vfx .dv-list button[aria-pressed="true"]::after{background:#7CFFB2;box-shadow:0 0 6px rgba(124,255,178,.8)}
 #radio .da-vfx button[aria-pressed="true"]{color:#7CFFB2;border-color:rgba(124,255,178,.5);text-shadow:0 0 6px rgba(124,255,178,.45)}
 #radio .da-vfx #dvAll{padding:.25rem .55rem}
 @media (hover:hover){#radio .da-vfx button[aria-pressed]:hover{border-color:#ffd58a}}
@@ -1752,6 +1755,10 @@ body.da-audio #radio .da-vfx .dv-list{opacity:.4;pointer-events:none}
 body.vfx-noviz #radio #daWave,body.vfx-noviz #radio #daLine{visibility:hidden}
 body.vfx-noembers #radio #daEmbers{display:none}
 body.vfx-novinyl #radio .r-da .da-vinyl{visibility:hidden}
+/* each party piece off (the beat and wobble drive these through --da-beat / --da-wob) */
+body.vfx-nopulse #radio #radioPanel{--da-beat:0}
+body.vfx-nobeams #daDisco,body.vfx-nobeams #daConfetti,body.vfx-nostrobe #daStrobe{display:none !important}
+body.vfx-nowobble #radio #radioPanel{--da-wob:0}
 #radio .r-scene .da-set-ctl > .dk-cmd[aria-pressed=true],#radio .r-scene .da-set-ctl > .dk-help[aria-expanded=true]{color:#7CFFB2;border-color:#7CFFB2}
 /* CMD: the site terminal itself, moved into the set's screen (green phosphor
    glass); the screen's box comes from --da-sx/--da-sy/--da-sw/--da-sh */
@@ -1970,7 +1977,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     <div class="r-screen r-scene" id="daScene"><canvas id="daSceneCv" aria-hidden="true"></canvas><button type="button" id="daGhostK" aria-haspopup="true" aria-expanded="false" aria-label="ghostie: where to?" title="ghostie"></button><div class="da-knobs" id="daKnobs"><button type="button" class="dk-power" id="daPowerK" aria-pressed="false" aria-label="tune in to DEAD AIR" title="tune in">&#x23FB;</button><span class="knob dk-vol" id="daVolK" aria-label="volume" title="volume: drag, scroll or use the arrow keys"></span></div><div class="da-set-ctl" id="daSetCtl"><span class="dk-band" id="daBandK" aria-label="station" title="station: click, scroll or use the arrow keys"></span><button type="button" class="dk-back" id="daBackK" aria-label="backdrop: reactive" title="backdrop: reactive, still or off"></button><button type="button" class="dk-list" id="daBrowseB" aria-expanded="false" aria-controls="daBrowse" title="browse: episodes, stars, jukebox, youtube, ambience" aria-label="browse">LIST</button><button type="button" class="dk-list dk-cmd" id="daCmdB" aria-pressed="false" title="the terminal, in the screen" aria-label="terminal">CMD</button><button type="button" class="dk-list dk-help" id="daHelpB" aria-expanded="false" aria-controls="daGuide" title="what everything does" aria-label="guide">?</button></div></div>
     <div class="r-screen r-jk" id="daJkScr" aria-hidden="true"><div class="da-vinyl"><span class="da-vlabel">JUKE<br>BOX</span></div></div>
     <div class="da-guide" id="daGuide" role="region" aria-label="what everything does" hidden><b class="dg-h">THE SET</b><dl><dt>POWER</dt><dd>tune in / switch off</dd><dt>STATION</dt><dd>dead air, jukebox, youtube</dd><dt>SCENE</dt><dd>the woods: reactive, still, off</dd><dt>VOLUME</dt><dd>drag, scroll or arrow keys</dd><dt>&#9733;</dt><dd>star the song that is playing</dd><dt>LIST</dt><dd>episodes, stars, jukebox, youtube, ambience</dd><dt>CMD</dt><dd>the terminal, right here</dd><dt>EYE</dt><dd>the green eye: party mode</dd><dt>CHAT</dt><dd>the live chat</dd><dt>VFX</dt><dd>the effects menu</dd></dl><button type="button" class="dg-x" id="dgClose">CLOSE</button></div>
-<div class="da-guide da-vfx" id="daVfx" role="region" aria-label="effects" hidden><div class="dv-head"><b class="dg-h">VFX</b><button type="button" id="dvAll" aria-pressed="true" title="every effect on / off">ON</button></div><div class="dv-list"><button type="button" data-vfx="viz" aria-pressed="true">SCREEN VISUALIZER</button><button type="button" data-vfx="embers" aria-pressed="true">EMBERS + TRANSITIONS</button><button type="button" data-vfx="back" aria-pressed="true">BACKDROP</button><button type="button" data-vfx="lights" aria-pressed="true">SET LIGHTS</button><button type="button" data-vfx="vinyl" aria-pressed="true">VINYL</button></div><div class="dv-foot"><button type="button" class="dg-x" id="dvReset">RESTORE DEFAULTS</button><button type="button" class="dg-x" id="dvClose">CLOSE</button></div></div>
+<div class="da-guide da-vfx" id="daVfx" role="region" aria-label="effects" hidden><div class="dv-head"><b class="dg-h">VFX</b><button type="button" id="dvAll" aria-pressed="true" title="every effect on / off">ON</button></div><div class="dv-list"><button type="button" data-vfx="viz" aria-pressed="true">SCREEN VISUALIZER</button><button type="button" data-vfx="embers" aria-pressed="true">EMBERS + TRANSITIONS</button><button type="button" data-vfx="back" aria-pressed="true">BACKDROP</button><button type="button" data-vfx="lights" aria-pressed="true">SET LIGHTS</button><button type="button" data-vfx="vinyl" aria-pressed="true">VINYL</button></div><b class="dv-sub">PARTY <small>(the eye)</small></b><div class="dv-list"><button type="button" data-vfx="pulse" aria-pressed="true">BEAT PULSE</button><button type="button" data-vfx="beams" aria-pressed="true">BEAMS + CONFETTI</button><button type="button" data-vfx="strobe" aria-pressed="true">STROBE</button><button type="button" data-vfx="wobble" aria-pressed="true">WOBBLE + RAINBOW</button></div><div class="dv-foot"><button type="button" class="dg-x" id="dvReset">RESTORE DEFAULTS</button><button type="button" class="dg-x" id="dvClose">CLOSE</button></div></div>
     <div class="da-browse" id="daBrowse" role="region" aria-label="browse" hidden><div class="db-tabs" role="tablist" aria-label="browse"><button type="button" role="tab" data-tab="eps" aria-selected="true">EPISODES</button><button type="button" role="tab" data-tab="top" aria-selected="false" aria-label="most starred">&#9733;</button><button type="button" role="tab" data-tab="juke" aria-selected="false">JUKEBOX</button><button type="button" role="tab" data-tab="yt" aria-selected="false">YOUTUBE</button><button type="button" role="tab" data-tab="amb" aria-selected="false" aria-label="ambience">AMB</button><button type="button" role="tab" data-tab="dev" aria-selected="false" aria-label="dev">DEV</button></div><div class="db-pane" data-pane="eps" role="tabpanel"></div><div class="db-pane" data-pane="top" role="tabpanel" hidden></div><div class="db-pane" data-pane="juke" role="tabpanel" hidden></div><div class="db-pane" data-pane="yt" role="tabpanel" hidden><button type="button" class="db-tune" id="dbYtTune">TUNE IN TO YOUTUBE</button><p class="db-note" id="dbYtNote">the playlist loads when you tune in</p></div><div class="db-pane" data-pane="amb" role="tabpanel" hidden></div><div class="db-pane" data-pane="dev" role="tabpanel" hidden><div class="db-dev"><p class="dv-row"><b id="devTuned">&ndash;</b><span>TUNED IN</span></p><p class="dv-row"><b id="devSite">&ndash;</b><span>ON SITE</span></p><p class="db-note" id="devNote">counting&hellip;</p></div></div><div class="db-foot"><button type="button" class="db-pg" data-pg="-1" aria-label="previous page">&lsaquo;</button><span class="db-sp" aria-hidden="true"></span><button type="button" class="db-pg" data-pg="1" aria-label="next page">&rsaquo;</button><button type="button" class="db-x" id="dbClose" aria-label="close browse">&times;</button></div></div>
     <button type="button" class="da-exit" id="daExit" data-focus="all">&larr; TERMINAL</button>
     <div class="da-vfd" id="daVfd" aria-hidden="true"></div>
@@ -7049,7 +7056,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     if(!daDiscoBeams.length) return;
     var song = daVizMode() === 'song';
     var speed = song ? 0.5 + (da.bassAvg || 0) * 1.6 + (da.beat || 0) * 2.4 : 0.15;
-    daDiscoHue = (daDiscoHue + dt * (song ? 25 : 6)) % 360;
+    if(daFxOn('wobble')) daDiscoHue = (daDiscoHue + dt * (song ? 25 : 6)) % 360;
     for(var i = 0; i < daDiscoBeams.length; i++){
       daDiscoPh[i] += dt * speed * (i % 2 ? 1.25 : 1);
       var left = i < 2;
@@ -7083,8 +7090,8 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     da.bassSlow = da.bassSlow === undefined ? bass : da.bassSlow + (bass - da.bassSlow) * Math.min(1, dt * 0.25);
     if(daPartyOn && daVizMode() === 'song' && da.beatAt && da.beatAt !== daConfLastBeat){
       daConfLastBeat = da.beatAt;
-      if(da.beat > 0.8 && bass > da.bassSlow * 1.35 && now - daDropAt > 8000){ daDropAt = now; daConfettiBurst(); }
-      if(da.beat > 0.9 && now - daStrobeAt > 500){ daStrobeAt = now; daStrobeA = 0.18; }
+      if(da.beat > 0.8 && bass > da.bassSlow * 1.35 && now - daDropAt > 8000 && daFxOn('beams')){ daDropAt = now; daConfettiBurst(); }
+      if(da.beat > 0.9 && now - daStrobeAt > 500 && daFxOn('strobe')){ daStrobeAt = now; daStrobeA = 0.18; }
     }
     if(daStrobeEl){
       daStrobeA = daPartyOn ? daStrobeA * Math.exp(-dt * 14) : 0;
@@ -7206,7 +7213,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       var wg = Math.round(80 + peak * 70);
       var step = w / bins;
       /* ghost echo — rides above the main wave */
-      var pHue = daPartyOn ? (now * 0.05) % 360 : 0;
+      var pHue = daPartyOn && daFxOn('wobble') ? (now * 0.05) % 360 : daPartyOn ? 250 : 0;
       lc.beginPath();
       for(var i = 0; i < bins; i++){
         var v = td[i] / 128.0 - 1.0;
@@ -8626,7 +8633,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
      effect has its own switch (body.vfx-no<key> while off). all of it is
      remembered per browser as exiled.daVfx; RESTORE DEFAULTS puts it back */
   var daAudioBtn = document.getElementById('daAudio');
-  var DA_VFX_KEYS = ['viz', 'embers', 'back', 'lights', 'vinyl'];
+  var DA_VFX_KEYS = ['viz', 'embers', 'back', 'lights', 'vinyl', 'pulse', 'beams', 'strobe', 'wobble'];
   var daVfxEl = document.getElementById('daVfx'), dvAllB = document.getElementById('dvAll');
   function daFxOn(k){ return !document.body.classList.contains('vfx-no' + k); }
   function daAudioOnly(on){
