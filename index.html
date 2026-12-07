@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-JWJB3/7XB1o4XwYgMwZQOWbGBIJ+RfjemReBLXVRz7k=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0d4jG95qVldK/+VFCd8uQtkfBUdLAo8mNtCYp37dgt0=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -1757,10 +1757,11 @@ body.da-full #radio #radioPanel > .r-jk{align-items:center;justify-content:cente
 /* the title line stays for screen readers; the set's dial glass shows it */
 /* the LED banner, a slim strip under the dial's frame (daSet puts its box in
    --lx/--ly/--lw/--lh). its left plate is the old on-air sign itself (dot and
-   state: NOT LIVE with the skull, the NOT glitch and the DEAD flash); beside
+   state: NOT LIVE with the skull, the NOT glitch and the DEAD flash), sized to
+   its longest state by daPlateFit (--lp); beside
    it a Doto dot-matrix marquee (SIL OFL 1.1, self-hosted in deadair/fonts) */
 @font-face{font-family:'Doto';src:url('deadair/fonts/Doto-Bold.woff2') format('woff2');font-weight:700;font-display:swap}
-body.da-full #radio #radioPanel > .r-bar{display:flex;align-items:center;justify-content:center;gap:.45em;position:absolute;left:var(--lx,0);top:var(--ly,0);width:calc(var(--lw,248px) * .3);height:var(--lh,14px);box-sizing:border-box;z-index:3;margin:0;padding:0 .4em;
+body.da-full #radio #radioPanel > .r-bar{display:flex;align-items:center;justify-content:center;gap:.45em;position:absolute;left:var(--lx,0);top:var(--ly,0);width:var(--lp,calc(var(--lw,248px) * .3));height:var(--lh,14px);box-sizing:border-box;z-index:3;margin:0;padding:0 .4em;
   border:1px solid #6e4f1f;border-radius:3px 0 0 3px;background:linear-gradient(#1a0f07,#0a0503);box-shadow:inset 0 0 6px rgba(0,0,0,.8);font:700 calc(var(--lh,14px) * .56)/1 var(--font-mono);letter-spacing:.14em;color:#a8916a;white-space:nowrap;overflow:hidden;pointer-events:none}
 body.da-full #radio #radioPanel > .r-bar > :not(.r-dot):not(.r-state){display:none}
 body.da-full #radio.on #radioPanel > .r-bar{border-color:#c9a25a}
@@ -1768,7 +1769,7 @@ body.da-full #radio.on.src-da.da-live #radioPanel > .r-bar{padding:0 .4em;border
 body.da-full #radio #radioPanel > .r-bar .r-dot{width:calc(var(--lh,14px) * .4);height:calc(var(--lh,14px) * .4);flex:none}
 body.da-full #radio.on.src-da.da-live #radioPanel > .r-bar .da-not{position:relative;left:auto;bottom:auto;display:inline-block;margin:0 .4em 0 0;font-size:1em}
 #radio .da-led{display:none}
-body.da-full #radio #radioPanel > .da-led{display:block;position:absolute;left:calc(var(--lx,0px) + var(--lw,248px) * .3);top:var(--ly,0);width:calc(var(--lw,248px) * .7);height:var(--lh,14px);box-sizing:border-box;z-index:3;overflow:hidden;pointer-events:none;
+body.da-full #radio #radioPanel > .da-led{display:block;position:absolute;left:calc(var(--lx,0px) + var(--lp,calc(var(--lw,248px) * .3)));top:var(--ly,0);width:calc(var(--lw,248px) - var(--lp,calc(var(--lw,248px) * .3)));height:var(--lh,14px);box-sizing:border-box;z-index:3;overflow:hidden;pointer-events:none;
   border:1px solid #3b1d0a;border-left:0;border-radius:0 3px 3px 0;background-color:#0a0302;background-image:radial-gradient(rgba(255,40,30,.09) 30%,transparent 36%);background-size:calc(var(--lh,14px) / 6) calc(var(--lh,14px) / 6);box-shadow:inset 0 0 6px rgba(0,0,0,.9)}
 #radio .da-led .dl-track{position:absolute;left:0;top:0;height:100%;display:flex;align-items:center;gap:.35em;white-space:nowrap;font:700 calc(var(--lh,14px) * .8)/1 'Doto',var(--font-mono);letter-spacing:.04em;text-shadow:0 0 3px currentColor;will-change:transform}
 #radio .da-led .dl-time{color:#ff2a3a}
@@ -7226,6 +7227,22 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     function active(){ var b = document.body.classList; return b.contains('da-full') && !rPanel.hidden && !document.hidden; }
     function vfxOff(){ return document.body.classList.contains('da-audio'); }
     function mode(){ var m = typeof daBackMode === 'string' ? daBackMode : 'react'; if(vfxOff()) return 'off'; if(daPartyOn && !reduce && m !== 'off') return 'react'; return m === 'react' && reduce ? 'still' : m; }
+    /* the LED banner's left plate is only as wide as its longest state, so the
+       marquee gets the rest (it was a fixed 30%, too long on phones). measured
+       on a hidden copy so the live sign's animations never restart */
+    var DA_PLATE_STATES = ['NOT LIVE', 'NO SIGNAL', 'OFF AIR', 'PAUSED', 'TUNING', 'ON AIR', 'YOUR PICK'];
+    function daPlateFit(lw){
+      var bar = rPanel.querySelector(':scope > .r-bar'); if(!bar) return;
+      var c = bar.cloneNode(true), st, w = 0;
+      [c].concat([].slice.call(c.querySelectorAll('[id]'))).forEach(function(e){ e.removeAttribute('id'); });
+      c.style.cssText = 'width:max-content;visibility:hidden';
+      st = c.querySelector('.r-state'); if(!st){ return; }
+      rPanel.appendChild(c);
+      DA_PLATE_STATES.forEach(function(t){ st.textContent = t; w = Math.max(w, c.getBoundingClientRect().width); });
+      rPanel.removeChild(c);
+      if(w > 0) rPanel.style.setProperty('--lp', Math.min(lw * 0.3, Math.ceil(w + 2)).toFixed(1) + 'px');
+    }
+    if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ boxW = 0; if(active()) fit(); });
     function fit(){
       var w = box.clientWidth, h = box.clientHeight;
       if(w < 40 || h < 40) return false;
@@ -7296,6 +7313,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       rs.setProperty('--da-sw', (scrW * R).toFixed(1) + 'px'); rs.setProperty('--da-sh', (scrH * R).toFixed(1) + 'px');
       rPanel.style.setProperty('--px', (setX + 320 * R).toFixed(1) + 'px'); rPanel.style.setProperty('--py', (setY + 306 * R).toFixed(1) + 'px'); rPanel.style.setProperty('--pw', Math.max(30, 28 * R).toFixed(1) + 'px');
       rPanel.style.setProperty('--lx', (setX + 196 * R).toFixed(1) + 'px'); rPanel.style.setProperty('--ly', (setY + 277 * R).toFixed(1) + 'px'); rPanel.style.setProperty('--lw', (248 * R).toFixed(1) + 'px'); rPanel.style.setProperty('--lh', Math.max(12, 11 * R).toFixed(1) + 'px');
+      daPlateFit(248 * R);
       at(pwrK, 196, knobY, 40); at(volK, 444, knobY, 40); at(bandK, 250, knobY, 34); at(backK, 390, knobY, 24, 32);
       at(listB, 238, 306, 38, 17, 22); at(cmdB, 281, 306, 38, 17, 22); at(helpB, 445, 306, 38, 17, 22);
       if(daStarEl && daStarEl.parentNode === document.getElementById('daKnobs')) at(daStarEl, 195, 306, 38, 17, 22);
