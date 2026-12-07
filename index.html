@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CNxU+E+nPFQ5P1n2ZfwFObPChDo4WuQgtuqpVD8AFbg=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Jlu5iDUomOwhTi3AmGgqQO3LKNxILSzaB/SBtEUxtso=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -338,6 +338,11 @@ main{position:relative;z-index:3}
 #chatDock .chat.mini .chat-bar{border-bottom:0;cursor:pointer}
 #chatDock .chat.mini .chat-new{display:inline;color:#7CFFB2}
 #chatDock .chat.mini .chat-new:empty{display:none}
+/* the power and fold buttons match the radio's: ⏻ lit while the chat is on, ▾ folds it */
+#chatDock #chatOffB[aria-pressed="true"]{color:#7CFFB2;border-color:rgba(124,255,178,.55);text-shadow:0 0 6px rgba(124,255,178,.7)}
+/* off, the landing keeps the folded bar (dimmed) as the way back on */
+body.chat-off #chatDock .chat.mini .chat-new{color:var(--rain)}
+body.chat-off #chatDock .chat-count,body.chat-off #chatDock .live-dot{display:none}
 
 /* ── focus menu ── ALL / DEAD AIR / LIVE CHAT. a focus hides the page and
    the sky effects (rain, stars, bolts, trail, scanlines) and their loops
@@ -363,6 +368,7 @@ body.focus-da.da-chat:not(.chat-off) #chatDock{display:block;z-index:40;animatio
 @media (prefers-reduced-motion:reduce){body.focus-da.da-chat #chatDock{animation:none}}
 /* the chat OFF switch: no window, no ghost preview, anywhere */
 body.chat-off #chatDock:not(#x):not(#y),body.chat-off #chatGhost:not(#x){display:none}
+body.chat-off:not(.focus-da):not(.focus-chat) #col #chatDock:not(#x):not(#y){display:flex}
 .chat-offnote{display:none}
 body.chat-off.focus-chat .chat-offnote{display:block;margin-top:1.4rem;font-size:.72rem;letter-spacing:.12em;color:var(--rain)}
 .chat-offnote button{font:inherit;color:#7CFFB2;background:none;border:1px solid rgba(124,255,178,.4);padding:.3rem .6rem;margin-left:.6rem;cursor:pointer}
@@ -1999,7 +2005,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
         <span class="chat-title">LIVE CHAT</span>
         <span class="chat-count"><b id="chatCount">6</b> watching</span>
         <span class="chat-new" id="chatNew"></span>
-        <button type="button" class="chat-min" id="chatOffB" title="turn chat off (on every page, this device)" aria-label="turn chat off">off</button><button type="button" class="chat-min" id="chatMin" aria-expanded="true" title="minimise chat" aria-label="minimise chat">min</button>
+        <button type="button" class="chat-min" id="chatOffB" aria-pressed="true" title="chat off (on every page, this device)" aria-label="chat off">&#x23FB;</button><button type="button" class="chat-min" id="chatMin" aria-expanded="true" title="minimise chat" aria-label="minimise chat">&#x25BE;</button>
       </div>
       <!-- the night terminal's status line, LAST HEARD and dial-up hello: only on LIVE CHAT's own page -->
       <div class="chat-sys" aria-hidden="true"><span>EXiLED BBS</span><span class="nd">NODE 01</span><span class="tp" id="chatTopic"></span><span class="ck" id="chatClock"></span></div>
@@ -9202,7 +9208,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   function chatMini(on, nosave){
     if(!chatSec || !chatMinB) return;
     chatSec.classList.toggle('mini', on);
-    chatMinB.textContent = on ? 'max' : 'min'; chatMinB.setAttribute('aria-expanded', String(!on));
+    chatMinB.textContent = on ? '▴' : '▾'; chatMinB.setAttribute('aria-expanded', String(!on));
     chatMinB.title = on ? 'open chat' : 'minimise chat'; chatMinB.setAttribute('aria-label', chatMinB.title);
     if(!on){ chatUnread = 0; chatNew.textContent = ''; }
     chatLift();
@@ -9210,13 +9216,14 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     try { localStorage.setItem('exiled.chatMini', on ? '1' : ''); } catch(e){}
   }
   function chatBump(){
-    if(!chatSec || !chatNew || !chatSec.classList.contains('mini') || chatSec.parentNode !== chatDock) return;
+    if(chatOff || !chatSec || !chatNew || !chatSec.classList.contains('mini') || chatSec.parentNode !== chatDock) return;
     chatUnread++; chatNew.textContent = (chatUnread > 9 ? '9+' : chatUnread) + ' new';
   }
   if(chatMinB) chatMinB.addEventListener('click', function(e){ if(e && e.stopPropagation) e.stopPropagation(); chatMini(!chatSec.classList.contains('mini'), chatNarrowDock); });
   /* folded, the whole bar opens it (a bigger target than "max" on a phone) */
   var chatBarEl = chatSec && chatSec.querySelector('.chat-bar');
   if(chatBarEl) chatBarEl.addEventListener('click', function(){
+    if(chatOff){ chatSetOff(false); return; }
     if(chatSec.classList.contains('mini') && chatSec.parentNode === chatDock) chatMini(false, chatNarrowDock);
   });
   /* always start mini — the ghost preview already shows recent lines */
@@ -9237,10 +9244,14 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     document.body.classList.toggle('chat-off', off);
     try { if(off) localStorage.setItem('exiled.chatOff', why || '1'); else localStorage.removeItem('exiled.chatOff'); } catch(e){}
     if(daChatB){ daChatB.textContent = 'CHAT'; daChatB.title = off ? 'chat is off. tap to turn it on' : 'live chat'; }
+    if(chatOffB){ chatOffB.setAttribute('aria-pressed', String(!off)); chatOffB.title = off ? 'chat on' : 'chat off (on every page, this device)'; chatOffB.setAttribute('aria-label', off ? 'chat on' : 'chat off'); }
+    /* off folds to the bar, which says so and turns it back on */
+    if(off) chatMini(true, true);
+    if(chatNew){ chatUnread = 0; chatNew.textContent = off ? 'off. tap to turn on' : ''; }
     if(was && !off && chatFeed){ if(chatRewind) chatRewind(); else refill([]); }
     chatLift();
   }
-  if(chatOffB) chatOffB.addEventListener('click', function(e){ if(e && e.stopPropagation) e.stopPropagation(); chatSetOff(true); });
+  if(chatOffB) chatOffB.addEventListener('click', function(e){ if(e && e.stopPropagation) e.stopPropagation(); chatSetOff(!chatOff); });
   if(chatOnB) chatOnB.addEventListener('click', function(){ chatSetOff(false); });
 
   /* ── DEAD AIR's CHAT button ── opens the same chat beside the set.
