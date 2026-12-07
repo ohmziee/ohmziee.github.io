@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-X5WxFkz9iOguSOpcsiXd7Z4RQ+6PiZHkGBF3icpUo/Q=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CNxU+E+nPFQ5P1n2ZfwFObPChDo4WuQgtuqpVD8AFbg=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -1993,7 +1993,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       <div class="chat-bar">
         <span class="live-dot" aria-hidden="true"></span>
         <span class="chat-title">LIVE CHAT</span>
-        <span class="chat-count"><b id="chatCount">41</b> watching</span>
+        <span class="chat-count"><b id="chatCount">6</b> watching</span>
         <span class="chat-new" id="chatNew"></span>
         <button type="button" class="chat-min" id="chatOffB" title="turn chat off (on every page, this device)" aria-label="turn chat off">off</button><button type="button" class="chat-min" id="chatMin" aria-expanded="true" title="minimise chat" aria-label="minimise chat">min</button>
       </div>
@@ -2039,7 +2039,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     <div class="bar">
       <span class="t-name">remnant shell // v1.0</span>
       <!-- the chat, heard through the wall. a click opens it in the column -->
-      <button type="button" id="chatGhost" aria-label="open chat"><span class="cg-dot" aria-hidden="true"></span><span class="cg-title">LIVE CHAT</span><span class="cg-feed" id="cgFeed" aria-hidden="true"></span><span class="cg-count"><b id="cgCount">41</b> watching</span></button>
+      <button type="button" id="chatGhost" aria-label="open chat"><span class="cg-dot" aria-hidden="true"></span><span class="cg-title">LIVE CHAT</span><span class="cg-feed" id="cgFeed" aria-hidden="true"></span><span class="cg-count"><b id="cgCount">6</b> watching</span></button>
       <span class="t-fx" role="group" aria-label="effects">FX<button type="button" data-fx="full" aria-pressed="false" title="party mode">FULL</button><button type="button" data-fx="regular" aria-pressed="true" title="the usual">REG</button><button type="button" data-fx="lite" aria-pressed="false" title="easier on your battery">LITE</button><button type="button" data-fx="cli" aria-pressed="false" title="just the terminal">CLI</button></span>
       <span class="t-clock">EXiLED // <span id="yr"></span> // <span id="clock">--:--:--</span></span>
     </div>
@@ -3664,15 +3664,27 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       song: ["who made {title}", "{title} again. not complaining", "ok {title} goes hard", "{title}. that's the message",
         "the radio's been on {title} and i'm not mad", "is anyone else listening to {title} rn", "{title} on the radio and the rain on the screen. perfect",
         "{title} is my whole personality this week", "first time hearing {title}. who is this", "{title} hits different at this volume",
-        "turned the radio up for {title}", "this one. {title}. on repeat in my head now"],
+        "turned the radio up for {title}", "this one. {title}. on repeat in my head now",
+        "{title} came on and i stopped scrolling", "need {title} on a loop", "the bassline in {title} though", "{title} sounds like driving with no destination",
+        "saving {title} in my head for later", "{title} > everything else tonight", "ok whoever picks the songs. {title}. thank you", "{title} is giving empty train platform",
+        "listening to {title} with the lights off", "{title} makes the rain sound better somehow", "the drop in {title} got me", "{title} is so underrated"],
       fresh: ["new song on the radio. who's this", "ooh new one just started", "oh i like how this one starts", "radio just switched songs. good pick",
-        "this intro though", "wait what's this one"],
+        "this intro though", "wait what's this one", "new song. already into it", "who's on now",
+        "ok this one's different", "the switch to this one was smooth", "hold on this intro is something", "oh this is a mood change",
+        "new track. vibes shifted", "didn't expect this one next"],
       rare: ["wait is this him singing", "this one on the radio sounds different", "this isn't the usual rotation is it", "who is singing this one. it's so raw",
-        "this song feels like a voice memo. in a good way", "never heard this one before. where's it from"],
+        "this song feels like a voice memo. in a good way", "never heard this one before. where's it from",
+        "this one doesn't sound like the others", "is this a demo or something", "this feels like a secret track", "first time this one's come on for me",
+        "who let this one on air. i love it", "this one's rough around the edges and that's the point"],
       voice: ["the DJ is so unhinged rn", "lol the DJ", "the host is rambling again and i love it", "who even is this host lol",
         "the radio voice is so calming", "the DJ talks like they've been up for three days", "i'd listen to the DJ read a grocery list",
-        "the host has lore and i need all of it", "the DJ just said the realest thing", "i keep the radio on just for the talking bits"],
-      signoff: ["is the DJ signing off", "wait don't go", "sign-off already? no", "goodnight to the DJ i guess"]
+        "the host has lore and i need all of it", "the DJ just said the realest thing", "i keep the radio on just for the talking bits",
+        "the DJ sounds tired tonight lol", "lol the DJ went off on a tangent", "the talking bits are half the reason i'm here", "DJ please never stop rambling",
+        "the host's voice and the rain. perfect combo", "wait what did the DJ just say", "this DJ would be a great friend to call at night", "someone write down what the DJ said"],
+      signoff: ["is the DJ signing off", "wait don't go", "sign-off already? no", "goodnight to the DJ i guess", "ok goodnight DJ", "the sign-offs always get me",
+        "already? fine. night", "bye DJ. same time tomorrow"],
+      artist: ["{artist} never misses", "another {artist} one. good", "sounds like {artist}. called it", "{artist} has a sound and i'm here for it",
+        "the {artist} songs hit the hardest", "{artist} on the radio again. no complaints", "someone tell {artist} they're carrying tonight", "i can always tell when it's {artist}"]
     },
     emotes: [" <3", " :/", " lol", " :)", " ;-;", " xd"],
     tails: [" tbh", " ngl", "...", " fr"]
@@ -3755,6 +3767,23 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   /* one ambient line per CYCLE_MS; every SURGE_EVERY-th cycle is a surge
      instead — a short exchange, one line every ~SURGE_GAP for ~30s */
   var CYCLE_MS = 120000, SURGE_EVERY = 10, SURGE_GAP = 3000;
+  /* a small room: only one epoch in each block of SURGE_BLOCK gets a surge
+     (about one an hour), at a spot in the block that moves */
+  var SURGE_BLOCK = 3;
+  function surgeIn(e){ var b = Math.floor(e / SURGE_BLOCK); return e - b * SURGE_BLOCK === hash2(0x5E8, b) % SURGE_BLOCK; }
+  /* block b's surge script: drawn from the scripts that suit the hour, through
+     the no-repeat shuffle, and never the one the block before used (the hour's
+     list can change between the two, which let a draw land on it again) */
+  function surgeScript(b, sAt, depth){
+    var pod = partOfDay(sAt), fit = CHAT_SURGES.filter(function(x){ return surgeFits(x, sAt); });
+    if(!fit.length) fit = CHAT_SURGES;
+    var i = drawAt(fit.length, 0x5E60 + (pod === 'day' ? 1 : pod === 'night' ? 2 : 3), b), s = fit[i];
+    if(depth > 0 && fit.length > 1){
+      var pe = (b - 1) * SURGE_BLOCK + hash2(0x5E8, b - 1) % SURGE_BLOCK;
+      if(surgeScript(b - 1, pe * EPOCH_MS + AMBIENT_PER_EPOCH * CYCLE_MS, depth - 1) === s) s = fit[(i + 1) % fit.length];
+    }
+    return s;
+  }
   /* the 4am crowd's pools (ghosts + bots), for voiced() */
   var CHAT_NIGHT = []; CHAT_POOLS.forEach(function(p, i){ if(p.ghost || p.bot) CHAT_NIGHT.push(i); });
   var EPOCH_MS = CYCLE_MS * SURGE_EVERY, AMBIENT_PER_EPOCH = SURGE_EVERY - 1;
@@ -4276,6 +4305,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
 
   /* a line about whatever DEAD AIR is playing at time at, or null. Each
      kind walks its own shuffle, one step per radio slot */
+  var DA_CHAT_ARTISTS = ['Tekna', 'Ren', 'Gilly'];
   function radioLine(k, at){
     if(typeof daAt !== 'function') return null;
     var on, R = CHAT_LIVE.radio, set, id, pod = partOfDay(at);
@@ -4289,8 +4319,10 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       var tl = on.item.t.toLowerCase();
       if((pod === 'day' && CHAT_LIVE.night.test(tl)) || (pod === 'night' && CHAT_LIVE.dayish.test(tl))) return null;
       set = R.song; id = 5;
+      /* a third of the song talk is about who made it (the station's own artists only) */
+      if(DA_CHAT_ARTISTS.indexOf(on.item.a) >= 0 && hash2(0xDA6, k) % 3 === 0){ set = R.artist; id = 6; }
     }
-    return set[drawAt(set.length, 0xDA10 + id, Math.floor(k / 10))].replace('{title}', on.item.t);
+    return set[drawAt(set.length, 0xDA10 + id, Math.floor(k / 10))].replace('{title}', on.item.t).replace(/\{artist\}/g, on.item.a || '');
   }
   /* what someone else says a few seconds after slot k, if anything:
      the typo fix, an answer to a question, a clapback to a hater, or a
@@ -4372,10 +4404,9 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     }
     /* drawn from the scripts that suit the hour, through the same no-repeat
        shuffle, keyed by part of day so each list keeps its own order */
+    if(!surgeIn(e)){ out.sort(function(a, b){ return a.at - b.at; }); epochCache[e] = out; epochOrder.push(e); while(epochOrder.length > 4) delete epochCache[epochOrder.shift()]; return out; }
     var sAt = t0 + AMBIENT_PER_EPOCH * CYCLE_MS, pod = partOfDay(sAt), roles = 0, i;
-    var fit = CHAT_SURGES.filter(function(x){ return surgeFits(x, sAt); });
-    if(!fit.length) fit = CHAT_SURGES;
-    var script = fit[drawAt(fit.length, 0x5E60 + (pod === 'day' ? 1 : pod === 'night' ? 2 : 3), e)];
+    var script = surgeScript(Math.floor(e / SURGE_BLOCK), sAt, 2);
     for(i = 0; i < script.length; i++) roles = Math.max(roles, script[i][0] + 1);
     var room = rosterOf(Math.floor(e / 3));
     var r = rngFrom(hash2(0x5E7, e)), hs = (room.length >= roles + 2 ? room : CHAT_USERS).slice(), cast = [];
@@ -4490,15 +4521,15 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
        would look like: busiest late at night, thinnest mid-morning */
     function watchTarget(){
       var h = new Date().getHours();
-      return h >= 22 || h < 3 ? 52 : h < 7 ? 36 : h < 12 ? 24 : h < 18 ? 30 : 42;
+      return h >= 22 || h < 3 ? 8 : h < 7 ? 6 : h < 12 ? 3 : h < 18 ? 4 : 6;
     }
     /* every device shows the same number: the hour sets the level, and a
        wobble keyed to 20s blocks of the clock moves it, eased between
        blocks so it drifts instead of jumping */
     function watchAt(t){
       var b = Math.floor(t/20000), f = (t % 20000)/20000;
-      var w0 = hash2(0x3A7, b) % 13 - 6, w1 = hash2(0x3A7, b + 1) % 13 - 6;
-      return Math.max(16, watchTarget() + Math.round(w0 + (w1 - w0)*f));
+      var w0 = hash2(0x3A7, b) % 5 - 2, w1 = hash2(0x3A7, b + 1) % 5 - 2;
+      return Math.max(2, watchTarget() + Math.round(w0 + (w1 - w0)*f));
     }
     chatCountEl.textContent = watchAt(Date.now());
     setInterval(function(){ if(!document.hidden && !chatOff) chatCountEl.textContent = watchAt(Date.now()); }, 5200);
