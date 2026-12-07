@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0d4jG95qVldK/+VFCd8uQtkfBUdLAo8mNtCYp37dgt0=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-wEeX5HEbeJz4HralaCBd4MJUbGqy3aPHPChjh5dElBU=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -7313,7 +7313,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       rPanel.style.setProperty('--sw', (scrW * R).toFixed(1) + 'px'); rPanel.style.setProperty('--sh', (scrH * R).toFixed(1) + 'px');
       var pr = rPanel.getBoundingClientRect(), rs = document.documentElement.style;
       rs.setProperty('--da-sx', (pr.left + setX + scrX * R).toFixed(1) + 'px'); rs.setProperty('--da-sy', (pr.top + setY + scrY * R).toFixed(1) + 'px');
-      rs.setProperty('--da-sw', (scrW * R).toFixed(1) + 'px'); rs.setProperty('--da-sh', (scrH * R).toFixed(1) + 'px');
+      rs.setProperty('--da-sw', (scrW * R).toFixed(1) + 'px'); rs.setProperty('--da-sh', (scrH * R).toFixed(1) + 'px'); if(typeof daKbSync === 'function') setTimeout(daKbSync, 0);
       rPanel.style.setProperty('--px', (setX + 320 * R).toFixed(1) + 'px'); rPanel.style.setProperty('--py', (setY + 306 * R).toFixed(1) + 'px'); rPanel.style.setProperty('--pw', Math.max(30, 28 * R).toFixed(1) + 'px');
       rPanel.style.setProperty('--lx', (setX + 196 * R).toFixed(1) + 'px'); rPanel.style.setProperty('--ly', (setY + 277 * R).toFixed(1) + 'px'); rPanel.style.setProperty('--lw', (248 * R).toFixed(1) + 'px'); rPanel.style.setProperty('--lh', Math.max(12, 11 * R).toFixed(1) + 'px');
       daPlateFit(248 * R);
@@ -9170,6 +9170,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     daChatB.setAttribute('aria-pressed', String(on));
     if(on) chatMini(false, true);
     if(on && typeof daScreenFree === 'function') daScreenFree('chat');
+    if(typeof daKbSync === 'function') setTimeout(daKbSync, 0);
     if(nosave) return;
     try { localStorage.setItem('exiled.daChat', on ? '1' : ''); } catch(e){}
   }
@@ -9193,6 +9194,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     if(!daCmdB) return;
     document.body.classList.toggle('da-cmd', on);
     daCmdB.setAttribute('aria-pressed', String(on));
+    setTimeout(daKbSync, 0);
     if(!on) return;
     daScreenFree('cmd');
     if(daTermOut) daTermOut.scrollTop = daTermOut.scrollHeight;
@@ -9204,7 +9206,44 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     if(e.target.closest && e.target.closest('button, a, input, .pw, .act')) return;
     daTermIn.focus();
   });
-  function daGuideOpen(on){
+  /* phones: CHAT and CMD sit on the set's screen as fixed boxes (--da-sx/sy/sw/sh
+     on the root). when the keyboard came up, iOS panned the page and the boxes
+     slid off the glass. now the whole set lifts just enough for its screen to
+     clear the keyboard (the keyboard covers the knobs below it), and the box is
+     re-measured against the glass so it stays inside it, whatever iOS did */
+  function daKbSync(){
+    var bc = document.body.classList, vv = window.visualViewport, ae = document.activeElement;
+    if(!bc.contains('da-full')){ if(rEl.style.translate){ rEl.style.translate = ''; } bc.remove('da-kb'); return; }
+    var box = bc.contains('da-chat') && !bc.contains('chat-off') ? chatDock : bc.contains('da-cmd') ? daTermPane : null;
+    var typing = !!(vv && box && ae && ae.matches && ae.matches('input, textarea') && box.contains(ae));
+    var kb = typing && vv.height < window.innerHeight * 0.8;
+    rEl.style.translate = '';
+    var pr = rPanel.getBoundingClientRect(), cs = getComputedStyle(rPanel);
+    var sx = parseFloat(cs.getPropertyValue('--sx')), sy = parseFloat(cs.getPropertyValue('--sy')), sh = parseFloat(cs.getPropertyValue('--sh'));
+    if(isNaN(sx) || isNaN(sy) || isNaN(sh)) return;
+    var top = pr.top + sy, left = pr.left + sx, lift = 0;
+    if(kb){
+      lift = Math.max(0, top + sh + 8 - (vv.offsetTop + vv.height));
+      lift = Math.min(lift, Math.max(0, top - vv.offsetTop - 4));
+    }
+    if(lift) rEl.style.translate = '0 ' + (-lift).toFixed(1) + 'px';
+    bc.toggle('da-kb', kb);
+    var rs = document.documentElement.style, y = top - lift;
+    rs.setProperty('--da-sx', left.toFixed(1) + 'px'); rs.setProperty('--da-sy', y.toFixed(1) + 'px');
+    if(!box) return;
+    var br = box.getBoundingClientRect();
+    if(!br.width) return;
+    var dx = left - br.left, dy = y - br.top;
+    if(Math.abs(dx) > 1) rs.setProperty('--da-sx', (left + dx).toFixed(1) + 'px');
+    if(Math.abs(dy) > 1) rs.setProperty('--da-sy', (y + dy).toFixed(1) + 'px');
+  }
+  function daKbSoon(){ daKbSync(); setTimeout(daKbSync, 120); setTimeout(daKbSync, 400); }
+  if(window.visualViewport){ window.visualViewport.addEventListener('resize', daKbSync); window.visualViewport.addEventListener('scroll', daKbSync); }
+  window.addEventListener('resize', daKbSync);
+  var daKbRaf = 0;
+  window.addEventListener('scroll', function(){ if(!daKbRaf && document.body.classList.contains('da-full')) daKbRaf = requestAnimationFrame(function(){ daKbRaf = 0; daKbSync(); }); }, true);
+  document.addEventListener('focusin', daKbSoon);
+  document.addEventListener('focusout', function(){ setTimeout(daKbSync, 150); });  function daGuideOpen(on){
     if(!daGuideEl) return;
     daGuideEl.hidden = !on;
     if(daHelpB) daHelpB.setAttribute('aria-expanded', String(on));
