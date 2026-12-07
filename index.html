@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-pe+XrLk6g2lnG2doREADq9oLyeILhH1rffQxxSVM64w=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-3VNR+OlwiGhlfaQUvvhP++X5wCdJLh8NVf7G8sFBpiE=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -7772,18 +7772,34 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       /* the crown: a plain brass finial */
       c.fillStyle = '#1a1007'; c.beginPath(); c.arc(320, 92, 8, 0, tau); c.fill(); c.strokeStyle = '#8a6a2c'; c.lineWidth = 2; c.stroke();
       c.fillStyle = 'rgba(255,220,160,.25)'; c.beginPath(); c.arc(318, 90, 2, 0, tau); c.fill();
-      /* the magic eye: the green fan closes as the signal comes in. it is
+      /* the magic eye: a tuning-eye tube. the green phosphor fan (brightest at
+         the rim) closes its shadow wedge as the signal comes in; a black target
+         cap sits in the middle and the glass dome catches the light. it is
          also the party switch: a rainbow ring pulses round it while it's on */
-      c.fillStyle = '#1a1007'; c.beginPath(); c.arc(320, 306, 13, 0, tau); c.fill();
-      if(daPartyOn){ if(!LOWPOWER){ c.shadowColor = 'hsl(' + hue + ',100%,60%)'; c.shadowBlur = 10 + 16 * beat; } c.strokeStyle = 'hsl(' + hue + ',100%,' + (58 + 15 * beat) + '%)'; c.lineWidth = 3; }
-      else { c.strokeStyle = '#8a6a2c'; c.lineWidth = 2; }
-      c.stroke(); c.shadowBlur = 0;
-      var ew = warm;
-      c.fillStyle = party ? 'hsla(' + ((hue + 150) % 360) + ',100%,60%,' + (0.15 + 0.85 * ew) + ')' : 'rgba(123,255,74,' + (0.08 + 0.85 * ew) + ')';
-      if(!LOWPOWER){ c.shadowColor = party ? 'hsl(' + ((hue + 150) % 360) + ',100%,60%)' : '#8cff5a'; c.shadowBlur = 14 * ew; }
-      c.beginPath(); c.arc(320, 306, 9, 0, tau); c.fill(); c.shadowBlur = 0;
-      var gap = 0.17 + (1 - eye) * 1.1;
-      c.fillStyle = '#0b1a08'; c.beginPath(); c.moveTo(320, 306); c.arc(320, 306, 9.5, -Math.PI / 2 - gap, -Math.PI / 2 + gap); c.closePath(); c.fill();
+      var eyX = 320, eyY = 306;
+      var ebz = c.createLinearGradient(eyX - 14, eyY - 14, eyX + 14, eyY + 14); ebz.addColorStop(0, '#e6c27a'); ebz.addColorStop(0.45, '#8a6a2c'); ebz.addColorStop(1, '#4a3414');
+      c.fillStyle = ebz; c.beginPath(); c.arc(eyX, eyY, 14, 0, tau); c.fill();
+      c.strokeStyle = 'rgba(40,26,8,.7)'; c.lineWidth = 0.7;
+      for(var kt = 0; kt < 28; kt++){ var ka = kt / 28 * tau; c.beginPath(); c.moveTo(eyX + Math.cos(ka) * 12.4, eyY + Math.sin(ka) * 12.4); c.lineTo(eyX + Math.cos(ka) * 14, eyY + Math.sin(ka) * 14); c.stroke(); }
+      if(daPartyOn){ if(!LOWPOWER){ c.shadowColor = 'hsl(' + hue + ',100%,60%)'; c.shadowBlur = 10 + 16 * beat; } c.strokeStyle = 'hsl(' + hue + ',100%,' + (58 + 15 * beat) + '%)'; c.lineWidth = 3; c.beginPath(); c.arc(eyX, eyY, 14.5, 0, tau); c.stroke(); c.shadowBlur = 0; }
+      c.fillStyle = '#050803'; c.beginPath(); c.arc(eyX, eyY, 11, 0, tau); c.fill();
+      var ew = warm, ph = party ? (hue + 150) % 360 : 0;
+      var pc = function(l, a){ return party ? 'hsla(' + ph + ',100%,' + l + '%,' + a + ')' : 'hsla(103,100%,' + l + '%,' + a + ')'; };
+      var pa = 0.1 + 0.9 * ew;
+      if(!LOWPOWER){ c.shadowColor = pc(60, 1); c.shadowBlur = 16 * ew; }
+      var pg2 = c.createRadialGradient(eyX, eyY, 2, eyX, eyY, 9.6); pg2.addColorStop(0, pc(28, pa)); pg2.addColorStop(0.55, pc(52, pa)); pg2.addColorStop(0.9, pc(70, pa)); pg2.addColorStop(1, pc(82, pa));
+      c.fillStyle = pg2; c.beginPath(); c.arc(eyX, eyY, 9.6, 0, tau); c.fill(); c.shadowBlur = 0;
+      c.strokeStyle = pc(85, 0.18 * pa); c.lineWidth = 0.5;
+      for(var rs = 0; rs < 18; rs++){ var ra = rs / 18 * tau + 0.1; c.beginPath(); c.moveTo(eyX + Math.cos(ra) * 3.6, eyY + Math.sin(ra) * 3.6); c.lineTo(eyX + Math.cos(ra) * 9.4, eyY + Math.sin(ra) * 9.4); c.stroke(); }
+      var gap = 0.17 + (1 - eye) * 1.1, ga0 = -Math.PI / 2 - gap, ga1 = -Math.PI / 2 + gap;
+      c.fillStyle = '#071005'; c.beginPath(); c.moveTo(eyX, eyY); c.arc(eyX, eyY, 10, ga0, ga1); c.closePath(); c.fill();
+      c.strokeStyle = pc(88, 0.85 * pa); c.lineWidth = 0.9;
+      c.beginPath(); c.moveTo(eyX + Math.cos(ga0) * 3.4, eyY + Math.sin(ga0) * 3.4); c.lineTo(eyX + Math.cos(ga0) * 9.5, eyY + Math.sin(ga0) * 9.5);
+      c.moveTo(eyX + Math.cos(ga1) * 3.4, eyY + Math.sin(ga1) * 3.4); c.lineTo(eyX + Math.cos(ga1) * 9.5, eyY + Math.sin(ga1) * 9.5); c.stroke();
+      var cg2 = c.createRadialGradient(eyX - 0.8, eyY - 0.8, 0.3, eyX, eyY, 3.6); cg2.addColorStop(0, '#3a3a3a'); cg2.addColorStop(1, '#050505');
+      c.fillStyle = cg2; c.beginPath(); c.arc(eyX, eyY, 3.4, 0, tau); c.fill();
+      c.strokeStyle = 'rgba(255,255,255,.28)'; c.lineWidth = 1.1; c.beginPath(); c.arc(eyX, eyY, 8.4, Math.PI * 1.08, Math.PI * 1.42); c.stroke();
+      c.fillStyle = 'rgba(255,255,255,.35)'; c.beginPath(); c.arc(eyX - 4.6, eyY - 5.2, 0.9, 0, tau); c.fill();
       /* the speaker cloth: two strips beside the screen, lit from behind by
          the valves, breathing with the music (like speech on a voice) */
       var breath = voice ? env : lvl;
