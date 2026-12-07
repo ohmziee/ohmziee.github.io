@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-AiY37cuDPeo81MM0+8/PP2fW3eB119gWlaaNfgdZAa0=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-pe+XrLk6g2lnG2doREADq9oLyeILhH1rffQxxSVM64w=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -7684,7 +7684,16 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       cabinetPath(0); c.fillStyle = wg; c.fill();
       if(party) c.restore();
       c.save(); cabinetPath(0); c.clip();
-      for(var i = 0; i < 32; i++){ var y0 = 70 + i * 16; c.beginPath(); c.moveTo(150, y0); c.bezierCurveTo(250, y0 + 8 * Math.sin(i), 380, y0 - 8 * Math.cos(i), 490, y0 + 4); c.strokeStyle = i % 2 ? 'rgba(0,0,0,.2)' : 'rgba(255,200,140,.05)'; c.lineWidth = 1.5; c.stroke(); }
+      /* book-matched veneer: the grain mirrors about the centre seam and
+         flames up toward the crown, the way deco cabinets were veneered */
+      var gn = LOWPOWER ? 30 : 56;
+      for(var i = 0; i < gn; i++){
+        var y0 = 64 + i * (510 / gn), wv = Math.sin(i * 0.9) * 9, fy0 = 26 * Math.exp(-((y0 - 180) * (y0 - 180)) / 9000);
+        c.strokeStyle = i % 3 === 0 ? 'rgba(0,0,0,.26)' : i % 3 === 1 ? 'rgba(255,200,140,.06)' : 'rgba(30,12,4,.14)'; c.lineWidth = i % 3 === 0 ? 1.6 : 1;
+        c.beginPath(); c.moveTo(320, y0 - fy0); c.bezierCurveTo(285, y0 - fy0 * 0.6 + wv, 215, y0 + wv * 0.6, 150, y0 + 10 + wv * 0.4);
+        c.moveTo(320, y0 - fy0); c.bezierCurveTo(355, y0 - fy0 * 0.6 + wv, 425, y0 + wv * 0.6, 490, y0 + 10 + wv * 0.4); c.stroke();
+      }
+      c.strokeStyle = 'rgba(0,0,0,.3)'; c.lineWidth = 0.8; c.beginPath(); c.moveTo(320, 70); c.lineTo(320, 566); c.stroke();
       var fg = c.createRadialGradient(320, 300, 20, 320, 300, 270); fg.addColorStop(0, 'rgba(255,170,80,' + (0.16 * cl) + ')'); fg.addColorStop(1, 'rgba(255,170,80,0)');
       c.fillStyle = fg; c.fillRect(150, 70, 340, 496);
       /* burl knots and a little wear in the veneer */
@@ -7698,6 +7707,9 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       }
       c.restore();
       cabinetPath(3); c.strokeStyle = 'rgba(138,90,44,.6)'; c.lineWidth = 2; c.stroke();
+      /* wear: the finish rubbed pale along the edges, worst at the corners hands grab */
+      if(c.setLineDash){ c.setLineDash([14, 7, 3, 11, 22, 5, 6, 16]); cabinetPath(1); c.strokeStyle = 'rgba(255,214,165,.16)'; c.lineWidth = 2.2; c.stroke(); c.setLineDash([]); }
+      for(var cw = 0; cw < 2; cw++){ var cwx = cw ? 486 : 154, cwg = c.createRadialGradient(cwx, 548, 1, cwx, 548, 26); cwg.addColorStop(0, 'rgba(255,205,150,.16)'); cwg.addColorStop(1, 'rgba(255,205,150,0)'); c.fillStyle = cwg; c.fillRect(cwx - 26, 522, 52, 44); }
       /* a sheen along the crown of the arch */
       c.save(); cabinetPath(1); c.clip();
       var ash = c.createLinearGradient(0, 70, 0, 200); ash.addColorStop(0, 'rgba(255,225,180,.16)'); ash.addColorStop(1, 'rgba(255,225,180,0)');
@@ -7705,6 +7717,21 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       cabinetPath(9); c.strokeStyle = party ? 'hsla(' + ((hue + 40) % 360) + ',80%,62%,.5)' : 'rgba(201,162,90,.4)'; c.lineWidth = 1.2; c.stroke();
       cabinetPath(14); c.strokeStyle = 'rgba(0,0,0,.5)'; c.lineWidth = 3; c.stroke();
       cabinetPath(20); c.fillStyle = '#140a05'; c.fill();
+      /* the face: darker wood with its own faint grain, rubbed lighter where
+         hands have worked the knobs for years, with swirl scratches round them */
+      c.save(); cabinetPath(20); c.clip();
+      c.strokeStyle = 'rgba(255,190,130,.035)'; c.lineWidth = 1;
+      for(var fg2 = 0; fg2 < (LOWPOWER ? 10 : 22); fg2++){ var fy2 = 110 + fg2 * 20; c.beginPath(); c.moveTo(170, fy2); c.bezierCurveTo(260, fy2 + 6 * Math.sin(fg2 * 1.3), 380, fy2 - 6 * Math.cos(fg2), 470, fy2 + 3); c.stroke(); }
+      var wpg = c.createRadialGradient(320, 532, 10, 320, 532, 150); wpg.addColorStop(0, 'rgba(255,200,140,.07)'); wpg.addColorStop(1, 'rgba(255,200,140,0)');
+      c.fillStyle = wpg; c.fillRect(170, 505, 300, 45);
+      c.strokeStyle = 'rgba(255,215,170,.09)'; c.lineWidth = 0.6;
+      [[196, 7], [250, 3], [390, 2], [444, 6]].forEach(function(k){ for(var sw = 0; sw < k[1]; sw++){ var r0 = 19 + hh(k[0] + sw) * 5, a0 = hh(k[0] * 3 + sw) * tau; c.beginPath(); c.arc(k[0], knobY, r0, a0, a0 + 0.5 + hh(sw + k[0]) * 1.2); c.stroke(); } });
+      c.restore();
+      /* the maker's badge on the bottom rail */
+      var bdg = c.createLinearGradient(0, 550, 0, 561); bdg.addColorStop(0, '#e6c27a'); bdg.addColorStop(0.5, '#a8803c'); bdg.addColorStop(1, '#6e4f1f');
+      rr(297, 550, 46, 11, 5.5); c.fillStyle = bdg; c.fill(); c.strokeStyle = '#3a2810'; c.lineWidth = 0.8; c.stroke();
+      c.fillStyle = 'rgba(255,240,200,.35)'; c.fillRect(301, 551.2, 38, 0.8);
+      c.font = '700 6.5px ' + monoFont; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#2a1a08'; c.fillText('EXiLED', 320, 556);
       /* fluted pilasters down the face, either side */
       for(var pl = 0; pl < 2; pl++){
         var px0 = pl ? 474 : 158;
