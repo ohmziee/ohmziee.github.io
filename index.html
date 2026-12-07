@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-MstPltNIzZjudCQgVKDuZrnrpM9XPXCnJVwSF40IzkI=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ozdhE6Bar0xPki8HxEGTrAYsWxjp+W7xEkdh+F724B4=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -7195,7 +7195,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     var tau = Math.PI * 2, monoFont = 'ui-monospace, Menlo, Consolas, monospace';
     var reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches);
     var fpsMax = reduce ? 4 : LOWPOWER ? 20 : 30;
-    var boxW = 0, boxH = 0, D = 1, R = 1, setX = 0, setY = 0, floorY = 0, hz = 0, fx = 0, fy = 0;
+    var boxW = 0, boxH = 0, D = 1, R = 1, setX = 0, setY = 0, floorY = 0, hz = 0, fx = 0, fy = 0, fR = 1, tallBox = false;
     var ghBox = { x: 0, y: 0, w: 0, h: 0 };
     var raf = 0, last = 0, since = 1, t = 0;
     var beatWas = 0, warm = 0, lvl = 0, env = 0, eye = 0, wph = 0, sway = 0, beat = 0, hop = 0, tilt = 0, lastBeat = 0, flash = 0, flick = 1;
@@ -7345,7 +7345,12 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       floorY = h * 0.93;
       setX = w / 2 - 320 * R; setY = floorY - 582 * R;
       hz = floorY - 70 * R;
-      fx = setX + 20 * R; fy = floorY + 14 * R;
+      fx = setX + 20 * R; fy = floorY + 14 * R; fR = R;
+      /* a tall phone: the set fills the width, so the woods stand back on a
+         horizon just under the crown and the campfire burns in the distance,
+         up in the sky above the cabinet's shoulder */
+      tallBox = w < 600 && h > w * 1.2;
+      if(tallBox){ hz = setY + 78 * R; fR = R * 0.66; fx = w * 0.2; fy = hz + 2 * fR; }
       ghBox.w = w < 600 ? Math.max(72, Math.min(96, (setY + 40 * R - 56) * 0.95)) : Math.max(84, 115 * R); ghBox.h = ghBox.w * 263 / 256;
       skyC = layerSky(); treeC = layerTrees(); stillKey = '';
       vigC = document.createElement('canvas'); vigC.width = cv.width; vigC.height = cv.height;
@@ -7375,9 +7380,9 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
         x.fillStyle = rows[r][0];
         var step = rows[r][2] * R, base = hz + r * 10 * R;
         for(var tx = -step; tx < boxW + step; tx += step * (0.7 + hh(tx * 0.01 + r) * 0.6)){
-          var th = boxH * rows[r][1] * (0.55 + hh(tx * 0.37 + r * 9) * 0.45), tw = rows[r][3] * R * (0.8 + hh(tx + r) * 0.4);
+          var th = (tallBox ? hz * 1.1 : boxH) * rows[r][1] * (0.55 + hh(tx * 0.37 + r * 9) * 0.45), tw = rows[r][3] * (tallBox ? fR : R) * (0.8 + hh(tx + r) * 0.4);
           /* the near row only frames the sides, so the set stands clear */
-          if(r === 2 && tx > setX - 40 * R && tx < setX + 680 * R) continue;
+          if(r === 2 && (tallBox ? tx > boxW * 0.1 && tx < boxW * 0.9 : tx > setX - 40 * R && tx < setX + 680 * R)) continue;
           x.beginPath(); x.moveTo(tx, base - th);
           for(var k = 1; k <= 5; k++){ var yy = base - th + th * k / 5, ww = tw * (0.25 + 0.75 * k / 5); x.lineTo(tx + ww / 2, yy); x.lineTo(tx + ww * 0.2, yy - th * 0.04); }
           for(var k2 = 5; k2 >= 1; k2--){ var y2 = base - th + th * k2 / 5, w2 = tw * (0.25 + 0.75 * k2 / 5); x.lineTo(tx - w2 * 0.2, y2 - th * 0.04); x.lineTo(tx - w2 / 2, y2); }
@@ -7527,40 +7532,40 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       var cols = fireCol(0, party, hue, cold);
       x.save(); x.globalCompositeOperation = 'lighter';
       /* the light: over the ground, the stump, the trees nearby */
-      var g = x.createRadialGradient(fx, fy - 30 * R, 5 * R, fx, fy - 30 * R, 520 * R);
+      var g = x.createRadialGradient(fx, fy - 30 * fR, 5 * fR, fx, fy - 30 * fR, 520 * fR);
       g.addColorStop(0, 'rgba(' + cols[1] + ',' + (0.32 * light) + ')'); g.addColorStop(0.4, 'rgba(' + cols[1] + ',' + (0.1 * light) + ')'); g.addColorStop(1, 'rgba(' + cols[1] + ',0)');
       x.fillStyle = g; x.fillRect(0, 0, boxW, boxH);
       x.restore();
       /* stones and logs */
       x.fillStyle = '#17110d';
-      for(var s = 0; s < 9; s++){ var a = Math.PI + s / 8 * Math.PI; x.beginPath(); x.ellipse(fx + Math.cos(a) * 52 * R, fy + 4 * R + Math.abs(Math.sin(a)) * 3 * R, 11 * R, 6 * R, 0, 0, tau); x.fill(); }
-      x.strokeStyle = '#2a170b'; x.lineCap = 'round'; x.lineWidth = 11 * R;
-      x.beginPath(); x.moveTo(fx - 42 * R, fy + 2 * R); x.lineTo(fx + 30 * R, fy - 10 * R); x.moveTo(fx + 42 * R, fy + 2 * R); x.lineTo(fx - 30 * R, fy - 10 * R); x.stroke();
-      x.strokeStyle = 'rgba(' + cols[1] + ',' + (0.5 * light) + ')'; x.lineWidth = 3 * R;
-      x.beginPath(); x.moveTo(fx - 20 * R, fy - 2 * R); x.lineTo(fx + 18 * R, fy - 8 * R); x.stroke();
+      for(var s = 0; s < 9; s++){ var a = Math.PI + s / 8 * Math.PI; x.beginPath(); x.ellipse(fx + Math.cos(a) * 52 * fR, fy + 4 * fR + Math.abs(Math.sin(a)) * 3 * fR, 11 * fR, 6 * fR, 0, 0, tau); x.fill(); }
+      x.strokeStyle = '#2a170b'; x.lineCap = 'round'; x.lineWidth = 11 * fR;
+      x.beginPath(); x.moveTo(fx - 42 * fR, fy + 2 * fR); x.lineTo(fx + 30 * fR, fy - 10 * fR); x.moveTo(fx + 42 * fR, fy + 2 * fR); x.lineTo(fx - 30 * fR, fy - 10 * fR); x.stroke();
+      x.strokeStyle = 'rgba(' + cols[1] + ',' + (0.5 * light) + ')'; x.lineWidth = 3 * fR;
+      x.beginPath(); x.moveTo(fx - 20 * fR, fy - 2 * fR); x.lineTo(fx + 18 * fR, fy - 8 * fR); x.stroke();
       /* the flames: tongues that lick up, taller on loud parts */
       x.save(); x.globalCompositeOperation = 'lighter';
       for(var i = 0; i < 7; i++){
-        var cc = fireCol(i, party, hue, cold), ox = (i - 3) * 9 * R + Math.sin(tt * 3 + i) * 2 * R;
-        var hgt = (48 + 34 * hh(i * 3.3)) * R * size * (react ? 0.85 + 0.25 * Math.sin(tt * (7 + i * 1.3) + i * 2) : 1) * (1 - Math.abs(i - 3) * 0.13);
-        var wd = (13 - Math.abs(i - 3) * 1.4) * R, lean = react ? Math.sin(tt * 2.1 + i) * 8 * R : 0;
-        var fg = x.createLinearGradient(0, fy - 4 * R, 0, fy - 4 * R - hgt);
+        var cc = fireCol(i, party, hue, cold), ox = (i - 3) * 9 * fR + Math.sin(tt * 3 + i) * 2 * fR;
+        var hgt = (48 + 34 * hh(i * 3.3)) * fR * size * (react ? 0.85 + 0.25 * Math.sin(tt * (7 + i * 1.3) + i * 2) : 1) * (1 - Math.abs(i - 3) * 0.13);
+        var wd = (13 - Math.abs(i - 3) * 1.4) * fR, lean = react ? Math.sin(tt * 2.1 + i) * 8 * fR : 0;
+        var fg = x.createLinearGradient(0, fy - 4 * fR, 0, fy - 4 * fR - hgt);
         fg.addColorStop(0, 'rgba(' + cc[0] + ',.85)'); fg.addColorStop(0.45, 'rgba(' + cc[1] + ',.55)'); fg.addColorStop(1, 'rgba(' + cc[1] + ',0)');
         x.fillStyle = fg; x.beginPath();
-        x.moveTo(fx + ox - wd, fy - 4 * R);
-        x.quadraticCurveTo(fx + ox - wd * 0.9, fy - hgt * 0.5, fx + ox + lean, fy - 4 * R - hgt);
-        x.quadraticCurveTo(fx + ox + wd * 0.9, fy - hgt * 0.5, fx + ox + wd, fy - 4 * R);
+        x.moveTo(fx + ox - wd, fy - 4 * fR);
+        x.quadraticCurveTo(fx + ox - wd * 0.9, fy - hgt * 0.5, fx + ox + lean, fy - 4 * fR - hgt);
+        x.quadraticCurveTo(fx + ox + wd * 0.9, fy - hgt * 0.5, fx + ox + wd, fy - 4 * fR);
         x.closePath(); x.fill();
       }
       x.restore();
     }
-    function burst(n){ if(mode() !== 'react') return; for(var i = 0; i < n; i++) sparks.push({ x: fx + (Math.random() - 0.5) * 30 * R, y: fy - 20 * R, vx: (Math.random() - 0.5) * 60 * R, vy: -(80 + Math.random() * 110) * R, l: 1 + Math.random() * 1.5, a: 0 }); }
+    function burst(n){ if(mode() !== 'react') return; for(var i = 0; i < n; i++) sparks.push({ x: fx + (Math.random() - 0.5) * 30 * fR, y: fy - 20 * fR, vx: (Math.random() - 0.5) * 60 * fR, vy: -(80 + Math.random() * 110) * fR, l: 1 + Math.random() * 1.5, a: 0 }); }
     function sparksDraw(dt, party, hue, cold, rain){
       var want = (LOWPOWER ? 4 : 9) * (1 + 2 * lvl) * (1 - 0.6 * rain);
       if(Math.random() < dt * want) burst(1);
       var max = LOWPOWER ? 18 : 45;
       if(sparks.length > max) sparks.splice(0, sparks.length - max);
-      if(!LOWPOWER && Math.random() < dt * 0.8) smoke.push({ x: fx + (Math.random() - 0.5) * 20 * R, y: fy - 50 * R, r: 14 * R, a: 0 });
+      if(!LOWPOWER && Math.random() < dt * 0.8) smoke.push({ x: fx + (Math.random() - 0.5) * 20 * fR, y: fy - 50 * fR, r: 14 * fR, a: 0 });
       if(smoke.length > 6) smoke.shift();
       for(var s = smoke.length - 1; s >= 0; s--){
         var m = smoke[s]; m.a += dt; m.y -= 22 * R * dt; m.x += Math.sin(t + s) * 6 * R * dt; m.r += 9 * R * dt;
@@ -7579,7 +7584,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     /* party: the ghost crowd, faint, dancing round the fire */
     function crowd(party, hue){
       var img = ghImg.idle; if(!img || !img.complete || !img.naturalWidth) return;
-      var spots = [[fx - 105 * R, 0.9], [fx + 80 * R, 0.8], [boxW * 0.82, 0.75], [boxW * 0.93, 0.9], [boxW * 0.07, 0.7]];
+      var spots = [[fx - 105 * fR, 0.9], [fx + 80 * fR, 0.8], [boxW * 0.82, 0.75], [boxW * 0.93, 0.9], [boxW * 0.07, 0.7]];
       for(var i = 0; i < spots.length; i++){
         var sw = ghBox.w * 0.55 * spots[i][1], x = spots[i][0], y = hz + 10 * R - sw * 0.6 - Math.abs(Math.sin(t * 4 + i * 1.3)) * 14 * R * (0.4 + beat);
         if(x < -sw || x > boxW + sw) continue;
