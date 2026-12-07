@@ -1432,7 +1432,10 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
    the panes do. on a phone the column folds into a strip on top.
    ═══════════════════════════════════════════════════════ */
 :root{--col-w:27rem;--col-min:340px}
-html,body{height:100%}
+/* nothing on the landing scrolls as a page: without this, a swipe on iOS
+   that finds nothing to scroll dragged the whole screen and sprang it back
+   (the rubber band), shaking the strip's chat and radio tabs out of place */
+html,body{height:100%;overscroll-behavior:none}
 body{overflow:hidden}
 #stage{position:fixed;left:0;right:0;top:0;bottom:0;z-index:3;display:flex;min-height:0}
 #col{position:relative;flex:0 0 var(--col-w);width:var(--col-w);min-width:var(--col-min);max-width:60vw;
