@@ -1659,7 +1659,8 @@ body.fx-cli #term .t-name{display:inline}
   body.radio-sheet:not(.focus-da):not(.focus-chat) #col #radio{display:flex;flex-direction:column}
   body:not(.focus-da) #col #radioTab,body:not(.focus-da) #col #radioPower{display:none}
   body:not(.focus-da):not(.focus-chat) #col #radioPanel{max-height:calc(var(--vv-h,100dvh) - var(--strip-h,104px) - 3rem);border-left:0;border-right:0}
-  body:not(.focus-da):not(.focus-chat) #col #chatDock{grid-area:chat;margin:0;border-top:1px solid rgba(42,29,94,.7)}
+  /* static, so the open chat's sheet hangs from the whole strip (not this 0-wide cell), and no min height to stretch the strip */
+  body:not(.focus-da):not(.focus-chat) #col #chatDock,body:not(.focus-da):not(.focus-chat) #col #chatDock:has(.chat:not(.mini)){grid-area:chat;position:static;flex:none;min-height:0;margin:0;border-top:1px solid rgba(42,29,94,.7)}
   body:not(.focus-da):not(.focus-chat) #col #chatDock .chat.mini .chat-inner{border:0;border-left:1px solid var(--violet);height:100%;background:none}
   body:not(.focus-da):not(.focus-chat) #col #chatDock .chat.mini .chat-bar{height:100%;padding:0 .8rem;gap:.45rem}
   #col #chatDock .chat.mini .chat-count,#col #chatDock .chat.mini .chat-min{display:none}
