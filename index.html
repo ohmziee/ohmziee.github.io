@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-wEeX5HEbeJz4HralaCBd4MJUbGqy3aPHPChjh5dElBU=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-UmmR6rN2qEynN/DHZndU28nlvvNxQ9lwfOTdWgX3y+A=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -1839,7 +1839,7 @@ body.da-full #radio #radioPanel > .da-browse:not([hidden]){flex-direction:column
 #radio .db-foot{display:flex;align-items:center;flex:0 0 auto;border-top:1px solid #4a3416}
 #radio .db-foot button{padding:.3rem .8rem;font:700 .9rem/1 var(--font-mono);color:#e0bd78}
 #radio .db-foot button:disabled{color:#3a2a14;cursor:default}
-#radio .db-pn{flex:1 1 auto;text-align:center;font:600 .56rem/1 var(--font-mono);letter-spacing:.14em;color:#8a6d3b}
+#radio .db-sp{flex:1 1 auto}
 #radio .db-foot .db-x{border-left:1px solid #2a1c0f;font-size:1rem}
 #radio .db-tune{display:block;margin:1rem auto .5rem;padding:.55rem .9rem;font:700 .62rem/1 var(--font-mono);letter-spacing:.16em;color:#1a0f08;background:#ffd58a;border-radius:4px}
 #radio .db-note{margin:0 .8rem;text-align:center;font-size:.6rem;letter-spacing:.08em;color:#8a6d3b;font-style:italic}
@@ -1939,7 +1939,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     <div class="r-screen r-scene" id="daScene"><canvas id="daSceneCv" aria-hidden="true"></canvas><button type="button" id="daGhostK" aria-haspopup="true" aria-expanded="false" aria-label="ghostie: where to?" title="ghostie"></button><div class="da-knobs" id="daKnobs"><button type="button" class="dk-power" id="daPowerK" aria-pressed="false" aria-label="tune in to DEAD AIR" title="tune in">&#x23FB;</button><span class="knob dk-vol" id="daVolK" aria-label="volume" title="volume: drag, scroll or use the arrow keys"></span></div><div class="da-set-ctl" id="daSetCtl"><span class="dk-band" id="daBandK" aria-label="station" title="station: click, scroll or use the arrow keys"></span><button type="button" class="dk-back" id="daBackK" aria-label="backdrop: reactive" title="backdrop: reactive, still or off"></button><button type="button" class="dk-list" id="daBrowseB" aria-expanded="false" aria-controls="daBrowse" title="browse: episodes, stars, jukebox, youtube, ambience" aria-label="browse">LIST</button><button type="button" class="dk-list dk-cmd" id="daCmdB" aria-pressed="false" title="the terminal, in the screen" aria-label="terminal">CMD</button><button type="button" class="dk-list dk-help" id="daHelpB" aria-expanded="false" aria-controls="daGuide" title="what everything does" aria-label="guide">?</button></div></div>
     <div class="r-screen r-jk" id="daJkScr" aria-hidden="true"><div class="da-vinyl"><span class="da-vlabel">JUKE<br>BOX</span></div></div>
     <div class="da-guide" id="daGuide" role="region" aria-label="what everything does" hidden><b class="dg-h">THE SET</b><dl><dt>POWER</dt><dd>tune in / switch off</dd><dt>STATION</dt><dd>dead air, jukebox, youtube</dd><dt>SCENE</dt><dd>the woods: reactive, still, off</dd><dt>VOLUME</dt><dd>drag, scroll or arrow keys</dd><dt>&#9733;</dt><dd>star the song that is playing</dd><dt>LIST</dt><dd>episodes, stars, jukebox, youtube, ambience</dd><dt>CMD</dt><dd>the terminal, right here</dd><dt>EYE</dt><dd>the green eye: party mode</dd><dt>CHAT</dt><dd>the live chat</dd><dt>VFX</dt><dd>effects on / off</dd></dl><button type="button" class="dg-x" id="dgClose">CLOSE</button></div>
-    <div class="da-browse" id="daBrowse" role="region" aria-label="browse" hidden><div class="db-tabs" role="tablist" aria-label="browse"><button type="button" role="tab" data-tab="eps" aria-selected="true">EPISODES</button><button type="button" role="tab" data-tab="top" aria-selected="false" aria-label="most starred">&#9733;</button><button type="button" role="tab" data-tab="juke" aria-selected="false">JUKEBOX</button><button type="button" role="tab" data-tab="yt" aria-selected="false">YOUTUBE</button><button type="button" role="tab" data-tab="amb" aria-selected="false" aria-label="ambience">AMB</button></div><div class="db-pane" data-pane="eps" role="tabpanel"></div><div class="db-pane" data-pane="top" role="tabpanel" hidden></div><div class="db-pane" data-pane="juke" role="tabpanel" hidden></div><div class="db-pane" data-pane="yt" role="tabpanel" hidden><button type="button" class="db-tune" id="dbYtTune">TUNE IN TO YOUTUBE</button><p class="db-note" id="dbYtNote">the playlist loads when you tune in</p></div><div class="db-pane" data-pane="amb" role="tabpanel" hidden></div><div class="db-foot"><button type="button" class="db-pg" data-pg="-1" aria-label="previous page">&lsaquo;</button><span class="db-pn" id="dbPn">1 / 1</span><button type="button" class="db-pg" data-pg="1" aria-label="next page">&rsaquo;</button><button type="button" class="db-x" id="dbClose" aria-label="close browse">&times;</button></div></div>
+    <div class="da-browse" id="daBrowse" role="region" aria-label="browse" hidden><div class="db-tabs" role="tablist" aria-label="browse"><button type="button" role="tab" data-tab="eps" aria-selected="true">EPISODES</button><button type="button" role="tab" data-tab="top" aria-selected="false" aria-label="most starred">&#9733;</button><button type="button" role="tab" data-tab="juke" aria-selected="false">JUKEBOX</button><button type="button" role="tab" data-tab="yt" aria-selected="false">YOUTUBE</button><button type="button" role="tab" data-tab="amb" aria-selected="false" aria-label="ambience">AMB</button></div><div class="db-pane" data-pane="eps" role="tabpanel"></div><div class="db-pane" data-pane="top" role="tabpanel" hidden></div><div class="db-pane" data-pane="juke" role="tabpanel" hidden></div><div class="db-pane" data-pane="yt" role="tabpanel" hidden><button type="button" class="db-tune" id="dbYtTune">TUNE IN TO YOUTUBE</button><p class="db-note" id="dbYtNote">the playlist loads when you tune in</p></div><div class="db-pane" data-pane="amb" role="tabpanel" hidden></div><div class="db-foot"><button type="button" class="db-pg" data-pg="-1" aria-label="previous page">&lsaquo;</button><span class="db-sp" aria-hidden="true"></span><button type="button" class="db-pg" data-pg="1" aria-label="next page">&rsaquo;</button><button type="button" class="db-x" id="dbClose" aria-label="close browse">&times;</button></div></div>
     <button type="button" class="da-exit" id="daExit" data-focus="all">&larr; TERMINAL</button>
     <div class="da-vfd" id="daVfd" aria-hidden="true"></div>
     <div class="da-led" id="daLed" aria-hidden="true"><span class="dl-track" id="daLedTrack"></span></div>
@@ -8023,9 +8023,10 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
      EPISODES, MOST STARRED, the JUKEBOX list, YOUTUBE and AMBIENCE. on the
      page their own elements move into the panel (marked so they go back
      where they were when the page closes). the panel covers the screen
-     exactly; a list longer than it turns in pages. browsing never changes
+     exactly; a long list scrolls, and the arrows turn it a screenful at a time
+     (no page count: Oms 2026-12-07). browsing never changes
      the station: picking a jukebox or youtube track tunes in */
-  var dbEl = document.getElementById('daBrowse'), dbBtn = document.getElementById('daBrowseB'), dbPn = document.getElementById('dbPn');
+  var dbEl = document.getElementById('daBrowse'), dbBtn = document.getElementById('daBrowseB');
   var dbTab = 'eps', dbHome = [], dbOpenWas = {};
   var DA_BROWSE_PARTS = { eps: ['daEps'], top: ['daTop'], juke: ['jukeNote', 'jukeTracks'], yt: ['radioFind', 'radioResults', 'radioBack', 'radioTracks', 'radioSrc'], amb: ['ambBox'] };
   var dbPgBtns = dbEl ? [].slice.call(dbEl.querySelectorAll('.db-pg')) : [];
@@ -8054,11 +8055,9 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     }
   }
   function dbPage(){
-    var p = dbPane(dbTab); if(!p || !dbPn || !dbEl || dbEl.hidden) return;
-    var h = p.clientHeight || 1, n = Math.max(1, Math.ceil((p.scrollHeight - 4) / h)), i = Math.min(n, Math.floor((p.scrollTop + 4) / h) + 1);
-    var pn = i + ' / ' + n; if(dbPn.textContent !== pn) dbPn.textContent = pn;
-    if(dbPgBtns[0]) dbPgBtns[0].disabled = i <= 1;
-    if(dbPgBtns[1]) dbPgBtns[1].disabled = i >= n;
+    var p = dbPane(dbTab); if(!p || !dbEl || dbEl.hidden) return;
+    if(dbPgBtns[0]) dbPgBtns[0].disabled = p.scrollTop <= 4;
+    if(dbPgBtns[1]) dbPgBtns[1].disabled = p.scrollTop + p.clientHeight >= p.scrollHeight - 4;
   }
   function dbYtPaint(){ var p = dbPane('yt'); if(p) p.classList.toggle('db-cold', !radio.ready); }
   function dbShow(t){
@@ -8089,7 +8088,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     });
     dbPgBtns.forEach(function(b){ b.addEventListener('click', function(){
       var p = dbPane(dbTab); if(!p) return;
-      var h = p.clientHeight || 1, to = (Math.round(p.scrollTop / h) + (+b.getAttribute('data-pg'))) * h;
+      var to = p.scrollTop + (+b.getAttribute('data-pg')) * (p.clientHeight || 1);
       try { p.scrollTo({ top: to, behavior: window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); } catch(e){ p.scrollTop = to; }
     }); });
     [].forEach.call(dbEl.querySelectorAll('.db-pane'), function(p){ p.addEventListener('scroll', dbPage, { passive: true }); });
