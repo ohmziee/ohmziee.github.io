@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Mt6Hv98tzHMSv9l+3YIL/6LFsUS7K9GJFTLZ+M12PWU=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-X5nirwPWd6uCzWhSb8xkuTWcibsN7Xl41aitxhX5Opk=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -1690,7 +1690,7 @@ body.fx-cli #term .t-name{display:inline}
    everything that lives in that screen sits there: the DEAD AIR visuals,
    the jukebox vinyl, the youtube video, and the browse panel over them.
    VFX off (da-audio) keeps the set and only drops the effects. */
-#radio .r-jk,#radio .da-browse,#radio .da-exit,#radio .da-set-ctl{display:none}
+#radio .r-jk,#radio .da-browse,#radio .da-exit,#radio .da-set-ctl,#radio .da-guide{display:none}
 body.da-full #radio{position:fixed;inset:0;width:auto;margin:0;z-index:20}
 /* ghostie floats free over the page, as everywhere else: drag her where you like */
 body.da-full #ghostie{z-index:30}
@@ -1715,6 +1715,34 @@ body.da-full #radio #radioPanel > .da-browse:not([hidden]){display:flex;position
   aspect-ratio:auto;min-height:0;box-shadow:inset 0 0 30px rgba(0,0,0,.9);z-index:2;overflow:hidden}
 body.da-full #radio.src-yt #radioPanel > .r-screen.r-yt{display:block;background:#000;min-height:min(200px,var(--sh,200px))}
 body.da-full #radio #radioPanel > .r-screen::after{border-radius:inherit}
+/* the ? guide: one page in the screen saying what every control does */
+body.da-full #radio #radioPanel > .da-guide:not([hidden]){display:flex;flex-direction:column;position:absolute;left:var(--sx,0);top:var(--sy,0);width:var(--sw,0);height:var(--sh,0);z-index:4;overflow:auto;border-radius:6px;
+  padding:calc(var(--sh,180px) * .05) calc(var(--sw,240px) * .06);background:linear-gradient(#1a1108,#0d0804);box-shadow:inset 0 0 0 1px #6e4f1f,inset 0 0 30px rgba(0,0,0,.8);font:400 .66rem/1.35 var(--font-mono);color:#e0bd78}
+#radio .da-guide .dg-h{font-weight:700;letter-spacing:.24em;color:#ffd58a;margin-bottom:.4rem}
+#radio .da-guide dl{display:grid;grid-template-columns:auto 1fr;gap:.18rem .7rem;margin:0}
+#radio .da-guide dt{font-weight:700;letter-spacing:.12em;color:#ffd58a}
+#radio .da-guide dd{margin:0;color:#c9a25a}
+#radio .da-guide .dg-x{align-self:center;margin-top:auto;padding:.3rem .8rem;font:700 .6rem/1 var(--font-mono);letter-spacing:.18em;color:#e0bd78;background:#140b05;border:1px solid #8a6a2c;border-radius:4px;cursor:pointer}
+#radio .da-guide .dg-x:hover,#radio .da-guide .dg-x:focus-visible{color:#ffd58a;border-color:#ffd58a}
+#radio .r-scene .da-set-ctl > .dk-cmd[aria-pressed=true],#radio .r-scene .da-set-ctl > .dk-help[aria-expanded=true]{color:#7CFFB2;border-color:#7CFFB2}
+/* CMD: the site terminal itself, moved into the set's screen (green phosphor
+   glass); the screen's box comes from --da-sx/--da-sy/--da-sw/--da-sh */
+body.focus-da.da-full.da-cmd #termPane:not(#x){display:flex !important;position:fixed;left:var(--da-sx,0);top:var(--da-sy,0);width:var(--da-sw,0);height:var(--da-sh,0);z-index:24;margin:0;
+  border-radius:6px;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#04140a,#020805 70%,#010302);box-shadow:inset 0 0 40px rgba(0,0,0,.9)}
+body.focus-da.da-full.da-cmd #termPane::after{content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:repeating-linear-gradient(180deg,transparent 0 2px,rgba(0,0,0,.25) 2px 3px)}
+body.da-full.da-cmd #termPane #term{padding:.45rem .6rem .5rem}
+body.da-full.da-cmd #termPane #term .bar,body.da-full.da-cmd #termPane #babyPerch{display:none}
+body.da-full.da-cmd #termPane #termOut{font-size:.68rem;line-height:1.45;color:#b8ffd2;text-shadow:0 0 6px rgba(124,255,178,.35)}
+body.da-full.da-cmd #termPane #termLine{font-size:.7rem;margin-top:.35rem}
+body.da-full.da-cmd #termPane #termLine .p{color:#7CFFB2}
+body.da-full.da-cmd #termPane #termIn{color:#d8ffe6;caret-color:#7CFFB2}
+body.da-full.da-cmd #termPane #termChips{gap:.25rem;margin-top:.3rem}
+body.da-full.da-cmd #termPane #termChips button{font-size:.58rem;padding:.2rem .4rem}
+#termChips [data-cmd=radio],#termChips [data-cmd=chat]{display:none}
+body.da-full.da-cmd #termPane #termChips button{display:none}
+body.da-full.da-cmd #termPane #termChips :is([data-cmd=help],[data-cmd=radio],[data-cmd=ls],[data-cmd=chat]){display:inline-block}
+body.da-full.da-cmd #termPane #termOut{scrollbar-width:thin;scrollbar-color:#2c6b45 transparent}
+body.da-full.da-cmd #termPane #termOut .tune{display:none}
 /* VFX off: the DEAD AIR visuals go dark; the glass of the set shows through */
 body.da-full.da-audio #radio.src-da #radioPanel > .r-screen.r-da{display:none}
 body.da-full #radio #radioPanel .r-screen.r-da .da-freq,body.da-full #radio #radioPanel .r-screen.r-da .da-on,body.da-full #radio #radioPanel .r-screen.r-da .da-phase,body.da-full #radio #radioPanel .r-screen.r-da .da-timer,body.da-full #radio #radioPanel .r-screen.r-da .da-crt-veil{display:none}
@@ -1892,8 +1920,9 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     </div>
     <div class="r-screen r-yt"><div id="radioYT"></div></div>
     <div class="r-screen r-da" aria-hidden="true"><div class="da-embers" id="daEmbers"></div><canvas class="da-wave" id="daWave"></canvas><canvas class="da-line" id="daLine"></canvas><span class="da-freq">FRQ 000.0</span><span class="da-on" id="daOn"><b></b><small></small></span><div class="da-vinyl"><span class="da-vlabel">DEAD<br>AIR</span></div><span class="da-phase" id="daPhase"></span><span class="da-timer" id="daTimer"></span><div class="da-crt-veil" id="daCrt"></div></div>
-    <div class="r-screen r-scene" id="daScene"><canvas id="daSceneCv" aria-hidden="true"></canvas><button type="button" id="daGhostK" aria-haspopup="true" aria-expanded="false" aria-label="ghostie: where to?" title="ghostie"></button><div class="da-knobs" id="daKnobs"><button type="button" class="dk-power" id="daPowerK" aria-pressed="false" aria-label="tune in to DEAD AIR" title="tune in">&#x23FB;</button><span class="knob dk-vol" id="daVolK" aria-label="volume" title="volume: drag, scroll or use the arrow keys"></span></div><div class="da-set-ctl" id="daSetCtl"><span class="dk-band" id="daBandK" aria-label="station" title="station: click, scroll or use the arrow keys"></span><button type="button" class="dk-back" id="daBackK" aria-label="backdrop: reactive" title="backdrop: reactive, still or off"></button><button type="button" class="dk-list" id="daBrowseB" aria-expanded="false" aria-controls="daBrowse" title="browse: episodes, stars, jukebox, youtube, ambience" aria-label="browse">LIST</button></div></div>
+    <div class="r-screen r-scene" id="daScene"><canvas id="daSceneCv" aria-hidden="true"></canvas><button type="button" id="daGhostK" aria-haspopup="true" aria-expanded="false" aria-label="ghostie: where to?" title="ghostie"></button><div class="da-knobs" id="daKnobs"><button type="button" class="dk-power" id="daPowerK" aria-pressed="false" aria-label="tune in to DEAD AIR" title="tune in">&#x23FB;</button><span class="knob dk-vol" id="daVolK" aria-label="volume" title="volume: drag, scroll or use the arrow keys"></span></div><div class="da-set-ctl" id="daSetCtl"><span class="dk-band" id="daBandK" aria-label="station" title="station: click, scroll or use the arrow keys"></span><button type="button" class="dk-back" id="daBackK" aria-label="backdrop: reactive" title="backdrop: reactive, still or off"></button><button type="button" class="dk-list" id="daBrowseB" aria-expanded="false" aria-controls="daBrowse" title="browse: episodes, stars, jukebox, youtube, ambience" aria-label="browse">LIST</button><button type="button" class="dk-list dk-cmd" id="daCmdB" aria-pressed="false" title="the terminal, in the screen" aria-label="terminal">CMD</button><button type="button" class="dk-list dk-help" id="daHelpB" aria-expanded="false" aria-controls="daGuide" title="what everything does" aria-label="guide">?</button></div></div>
     <div class="r-screen r-jk" id="daJkScr" aria-hidden="true"><div class="da-vinyl"><span class="da-vlabel">JUKE<br>BOX</span></div></div>
+    <div class="da-guide" id="daGuide" role="region" aria-label="what everything does" hidden><b class="dg-h">THE SET</b><dl><dt>POWER</dt><dd>tune in / switch off</dd><dt>STATION</dt><dd>dead air, jukebox, youtube</dd><dt>SCENE</dt><dd>the woods: reactive, still, off</dd><dt>VOLUME</dt><dd>drag, scroll or arrow keys</dd><dt>&#9733;</dt><dd>star the song that is playing</dd><dt>LIST</dt><dd>episodes, stars, jukebox, youtube, ambience</dd><dt>CMD</dt><dd>the terminal, right here</dd><dt>EYE</dt><dd>the green eye: party mode</dd><dt>CHAT</dt><dd>the live chat</dd><dt>VFX</dt><dd>effects on / off</dd></dl><button type="button" class="dg-x" id="dgClose">CLOSE</button></div>
     <div class="da-browse" id="daBrowse" role="region" aria-label="browse" hidden><div class="db-tabs" role="tablist" aria-label="browse"><button type="button" role="tab" data-tab="eps" aria-selected="true">EPISODES</button><button type="button" role="tab" data-tab="top" aria-selected="false" aria-label="most starred">&#9733;</button><button type="button" role="tab" data-tab="juke" aria-selected="false">JUKEBOX</button><button type="button" role="tab" data-tab="yt" aria-selected="false">YOUTUBE</button><button type="button" role="tab" data-tab="amb" aria-selected="false" aria-label="ambience">AMB</button></div><div class="db-pane" data-pane="eps" role="tabpanel"></div><div class="db-pane" data-pane="top" role="tabpanel" hidden></div><div class="db-pane" data-pane="juke" role="tabpanel" hidden></div><div class="db-pane" data-pane="yt" role="tabpanel" hidden><button type="button" class="db-tune" id="dbYtTune">TUNE IN TO YOUTUBE</button><p class="db-note" id="dbYtNote">the playlist loads when you tune in</p></div><div class="db-pane" data-pane="amb" role="tabpanel" hidden></div><div class="db-foot"><button type="button" class="db-pg" data-pg="-1" aria-label="previous page">&lsaquo;</button><span class="db-pn" id="dbPn">1 / 1</span><button type="button" class="db-pg" data-pg="1" aria-label="next page">&rsaquo;</button><button type="button" class="db-x" id="dbClose" aria-label="close browse">&times;</button></div></div>
     <button type="button" class="da-exit" id="daExit" data-focus="all">&larr; TERMINAL</button>
     <div class="da-vfd" id="daVfd" aria-hidden="true"></div>
@@ -7172,7 +7201,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     var fd = null, td = null, vigC = null, skyC = null, treeC = null, stillC = null, stillKey = '', blinkAt = 3, blinkOn = false;
     var sparks = [], smoke = [];
     var pwrK = document.getElementById('daPowerK'), volK = document.getElementById('daVolK'), ghK = document.getElementById('daGhostK');
-    var bandK = document.getElementById('daBandK'), backK = document.getElementById('daBackK'), listB = document.getElementById('daBrowseB'), partyB = document.getElementById('daParty'), vfxB = document.getElementById('daAudio'), chatB = document.getElementById('daChat');
+    var bandK = document.getElementById('daBandK'), backK = document.getElementById('daBackK'), listB = document.getElementById('daBrowseB'), partyB = document.getElementById('daParty'), vfxB = document.getElementById('daAudio'), chatB = document.getElementById('daChat'), cmdB = document.getElementById('daCmdB'), helpB = document.getElementById('daHelpB');
     var ghImg = { idle: document.querySelector('#ghostie .f-idle'), closed: document.querySelector('#ghostie .f-closed') };
     var timerEl = document.getElementById('daTimer');
     var clamp = function(v, a, b){ return v < a ? a : v > b ? b : v; };
@@ -7257,9 +7286,9 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       rPanel.style.setProperty('--px', (setX + 320 * R).toFixed(1) + 'px'); rPanel.style.setProperty('--py', (setY + 306 * R).toFixed(1) + 'px'); rPanel.style.setProperty('--pw', Math.max(30, 28 * R).toFixed(1) + 'px');
       at(pwrK, 196, knobY, 40); at(volK, 444, knobY, 40); at(bandK, 250, knobY, 34); at(backK, 390, knobY, 24, 32);
       rPanel.style.setProperty('--bx', (setX + 320 * R).toFixed(1) + 'px'); rPanel.style.setProperty('--by', (setY + 62 * R).toFixed(1) + 'px');
-      at(listB, 274, 306, 40, 17, 22);
-      if(daStarEl && daStarEl.parentNode === document.getElementById('daKnobs')) at(daStarEl, 228, 306, 40, 17, 22);
-      at(vfxB, 366, 306, 40, 17, 22); at(chatB, 412, 306, 40, 17, 22);
+      at(listB, 238, 306, 38, 17, 22); at(cmdB, 281, 306, 38, 17, 22); at(helpB, 445, 306, 38, 17, 22);
+      if(daStarEl && daStarEl.parentNode === document.getElementById('daKnobs')) at(daStarEl, 195, 306, 38, 17, 22);
+      at(chatB, 359, 306, 38, 17, 22); at(vfxB, 402, 306, 38, 17, 22);
     }
     /* the controls sit over what they look like: set units to css px */
     function at(el, x, y, w, h, min){
@@ -7808,7 +7837,8 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   function daVfd(txt){
     if(!daVfdEl) return;
     var bc = document.body.classList, br = document.getElementById('daBrowse');
-    if(!bc.contains('da-full') || bc.contains('da-chat') || (br && !br.hidden)) return;
+    var gd = document.getElementById('daGuide');
+    if(!bc.contains('da-full') || bc.contains('da-chat') || bc.contains('da-cmd') || (br && !br.hidden) || (gd && !gd.hidden)) return;
     daVfdEl.textContent = txt;
     daVfdEl.classList.add('on');
     clearTimeout(daVfdT);
@@ -7863,6 +7893,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   function daFullPaint(){
     var c = document.body.classList, full = c.contains('focus-da');
     c.toggle('da-full', full);
+    if(!full) c.remove('da-cmd');
     if(!dbEl) return;
     if(full && !dbHome.length){
       Object.keys(DA_BROWSE_PARTS).forEach(function(t){
@@ -7902,7 +7933,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     dbEl.hidden = !on;
     if(dbBtn) dbBtn.setAttribute('aria-expanded', String(on));
     if(on) dbShow(radio.src === 'juke' ? 'juke' : radio.src === 'yt' ? 'yt' : dbTab);
-    if(on && typeof daChatOpen === 'function' && document.body.classList.contains('da-chat')) daChatOpen(false);
+    if(on && typeof daScreenFree === 'function') daScreenFree('list');
   }
   if(dbEl){
     if(dbBtn) dbBtn.addEventListener('click', function(){ daBrowseOpen(dbEl.hidden); });
@@ -8998,13 +9029,51 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     document.body.classList.toggle('da-chat', on);
     daChatB.setAttribute('aria-pressed', String(on));
     if(on) chatMini(false, true);
-    if(on && typeof daBrowseOpen === 'function' && document.body.classList.contains('da-full')) daBrowseOpen(false);
+    if(on && typeof daScreenFree === 'function') daScreenFree('chat');
     if(nosave) return;
     try { localStorage.setItem('exiled.daChat', on ? '1' : ''); } catch(e){}
   }
   if(daChatB) daChatB.addEventListener('click', function(){
     daChatOpen(chatOff || !document.body.classList.contains('da-chat'));
   });
+
+  /* ── the set's screen takes one thing at a time: LIST, CHAT, CMD or the ? guide ── */
+  var daCmdB = document.getElementById('daCmdB'), daHelpB = document.getElementById('daHelpB'), daGuideEl = document.getElementById('daGuide');
+  var daTermPane = document.getElementById('termPane'), daTermIn = document.getElementById('termIn'), daTermOut = document.getElementById('termOut');
+  function daScreenFree(keep){
+    var bc = document.body.classList, br = document.getElementById('daBrowse');
+    if(keep !== 'list' && br && !br.hidden && typeof daBrowseOpen === 'function') daBrowseOpen(false);
+    if(keep !== 'chat' && bc.contains('da-chat')) daChatOpen(false);
+    if(keep !== 'cmd' && bc.contains('da-cmd')) daCmdOpen(false);
+    if(keep !== 'guide' && daGuideEl && !daGuideEl.hidden) daGuideOpen(false);
+  }
+  /* CMD: the real terminal in the screen. desktops get the cursor at once;
+     on a touch screen a tap on the screen raises the keyboard */
+  function daCmdOpen(on){
+    if(!daCmdB) return;
+    document.body.classList.toggle('da-cmd', on);
+    daCmdB.setAttribute('aria-pressed', String(on));
+    if(!on) return;
+    daScreenFree('cmd');
+    if(daTermOut) daTermOut.scrollTop = daTermOut.scrollHeight;
+    if(daTermIn && !matchMedia('(pointer: coarse)').matches) daTermIn.focus();
+  }
+  if(daCmdB) daCmdB.addEventListener('click', function(){ daCmdOpen(!document.body.classList.contains('da-cmd')); });
+  if(daTermPane) daTermPane.addEventListener('click', function(e){
+    if(!document.body.classList.contains('da-cmd') || !daTermIn) return;
+    if(e.target.closest && e.target.closest('button, a, input, .pw, .act')) return;
+    daTermIn.focus();
+  });
+  function daGuideOpen(on){
+    if(!daGuideEl) return;
+    daGuideEl.hidden = !on;
+    if(daHelpB) daHelpB.setAttribute('aria-expanded', String(on));
+    if(on) daScreenFree('guide');
+  }
+  if(daHelpB) daHelpB.addEventListener('click', function(){ daGuideOpen(daGuideEl.hidden); });
+  var dgClose = document.getElementById('dgClose');
+  if(dgClose) dgClose.addEventListener('click', function(){ daGuideOpen(false); if(daHelpB) daHelpB.focus(); });
+  if(daGuideEl) daGuideEl.addEventListener('keydown', function(e){ if(e.key === 'Escape'){ e.stopPropagation(); daGuideOpen(false); if(daHelpB) daHelpB.focus(); } });
   chatSetOff(chatOff, chatOffWhy() || '1');
   try { if(localStorage.getItem('exiled.daChat') && !chatOff) daChatOpen(true, true); } catch(e){}
   /* VFX used to switch the chat off too ('audio'): it doesn't any more, so give it back */
@@ -9740,7 +9809,8 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   });
   /* quick commands: a tap runs it, the keyboard stays down */
   var chipsEl = document.getElementById('termChips');
-  ['tune', 'help', 'ls', 'manifesto', 'menu', 'socials', 'clear'].forEach(function(c){
+  /* radio and chat only show on the DEAD AIR set's CMD screen, which keeps help, radio, ls, chat */
+  ['tune', 'help', 'ls', 'manifesto', 'menu', 'socials', 'clear', 'radio', 'chat'].forEach(function(c){
     var b = document.createElement('button'); b.type = 'button'; b.textContent = c; b.setAttribute('data-cmd', c);
     chipsEl.appendChild(b);
   });
