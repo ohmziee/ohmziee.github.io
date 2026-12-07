@@ -1797,7 +1797,10 @@ body.da-full #radio #daParty:focus-visible{outline:2px solid #ffd58a;outline-off
 body.da-full #radio #daAudio,body.da-full #radio #daChat{display:block;position:absolute;left:var(--x,0);top:var(--y,0);width:var(--w,28px);height:var(--h,28px);transform:translate(-50%,-50%);z-index:3;margin:0;padding:0;
   writing-mode:horizontal-tb;font:700 9px/1 var(--font-mono);letter-spacing:.14em;border:1px solid #8a6a2c;border-radius:4px;background:linear-gradient(#2a1c0f,#140b05);color:#e0bd78;box-shadow:0 2px 0 #0a0603;cursor:pointer}
 body.da-full #radio #daAudio[aria-pressed=false]{color:#6e5530;border-color:#4a3416;background:#140b05;box-shadow:inset 0 2px 3px rgba(0,0,0,.5)}
-body.da-full #radio #daAudio:hover,body.da-full #radio #daAudio:focus-visible,body.da-full #radio #daChat:hover,body.da-full #radio #daChat:focus-visible{color:#ffd58a;border-color:#ffd58a;outline-offset:2px}
+body.da-full #radio #daAudio[aria-pressed=true]{color:#ffd58a;border-color:#ffd58a;box-shadow:inset 0 2px 3px rgba(0,0,0,.5),0 0 8px rgba(255,213,138,.35);text-shadow:0 0 6px rgba(255,213,138,.6)}
+/* hover only where there is a real pointer: a phone keeps :hover after a tap, so VFX off looked lit */
+@media (hover:hover){body.da-full #radio #daAudio:hover,body.da-full #radio #daChat:hover{color:#ffd58a;border-color:#ffd58a}}
+body.da-full #radio #daAudio:focus-visible,body.da-full #radio #daChat:focus-visible{color:#ffd58a;border-color:#ffd58a;outline-offset:2px}
 /* ← TERMINAL: top left */
 body.da-full #radio #radioPanel > .da-exit{display:block;position:fixed;top:calc(.7rem + env(safe-area-inset-top,0px));z-index:25;height:auto;padding:.4rem .7rem;
   font:700 .62rem/1 var(--font-mono);letter-spacing:.16em;color:#a8916a;background:rgba(10,7,4,.55);border:1px solid rgba(110,79,31,.7);border-radius:4px;box-shadow:none;cursor:pointer}
