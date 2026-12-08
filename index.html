@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-DGLymOVO/8wOiJa+OWJBvChQYp/yjy/jgoqeT84v5PU=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gF5fni2/byNQiEZ3H4zZ1WOUbIT+5b+DLHX1IhzYLck=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -1735,6 +1735,10 @@ body.da-full #radio #radioPanel > .da-guide:not([hidden]){display:flex;flex-dire
 #radio .da-guide .dg-x{align-self:center;margin-top:auto;padding:.3rem .8rem;font:700 .6rem/1 var(--font-mono);letter-spacing:.18em;color:#e0bd78;background:#140b05;border:1px solid #8a6a2c;border-radius:4px;cursor:pointer}
 #radio .da-guide .dg-x:hover,#radio .da-guide .dg-x:focus-visible{color:#ffd58a;border-color:#ffd58a}
 /* the VFX menu: an all switch like AMBIENCE's, one row per effect, RESTORE DEFAULTS */
+/* CABINET (phase 1 cabinet): the VFX menu takes the scene's window */
+body.focus-da.da-cab #radio #radioPanel > .da-vfx:not([hidden]){display:flex;flex-direction:column;order:3;height:min(23rem,42vh);margin:.8rem .9rem .5rem;overflow:auto;border:3px solid #b08a4a;border-radius:12px;padding:.8rem 1rem;background:linear-gradient(#1a1108,#0d0804);box-shadow:inset 0 0 30px rgba(0,0,0,.8);font:400 .7rem/1.35 var(--font-mono);color:#e0bd78}
+body.focus-da.da-cab #radio #radioPanel:has(> .da-vfx:not([hidden])) > .r-scene{display:none}
+@media (max-width:560px){body.focus-da.da-cab #radio #radioPanel > .da-vfx:not([hidden]){height:auto;margin:.4rem .5rem .3rem;padding:.6rem .7rem}}
 #radio .da-vfx .dv-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:.35rem}
 #radio .da-vfx .dv-head .dg-h{margin:0}
 #radio .da-vfx .dv-list{display:grid;grid-template-columns:1fr 1fr;gap:.24rem}
@@ -1755,8 +1759,8 @@ body.da-audio #radio .da-vfx .dv-list,body.da-audio #radio .da-vfx .dv-styles,bo
 #radio .da-vfx .dv-hb button[aria-pressed]{padding:.25rem .55rem}
 /* MINI BAR: the whole set folds into one slim bar (power, now playing, volume, unfold) */
 #daMiniBar{display:none}
-body.da-full.da-mini #radio{display:none}
-body.da-full.da-mini #daMiniBar{display:flex;align-items:center;gap:.6rem;position:fixed;left:50%;bottom:calc(1.2rem + env(safe-area-inset-bottom,0px));translate:-50% 0;z-index:30;
+body.focus-da.da-mini #radio{display:none}
+body.focus-da.da-mini #daMiniBar{display:flex;align-items:center;gap:.6rem;position:fixed;left:50%;bottom:calc(1.2rem + env(safe-area-inset-bottom,0px));translate:-50% 0;z-index:30;
   width:min(34rem,calc(100vw - 1.5rem));padding:.45rem .55rem;box-sizing:border-box;border:1px solid #8a6a2c;border-radius:10px;
   background:linear-gradient(#2a1c0f,#140b05);box-shadow:0 2px 0 #0a0603,0 12px 30px -10px #000,inset 0 1px 0 rgba(255,213,138,.15);font-family:var(--font-mono)}
 #daMiniBar button{flex:0 0 auto;width:2rem;height:2rem;border-radius:50%;border:1px solid #8a6a2c;background:#140b05;color:#c9a25a;font-size:.95rem;line-height:1;cursor:pointer}
@@ -1996,7 +2000,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     <div class="r-screen r-scene" id="daScene"><canvas id="daSceneCv" aria-hidden="true"></canvas><button type="button" id="daGhostK" aria-haspopup="true" aria-expanded="false" aria-label="ghostie: where to?" title="ghostie"></button><div class="da-knobs" id="daKnobs"><button type="button" class="dk-power" id="daPowerK" aria-pressed="false" aria-label="tune in to DEAD AIR" title="tune in">&#x23FB;</button><span class="knob dk-vol" id="daVolK" aria-label="volume" title="volume: drag, scroll or use the arrow keys"></span></div><div class="da-set-ctl" id="daSetCtl"><span class="dk-band" id="daBandK" aria-label="station" title="station: click, scroll or use the arrow keys"></span><button type="button" class="dk-back" id="daBackK" aria-label="backdrop: reactive" title="backdrop: reactive, still or off"></button><button type="button" class="dk-list" id="daBrowseB" aria-expanded="false" aria-controls="daBrowse" title="browse: episodes, stars, jukebox, youtube, ambience" aria-label="browse">LIST</button><button type="button" class="dk-list dk-cmd" id="daCmdB" aria-pressed="false" title="the terminal, in the screen" aria-label="terminal">CMD</button><button type="button" class="dk-list dk-help" id="daHelpB" aria-expanded="false" aria-controls="daGuide" title="what everything does" aria-label="guide">?</button></div></div>
     <div class="r-screen r-jk" id="daJkScr" aria-hidden="true"><div class="da-vinyl"><span class="da-vlabel">JUKE<br>BOX</span></div></div>
     <div class="da-guide" id="daGuide" role="region" aria-label="what everything does" hidden><b class="dg-h">THE SET</b><dl><dt>POWER</dt><dd>tune in / switch off</dd><dt>STATION</dt><dd>dead air, jukebox, youtube</dd><dt>TONE</dt><dd>normal, bass boosted, static</dd><dt>VOLUME</dt><dd>drag, scroll or arrow keys</dd><dt>&#9733;</dt><dd>star the song that is playing</dd><dt>LIST</dt><dd>episodes, stars, jukebox, youtube, ambience</dd><dt>CMD</dt><dd>the terminal, right here</dd><dt>EYE</dt><dd>the green eye: party mode</dd><dt>CHAT</dt><dd>the live chat</dd><dt>VFX</dt><dd>the effects menu</dd></dl><button type="button" class="dg-x" id="dgClose">CLOSE</button></div>
-<div class="da-guide da-vfx" id="daVfx" role="region" aria-label="effects" hidden><div class="dv-head"><b class="dg-h">VFX</b><span class="dv-hb"><button type="button" data-layout="mini" aria-pressed="false" title="fold the set into one slim bar">MINI BAR</button><button type="button" id="dvAll" aria-pressed="true" title="every effect on / off">ON</button></span></div><div class="dv-list"><button type="button" data-vfx="viz" aria-pressed="true">SCREEN VISUALIZER</button><button type="button" data-vfx="embers" aria-pressed="true">EMBERS + TRANSITIONS</button><button type="button" data-vfx="back" aria-pressed="true">BACKDROP</button><button type="button" data-vfx="lights" aria-pressed="true">SET LIGHTS</button><button type="button" data-vfx="vinyl" aria-pressed="true">VINYL</button></div><b class="dv-sub">VISUALIZER STYLE <small>(songs)</small></b><div class="dv-styles"><button type="button" data-vstyle="bars" aria-pressed="true">BARS</button><button type="button" data-vstyle="radial" aria-pressed="false">RADIAL</button><button type="button" data-vstyle="mirror" aria-pressed="false">MIRROR</button><button type="button" data-vstyle="scope" aria-pressed="false">SCOPE</button><button type="button" data-vstyle="stars" aria-pressed="false">STARS</button></div><b class="dv-sub">PARTY <small>(the eye)</small></b><div class="dv-list"><button type="button" data-vfx="pulse" aria-pressed="true">BEAT PULSE</button><button type="button" data-vfx="beams" aria-pressed="true">BEAMS + CONFETTI</button><button type="button" data-vfx="strobe" aria-pressed="true">STROBE</button><button type="button" data-vfx="wobble" aria-pressed="true">WOBBLE + RAINBOW</button></div><div class="dv-foot"><button type="button" class="dg-x" id="dvReset">RESTORE DEFAULTS</button><button type="button" class="dg-x" id="dvClose">CLOSE</button></div></div>
+<div class="da-guide da-vfx" id="daVfx" role="region" aria-label="effects" hidden><div class="dv-head"><b class="dg-h">VFX</b><span class="dv-hb"><button type="button" data-layout="mini" aria-pressed="false" title="fold the set into one slim bar">MINI BAR</button><button type="button" data-layout="cab" aria-pressed="false" title="the compact valve cabinet instead of the woods set">CABINET</button><button type="button" id="dvAll" aria-pressed="true" title="every effect on / off">ON</button></span></div><div class="dv-list"><button type="button" data-vfx="viz" aria-pressed="true">SCREEN VISUALIZER</button><button type="button" data-vfx="embers" aria-pressed="true">EMBERS + TRANSITIONS</button><button type="button" data-vfx="back" aria-pressed="true">BACKDROP</button><button type="button" data-vfx="lights" aria-pressed="true">SET LIGHTS</button><button type="button" data-vfx="vinyl" aria-pressed="true">VINYL</button></div><b class="dv-sub">VISUALIZER STYLE <small>(songs)</small></b><div class="dv-styles"><button type="button" data-vstyle="bars" aria-pressed="true">BARS</button><button type="button" data-vstyle="radial" aria-pressed="false">RADIAL</button><button type="button" data-vstyle="mirror" aria-pressed="false">MIRROR</button><button type="button" data-vstyle="scope" aria-pressed="false">SCOPE</button><button type="button" data-vstyle="stars" aria-pressed="false">STARS</button></div><b class="dv-sub">PARTY <small>(the eye)</small></b><div class="dv-list"><button type="button" data-vfx="pulse" aria-pressed="true">BEAT PULSE</button><button type="button" data-vfx="beams" aria-pressed="true">BEAMS + CONFETTI</button><button type="button" data-vfx="strobe" aria-pressed="true">STROBE</button><button type="button" data-vfx="wobble" aria-pressed="true">WOBBLE + RAINBOW</button></div><div class="dv-foot"><button type="button" class="dg-x" id="dvReset">RESTORE DEFAULTS</button><button type="button" class="dg-x" id="dvClose">CLOSE</button></div></div>
     <div class="da-browse" id="daBrowse" role="region" aria-label="browse" hidden><div class="db-tabs" role="tablist" aria-label="browse"><button type="button" role="tab" data-tab="eps" aria-selected="true">EPISODES</button><button type="button" role="tab" data-tab="top" aria-selected="false" aria-label="most starred">&#9733;</button><button type="button" role="tab" data-tab="juke" aria-selected="false">JUKEBOX</button><button type="button" role="tab" data-tab="yt" aria-selected="false">YOUTUBE</button><button type="button" role="tab" data-tab="amb" aria-selected="false" aria-label="ambience">AMB</button><button type="button" role="tab" data-tab="dev" aria-selected="false" aria-label="dev">DEV</button></div><div class="db-pane" data-pane="eps" role="tabpanel"></div><div class="db-pane" data-pane="top" role="tabpanel" hidden></div><div class="db-pane" data-pane="juke" role="tabpanel" hidden></div><div class="db-pane" data-pane="yt" role="tabpanel" hidden><button type="button" class="db-tune" id="dbYtTune">TUNE IN TO YOUTUBE</button><p class="db-note" id="dbYtNote">the playlist loads when you tune in</p></div><div class="db-pane" data-pane="amb" role="tabpanel" hidden></div><div class="db-pane" data-pane="dev" role="tabpanel" hidden><div class="db-dev"><p class="dv-row"><b id="devTuned">&ndash;</b><span>TUNED IN</span></p><p class="dv-row"><b id="devSite">&ndash;</b><span>ON SITE</span></p><p class="db-note" id="devNote">counting&hellip;</p></div></div><div class="db-foot"><button type="button" class="db-pg" data-pg="-1" aria-label="previous page">&lsaquo;</button><span class="db-sp" aria-hidden="true"></span><button type="button" class="db-pg" data-pg="1" aria-label="next page">&rsaquo;</button><button type="button" class="db-x" id="dbClose" aria-label="close browse">&times;</button></div></div>
     <button type="button" class="da-exit" id="daExit" data-focus="all">&larr; TERMINAL</button>
     <div class="da-vfd" id="daVfd" aria-hidden="true"></div>
@@ -8235,7 +8239,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   var dbTabs = dbEl ? [].slice.call(dbEl.querySelectorAll('[role=tab]')) : [];
   function dbPane(t){ return dbEl ? dbEl.querySelector('[data-pane="' + t + '"]') : null; }
   function daFullPaint(){
-    var c = document.body.classList, full = c.contains('focus-da');
+    var c = document.body.classList, full = c.contains('focus-da') && !c.contains('da-cab');
     c.toggle('da-full', full);
     if(!full) c.remove('da-cmd');
     if(!dbEl) return;
@@ -8748,13 +8752,14 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     if(dvAllB && dvAllB.setAttribute){ dvAllB.setAttribute('aria-pressed', String(all)); dvAllB.textContent = all ? 'ON' : 'OFF'; }
     if(daVfxEl && daVfxEl.querySelectorAll) [].forEach.call(daVfxEl.querySelectorAll('[data-vfx]'), function(b){ b.setAttribute('aria-pressed', String(daFxOn(b.getAttribute('data-vfx')))); });
     if(daVfxEl && daVfxEl.querySelectorAll) [].forEach.call(daVfxEl.querySelectorAll('[data-vstyle]'), function(b){ b.setAttribute('aria-pressed', String(b.getAttribute('data-vstyle') === daVizStyle)); });
-    if(daVfxEl && daVfxEl.querySelector){ var lb = daVfxEl.querySelector('[data-layout=mini]'); if(lb) lb.setAttribute('aria-pressed', String(document.body.classList.contains('da-mini'))); }
+    if(daVfxEl && daVfxEl.querySelector){ var lb = daVfxEl.querySelector('[data-layout=mini]'); if(lb) lb.setAttribute('aria-pressed', String(document.body.classList.contains('da-mini'))); var cb = daVfxEl.querySelector('[data-layout=cab]'); if(cb) cb.setAttribute('aria-pressed', String(document.body.classList.contains('da-cab'))); }
   }
   function daVfxSave(){
     var o = { all: !document.body.classList.contains('da-audio') };
     DA_VFX_KEYS.forEach(function(k){ o[k] = daFxOn(k); });
     o.style = daVizStyle;
     o.mini = document.body.classList.contains('da-mini');
+    o.cab = document.body.classList.contains('da-cab');
     try { localStorage.setItem('exiled.daVfx', JSON.stringify(o)); } catch(e){}
   }
   function daVfxSet(k, on){
@@ -8794,6 +8799,16 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     else setTimeout(function(){ dispatchEvent(new Event('resize')); daVizKick(); }, 0);
   }
   setInterval(function(){ if(document.body.classList.contains('da-mini')) dmSync(); }, 1000);
+  /* CABINET: the compact valve-set cabinet from phase 1 instead of the woods
+     set (the woods set stays the default). the menu stays open on it */
+  function daCabSet(on){
+    document.body.classList.toggle('da-cab', on);
+    daFullPaint();
+    daKnobsHome();
+    daVfxPaint();
+    setTimeout(function(){ dispatchEvent(new Event('resize')); daVizKick(); }, 0);
+  }
+  if(daVfxEl && daVfxEl.querySelector){ var dcB = daVfxEl.querySelector('[data-layout=cab]'); if(dcB) dcB.addEventListener('click', function(){ daCabSet(!document.body.classList.contains('da-cab')); daVfxSave(); dcB.focus(); }); }
   if(daVfxEl && daVfxEl.querySelector){ var dmLB = daVfxEl.querySelector('[data-layout=mini]'); if(dmLB) dmLB.addEventListener('click', function(){ daMiniSet(true); daVfxSave(); if(dmOpen) dmOpen.focus(); }); }
   if(dmOpen && dmOpen.addEventListener) dmOpen.addEventListener('click', function(){ daMiniSet(false); daVfxSave(); });
   if(dmPower && dmPower.addEventListener) dmPower.addEventListener('click', function(){ if(daPowerK) daPowerK.click(); setTimeout(dmSync, 60); setTimeout(dmSync, 3500); });
@@ -8803,6 +8818,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     DA_VFX_KEYS.forEach(function(k){ document.body.classList.remove('vfx-no' + k); });
     daVizStyle = 'bars';
     if(typeof daMiniSet === 'function') daMiniSet(false);
+    if(document.body.classList.contains('da-cab')) daCabSet(false);
     daAudioOnly(false);
     try { localStorage.removeItem('exiled.daVfx'); } catch(e){}
   });
@@ -8817,6 +8833,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       DA_VFX_KEYS.forEach(function(k){ if(o[k] === false) document.body.classList.add('vfx-no' + k); });
       if(DA_VIZ_STYLES.indexOf(o.style) >= 0) daVizStyle = o.style;
       if(o.mini === true) daMiniSet(true);
+      if(o.cab === true) daCabSet(true);
       if(o.all === false){ daAudioOnly(true); return; }
     }
     daVfxPaint();
