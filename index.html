@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8C9ODRZTPOMZMaYyIv9ShZxbEmOdBVoP8PrULnWLPEM=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-DGLymOVO/8wOiJa+OWJBvChQYp/yjy/jgoqeT84v5PU=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -1995,7 +1995,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     <div class="r-screen r-da" aria-hidden="true"><div class="da-embers" id="daEmbers"></div><canvas class="da-wave" id="daWave"></canvas><canvas class="da-line" id="daLine"></canvas><span class="da-freq">FRQ 000.0</span><span class="da-on" id="daOn"><b></b><small></small></span><div class="da-vinyl"><span class="da-vlabel">DEAD<br>AIR</span></div><span class="da-phase" id="daPhase"></span><span class="da-timer" id="daTimer"></span><div class="da-crt-veil" id="daCrt"></div></div>
     <div class="r-screen r-scene" id="daScene"><canvas id="daSceneCv" aria-hidden="true"></canvas><button type="button" id="daGhostK" aria-haspopup="true" aria-expanded="false" aria-label="ghostie: where to?" title="ghostie"></button><div class="da-knobs" id="daKnobs"><button type="button" class="dk-power" id="daPowerK" aria-pressed="false" aria-label="tune in to DEAD AIR" title="tune in">&#x23FB;</button><span class="knob dk-vol" id="daVolK" aria-label="volume" title="volume: drag, scroll or use the arrow keys"></span></div><div class="da-set-ctl" id="daSetCtl"><span class="dk-band" id="daBandK" aria-label="station" title="station: click, scroll or use the arrow keys"></span><button type="button" class="dk-back" id="daBackK" aria-label="backdrop: reactive" title="backdrop: reactive, still or off"></button><button type="button" class="dk-list" id="daBrowseB" aria-expanded="false" aria-controls="daBrowse" title="browse: episodes, stars, jukebox, youtube, ambience" aria-label="browse">LIST</button><button type="button" class="dk-list dk-cmd" id="daCmdB" aria-pressed="false" title="the terminal, in the screen" aria-label="terminal">CMD</button><button type="button" class="dk-list dk-help" id="daHelpB" aria-expanded="false" aria-controls="daGuide" title="what everything does" aria-label="guide">?</button></div></div>
     <div class="r-screen r-jk" id="daJkScr" aria-hidden="true"><div class="da-vinyl"><span class="da-vlabel">JUKE<br>BOX</span></div></div>
-    <div class="da-guide" id="daGuide" role="region" aria-label="what everything does" hidden><b class="dg-h">THE SET</b><dl><dt>POWER</dt><dd>tune in / switch off</dd><dt>STATION</dt><dd>dead air, jukebox, youtube</dd><dt>SCENE</dt><dd>the woods: reactive, still, off</dd><dt>VOLUME</dt><dd>drag, scroll or arrow keys</dd><dt>&#9733;</dt><dd>star the song that is playing</dd><dt>LIST</dt><dd>episodes, stars, jukebox, youtube, ambience</dd><dt>CMD</dt><dd>the terminal, right here</dd><dt>EYE</dt><dd>the green eye: party mode</dd><dt>CHAT</dt><dd>the live chat</dd><dt>VFX</dt><dd>the effects menu</dd></dl><button type="button" class="dg-x" id="dgClose">CLOSE</button></div>
+    <div class="da-guide" id="daGuide" role="region" aria-label="what everything does" hidden><b class="dg-h">THE SET</b><dl><dt>POWER</dt><dd>tune in / switch off</dd><dt>STATION</dt><dd>dead air, jukebox, youtube</dd><dt>TONE</dt><dd>normal, bass boosted, static</dd><dt>VOLUME</dt><dd>drag, scroll or arrow keys</dd><dt>&#9733;</dt><dd>star the song that is playing</dd><dt>LIST</dt><dd>episodes, stars, jukebox, youtube, ambience</dd><dt>CMD</dt><dd>the terminal, right here</dd><dt>EYE</dt><dd>the green eye: party mode</dd><dt>CHAT</dt><dd>the live chat</dd><dt>VFX</dt><dd>the effects menu</dd></dl><button type="button" class="dg-x" id="dgClose">CLOSE</button></div>
 <div class="da-guide da-vfx" id="daVfx" role="region" aria-label="effects" hidden><div class="dv-head"><b class="dg-h">VFX</b><span class="dv-hb"><button type="button" data-layout="mini" aria-pressed="false" title="fold the set into one slim bar">MINI BAR</button><button type="button" id="dvAll" aria-pressed="true" title="every effect on / off">ON</button></span></div><div class="dv-list"><button type="button" data-vfx="viz" aria-pressed="true">SCREEN VISUALIZER</button><button type="button" data-vfx="embers" aria-pressed="true">EMBERS + TRANSITIONS</button><button type="button" data-vfx="back" aria-pressed="true">BACKDROP</button><button type="button" data-vfx="lights" aria-pressed="true">SET LIGHTS</button><button type="button" data-vfx="vinyl" aria-pressed="true">VINYL</button></div><b class="dv-sub">VISUALIZER STYLE <small>(songs)</small></b><div class="dv-styles"><button type="button" data-vstyle="bars" aria-pressed="true">BARS</button><button type="button" data-vstyle="radial" aria-pressed="false">RADIAL</button><button type="button" data-vstyle="mirror" aria-pressed="false">MIRROR</button><button type="button" data-vstyle="scope" aria-pressed="false">SCOPE</button><button type="button" data-vstyle="stars" aria-pressed="false">STARS</button></div><b class="dv-sub">PARTY <small>(the eye)</small></b><div class="dv-list"><button type="button" data-vfx="pulse" aria-pressed="true">BEAT PULSE</button><button type="button" data-vfx="beams" aria-pressed="true">BEAMS + CONFETTI</button><button type="button" data-vfx="strobe" aria-pressed="true">STROBE</button><button type="button" data-vfx="wobble" aria-pressed="true">WOBBLE + RAINBOW</button></div><div class="dv-foot"><button type="button" class="dg-x" id="dvReset">RESTORE DEFAULTS</button><button type="button" class="dg-x" id="dvClose">CLOSE</button></div></div>
     <div class="da-browse" id="daBrowse" role="region" aria-label="browse" hidden><div class="db-tabs" role="tablist" aria-label="browse"><button type="button" role="tab" data-tab="eps" aria-selected="true">EPISODES</button><button type="button" role="tab" data-tab="top" aria-selected="false" aria-label="most starred">&#9733;</button><button type="button" role="tab" data-tab="juke" aria-selected="false">JUKEBOX</button><button type="button" role="tab" data-tab="yt" aria-selected="false">YOUTUBE</button><button type="button" role="tab" data-tab="amb" aria-selected="false" aria-label="ambience">AMB</button><button type="button" role="tab" data-tab="dev" aria-selected="false" aria-label="dev">DEV</button></div><div class="db-pane" data-pane="eps" role="tabpanel"></div><div class="db-pane" data-pane="top" role="tabpanel" hidden></div><div class="db-pane" data-pane="juke" role="tabpanel" hidden></div><div class="db-pane" data-pane="yt" role="tabpanel" hidden><button type="button" class="db-tune" id="dbYtTune">TUNE IN TO YOUTUBE</button><p class="db-note" id="dbYtNote">the playlist loads when you tune in</p></div><div class="db-pane" data-pane="amb" role="tabpanel" hidden></div><div class="db-pane" data-pane="dev" role="tabpanel" hidden><div class="db-dev"><p class="dv-row"><b id="devTuned">&ndash;</b><span>TUNED IN</span></p><p class="dv-row"><b id="devSite">&ndash;</b><span>ON SITE</span></p><p class="db-note" id="devNote">counting&hellip;</p></div></div><div class="db-foot"><button type="button" class="db-pg" data-pg="-1" aria-label="previous page">&lsaquo;</button><span class="db-sp" aria-hidden="true"></span><button type="button" class="db-pg" data-pg="1" aria-label="next page">&rsaquo;</button><button type="button" class="db-x" id="dbClose" aria-label="close browse">&times;</button></div></div>
     <button type="button" class="da-exit" id="daExit" data-focus="all">&larr; TERMINAL</button>
@@ -7003,9 +7003,23 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
          signal, so it doesn't shrink when the music is turned down */
       da.gain = da.ac.createGain();
       da.gain.gain.value = radio.fade ? 0 : +rVol.value / 100;
+      /* the TONE lever: a bass shelf, a band (narrowed for STATIC) and a
+         crackle bed, all after the analyser (the visualizer sees the clean
+         signal) and before the volume (so the static turns down with it) */
+      da.bass = da.ac.createBiquadFilter(); da.bass.type = 'lowshelf'; da.bass.frequency.value = 160; da.bass.gain.value = 0;
+      da.hp = da.ac.createBiquadFilter(); da.hp.type = 'highpass'; da.hp.frequency.value = 20;
+      da.lp = da.ac.createBiquadFilter(); da.lp.type = 'lowpass'; da.lp.frequency.value = 20000;
+      da.noiseG = da.ac.createGain(); da.noiseG.gain.value = 0;
       da.src.connect(da.analyser);
-      da.analyser.connect(da.gain);
+      da.analyser.connect(da.bass); da.bass.connect(da.hp); da.hp.connect(da.lp); da.lp.connect(da.gain);
+      da.noiseG.connect(da.gain);
       da.gain.connect(da.ac.destination);
+      try {
+        var nb = da.ac.createBuffer(1, da.ac.sampleRate * 3, da.ac.sampleRate), nd = nb.getChannelData(0), hiss = 0;
+        for(var ni = 0; ni < nd.length; ni++){ hiss = hiss * 0.6 + (Math.random() * 2 - 1) * 0.4; nd[ni] = hiss * 0.35 + (Math.random() < 0.0009 ? (Math.random() * 2 - 1) * 0.9 : 0); }
+        da.noise = da.ac.createBufferSource(); da.noise.buffer = nb; da.noise.loop = true; da.noise.connect(da.noiseG); da.noise.start();
+      } catch(e){}
+      daToneApply();
       da.el.volume = 1;
       /* a phone lock interrupts the context while the element keeps
          playing, so the music went silent until the next clip's 'playing'
@@ -7360,9 +7374,9 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
      says where it is (--sx --sy --sw --sh on #radioPanel). the knobs, the
      switches, the party jewel and ghostie are real controls laid over the
      drawing (place() puts them there).
-     the backdrop has three modes on the set's switch (daBackMode): react
-     (fire, rain and sparks move with the music), still (one frame, kept)
-     and off (a dark backdrop, the set alone). JUKEBOX burns cold: ghost
+     the backdrop (daBackMode, mode()) is react: fire, rain and sparks move
+     with the music (still under reduced motion), or off with the VFX menu's
+     BACKDROP switch. the lever beside VOLUME is TONE. JUKEBOX burns cold: ghost
      fire, the warm light gone from the woods */
 
   /* the LED banner's chat feed: the set reads new chat lines from here */
@@ -7946,8 +7960,8 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       /* the band switch: three stops, DEAD AIR / JUKEBOX / YOUTUBE */
       for(var bd = 0; bd < 3; bd++){ var ba = DA_BAND_ANG[bd]; c.fillStyle = bd === bi ? '#ffd58a' : '#5a4320'; c.beginPath(); c.arc(250 + Math.cos(ba) * 19, knobY + Math.sin(ba) * 19, 1.8, 0, tau); c.fill(); }
       knob(250, knobY, 14, DA_BAND_ANG[bi]);
-      /* the backdrop switch: a lever, up react, middle still, down off */
-      var bm = typeof daBackMode === 'string' ? daBackMode : 'react', bmi = bm === 'off' ? 2 : bm === 'still' ? 1 : 0;
+      /* the TONE lever: up normal, middle bass boosted, down static */
+      var bmi = typeof daTone === 'string' ? Math.max(0, DA_TONES.indexOf(daTone)) : 0;
       rr(381, knobY - 15, 18, 30, 4); c.fillStyle = '#1f1209'; c.fill(); c.strokeStyle = '#8a6a2c'; c.lineWidth = 1.5; c.stroke();
       for(var dd = 0; dd < 3; dd++){ c.fillStyle = dd === bmi ? '#ffd58a' : '#4a3416'; c.beginPath(); c.arc(403, knobY - 9 + dd * 9, 1.5, 0, tau); c.fill(); }
       var ly = knobY - 9 + bmi * 9;
@@ -7966,7 +7980,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       var fu = Math.max(6.5, 9 / R);
       c.font = '700 ' + fu + 'px ' + monoFont; c.textBaseline = 'middle';
       var lab = function(txt, x, y, al){ c.textAlign = al || 'center'; c.fillStyle = 'rgba(0,0,0,.7)'; c.fillText(txt, x + 0.6, y + 0.8); c.fillStyle = '#d9b46a'; c.fillText(txt, x, y); };
-      lab('POWER', 196, knobY + 28); lab('STATION', 250, knobY + 28); lab('SCENE', 390, knobY + 28); lab('VOLUME', 444, knobY + 28);
+      lab('POWER', 196, knobY + 28); lab('STATION', 250, knobY + 28); lab('TONE', 390, knobY + 28); lab('VOLUME', 444, knobY + 28);
       
       c.textAlign = 'center';
     }
@@ -8094,8 +8108,21 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
      real set, what was on goes quiet and, if the set was playing, the new
      band picks up. the backdrop switch picks react / still / off,
      remembered per visitor; phones and reduced motion hold react to still */
+  /* the backdrop is the VFX menu's BACKDROP switch now; the lever is TONE.
+     an old saved SCENE setting is dropped so it can't hide the woods */
   var daBackMode = 'react';
-  try { var dbm = localStorage.getItem('exiled.daBack'); if(dbm === 'still' || dbm === 'off') daBackMode = dbm; } catch(e){}
+  try { localStorage.removeItem('exiled.daBack'); } catch(e){}
+  /* TONE: normal, bass boosted, static (DEAD AIR's own audio chain) */
+  var DA_TONES = ['normal', 'bass', 'static'], DA_TONE_NAMES = { normal: 'NORMAL', bass: 'BASS BOOSTED', static: 'STATIC' }, daTone = 'normal';
+  try { var dtn = localStorage.getItem('exiled.daTone'); if(DA_TONES.indexOf(dtn) >= 0) daTone = dtn; } catch(e){}
+  function daToneApply(){
+    if(!da.bass) return;
+    var t = da.ac.currentTime, st = daTone === 'static';
+    da.bass.gain.setTargetAtTime(daTone === 'bass' ? 10 : 0, t, 0.05);
+    da.hp.frequency.setTargetAtTime(st ? 300 : 20, t, 0.05);
+    da.lp.frequency.setTargetAtTime(st ? 3600 : 20000, t, 0.05);
+    da.noiseG.gain.setTargetAtTime(st ? 0.08 : 0, t, 0.05);
+  }
   var daBandEl = document.getElementById('daBandK'), daBackEl = document.getElementById('daBackK');
   var DA_BANDS = ['da', 'juke', 'yt'], DA_BAND_NAMES = ['DEAD AIR', 'JUKEBOX', 'YOUTUBE'];
   /* the VFD readout: holds about 1.2s, then fades; a knob turn keeps it
@@ -8160,7 +8187,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   var DA_BACK_NAMES = { react: 'reactive', still: 'still', off: 'off' };
   function daSetCtlPaint(){
     if(daBandEl){ var i = Math.max(0, DA_BANDS.indexOf(radio.src)); daBandEl.setAttribute('aria-valuenow', String(i)); daBandEl.setAttribute('aria-valuetext', DA_BAND_NAMES[i]); }
-    if(daBackEl){ daBackEl.setAttribute('aria-label', 'backdrop: ' + DA_BACK_NAMES[daBackMode]); daBackEl.title = 'backdrop: ' + DA_BACK_NAMES[daBackMode] + ' (reactive, still or off)'; }
+    if(daBackEl){ daBackEl.setAttribute('aria-label', 'tone: ' + DA_TONE_NAMES[daTone].toLowerCase()); daBackEl.title = 'tone: ' + DA_TONE_NAMES[daTone].toLowerCase() + ' (normal, bass boosted or static)'; }
   }
   function daBand(i){
     i = Math.max(0, Math.min(2, i));
@@ -8184,10 +8211,11 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     });
   }
   if(daBackEl) daBackEl.addEventListener('click', function(){
-    daBackMode = daBackMode === 'react' ? 'still' : daBackMode === 'still' ? 'off' : 'react';
-    try { localStorage.setItem('exiled.daBack', daBackMode === 'react' ? '' : daBackMode); } catch(e){}
+    daTone = DA_TONES[(DA_TONES.indexOf(daTone) + 1) % 3];
+    try { localStorage.setItem('exiled.daTone', daTone === 'normal' ? '' : daTone); } catch(e){}
+    daToneApply();
     daSetCtlPaint(); if(daSet) daSet.kick();
-    daVfd('SCENE ' + DA_BACK_NAMES[daBackMode].toUpperCase());
+    daVfd('TONE ' + DA_TONE_NAMES[daTone]);
   });
   daSetCtlPaint();
 
