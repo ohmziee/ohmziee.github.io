@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Uw9eKb1/91/nGHWvcfYpn6lkhBbs4/iOlEqacDvPCiQ=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ytFSwu/8aakYS+jaMjlV2FvHZhvTGWClDXTFH7k+QDQ=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -1735,12 +1735,12 @@ body.da-full #radio #radioPanel > .da-guide:not([hidden]){display:flex;flex-dire
 #radio .da-guide .dg-x{align-self:center;margin-top:auto;padding:.3rem .8rem;font:700 .6rem/1 var(--font-mono);letter-spacing:.18em;color:#e0bd78;background:#140b05;border:1px solid #8a6a2c;border-radius:4px;cursor:pointer}
 #radio .da-guide .dg-x:hover,#radio .da-guide .dg-x:focus-visible{color:#ffd58a;border-color:#ffd58a}
 /* the VFX menu: an all switch like AMBIENCE's, one row per effect, RESTORE DEFAULTS */
-#radio .da-vfx .dv-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:.5rem}
+#radio .da-vfx .dv-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:.35rem}
 #radio .da-vfx .dv-head .dg-h{margin:0}
-#radio .da-vfx .dv-list{display:grid;grid-template-columns:1fr 1fr;gap:.28rem}
-#radio .da-vfx .dv-sub{display:block;margin:.5rem 0 .3rem;font-weight:700;letter-spacing:.24em;font-size:.62rem;color:#ffd58a}
+#radio .da-vfx .dv-list{display:grid;grid-template-columns:1fr 1fr;gap:.24rem}
+#radio .da-vfx .dv-sub{display:block;margin:.4rem 0 .25rem;font-weight:700;letter-spacing:.24em;font-size:.62rem;color:#ffd58a}
 #radio .da-vfx .dv-sub small{font-weight:400;letter-spacing:.1em;color:#8a6a2c}
-#radio .da-vfx button[aria-pressed]{display:flex;justify-content:space-between;align-items:center;gap:.35rem;padding:.34rem .45rem;font:700 .54rem/1.15 var(--font-mono);letter-spacing:.06em;text-align:left;color:#8a6a2c;background:#140b05;border:1px solid #4a3414;border-radius:4px;cursor:pointer}
+#radio .da-vfx button[aria-pressed]{display:flex;justify-content:space-between;align-items:center;gap:.35rem;padding:.28rem .45rem;font:700 .54rem/1.15 var(--font-mono);letter-spacing:.06em;text-align:left;color:#8a6a2c;background:#140b05;border:1px solid #4a3414;border-radius:4px;cursor:pointer}
 /* a small lamp per row: lit green while that effect is on */
 #radio .da-vfx .dv-list button::after{content:'';flex:0 0 auto;width:.42rem;height:.42rem;border-radius:50%;background:#2a1c0f;box-shadow:inset 0 0 0 1px #4a3414}
 #radio .da-vfx .dv-list button[aria-pressed="true"]::after{background:#7CFFB2;box-shadow:0 0 6px rgba(124,255,178,.8)}
@@ -1748,8 +1748,10 @@ body.da-full #radio #radioPanel > .da-guide:not([hidden]){display:flex;flex-dire
 #radio .da-vfx #dvAll{padding:.25rem .55rem}
 @media (hover:hover){#radio .da-vfx button[aria-pressed]:hover{border-color:#ffd58a}}
 #radio .da-vfx button[aria-pressed]:focus-visible{border-color:#ffd58a}
-body.da-audio #radio .da-vfx .dv-list{opacity:.4;pointer-events:none}
-#radio .da-vfx .dv-foot{display:flex;justify-content:center;gap:.6rem;margin-top:auto;padding-top:.6rem}
+body.da-audio #radio .da-vfx .dv-list,body.da-audio #radio .da-vfx .dv-styles,body.vfx-noviz #radio .da-vfx .dv-styles{opacity:.4;pointer-events:none}
+#radio .da-vfx .dv-styles{display:grid;grid-template-columns:repeat(5,1fr);gap:.28rem}
+#radio .da-vfx .dv-styles button[aria-pressed]{justify-content:center;padding:.34rem .1rem;letter-spacing:.04em}
+#radio .da-vfx .dv-foot{display:flex;justify-content:center;gap:.6rem;margin-top:auto;padding-top:.4rem}
 #radio .da-vfx .dv-foot .dg-x{margin-top:0}
 /* each effect off */
 body.vfx-noviz #radio #daWave,body.vfx-noviz #radio #daLine{visibility:hidden}
@@ -1977,7 +1979,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     <div class="r-screen r-scene" id="daScene"><canvas id="daSceneCv" aria-hidden="true"></canvas><button type="button" id="daGhostK" aria-haspopup="true" aria-expanded="false" aria-label="ghostie: where to?" title="ghostie"></button><div class="da-knobs" id="daKnobs"><button type="button" class="dk-power" id="daPowerK" aria-pressed="false" aria-label="tune in to DEAD AIR" title="tune in">&#x23FB;</button><span class="knob dk-vol" id="daVolK" aria-label="volume" title="volume: drag, scroll or use the arrow keys"></span></div><div class="da-set-ctl" id="daSetCtl"><span class="dk-band" id="daBandK" aria-label="station" title="station: click, scroll or use the arrow keys"></span><button type="button" class="dk-back" id="daBackK" aria-label="backdrop: reactive" title="backdrop: reactive, still or off"></button><button type="button" class="dk-list" id="daBrowseB" aria-expanded="false" aria-controls="daBrowse" title="browse: episodes, stars, jukebox, youtube, ambience" aria-label="browse">LIST</button><button type="button" class="dk-list dk-cmd" id="daCmdB" aria-pressed="false" title="the terminal, in the screen" aria-label="terminal">CMD</button><button type="button" class="dk-list dk-help" id="daHelpB" aria-expanded="false" aria-controls="daGuide" title="what everything does" aria-label="guide">?</button></div></div>
     <div class="r-screen r-jk" id="daJkScr" aria-hidden="true"><div class="da-vinyl"><span class="da-vlabel">JUKE<br>BOX</span></div></div>
     <div class="da-guide" id="daGuide" role="region" aria-label="what everything does" hidden><b class="dg-h">THE SET</b><dl><dt>POWER</dt><dd>tune in / switch off</dd><dt>STATION</dt><dd>dead air, jukebox, youtube</dd><dt>SCENE</dt><dd>the woods: reactive, still, off</dd><dt>VOLUME</dt><dd>drag, scroll or arrow keys</dd><dt>&#9733;</dt><dd>star the song that is playing</dd><dt>LIST</dt><dd>episodes, stars, jukebox, youtube, ambience</dd><dt>CMD</dt><dd>the terminal, right here</dd><dt>EYE</dt><dd>the green eye: party mode</dd><dt>CHAT</dt><dd>the live chat</dd><dt>VFX</dt><dd>the effects menu</dd></dl><button type="button" class="dg-x" id="dgClose">CLOSE</button></div>
-<div class="da-guide da-vfx" id="daVfx" role="region" aria-label="effects" hidden><div class="dv-head"><b class="dg-h">VFX</b><button type="button" id="dvAll" aria-pressed="true" title="every effect on / off">ON</button></div><div class="dv-list"><button type="button" data-vfx="viz" aria-pressed="true">SCREEN VISUALIZER</button><button type="button" data-vfx="embers" aria-pressed="true">EMBERS + TRANSITIONS</button><button type="button" data-vfx="back" aria-pressed="true">BACKDROP</button><button type="button" data-vfx="lights" aria-pressed="true">SET LIGHTS</button><button type="button" data-vfx="vinyl" aria-pressed="true">VINYL</button></div><b class="dv-sub">PARTY <small>(the eye)</small></b><div class="dv-list"><button type="button" data-vfx="pulse" aria-pressed="true">BEAT PULSE</button><button type="button" data-vfx="beams" aria-pressed="true">BEAMS + CONFETTI</button><button type="button" data-vfx="strobe" aria-pressed="true">STROBE</button><button type="button" data-vfx="wobble" aria-pressed="true">WOBBLE + RAINBOW</button></div><div class="dv-foot"><button type="button" class="dg-x" id="dvReset">RESTORE DEFAULTS</button><button type="button" class="dg-x" id="dvClose">CLOSE</button></div></div>
+<div class="da-guide da-vfx" id="daVfx" role="region" aria-label="effects" hidden><div class="dv-head"><b class="dg-h">VFX</b><button type="button" id="dvAll" aria-pressed="true" title="every effect on / off">ON</button></div><div class="dv-list"><button type="button" data-vfx="viz" aria-pressed="true">SCREEN VISUALIZER</button><button type="button" data-vfx="embers" aria-pressed="true">EMBERS + TRANSITIONS</button><button type="button" data-vfx="back" aria-pressed="true">BACKDROP</button><button type="button" data-vfx="lights" aria-pressed="true">SET LIGHTS</button><button type="button" data-vfx="vinyl" aria-pressed="true">VINYL</button></div><b class="dv-sub">VISUALIZER STYLE <small>(songs)</small></b><div class="dv-styles"><button type="button" data-vstyle="bars" aria-pressed="true">BARS</button><button type="button" data-vstyle="radial" aria-pressed="false">RADIAL</button><button type="button" data-vstyle="mirror" aria-pressed="false">MIRROR</button><button type="button" data-vstyle="scope" aria-pressed="false">SCOPE</button><button type="button" data-vstyle="stars" aria-pressed="false">STARS</button></div><b class="dv-sub">PARTY <small>(the eye)</small></b><div class="dv-list"><button type="button" data-vfx="pulse" aria-pressed="true">BEAT PULSE</button><button type="button" data-vfx="beams" aria-pressed="true">BEAMS + CONFETTI</button><button type="button" data-vfx="strobe" aria-pressed="true">STROBE</button><button type="button" data-vfx="wobble" aria-pressed="true">WOBBLE + RAINBOW</button></div><div class="dv-foot"><button type="button" class="dg-x" id="dvReset">RESTORE DEFAULTS</button><button type="button" class="dg-x" id="dvClose">CLOSE</button></div></div>
     <div class="da-browse" id="daBrowse" role="region" aria-label="browse" hidden><div class="db-tabs" role="tablist" aria-label="browse"><button type="button" role="tab" data-tab="eps" aria-selected="true">EPISODES</button><button type="button" role="tab" data-tab="top" aria-selected="false" aria-label="most starred">&#9733;</button><button type="button" role="tab" data-tab="juke" aria-selected="false">JUKEBOX</button><button type="button" role="tab" data-tab="yt" aria-selected="false">YOUTUBE</button><button type="button" role="tab" data-tab="amb" aria-selected="false" aria-label="ambience">AMB</button><button type="button" role="tab" data-tab="dev" aria-selected="false" aria-label="dev">DEV</button></div><div class="db-pane" data-pane="eps" role="tabpanel"></div><div class="db-pane" data-pane="top" role="tabpanel" hidden></div><div class="db-pane" data-pane="juke" role="tabpanel" hidden></div><div class="db-pane" data-pane="yt" role="tabpanel" hidden><button type="button" class="db-tune" id="dbYtTune">TUNE IN TO YOUTUBE</button><p class="db-note" id="dbYtNote">the playlist loads when you tune in</p></div><div class="db-pane" data-pane="amb" role="tabpanel" hidden></div><div class="db-pane" data-pane="dev" role="tabpanel" hidden><div class="db-dev"><p class="dv-row"><b id="devTuned">&ndash;</b><span>TUNED IN</span></p><p class="dv-row"><b id="devSite">&ndash;</b><span>ON SITE</span></p><p class="db-note" id="devNote">counting&hellip;</p></div></div><div class="db-foot"><button type="button" class="db-pg" data-pg="-1" aria-label="previous page">&lsaquo;</button><span class="db-sp" aria-hidden="true"></span><button type="button" class="db-pg" data-pg="1" aria-label="next page">&rsaquo;</button><button type="button" class="db-x" id="dbClose" aria-label="close browse">&times;</button></div></div>
     <button type="button" class="da-exit" id="daExit" data-focus="all">&larr; TERMINAL</button>
     <div class="da-vfd" id="daVfd" aria-hidden="true"></div>
@@ -7113,6 +7115,12 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       c.restore();
     }
   }
+  /* one colour rule for every song style: green phosphor, rainbow at a party */
+  var daStarsF = [];
+  function daVizCol(i, n, v, now){
+    if(daPartyOn){ var hue = (i / n * 360 + now * 0.06) % 360; return ['hsla(' + hue + ',100%,70%,' + (0.2 + v * 0.6) + ')', 'hsl(' + hue + ',100%,60%)']; }
+    return ['rgba(124,255,178,' + (0.15 + v * 0.5) + ')', '#7CFFB2'];
+  }
   function daDrawWave(){
     if(!da.analyser || radio.src !== 'da'){ da.raf = 0; return; }
     /* screen off (tucked away, or AUDIO ONLY): stop the loop outright, daVizKick restarts it */
@@ -7245,26 +7253,68 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       daWaveEl.style.opacity = barAlpha;
       if(daWaveEl.width !== w || daWaveEl.height !== h){ daWaveEl.width = w; daWaveEl.height = h; }
       var bc = daWaveEl.getContext('2d');
-      bc.clearRect(0,0,w,h);
       var allBins = da.analyser.frequencyBinCount;
       var useBins = Math.floor(allBins * 0.75);
       var fd = new Uint8Array(allBins);
       da.analyser.getByteFrequencyData(fd);
-      var step2 = w / useBins;
-      var barW = Math.max(1.5, step2 * 0.7);
-      for(var i = 0; i < useBins; i++){
-        var v = fd[i] / 255;
-        var bh = v * h * 0.85;
-        if(daPartyOn){
-          var hue = (i / useBins * 360 + now * 0.06) % 360;
-          bc.fillStyle = 'hsla(' + hue + ',100%,70%,' + (0.2 + v * 0.6) + ')';
-          bc.shadowColor = 'hsl(' + hue + ',100%,60%)';
-        } else {
-          bc.fillStyle = 'rgba(124,255,178,' + (0.15 + v * 0.5) + ')';
-          bc.shadowColor = '#7CFFB2';
+      /* the song visualizer's style (VFX menu): bars, radial, mirror, scope or
+         stars, all green phosphor (rainbow at a party) */
+      var vs = typeof daVizStyle === 'string' ? daVizStyle : 'bars';
+      if(vs !== 'scope') bc.clearRect(0, 0, w, h);
+      if(vs === 'radial'){
+        /* a ring of bars round the vinyl */
+        var vr = daVinylEl.getBoundingClientRect(), wr2 = daWaveEl.getBoundingClientRect();
+        var cx = vr.width ? vr.left + vr.width / 2 - wr2.left : w / 2, cy = vr.height ? vr.top + vr.height / 2 - wr2.top : h / 2;
+        var r0 = (vr.width ? vr.width / 2 : Math.min(w, h) * 0.3) + 4, rl = Math.max(10, Math.min(cx, cy, w - cx, h - cy) - r0 - 2), nR = 96;
+        bc.lineCap = 'round'; bc.lineWidth = Math.max(1.5, 2 * Math.PI * r0 / nR * 0.55);
+        for(var i = 0; i < nR; i++){
+          var v = fd[Math.floor(i / nR * useBins)] / 255, col = daVizCol(i, nR, v, now), a = i / nR * 2 * Math.PI - Math.PI / 2;
+          bc.strokeStyle = col[0]; bc.shadowColor = col[1]; bc.shadowBlur = LOWPOWER ? 0 : 4 + v * 8;
+          bc.beginPath(); bc.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0); bc.lineTo(cx + Math.cos(a) * (r0 + 2 + v * rl), cy + Math.sin(a) * (r0 + 2 + v * rl)); bc.stroke();
         }
-        bc.shadowBlur = LOWPOWER ? 0 : 6 + v * 10;
-        bc.fillRect(i * step2, h - bh, barW, bh);
+      } else if(vs === 'mirror'){
+        /* the spectrum from the middle out, up and down */
+        var nM = Math.floor(useBins / 2), half = w / 2, stM = half / nM, bwM = Math.max(1.5, stM * 0.7);
+        for(var i = 0; i < nM; i++){
+          var v = fd[i * 2] / 255, col = daVizCol(i, nM, v, now), bh = v * h * 0.45;
+          bc.fillStyle = col[0]; bc.shadowColor = col[1]; bc.shadowBlur = LOWPOWER ? 0 : 6 + v * 10;
+          bc.fillRect(half + i * stM, h / 2 - bh, bwM, bh * 2);
+          bc.fillRect(half - (i + 1) * stM, h / 2 - bh, bwM, bh * 2);
+        }
+      } else if(vs === 'scope'){
+        /* an oscilloscope trace; the old frames fade like phosphor instead of clearing */
+        bc.save(); bc.globalCompositeOperation = 'destination-out'; bc.fillStyle = 'rgba(0,0,0,.28)'; bc.fillRect(0, 0, w, h); bc.restore();
+        var tn = da.analyser.fftSize, td2 = new Uint8Array(tn), sst = w / tn, sc = daVizCol(0, 1, 0.9, now);
+        da.analyser.getByteTimeDomainData(td2);
+        bc.beginPath();
+        for(var i = 0; i < tn; i++){ var y = (0.5 + (td2[i] / 128 - 1) * 0.9) * h; if(i === 0) bc.moveTo(0, y); else bc.lineTo(i * sst, y); }
+        bc.strokeStyle = sc[1]; bc.shadowColor = sc[1]; bc.shadowBlur = LOWPOWER ? 0 : 10; bc.lineWidth = 2; bc.lineJoin = 'round'; bc.stroke();
+      } else if(vs === 'stars'){
+        /* a starfield flying at you, faster and brighter with the bass */
+        var lv = 0, bs = 0;
+        for(var i = 0; i < useBins; i++){ lv += fd[i]; if(i < 8) bs += fd[i]; }
+        lv /= useBins * 255; bs /= 8 * 255;
+        var nS = LOWPOWER ? 70 : 140, spd = (0.08 + lv * 0.9 + bs * 1.4) * dt * 2;
+        while(daStarsF.length < nS) daStarsF.push({ x: Math.random() * 2 - 1, y: Math.random() * 2 - 1, z: Math.random() });
+        for(var i = 0; i < daStarsF.length; i++){
+          var s = daStarsF[i];
+          s.z -= spd;
+          var px = w / 2 + s.x / s.z * w * 0.25, py = h / 2 + s.y / s.z * h * 0.25;
+          if(s.z <= 0.02 || px < 0 || px > w || py < 0 || py > h){ s.x = Math.random() * 2 - 1; s.y = Math.random() * 2 - 1; s.z = 1; continue; }
+          var v = Math.min(1, (1 - s.z) * (0.6 + bs)), col = daVizCol(i, nS, Math.min(1, 0.3 + v), now);
+          bc.fillStyle = col[0]; bc.shadowColor = col[1]; bc.shadowBlur = LOWPOWER ? 0 : 4 + v * 6;
+          bc.beginPath(); bc.arc(px, py, 0.4 + (1 - s.z) * (1.6 + bs * 2.5), 0, 6.283); bc.fill();
+        }
+      } else {
+        var step2 = w / useBins;
+        var barW = Math.max(1.5, step2 * 0.7);
+        for(var i = 0; i < useBins; i++){
+          var v = fd[i] / 255, col = daVizCol(i, useBins, v, now);
+          var bh = v * h * 0.85;
+          bc.fillStyle = col[0]; bc.shadowColor = col[1];
+          bc.shadowBlur = LOWPOWER ? 0 : 6 + v * 10;
+          bc.fillRect(i * step2, h - bh, barW, bh);
+        }
       }
       bc.shadowBlur = 0;
     } else { daWaveEl.style.display = 'none'; }
@@ -8634,6 +8684,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
      remembered per browser as exiled.daVfx; RESTORE DEFAULTS puts it back */
   var daAudioBtn = document.getElementById('daAudio');
   var DA_VFX_KEYS = ['viz', 'embers', 'back', 'lights', 'vinyl', 'pulse', 'beams', 'strobe', 'wobble'];
+  var DA_VIZ_STYLES = ['bars', 'radial', 'mirror', 'scope', 'stars'], daVizStyle = 'bars';
   var daVfxEl = document.getElementById('daVfx'), dvAllB = document.getElementById('dvAll');
   function daFxOn(k){ return !document.body.classList.contains('vfx-no' + k); }
   function daAudioOnly(on){
@@ -8650,10 +8701,12 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     if(daAudioBtn){ daAudioBtn.setAttribute('aria-pressed', String(all && any)); daAudioBtn.textContent = 'VFX'; daAudioBtn.title = 'effects'; }
     if(dvAllB && dvAllB.setAttribute){ dvAllB.setAttribute('aria-pressed', String(all)); dvAllB.textContent = all ? 'ON' : 'OFF'; }
     if(daVfxEl && daVfxEl.querySelectorAll) [].forEach.call(daVfxEl.querySelectorAll('[data-vfx]'), function(b){ b.setAttribute('aria-pressed', String(daFxOn(b.getAttribute('data-vfx')))); });
+    if(daVfxEl && daVfxEl.querySelectorAll) [].forEach.call(daVfxEl.querySelectorAll('[data-vstyle]'), function(b){ b.setAttribute('aria-pressed', String(b.getAttribute('data-vstyle') === daVizStyle)); });
   }
   function daVfxSave(){
     var o = { all: !document.body.classList.contains('da-audio') };
     DA_VFX_KEYS.forEach(function(k){ o[k] = daFxOn(k); });
+    o.style = daVizStyle;
     try { localStorage.setItem('exiled.daVfx', JSON.stringify(o)); } catch(e){}
   }
   function daVfxSet(k, on){
@@ -8673,9 +8726,13 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   if(daVfxEl && daVfxEl.querySelectorAll) [].forEach.call(daVfxEl.querySelectorAll('[data-vfx]'), function(b){
     b.addEventListener('click', function(){ var k = b.getAttribute('data-vfx'); daVfxSet(k, !daFxOn(k)); daVfxSave(); });
   });
+  if(daVfxEl && daVfxEl.querySelectorAll) [].forEach.call(daVfxEl.querySelectorAll('[data-vstyle]'), function(b){
+    b.addEventListener('click', function(){ daVizStyle = b.getAttribute('data-vstyle'); daStarsF.length = 0; daVfxPaint(); daVfxSave(); });
+  });
   var dvResetB = document.getElementById('dvReset'), dvCloseB = document.getElementById('dvClose');
   if(dvResetB && dvResetB.addEventListener) dvResetB.addEventListener('click', function(){
     DA_VFX_KEYS.forEach(function(k){ document.body.classList.remove('vfx-no' + k); });
+    daVizStyle = 'bars';
     daAudioOnly(false);
     try { localStorage.removeItem('exiled.daVfx'); } catch(e){}
   });
@@ -8688,6 +8745,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     try { o = JSON.parse(localStorage.getItem('exiled.daVfx') || 'null'); } catch(e){}
     if(o && typeof o === 'object'){
       DA_VFX_KEYS.forEach(function(k){ if(o[k] === false) document.body.classList.add('vfx-no' + k); });
+      if(DA_VIZ_STYLES.indexOf(o.style) >= 0) daVizStyle = o.style;
       if(o.all === false){ daAudioOnly(true); return; }
     }
     daVfxPaint();
