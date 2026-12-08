@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ytFSwu/8aakYS+jaMjlV2FvHZhvTGWClDXTFH7k+QDQ=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8C9ODRZTPOMZMaYyIv9ShZxbEmOdBVoP8PrULnWLPEM=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -1751,6 +1751,23 @@ body.da-full #radio #radioPanel > .da-guide:not([hidden]){display:flex;flex-dire
 body.da-audio #radio .da-vfx .dv-list,body.da-audio #radio .da-vfx .dv-styles,body.vfx-noviz #radio .da-vfx .dv-styles{opacity:.4;pointer-events:none}
 #radio .da-vfx .dv-styles{display:grid;grid-template-columns:repeat(5,1fr);gap:.28rem}
 #radio .da-vfx .dv-styles button[aria-pressed]{justify-content:center;padding:.34rem .1rem;letter-spacing:.04em}
+#radio .da-vfx .dv-hb{display:flex;gap:.35rem}
+#radio .da-vfx .dv-hb button[aria-pressed]{padding:.25rem .55rem}
+/* MINI BAR: the whole set folds into one slim bar (power, now playing, volume, unfold) */
+#daMiniBar{display:none}
+body.da-full.da-mini #radio{display:none}
+body.da-full.da-mini #daMiniBar{display:flex;align-items:center;gap:.6rem;position:fixed;left:50%;bottom:calc(1.2rem + env(safe-area-inset-bottom,0px));translate:-50% 0;z-index:30;
+  width:min(34rem,calc(100vw - 1.5rem));padding:.45rem .55rem;box-sizing:border-box;border:1px solid #8a6a2c;border-radius:10px;
+  background:linear-gradient(#2a1c0f,#140b05);box-shadow:0 2px 0 #0a0603,0 12px 30px -10px #000,inset 0 1px 0 rgba(255,213,138,.15);font-family:var(--font-mono)}
+#daMiniBar button{flex:0 0 auto;width:2rem;height:2rem;border-radius:50%;border:1px solid #8a6a2c;background:#140b05;color:#c9a25a;font-size:.95rem;line-height:1;cursor:pointer}
+#daMiniBar #dmPower[aria-pressed="true"]{color:#7CFFB2;border-color:rgba(124,255,178,.55);text-shadow:0 0 6px rgba(124,255,178,.7)}
+@media (hover:hover){#daMiniBar button:hover{border-color:#ffd58a;color:#ffd58a}}
+#daMiniBar button:focus-visible{border-color:#ffd58a;color:#ffd58a}
+#daMiniBar .dm-now{flex:1 1 auto;min-width:0;display:flex;align-items:baseline;gap:.55rem;white-space:nowrap;overflow:hidden;font-size:.7rem;letter-spacing:.06em;color:#e9d9b6}
+#daMiniBar .dm-now b{flex:0 0 auto;font:700 .72rem/1 var(--font-display);letter-spacing:.18em;color:#7CFFB2}
+#daMiniBar #dmNow{min-width:0;overflow:hidden;text-overflow:ellipsis}
+#daMiniBar #dmVol{flex:0 0 6.5rem;width:6.5rem;accent-color:#c9a25a}
+@media (max-width:480px){#daMiniBar #dmVol{flex-basis:4.5rem;width:4.5rem}#daMiniBar .dm-now b{display:none}}
 #radio .da-vfx .dv-foot{display:flex;justify-content:center;gap:.6rem;margin-top:auto;padding-top:.4rem}
 #radio .da-vfx .dv-foot .dg-x{margin-top:0}
 /* each effect off */
@@ -1979,7 +1996,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     <div class="r-screen r-scene" id="daScene"><canvas id="daSceneCv" aria-hidden="true"></canvas><button type="button" id="daGhostK" aria-haspopup="true" aria-expanded="false" aria-label="ghostie: where to?" title="ghostie"></button><div class="da-knobs" id="daKnobs"><button type="button" class="dk-power" id="daPowerK" aria-pressed="false" aria-label="tune in to DEAD AIR" title="tune in">&#x23FB;</button><span class="knob dk-vol" id="daVolK" aria-label="volume" title="volume: drag, scroll or use the arrow keys"></span></div><div class="da-set-ctl" id="daSetCtl"><span class="dk-band" id="daBandK" aria-label="station" title="station: click, scroll or use the arrow keys"></span><button type="button" class="dk-back" id="daBackK" aria-label="backdrop: reactive" title="backdrop: reactive, still or off"></button><button type="button" class="dk-list" id="daBrowseB" aria-expanded="false" aria-controls="daBrowse" title="browse: episodes, stars, jukebox, youtube, ambience" aria-label="browse">LIST</button><button type="button" class="dk-list dk-cmd" id="daCmdB" aria-pressed="false" title="the terminal, in the screen" aria-label="terminal">CMD</button><button type="button" class="dk-list dk-help" id="daHelpB" aria-expanded="false" aria-controls="daGuide" title="what everything does" aria-label="guide">?</button></div></div>
     <div class="r-screen r-jk" id="daJkScr" aria-hidden="true"><div class="da-vinyl"><span class="da-vlabel">JUKE<br>BOX</span></div></div>
     <div class="da-guide" id="daGuide" role="region" aria-label="what everything does" hidden><b class="dg-h">THE SET</b><dl><dt>POWER</dt><dd>tune in / switch off</dd><dt>STATION</dt><dd>dead air, jukebox, youtube</dd><dt>SCENE</dt><dd>the woods: reactive, still, off</dd><dt>VOLUME</dt><dd>drag, scroll or arrow keys</dd><dt>&#9733;</dt><dd>star the song that is playing</dd><dt>LIST</dt><dd>episodes, stars, jukebox, youtube, ambience</dd><dt>CMD</dt><dd>the terminal, right here</dd><dt>EYE</dt><dd>the green eye: party mode</dd><dt>CHAT</dt><dd>the live chat</dd><dt>VFX</dt><dd>the effects menu</dd></dl><button type="button" class="dg-x" id="dgClose">CLOSE</button></div>
-<div class="da-guide da-vfx" id="daVfx" role="region" aria-label="effects" hidden><div class="dv-head"><b class="dg-h">VFX</b><button type="button" id="dvAll" aria-pressed="true" title="every effect on / off">ON</button></div><div class="dv-list"><button type="button" data-vfx="viz" aria-pressed="true">SCREEN VISUALIZER</button><button type="button" data-vfx="embers" aria-pressed="true">EMBERS + TRANSITIONS</button><button type="button" data-vfx="back" aria-pressed="true">BACKDROP</button><button type="button" data-vfx="lights" aria-pressed="true">SET LIGHTS</button><button type="button" data-vfx="vinyl" aria-pressed="true">VINYL</button></div><b class="dv-sub">VISUALIZER STYLE <small>(songs)</small></b><div class="dv-styles"><button type="button" data-vstyle="bars" aria-pressed="true">BARS</button><button type="button" data-vstyle="radial" aria-pressed="false">RADIAL</button><button type="button" data-vstyle="mirror" aria-pressed="false">MIRROR</button><button type="button" data-vstyle="scope" aria-pressed="false">SCOPE</button><button type="button" data-vstyle="stars" aria-pressed="false">STARS</button></div><b class="dv-sub">PARTY <small>(the eye)</small></b><div class="dv-list"><button type="button" data-vfx="pulse" aria-pressed="true">BEAT PULSE</button><button type="button" data-vfx="beams" aria-pressed="true">BEAMS + CONFETTI</button><button type="button" data-vfx="strobe" aria-pressed="true">STROBE</button><button type="button" data-vfx="wobble" aria-pressed="true">WOBBLE + RAINBOW</button></div><div class="dv-foot"><button type="button" class="dg-x" id="dvReset">RESTORE DEFAULTS</button><button type="button" class="dg-x" id="dvClose">CLOSE</button></div></div>
+<div class="da-guide da-vfx" id="daVfx" role="region" aria-label="effects" hidden><div class="dv-head"><b class="dg-h">VFX</b><span class="dv-hb"><button type="button" data-layout="mini" aria-pressed="false" title="fold the set into one slim bar">MINI BAR</button><button type="button" id="dvAll" aria-pressed="true" title="every effect on / off">ON</button></span></div><div class="dv-list"><button type="button" data-vfx="viz" aria-pressed="true">SCREEN VISUALIZER</button><button type="button" data-vfx="embers" aria-pressed="true">EMBERS + TRANSITIONS</button><button type="button" data-vfx="back" aria-pressed="true">BACKDROP</button><button type="button" data-vfx="lights" aria-pressed="true">SET LIGHTS</button><button type="button" data-vfx="vinyl" aria-pressed="true">VINYL</button></div><b class="dv-sub">VISUALIZER STYLE <small>(songs)</small></b><div class="dv-styles"><button type="button" data-vstyle="bars" aria-pressed="true">BARS</button><button type="button" data-vstyle="radial" aria-pressed="false">RADIAL</button><button type="button" data-vstyle="mirror" aria-pressed="false">MIRROR</button><button type="button" data-vstyle="scope" aria-pressed="false">SCOPE</button><button type="button" data-vstyle="stars" aria-pressed="false">STARS</button></div><b class="dv-sub">PARTY <small>(the eye)</small></b><div class="dv-list"><button type="button" data-vfx="pulse" aria-pressed="true">BEAT PULSE</button><button type="button" data-vfx="beams" aria-pressed="true">BEAMS + CONFETTI</button><button type="button" data-vfx="strobe" aria-pressed="true">STROBE</button><button type="button" data-vfx="wobble" aria-pressed="true">WOBBLE + RAINBOW</button></div><div class="dv-foot"><button type="button" class="dg-x" id="dvReset">RESTORE DEFAULTS</button><button type="button" class="dg-x" id="dvClose">CLOSE</button></div></div>
     <div class="da-browse" id="daBrowse" role="region" aria-label="browse" hidden><div class="db-tabs" role="tablist" aria-label="browse"><button type="button" role="tab" data-tab="eps" aria-selected="true">EPISODES</button><button type="button" role="tab" data-tab="top" aria-selected="false" aria-label="most starred">&#9733;</button><button type="button" role="tab" data-tab="juke" aria-selected="false">JUKEBOX</button><button type="button" role="tab" data-tab="yt" aria-selected="false">YOUTUBE</button><button type="button" role="tab" data-tab="amb" aria-selected="false" aria-label="ambience">AMB</button><button type="button" role="tab" data-tab="dev" aria-selected="false" aria-label="dev">DEV</button></div><div class="db-pane" data-pane="eps" role="tabpanel"></div><div class="db-pane" data-pane="top" role="tabpanel" hidden></div><div class="db-pane" data-pane="juke" role="tabpanel" hidden></div><div class="db-pane" data-pane="yt" role="tabpanel" hidden><button type="button" class="db-tune" id="dbYtTune">TUNE IN TO YOUTUBE</button><p class="db-note" id="dbYtNote">the playlist loads when you tune in</p></div><div class="db-pane" data-pane="amb" role="tabpanel" hidden></div><div class="db-pane" data-pane="dev" role="tabpanel" hidden><div class="db-dev"><p class="dv-row"><b id="devTuned">&ndash;</b><span>TUNED IN</span></p><p class="dv-row"><b id="devSite">&ndash;</b><span>ON SITE</span></p><p class="db-note" id="devNote">counting&hellip;</p></div></div><div class="db-foot"><button type="button" class="db-pg" data-pg="-1" aria-label="previous page">&lsaquo;</button><span class="db-sp" aria-hidden="true"></span><button type="button" class="db-pg" data-pg="1" aria-label="next page">&rsaquo;</button><button type="button" class="db-x" id="dbClose" aria-label="close browse">&times;</button></div></div>
     <button type="button" class="da-exit" id="daExit" data-focus="all">&larr; TERMINAL</button>
     <div class="da-vfd" id="daVfd" aria-hidden="true"></div>
@@ -2215,6 +2232,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
 <!-- ═══ THE SHELL'S FRAME ═══ the wiki opens in here, so nothing else reloads -->
 <div id="pageView"><iframe id="pageFrame" title="EXiLED wiki" src="about:blank"></iframe></div>
 
+<div id="daMiniBar" role="region" aria-label="DEAD AIR, folded"><button type="button" id="dmPower" aria-pressed="false" title="tune in / switch off" aria-label="power">&#x23FB;</button><span class="dm-now"><b>DEAD AIR</b><span id="dmNow"></span></span><input type="range" id="dmVol" min="0" max="100" value="60" aria-label="volume"><button type="button" id="dmOpen" title="unfold the set" aria-label="unfold the set">&#x25B4;</button></div>
 <div id="daDisco" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <canvas id="daConfetti" width="0" height="0" aria-hidden="true"></canvas><div id="daStrobe" aria-hidden="true"></div>
 
@@ -8702,11 +8720,13 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     if(dvAllB && dvAllB.setAttribute){ dvAllB.setAttribute('aria-pressed', String(all)); dvAllB.textContent = all ? 'ON' : 'OFF'; }
     if(daVfxEl && daVfxEl.querySelectorAll) [].forEach.call(daVfxEl.querySelectorAll('[data-vfx]'), function(b){ b.setAttribute('aria-pressed', String(daFxOn(b.getAttribute('data-vfx')))); });
     if(daVfxEl && daVfxEl.querySelectorAll) [].forEach.call(daVfxEl.querySelectorAll('[data-vstyle]'), function(b){ b.setAttribute('aria-pressed', String(b.getAttribute('data-vstyle') === daVizStyle)); });
+    if(daVfxEl && daVfxEl.querySelector){ var lb = daVfxEl.querySelector('[data-layout=mini]'); if(lb) lb.setAttribute('aria-pressed', String(document.body.classList.contains('da-mini'))); }
   }
   function daVfxSave(){
     var o = { all: !document.body.classList.contains('da-audio') };
     DA_VFX_KEYS.forEach(function(k){ o[k] = daFxOn(k); });
     o.style = daVizStyle;
+    o.mini = document.body.classList.contains('da-mini');
     try { localStorage.setItem('exiled.daVfx', JSON.stringify(o)); } catch(e){}
   }
   function daVfxSet(k, on){
@@ -8729,10 +8749,32 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   if(daVfxEl && daVfxEl.querySelectorAll) [].forEach.call(daVfxEl.querySelectorAll('[data-vstyle]'), function(b){
     b.addEventListener('click', function(){ daVizStyle = b.getAttribute('data-vstyle'); daStarsF.length = 0; daVfxPaint(); daVfxSave(); });
   });
+  /* MINI BAR: the set folds into one slim bar; ▴ unfolds it. the bar mirrors
+     the set's own power, now playing and volume (the set is hidden, not gone) */
+  var dmBar = document.getElementById('daMiniBar'), dmNow = document.getElementById('dmNow'), dmVol = document.getElementById('dmVol'), dmPower = document.getElementById('dmPower'), dmOpen = document.getElementById('dmOpen');
+  function dmSync(){
+    if(!dmBar || !dmNow) return;
+    var t = document.getElementById('radioNow'), by = document.getElementById('radioBy');
+    dmNow.textContent = ((t && t.textContent) || '') + (by && by.textContent ? '  ' + by.textContent : '');
+    if(dmVol && rVol && document.activeElement !== dmVol) dmVol.value = rVol.value;
+    if(dmPower && dmPower.setAttribute) dmPower.setAttribute('aria-pressed', String(!!radio.playing));
+  }
+  function daMiniSet(on){
+    document.body.classList.toggle('da-mini', on);
+    daVfxPaint();
+    if(on){ daVfxOpen(false); dmSync(); }
+    else setTimeout(function(){ dispatchEvent(new Event('resize')); daVizKick(); }, 0);
+  }
+  setInterval(function(){ if(document.body.classList.contains('da-mini')) dmSync(); }, 1000);
+  if(daVfxEl && daVfxEl.querySelector){ var dmLB = daVfxEl.querySelector('[data-layout=mini]'); if(dmLB) dmLB.addEventListener('click', function(){ daMiniSet(true); daVfxSave(); if(dmOpen) dmOpen.focus(); }); }
+  if(dmOpen && dmOpen.addEventListener) dmOpen.addEventListener('click', function(){ daMiniSet(false); daVfxSave(); });
+  if(dmPower && dmPower.addEventListener) dmPower.addEventListener('click', function(){ if(daPowerK) daPowerK.click(); setTimeout(dmSync, 60); setTimeout(dmSync, 3500); });
+  if(dmVol && dmVol.addEventListener) dmVol.addEventListener('input', function(){ rVol.value = dmVol.value; rVol.dispatchEvent(new Event('input')); if(typeof knobsPaint === 'function') knobsPaint(); });
   var dvResetB = document.getElementById('dvReset'), dvCloseB = document.getElementById('dvClose');
   if(dvResetB && dvResetB.addEventListener) dvResetB.addEventListener('click', function(){
     DA_VFX_KEYS.forEach(function(k){ document.body.classList.remove('vfx-no' + k); });
     daVizStyle = 'bars';
+    if(typeof daMiniSet === 'function') daMiniSet(false);
     daAudioOnly(false);
     try { localStorage.removeItem('exiled.daVfx'); } catch(e){}
   });
@@ -8746,6 +8788,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     if(o && typeof o === 'object'){
       DA_VFX_KEYS.forEach(function(k){ if(o[k] === false) document.body.classList.add('vfx-no' + k); });
       if(DA_VIZ_STYLES.indexOf(o.style) >= 0) daVizStyle = o.style;
+      if(o.mini === true) daMiniSet(true);
       if(o.all === false){ daAudioOnly(true); return; }
     }
     daVfxPaint();
@@ -8760,7 +8803,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   }
   if(daPartyBtn) daPartyBtn.addEventListener('click', function(){ daPartySet(!daPartyOn); if(typeof daVfd === 'function') daVfd(daPartyOn ? 'PARTY ON' : 'PARTY OFF'); });
   try { if(localStorage.getItem('exiled.daParty')) daPartySet(true, true); } catch(e){}
-  function daScreenOff(){ var c = document.body.classList; return rPanel.hidden || (c.contains('da-audio') && c.contains('focus-da')); }
+  function daScreenOff(){ var c = document.body.classList; return rPanel.hidden || ((c.contains('da-audio') || c.contains('da-mini')) && c.contains('focus-da')); }
   var daCrtEl = document.getElementById('daCrt');
   function daCrt(off){
     if(!daCrtEl || !document.body.classList.contains('focus-da')) return;
