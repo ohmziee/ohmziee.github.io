@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-QX9gIs4eJkHCASqJyR47Gsj+/dFcptxw/JffVjLR3CA=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-xLb3WLQLgGnmvgbZkXP+r7NKWdf3P/kyp9M/bmPxAM4=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -348,7 +348,7 @@ body.chat-off #chatDock .chat-count,body.chat-off #chatDock .live-dot{display:no
    the sky effects (rain, stars, bolts, trail, scanlines) and their loops
    idle through covered(), so a phone playing the radio runs cool */
 .focus-card{display:none}
-.focus-card .f-back{display:block;margin:0 auto 1.6rem;font:inherit;font-size:.7rem;letter-spacing:.14em;color:var(--ice);background:none;
+.focus-card .f-back{display:inline-block;margin:0 .25rem 1.6rem;font:inherit;font-size:.7rem;letter-spacing:.14em;color:var(--ice);background:none;
   border:1px solid rgba(42,29,94,.9);padding:.45rem .8rem;cursor:pointer}
 .focus-card .f-back:hover,.focus-card .f-back:focus-visible{border-color:var(--lavender)}
 body.focus-da #rain,body.focus-da #bolt,body.focus-da #flash,body.focus-da #glow,body.focus-da #aura,body.focus-da .scanlines,body.focus-da .vignette,body.focus-da #trail,body.focus-da #static,body.focus-da #sky,
@@ -1863,6 +1863,7 @@ body.da-full #radio #daAudio:focus-visible,body.da-full #radio #daChat:focus-vis
 body.da-full #radio #radioPanel > .da-exit{display:block;position:fixed;top:calc(.7rem + env(safe-area-inset-top,0px));z-index:25;height:auto;padding:.4rem .7rem;
   font:700 .62rem/1 var(--font-mono);letter-spacing:.16em;color:#a8916a;background:rgba(10,7,4,.55);border:1px solid rgba(110,79,31,.7);border-radius:4px;box-shadow:none;cursor:pointer}
 body.da-full #radio #radioPanel > .da-exit{left:calc(.7rem + env(safe-area-inset-left,0px))}
+body.da-full #radio #radioPanel > .da-menu{left:var(--da-menu-x,calc(7.6rem + env(safe-area-inset-left,0px)))}
 body.da-full #radio #radioPanel > .da-exit:hover,body.da-full #radio #radioPanel > .da-exit:focus-visible{color:#ffd58a;border-color:#ffd58a}
 /* CHAT: the live chat opens in the set's screen, in the LIVE CHAT page's
    amber phosphor (the radio is its case). daSet puts the screen's box in
@@ -1953,8 +1954,8 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
      column keeps playing. -->
 <div id="stage">
 <aside id="col" aria-label="the signal">
-  <div class="focus-card" id="focusCard" aria-live="polite"><button type="button" class="f-back" data-focus="all">&larr; back to the signal</button><h2 id="focusTitle"></h2><p id="focusLine">effects off. lighter on your battery.</p><p class="chat-offnote" id="chatOffNote">chat is off<button type="button" id="chatOnB">turn on</button></p></div>
-  <div id="colMenu" hidden><button type="button" id="colMenuBtn" aria-expanded="false" aria-controls="doors">MENU<span aria-hidden="true"> &#x25BE;</span></button></div>
+  <div class="focus-card" id="focusCard" aria-live="polite"><button type="button" class="f-back" data-focus="all">&larr; back to the signal</button><button type="button" class="f-back f-menu" id="fMenu" aria-haspopup="true" aria-expanded="false" aria-controls="doors">MENU<span aria-hidden="true"> &#x25BE;</span></button><h2 id="focusTitle"></h2><p id="focusLine">effects off. lighter on your battery.</p><p class="chat-offnote" id="chatOffNote">chat is off<button type="button" id="chatOnB">turn on</button></p></div>
+  <div id="colMenu"><button type="button" id="colMenuBtn" aria-expanded="false" aria-controls="doors">MENU<span aria-hidden="true"> &#x25BE;</span></button></div>
 
   <!-- ═══ HERO / SIGNAL ═══ -->
   <section class="hero" aria-label="EXiLED">
@@ -2003,6 +2004,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
 <div class="da-guide da-vfx" id="daVfx" role="region" aria-label="effects" hidden><div class="dv-head"><b class="dg-h">VFX</b><span class="dv-hb"><button type="button" data-layout="mini" aria-pressed="false" title="fold the set into one slim bar">MINI BAR</button><button type="button" data-layout="cab" aria-pressed="false" title="the compact valve cabinet instead of the woods set">CABINET</button><button type="button" id="dvAll" aria-pressed="true" title="every effect on / off">ON</button></span></div><div class="dv-list"><button type="button" data-vfx="viz" aria-pressed="true">SCREEN VISUALIZER</button><button type="button" data-vfx="embers" aria-pressed="true">EMBERS + TRANSITIONS</button><button type="button" data-vfx="back" aria-pressed="true">BACKDROP</button><button type="button" data-vfx="lights" aria-pressed="true">SET LIGHTS</button><button type="button" data-vfx="vinyl" aria-pressed="true">VINYL</button></div><b class="dv-sub">VISUALIZER STYLE <small>(songs)</small></b><div class="dv-styles"><button type="button" data-vstyle="bars" aria-pressed="true">BARS</button><button type="button" data-vstyle="radial" aria-pressed="false">RADIAL</button><button type="button" data-vstyle="mirror" aria-pressed="false">MIRROR</button><button type="button" data-vstyle="scope" aria-pressed="false">SCOPE</button><button type="button" data-vstyle="stars" aria-pressed="false">STARS</button></div><b class="dv-sub">PARTY <small>(the eye)</small></b><div class="dv-list"><button type="button" data-vfx="pulse" aria-pressed="true">BEAT PULSE</button><button type="button" data-vfx="beams" aria-pressed="true">BEAMS + CONFETTI</button><button type="button" data-vfx="strobe" aria-pressed="true">STROBE</button><button type="button" data-vfx="wobble" aria-pressed="true">WOBBLE + RAINBOW</button></div><div class="dv-foot"><button type="button" class="dg-x" id="dvReset">RESTORE DEFAULTS</button><button type="button" class="dg-x" id="dvClose">CLOSE</button></div></div>
     <div class="da-browse" id="daBrowse" role="region" aria-label="browse" hidden><div class="db-tabs" role="tablist" aria-label="browse"><button type="button" role="tab" data-tab="eps" aria-selected="true">EPISODES</button><button type="button" role="tab" data-tab="top" aria-selected="false" aria-label="most starred">&#9733;</button><button type="button" role="tab" data-tab="juke" aria-selected="false">JUKEBOX</button><button type="button" role="tab" data-tab="yt" aria-selected="false">YOUTUBE</button><button type="button" role="tab" data-tab="amb" aria-selected="false" aria-label="ambience">AMB</button><button type="button" role="tab" data-tab="dev" aria-selected="false" aria-label="dev">DEV</button></div><div class="db-pane" data-pane="eps" role="tabpanel"></div><div class="db-pane" data-pane="top" role="tabpanel" hidden></div><div class="db-pane" data-pane="juke" role="tabpanel" hidden></div><div class="db-pane" data-pane="yt" role="tabpanel" hidden><button type="button" class="db-tune" id="dbYtTune">TUNE IN TO YOUTUBE</button><p class="db-note" id="dbYtNote">the playlist loads when you tune in</p></div><div class="db-pane" data-pane="amb" role="tabpanel" hidden></div><div class="db-pane" data-pane="dev" role="tabpanel" hidden><div class="db-dev"><p class="dv-row"><b id="devTuned">&ndash;</b><span>TUNED IN</span></p><p class="dv-row"><b id="devSite">&ndash;</b><span>ON SITE</span></p><p class="db-note" id="devNote">counting&hellip;</p></div></div><div class="db-foot"><button type="button" class="db-pg" data-pg="-1" aria-label="previous page">&lsaquo;</button><span class="db-sp" aria-hidden="true"></span><button type="button" class="db-pg" data-pg="1" aria-label="next page">&rsaquo;</button><button type="button" class="db-x" id="dbClose" aria-label="close browse">&times;</button></div></div>
     <button type="button" class="da-exit" id="daExit" data-focus="all">&larr; TERMINAL</button>
+    <button type="button" class="da-exit da-menu" id="daMenu" aria-haspopup="true" aria-expanded="false" aria-controls="doors">MENU<span aria-hidden="true"> &#x25BE;</span></button>
     <div class="da-vfd" id="daVfd" aria-hidden="true"></div>
     <div class="da-led" id="daLed" aria-hidden="true"><span class="dl-track" id="daLedTrack"></span></div>
     <div class="da-console r-da"><div class="da-dial" aria-hidden="true"><div class="dd-scale"><i class="dd-ticks"></i><span>0</span><span>88</span><span>92</span><span>96</span><span>100</span><span>104</span><span>108</span></div><span class="dd-needle" id="daNeedle"></span></div><div class="da-row"><div class="da-grille"><span class="da-eye" aria-hidden="true" title="tuning eye"></span></div><button type="button" id="daAudio" aria-pressed="true" title="turn visuals off">VFX</button><button type="button" id="daParty" aria-pressed="false" title="party mode">&#x2726;</button><button type="button" id="daChat" aria-pressed="false" title="live chat">CHAT</button></div>
@@ -2501,6 +2503,10 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
      gone: she poofs, and the doors move to MENU at the top of the column
      until someone summons her back. remembered: exiled.ghostieMode. */
   var gMode = 'full', colMenu = document.getElementById('colMenu'), colMenuBtn = document.getElementById('colMenuBtn');
+  /* MENU opens the doors too, for anyone who doesn't think to tap her: the column's, and one on each focus page */
+  var menuBtns = [colMenuBtn, document.getElementById('daMenu'), document.getElementById('fMenu')].filter(Boolean), menuAt = colMenuBtn;
+  /* the set's MENU sits just right of its ← TERMINAL, whatever that measures */
+  (function(){ var x = document.getElementById('daExit'); if(!x || !window.ResizeObserver) return; new ResizeObserver(function(){ var r = x.getBoundingClientRect(); if(r.width) document.documentElement.style.setProperty('--da-menu-x', Math.round(r.right + 6) + 'px'); }).observe(x); })();
   try{ localStorage.removeItem('exiled.ghostiePoof'); }catch(e){}        /* the old sulk timer, retired */
   function ghostMode(m, quiet){
     if(m !== 'fade' && m !== 'gone') m = 'full';
@@ -2515,7 +2521,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   }
   function ghostVanish(quiet){
     poofed = true;
-    if(quiet){ gh.classList.add('poof', 'gone'); colMenu.hidden = false; return; }
+    if(quiet){ gh.classList.add('poof', 'gone'); return; }
     clearInterval(flapIv); talking = true; say.textContent = pick(["fine. i'll be in the menu.", 'poof. find me up top.', 'out of sight. not out of reach.']); say.classList.add('on'); gframe('talk');
     gh.classList.add('glitch');
     setTimeout(function(){
@@ -2524,7 +2530,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       smudgeAt(gh.getBoundingClientRect());
       gh.classList.add('poof');
       setTimeout(function(){ if(gMode === 'gone') gh.classList.add('gone'); }, 480);
-      colMenu.hidden = false; colMenu.classList.remove('fold'); void colMenu.offsetWidth; colMenu.classList.add('fold');
+      colMenu.classList.remove('fold'); void colMenu.offsetWidth; colMenu.classList.add('fold');
     }, 900);
   }
   /* iOS WebKit keeps the bitmap it drew while she was shrunk and blurred by
@@ -2540,8 +2546,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   /* the reverse poof: a puff where MENU was, and out she drifts */
   function ghostSummon(quiet){
     poofed = false;
-    var r = colMenu.hidden ? null : colMenuBtn.getBoundingClientRect();
-    colMenu.hidden = true;
+    var r = colMenuBtn.getBoundingClientRect();
     gh.classList.remove('gone');
     if(quiet || !r || !r.width){ gh.classList.remove('poof'); setTimeout(function(){ ghRepaint(); ghRebuild(); }, 600); return; }
     smudgeAt(r);
@@ -10146,8 +10151,8 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   }
   function doorsPlace(){
     var W = window.innerWidth, H = window.innerHeight, m = 8, w = doorsEl.offsetWidth, h = doorsEl.offsetHeight, x, y;
-    if(doorsFrom === 'menu' && !colMenu.hidden){
-      var r = colMenuBtn.getBoundingClientRect();
+    if(doorsFrom === 'menu' && menuAt.offsetWidth){
+      var r = menuAt.getBoundingClientRect();
       doorsEl.classList.add('drop');
       x = Math.max(m, Math.min(W - w - m, r.left)); y = r.bottom;
       doorsEl.style.setProperty('--ox', '0%'); doorsEl.style.setProperty('--oy', '0%');
@@ -10174,6 +10179,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   function doorsOpen(from, kb){
     clearTimeout(doorsCloseT);
     doorsFrom = from === 'scene' ? 'scene' : from === 'menu' || (from === 'skip' && gMode === 'gone') ? 'menu' : 'ghost';
+    if(from === 'skip') menuAt = colMenuBtn;
     /* phones on the DEAD AIR page get a way back to the terminal */
     var termLi = document.querySelector('#doors .door-term');
     if(termLi) termLi.hidden = !(onPhone() && document.body.classList.contains('focus-da'));
@@ -10185,7 +10191,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     doorsEl.hidden = false; doorsEl.classList.remove('on');
     doorsPlace();
     requestAnimationFrame(function(){ doorsEl.classList.add('on'); });
-    colMenuBtn.setAttribute('aria-expanded', String(doorsFrom === 'menu'));
+    menuBtns.forEach(function(b){ b.setAttribute('aria-expanded', String(doorsFrom === 'menu' && b === menuAt)); });
     gh.setAttribute('aria-expanded', String(doorsFrom === 'ghost'));
     if(daGhostK) daGhostK.setAttribute('aria-expanded', String(doorsFrom === 'scene'));
     if(doorsFrom === 'ghost' && !talking){ gframe('talk'); setTimeout(function(){ if(!talking) gframe('idle'); }, 160); }
@@ -10195,7 +10201,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   doorsShut = function(instant){
     if(!doorsIsOpen()) return;
     doorsEl.classList.remove('on'); clearTimeout(doorsSayT);
-    colMenuBtn.setAttribute('aria-expanded', 'false'); gh.setAttribute('aria-expanded', 'false');
+    menuBtns.forEach(function(b){ b.setAttribute('aria-expanded', 'false'); }); gh.setAttribute('aria-expanded', 'false');
     if(daGhostK) daGhostK.setAttribute('aria-expanded', 'false');
     var back = doorsEl.contains(document.activeElement) ? doorsReturn : null;
     var done = function(){ if(!doorsEl.classList.contains('on')) doorsEl.hidden = true; };
@@ -10209,12 +10215,12 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     doorsSayT = setTimeout(function(){ doorsSayEl.textContent = pick(DOORS_HELLO); }, ms);
     return true;
   };
-  colMenuBtn.addEventListener('click', function(){ doorsToggle('menu'); });
+  menuBtns.forEach(function(b){ b.addEventListener('click', function(){ if(menuAt !== b && doorsIsOpen()) doorsShut(true); menuAt = b; doorsToggle('menu'); }); });
   document.getElementById('skipMenu').addEventListener('click', function(e){ e.preventDefault(); doorsOpen('skip', true); });
   document.addEventListener('pointerdown', function(e){
     if(!doorsIsOpen()) return;
     var t = e.target;
-    if(doorsEl.contains(t) || gh.contains(t) || colMenuBtn.contains(t) || (daGhostK && daGhostK.contains(t))) return;
+    if(doorsEl.contains(t) || gh.contains(t) || menuBtns.some(function(b){ return b.contains(t); }) || (daGhostK && daGhostK.contains(t))) return;
     doorsShut();
   }, true);
   window.addEventListener('resize', function(){ if(doorsIsOpen()) doorsPlace(); });
