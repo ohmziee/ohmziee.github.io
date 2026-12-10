@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-faT+ZdXH3puG5kVs080AxO67euS+k6iSmQ+xn3pTWlw=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-wihFguQFMpEV+uL9VjnBoLmgqHXBLCxlCeNGEzqXKdw=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -6955,9 +6955,9 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     { t: 'The You Too', f: 'Short Segment _ The You Too [ANY].m4a', cat: 'short_segment', tag: 'ANY', d: 109 },
     { t: 'The Indoor Cloud', f: 'Small Segment _ The Indoor Cloud [ANY].m4a', cat: 'small_segment', tag: 'ANY', d: 245 },
     { t: 'The Silence', f: 'Caller _ The Silence [ANY].m4a', cat: 'caller', tag: 'ANY', d: 23 },
-    { t: 'Sleeping In', f: 'Plague Bit _ Sleeping In [ANY].m4a', cat: 'plague_bit', tag: 'ANY', d: 69 },
-    { t: 'Who\'s That', f: 'Plague Bit _ Who\'s That [ANY].m4a', cat: 'plague_bit', tag: 'ANY', d: 43 },
-    { t: 'Career Advice', f: 'Plague Bit _ Career Advice [ANY].m4a', cat: 'plague_bit', tag: 'ANY', d: 76 },
+    { t: 'Sleeping In', f: 'Plague Bit _ Sleeping In [ANY].m4a', cat: 'plague_bit', tag: 'ANY', d: 69, sp: [[0,'o'],[10.42,'p'],[14.06,'o'],[18.89,'p'],[28.02,'o'],[32.56,'p'],[36.03,'o'],[37.23,'p'],[40.9,'o'],[44.98,'p'],[61.67,'o'],[67.29,'p']] },
+    { t: 'Who\'s That', f: 'Plague Bit _ Who\'s That [ANY].m4a', cat: 'plague_bit', tag: 'ANY', d: 43, sp: [[0,'o'],[9.16,'p'],[10.7,'o'],[15.54,'p'],[18.48,'o'],[20.88,'p'],[23.44,'o'],[29.17,'p'],[30.67,'o'],[40.22,'p']] },
+    { t: 'Career Advice', f: 'Plague Bit _ Career Advice [ANY].m4a', cat: 'plague_bit', tag: 'ANY', d: 76, sp: [[0,'o'],[5.3,'p'],[6.65,'o'],[8.6,'p'],[14.52,'o'],[16.93,'p'],[44.28,'o'],[50.85,'p'],[69.5,'o']] },
     { t: 'Copyright Notice', f: 'Stinger _ Copyright Notice [ANY].m4a', cat: 'stinger', tag: 'ANY', d: 5 },
     { t: 'Dead Air PSA', f: 'Stinger _ Dead Air PSA [ANY].m4a', cat: 'stinger', tag: 'ANY', d: 10 },
     { t: 'Frequency Drift', f: 'Stinger _ Frequency Drift [ANY].m4a', cat: 'stinger', tag: 'ANY', d: 5 },
@@ -7283,6 +7283,17 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     if(daPartyOn){ var hue = (i / n * 360 + now * 0.06) % 360; return ['hsla(' + hue + ',100%,70%,' + (0.2 + v * 0.6) + ')', 'hsl(' + hue + ',100%,60%)']; }
     return ['rgba(124,255,178,' + (0.15 + v * 0.5) + ')', '#7CFFB2'];
   }
+  /* a clip's sp map is [[seconds, 'o' | 'p'], ...]: who holds the mic from then on */
+  function daSpeaker(){
+    var it = da.idx >= 0 && da.queue[da.idx], sp = it && it.type === 'tx' && it.item.sp;
+    if(!sp || !da.el) return 'o';
+    var t = da.el.currentTime, s = sp[0][1];
+    for(var i = 1; i < sp.length && sp[i][0] <= t; i++) s = sp[i][1];
+    return s;
+  }
+  function daMix(a, b, k, al){
+    return 'rgba(' + Math.round(a[0] + (b[0] - a[0]) * k) + ',' + Math.round(a[1] + (b[1] - a[1]) * k) + ',' + Math.round(a[2] + (b[2] - a[2]) * k) + ',' + al.toFixed(2) + ')';
+  }
   function daDrawWave(){
     if(!da.analyser || radio.src !== 'da'){ da.raf = 0; return; }
     /* screen off (tucked away, or AUDIO ONLY): stop the loop outright, daVizKick restarts it */
@@ -7381,6 +7392,9 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       var lw = 2 + peak * 3;
       var wr = Math.round(120 + peak * 80);
       var wg = Math.round(80 + peak * 70);
+      /* who's talking: purple for øms, green for Plague (clips with an sp map) */
+      da.pg = da.pg || 0; da.pg += ((daSpeaker() === 'p' ? 1 : 0) - da.pg) * Math.min(1, dt * 8);
+      var pg = da.pg < 0.01 ? 0 : da.pg;
       var step = w / bins;
       /* ghost echo — rides above the main wave */
       var pHue = daPartyOn && daFxOn('wobble') ? (now * 0.05) % 360 : daPartyOn ? 250 : 0;
@@ -7390,8 +7404,8 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
         var y = (0.5 + v * ampScale) * h - 3 - peak * 6;
         if(i === 0) lc.moveTo(0, y); else lc.lineTo(i * step, y);
       }
-      lc.shadowColor = daPartyOn ? 'hsl(' + ((pHue + 60) % 360) + ',100%,60%)' : '#8B6BFF'; lc.shadowBlur = LOWPOWER ? 0 : 6 + peak * 8;
-      lc.strokeStyle = daPartyOn ? 'hsla(' + ((pHue + 60) % 360) + ',80%,65%,' + (0.2 + peak * 0.3).toFixed(2) + ')' : 'rgba(160,120,255,' + (0.15 + peak * 0.2).toFixed(2) + ')'; lc.lineWidth = 1.5 + peak; lc.lineJoin = 'round'; lc.stroke();
+      lc.shadowColor = daPartyOn ? 'hsl(' + ((pHue + 60) % 360) + ',100%,60%)' : daMix([139,107,255], [90,255,140], pg, 1); lc.shadowBlur = LOWPOWER ? 0 : 6 + peak * 8;
+      lc.strokeStyle = daPartyOn ? 'hsla(' + ((pHue + 60) % 360) + ',80%,65%,' + (0.2 + peak * 0.3).toFixed(2) + ')' : daMix([160,120,255], [120,255,160], pg, 0.15 + peak * 0.2); lc.lineWidth = 1.5 + peak; lc.lineJoin = 'round'; lc.stroke();
       /* main wave */
       lc.beginPath();
       for(var i = 0; i < bins; i++){
@@ -7399,10 +7413,10 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
         var y = (0.5 + v * ampScale) * h;
         if(i === 0) lc.moveTo(0, y); else lc.lineTo(i * step, y);
       }
-      lc.shadowColor = daPartyOn ? 'hsl(' + pHue + ',100%,60%)' : '#6B4EFF'; lc.shadowBlur = LOWPOWER ? 8 : 20 + peak * 12;
-      lc.strokeStyle = daPartyOn ? 'hsla(' + pHue + ',100%,70%,.9)' : 'rgba(' + wr + ',' + wg + ',255,.9)'; lc.lineWidth = lw; lc.lineJoin = 'round'; lc.stroke();
-      lc.shadowBlur = LOWPOWER ? 0 : 12 + peak * 8; lc.strokeStyle = daPartyOn ? 'hsla(' + ((pHue + 30) % 360) + ',80%,50%,.4)' : 'rgba(' + Math.round(wr * .83) + ',' + Math.round(wg * .63) + ',255,.4)'; lc.lineWidth = lw + 4; lc.stroke();
-      lc.shadowBlur = LOWPOWER ? 0 : 24 + peak * 16; lc.strokeStyle = daPartyOn ? 'hsla(' + ((pHue + 180) % 360) + ',60%,40%,.15)' : 'rgba(80,40,200,.15)'; lc.lineWidth = lw + 12; lc.stroke();
+      lc.shadowColor = daPartyOn ? 'hsl(' + pHue + ',100%,60%)' : daMix([107,78,255], [57,255,106], pg, 1); lc.shadowBlur = LOWPOWER ? 8 : 20 + peak * 12;
+      lc.strokeStyle = daPartyOn ? 'hsla(' + pHue + ',100%,70%,.9)' : daMix([wr,wg,255], [40 + peak * 60,255,106 + peak * 40], pg, 0.9); lc.lineWidth = lw; lc.lineJoin = 'round'; lc.stroke();
+      lc.shadowBlur = LOWPOWER ? 0 : 12 + peak * 8; lc.strokeStyle = daPartyOn ? 'hsla(' + ((pHue + 30) % 360) + ',80%,50%,.4)' : daMix([wr * .83,wg * .63,255], [30,200,80], pg, 0.4); lc.lineWidth = lw + 4; lc.stroke();
+      lc.shadowBlur = LOWPOWER ? 0 : 24 + peak * 16; lc.strokeStyle = daPartyOn ? 'hsla(' + ((pHue + 180) % 360) + ',60%,40%,.15)' : daMix([80,40,200], [20,140,60], pg, 0.15); lc.lineWidth = lw + 12; lc.stroke();
       lc.shadowBlur = 0;
       if(txFx){
         if(peak > 0.08) daTxLightning(lc, w, h, lineAlpha, peak);
