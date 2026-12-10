@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8yT85zVKy2K2vxcNKimdEx488r32A2qfbyaj5w/1ihI=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-JFV1tUDkJuIAD/souII64Hz8NAEbjCGGKUTeADTRHQ8=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -996,9 +996,10 @@ body.focus-da #radio.src-da #radioPanel > .r-ctl{order:5}
 body.focus-da #radio.src-da #radioPanel > .r-amb{order:6}
 /* ── the set: the DEAD AIR page's screen, drawn by daSet. the column keeps the vinyl ── */
 #radio .r-scene{display:none}
-body.focus-da #radio.src-da .r-screen.r-da{display:none}
+/* the woods set draws its own screen; the CABINET keeps the visualizer screen */
+body.focus-da:not(.da-cab) #radio.src-da .r-screen.r-da{display:none}
 body.focus-da #radio.src-da #radioPanel > .r-scene{order:3}
-body.focus-da:not(.da-audio) #radio.src-da .r-scene{display:block;aspect-ratio:auto;min-height:0;height:min(23rem,42vh);margin:.8rem .9rem .5rem;border:3px solid #b08a4a;border-radius:12px;background:#05060B;
+body.focus-da:not(.da-audio):not(.da-cab) #radio.src-da .r-scene{display:block;aspect-ratio:auto;min-height:0;height:min(23rem,42vh);margin:.8rem .9rem .5rem;border:3px solid #b08a4a;border-radius:12px;background:#05060B;
   box-shadow:inset 0 0 40px rgba(0,0,0,.95),0 0 0 1px #4a3416,0 0 0 4px #1a0f08}
 #radio .r-scene::after{content:'';position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:inherit;background:linear-gradient(160deg,rgba(255,240,210,.07),rgba(255,255,255,0) 38%)}
 #radio .r-scene canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -1022,7 +1023,7 @@ body.da-full #radio .r-scene .da-knobs > .r-star[hidden]{display:block}
 /* one ghostie, ever: on this page she's the one in the set */
 /* the console: the set has the power, volume and star now, so the grille
    only shows for AUDIO ONLY, where it holds them as a row of knobs */
-body.focus-da:not(.da-audio) #radio .da-grille{display:none}
+body.focus-da:not(.da-audio):not(.da-cab) #radio .da-grille{display:none}
 body.focus-da:not(.da-audio) #radio .da-row{justify-content:center}
 #radio .da-grille .da-knobs{position:static;display:flex;align-items:center;gap:.7rem;pointer-events:auto}
 #radio .da-grille .dk-power{flex:0 0 auto;width:2rem;height:2rem;padding:0;border-radius:50%;border:1px solid #3f7a5a;background:radial-gradient(circle at 35% 30%,#5a4a3a,#1d1814 70%);
@@ -1042,7 +1043,7 @@ body.focus-da:not(.da-audio) #radio .da-row{justify-content:center}
 #radio .knob.k-range{display:none}
 body.focus-da #radio .a-body input[type=range]{display:none}
 body.focus-da #radio .a-body .knob.k-range:not([hidden]){display:inline-block;justify-self:start;margin:.45rem 0 .45rem .5rem}
-@media (max-width:560px){body.focus-da:not(.da-audio) #radio.src-da .r-scene{height:min(17rem,40vh);margin:.4rem .5rem .3rem}}
+@media (max-width:560px){body.focus-da:not(.da-audio):not(.da-cab) #radio.src-da .r-scene{height:min(17rem,40vh);margin:.4rem .5rem .3rem}}
 body.focus-da #radio.src-da .r-now small{display:none}
 body.focus-da #radio.src-da #radioNow{font:700 .9rem/1.3 var(--font-mono);letter-spacing:.14em;color:#7CFFB2;text-shadow:0 0 10px rgba(124,255,178,.35)}
 body.focus-da #radio.src-da .r-by{font-size:.66rem;letter-spacing:.14em;color:rgba(124,255,178,.6)}
@@ -8508,7 +8509,8 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   var daKnobsEl = document.getElementById('daKnobs'), daSceneEl = document.getElementById('daScene'), daGrilleEl = document.querySelector('#radio .da-grille');
   function daKnobsHome(){
     if(!daKnobsEl) return;
-    var bc = document.body.classList, to = bc.contains('da-audio') && !bc.contains('da-full') ? daGrilleEl : daSceneEl;
+    /* the woods set draws the knobs in its scene; the CABINET and AUDIO ONLY keep them in the speaker grille */
+    var bc = document.body.classList, to = (bc.contains('da-audio') || bc.contains('da-cab')) && !bc.contains('da-full') ? daGrilleEl : daSceneEl;
     if(to && to.insertBefore && daKnobsEl.parentNode !== to) to.insertBefore(daKnobsEl, to.firstChild);
     if(daSet) daSet.place();
   }
