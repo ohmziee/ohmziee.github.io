@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-B1doD8FHCQ0efsT6LClzV1oo7pE1SWGxO7etY5ldmTo=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-qTX0JvsLCHBAOz0VXqAE+eH8Vubn7PBqkyKW50jWKnM=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -1843,12 +1843,15 @@ body.da-full #radio #radioPanel > .r-jk{align-items:center;justify-content:cente
    it a Doto dot-matrix marquee (SIL OFL 1.1, self-hosted in deadair/fonts) */
 @font-face{font-family:'Doto';src:url('deadair/fonts/Doto-Bold.woff2') format('woff2');font-weight:700;font-display:swap}
 body.da-full #radio #radioPanel > .r-bar{display:flex;align-items:center;justify-content:center;gap:.45em;position:absolute;left:var(--lx,0);top:var(--ry,0);width:var(--lp,calc(var(--lw,248px) * .3));height:var(--rh,28px);box-sizing:border-box;z-index:3;margin:0;padding:0 .4em;
-  border:1px solid #6e4f1f;border-radius:3px 0 0 3px;background:linear-gradient(#1a0f07,#0a0503);box-shadow:inset 0 0 6px rgba(0,0,0,.8);font:700 calc(var(--lh,14px) * .56)/1 var(--font-mono);letter-spacing:.14em;color:#a8916a;white-space:nowrap;overflow:hidden;pointer-events:none}
+  border:1px solid #6e4f1f;border-radius:3px 0 0 3px;background:linear-gradient(#1a0f07,#0a0503);box-shadow:inset 0 0 6px rgba(0,0,0,.8);font:700 calc(var(--rh,28px) * .38)/1 var(--font-mono);letter-spacing:.14em;color:#a8916a;white-space:nowrap;overflow:hidden;pointer-events:none}
 body.da-full #radio #radioPanel > .r-bar > :not(.r-dot):not(.r-state){display:none}
 body.da-full #radio.on #radioPanel > .r-bar{border-color:#c9a25a}
-body.da-full #radio.on.src-da.da-live #radioPanel > .r-bar{padding:0 .4em;border-color:#cc1133;box-shadow:inset 0 0 8px rgba(204,17,51,.35),0 0 10px rgba(255,45,85,.2)}
-body.da-full #radio #radioPanel > .r-bar .r-dot{width:calc(var(--lh,14px) * .4);height:calc(var(--lh,14px) * .4);flex:none}
-body.da-full #radio.on.src-da.da-live #radioPanel > .r-bar .da-not{position:relative;left:auto;bottom:auto;display:inline-block;margin:0 .4em 0 0;font-size:1em}
+body.da-full #radio.on.src-da.da-live #radioPanel > .r-bar{padding:calc(var(--rh,28px) * .3) .4em 0;border-color:#cc1133;box-shadow:inset 0 0 8px rgba(204,17,51,.35),0 0 10px rgba(255,45,85,.2)}
+body.da-full #radio #radioPanel > .r-bar .r-dot{width:calc(var(--rh,28px) * .36);height:calc(var(--rh,28px) * .36);flex:none;border:none;border-radius:50%;
+  background:radial-gradient(circle at 35% 38%,rgba(0,0,0,.7) 10%,transparent 13%),radial-gradient(circle at 65% 38%,rgba(0,0,0,.7) 10%,transparent 13%),radial-gradient(circle at 50% 62%,rgba(0,0,0,.5) 6%,transparent 9%),radial-gradient(circle at 38% 28%,#ff4466,#cc1133 50%,#660011)}
+body.da-full #radio:not(.on) #radioPanel > .r-bar .r-dot{filter:grayscale(.85) brightness(.55);box-shadow:none;animation:none}
+/* NOT sits over LIVE, tilted, as on the old crown sign; it drops out while LIVE flashes DEAD */
+body.da-full #radio.on.src-da.da-live #radioPanel > .r-bar .da-not{font-size:.8em;margin-bottom:-.1em}
 /* the readout row (2026-12-10): what's on, beside the plate, where the LED
    banner used to be. the dial above is only a dial now */
 #radio .da-read{display:none}
@@ -1857,16 +1860,16 @@ body.da-full #radio #radioPanel > .da-read{display:flex;flex-direction:column;ju
 body.da-full #radio.on #radioPanel > .da-read{border-color:#c9a25a}
 #radio .da-read .dr-l1{display:flex;align-items:baseline;gap:.6em;min-width:0}
 #radio .da-read .dr-tw{flex:1;min-width:0;overflow:hidden;white-space:nowrap}
-#radio .da-read .dr-title{display:inline-block;font-weight:700;font-size:max(12px,calc(var(--rh,28px) * .42));line-height:1.15;letter-spacing:.03em;text-shadow:0 0 6px rgba(255,190,90,.45)}
+#radio .da-read .dr-title{display:inline-block;font-weight:700;font-size:max(12px,calc(var(--rh,28px) * .42));line-height:1.05;letter-spacing:.03em;text-shadow:0 0 6px rgba(255,190,90,.45)}
 #radio .da-read .dr-title.run{animation:drscroll var(--dr-dur,8s) ease-in-out infinite alternate}
 @keyframes drscroll{0%,15%{transform:none}85%,100%{transform:translateX(var(--dr-off,0))}}
 #radio .da-read .dr-time{flex:none;font-weight:700;font-size:max(10px,calc(var(--rh,28px) * .34));color:#ffb547;font-variant-numeric:tabular-nums}
-#radio .da-read .dr-l2{display:flex;gap:.8em;min-width:0;white-space:nowrap;font-size:max(9px,calc(var(--rh,28px) * .28));letter-spacing:.06em;color:#c9a25a}
+#radio .da-read .dr-l2{display:flex;gap:.8em;min-width:0;white-space:nowrap;line-height:1.1;font-size:max(9px,calc(var(--rh,28px) * .28));letter-spacing:.06em;color:#c9a25a}
 #radio .da-read .dr-frq{flex:none}
 #radio .da-read .dr-by{min-width:0;overflow:hidden;text-overflow:ellipsis}
 @media (prefers-reduced-motion:reduce){#radio .da-read .dr-title.run{animation:none}#radio .da-read .dr-tw{text-overflow:ellipsis}}
 #radio .da-led{display:none}
-body.da-full #radio #radioPanel > .da-led{display:block;position:absolute;left:calc(var(--lx,0px) + var(--lp,calc(var(--lw,248px) * .3)));top:var(--ly,0);width:calc(var(--lw,248px) - var(--lp,calc(var(--lw,248px) * .3)));height:var(--lh,14px);box-sizing:border-box;z-index:3;overflow:hidden;pointer-events:none;
+body.da-full #radio #radioPanel > .da-led{display:block;position:absolute;left:var(--lx,0);top:var(--ly,0);width:var(--lw,248px);height:var(--lh,14px);box-sizing:border-box;z-index:3;overflow:hidden;pointer-events:none;
   border:1px solid #3b1d0a;border-radius:3px;background-color:#0a0302;background-image:radial-gradient(rgba(255,40,30,.09) 30%,transparent 36%);background-size:calc(var(--lh,14px) / 6) calc(var(--lh,14px) / 6);box-shadow:inset 0 0 6px rgba(0,0,0,.9)}
 #radio .da-led .dl-track{position:absolute;left:0;top:0;height:100%;display:flex;align-items:center;gap:.35em;white-space:nowrap;font:700 calc(var(--lh,14px) * .8)/1 'Doto',var(--font-mono);letter-spacing:.04em;text-shadow:0 0 3px currentColor;will-change:transform}
 #radio .da-led .dl-time{color:#ff2a3a}
@@ -7591,7 +7594,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       rPanel.appendChild(c);
       DA_PLATE_STATES.forEach(function(t){ st.textContent = t; w = Math.max(w, c.getBoundingClientRect().width); });
       rPanel.removeChild(c);
-      if(w > 0) rPanel.style.setProperty('--lp', Math.min(lw * 0.3, Math.ceil(w + 2)).toFixed(1) + 'px');
+      if(w > 0) rPanel.style.setProperty('--lp', Math.min(lw * 0.34, Math.ceil(w + 2)).toFixed(1) + 'px');
     }
     if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ boxW = 0; if(active()) fit(); });
     function fit(){
@@ -7669,9 +7672,9 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       rs.setProperty('--da-sx', (pr.left + setX + scrX * R).toFixed(1) + 'px'); rs.setProperty('--da-sy', (pr.top + setY + scrY * R).toFixed(1) + 'px');
       rs.setProperty('--da-sw', (scrW * R).toFixed(1) + 'px'); rs.setProperty('--da-sh', (scrH * R).toFixed(1) + 'px'); if(typeof daKbSync === 'function') setTimeout(daKbSync, 0);
       rPanel.style.setProperty('--px', (setX + 320 * R).toFixed(1) + 'px'); rPanel.style.setProperty('--py', (setY + 306 * R).toFixed(1) + 'px'); rPanel.style.setProperty('--pw', Math.max(30, 28 * R).toFixed(1) + 'px');
-      var rh = Math.max(28, 25 * R); rPanel.style.setProperty('--rh', rh.toFixed(1) + 'px'); rPanel.style.setProperty('--ry', (setY + 272 * R - rh).toFixed(1) + 'px'); daReadFit();
-      rPanel.style.setProperty('--lx', (setX + 196 * R).toFixed(1) + 'px'); rPanel.style.setProperty('--ly', (setY + 277 * R).toFixed(1) + 'px'); rPanel.style.setProperty('--lw', (248 * R).toFixed(1) + 'px'); rPanel.style.setProperty('--lh', Math.max(12, 11 * R).toFixed(1) + 'px');
-      daPlateFit(248 * R);
+      var rh = Math.max(30, 25 * R); rPanel.style.setProperty('--rh', rh.toFixed(1) + 'px'); rPanel.style.setProperty('--ry', (setY + 272 * R - rh).toFixed(1) + 'px'); daReadFit();
+      rPanel.style.setProperty('--lx', (setX + 186.5 * R).toFixed(1) + 'px'); rPanel.style.setProperty('--ly', (setY + 277 * R).toFixed(1) + 'px'); rPanel.style.setProperty('--lw', (267 * R).toFixed(1) + 'px'); rPanel.style.setProperty('--lh', Math.max(12, 11 * R).toFixed(1) + 'px');
+      daPlateFit(267 * R);
       at(pwrK, 196, knobY, 40); at(volK, 444, knobY, 40); at(bandK, 250, knobY, 34); at(backK, 390, knobY, 24, 32);
       at(listB, 238, 306, 38, 17, 22); at(cmdB, 281, 306, 38, 17, 22); at(helpB, 445, 306, 38, 17, 22);
       if(daStarEl && daStarEl.parentNode === document.getElementById('daKnobs')) at(daStarEl, 195, 306, 38, 17, 22);
@@ -8023,19 +8026,19 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       c.save(); winPath(); c.clip();
       var ink = 'rgba(60,20,0,' + (0.35 + 0.55 * Math.min(1, cl)) + ')';
       c.strokeStyle = ink; c.lineWidth = 1.5;
-      /* the meter: pivot 320,272, just under the window's flat bottom (the readout and LED rows sit under the frame) */
-      c.beginPath(); c.arc(320, 272, 112, dialA0, dialA1); c.stroke();
-      c.beginPath(); c.arc(320, 272, 100, dialA0, dialA1); c.stroke();
-      for(var k = 0; k <= 44; k++){ var a = dialA0 + k / 44 * (dialA1 - dialA0), len = k % 8 === 2 ? 16 : k % 2 ? 5 : 9; c.beginPath(); c.moveTo(320 + Math.cos(a) * 112, 272 + Math.sin(a) * 112); c.lineTo(320 + Math.cos(a) * (112 - len), 272 + Math.sin(a) * (112 - len)); c.stroke(); }
+      /* the meter: pivot 320,250, just under the window's flat bottom (the readout and LED rows sit under the frame) */
+      c.beginPath(); c.arc(320, 250, 112, dialA0, dialA1); c.stroke();
+      c.beginPath(); c.arc(320, 250, 100, dialA0, dialA1); c.stroke();
+      for(var k = 0; k <= 44; k++){ var a = dialA0 + k / 44 * (dialA1 - dialA0), len = k % 8 === 2 ? 16 : k % 2 ? 5 : 9; c.beginPath(); c.moveTo(320 + Math.cos(a) * 112, 250 + Math.sin(a) * 112); c.lineTo(320 + Math.cos(a) * (112 - len), 250 + Math.sin(a) * (112 - len)); c.stroke(); }
       c.font = '700 11px ' + monoFont; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = ink;
-      for(var L = 0; L < dialLabels.length; L++){ var la = dialA0 + dialP(88 + L * 4) * (dialA1 - dialA0); c.fillText(dialLabels[L], 320 + Math.cos(la) * 123, 272 + Math.sin(la) * 123); }
+      for(var L = 0; L < dialLabels.length; L++){ var la = dialA0 + dialP(88 + L * 4) * (dialA1 - dialA0); c.fillText(dialLabels[L], 320 + Math.cos(la) * 123, 250 + Math.sin(la) * 123); }
       /* the needle: DEAD AIR's frequency; the jukebox and youtube sit on their own spots */
       var bi = bandIdx(), p = bi === 1 ? 0.52 : bi === 2 ? 0.9 : daFreqCur >= 880 ? dialP(daFreqCur / 10) : 0;
       if(party) p = clamp(p + Math.sin(t * 28) * 0.012 * beat, 0, 1);
       var na = dialA0 + clamp(p, 0, 1) * (dialA1 - dialA0);
       c.strokeStyle = party ? 'hsl(' + hue + ',100%,55%)' : '#c4160a'; c.lineWidth = 2; c.lineCap = 'round';
-      c.beginPath(); c.moveTo(320, 272); c.lineTo(320 + Math.cos(na) * 124, 272 + Math.sin(na) * 124); c.stroke();
-      c.fillStyle = '#3a2410'; c.beginPath(); c.arc(320, 272, 8, 0, tau); c.fill();
+      c.beginPath(); c.moveTo(320, 250); c.lineTo(320 + Math.cos(na) * 124, 250 + Math.sin(na) * 124); c.stroke();
+      c.fillStyle = '#3a2410'; c.beginPath(); c.arc(320, 250, 8, 0, tau); c.fill();
       var sg = c.createLinearGradient(190, 105, 330, 260); sg.addColorStop(0, 'rgba(255,255,255,.2)'); sg.addColorStop(0.5, 'rgba(255,255,255,.04)'); sg.addColorStop(1, 'rgba(255,255,255,0)');
       c.fillStyle = sg; c.fillRect(190, 105, 260, 140);
       c.restore();
