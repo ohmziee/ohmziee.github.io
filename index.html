@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-X0+f+bzsWpCsNs7ROXygWjdeIlaFssLrIPxVPSJ24zM=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-kGDD1PyQTW0LOSiukLRe2mxwATLPN6tR5keXcwmeVcU=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -1869,7 +1869,6 @@ body.da-full #radio #radioPanel > .da-read{display:flex;flex-direction:column;ju
 @keyframes drloop{0%,8%{transform:none}100%{transform:translateX(var(--dr-off,0))}}
 #radio .da-read .dr-l2{display:flex;align-items:baseline;gap:.8em;min-width:0;white-space:nowrap;line-height:1.1;font-size:max(9.5px,calc(var(--rh,28px) * .32));letter-spacing:.06em;color:#d9b46a}
 #radio .da-read .dr-by{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
-#radio .da-read .dr-time{flex:none;font-weight:700;color:#ffb547;font-variant-numeric:tabular-nums;text-shadow:0 0 5px rgba(255,170,60,.4)}
 @media (prefers-reduced-motion:reduce){#radio .da-read .dr-title.run{animation:none}#radio .da-read .dr-tw{text-overflow:ellipsis}}
 #radio .da-led{display:none}
 body.da-full #radio #radioPanel > .da-led{display:block;position:absolute;left:var(--bx,0);top:var(--ly,0);width:var(--bw,248px);height:var(--lh,14px);box-sizing:border-box;z-index:3;overflow:hidden;pointer-events:none;
@@ -2052,7 +2051,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     <div class="da-browse" id="daBrowse" role="region" aria-label="browse" hidden><div class="db-tabs" role="tablist" aria-label="browse"><button type="button" role="tab" data-tab="eps" aria-selected="true">EPISODES</button><button type="button" role="tab" data-tab="top" aria-selected="false" aria-label="most starred">&#9733;</button><button type="button" role="tab" data-tab="juke" aria-selected="false">JUKEBOX</button><button type="button" role="tab" data-tab="yt" aria-selected="false">YOUTUBE</button><button type="button" role="tab" data-tab="amb" aria-selected="false" aria-label="ambience">AMB</button><button type="button" role="tab" data-tab="dev" aria-selected="false" aria-label="dev">DEV</button></div><div class="db-pane" data-pane="eps" role="tabpanel"></div><div class="db-pane" data-pane="top" role="tabpanel" hidden></div><div class="db-pane" data-pane="juke" role="tabpanel" hidden></div><div class="db-pane" data-pane="yt" role="tabpanel" hidden><button type="button" class="db-tune" id="dbYtTune">TUNE IN TO YOUTUBE</button><p class="db-note" id="dbYtNote">the playlist loads when you tune in</p></div><div class="db-pane" data-pane="amb" role="tabpanel" hidden></div><div class="db-pane" data-pane="dev" role="tabpanel" hidden><div class="db-dev"><p class="dv-row"><button type="button" class="db-tune" id="devCamp" aria-pressed="false" title="land at the campfire (CAMPFIRE.md, in progress)">CAMPFIRE HOME: OFF</button></p><p class="dv-row"><b id="devTuned">&ndash;</b><span>TUNED IN</span></p><p class="dv-row"><b id="devSite">&ndash;</b><span>ON SITE</span></p><p class="db-note" id="devNote">counting&hellip;</p></div></div><div class="db-foot"><button type="button" class="db-pg" data-pg="-1" aria-label="previous page">&lsaquo;</button><span class="db-sp" aria-hidden="true"></span><button type="button" class="db-pg" data-pg="1" aria-label="next page">&rsaquo;</button><button type="button" class="db-x" id="dbClose" aria-label="close browse">&times;</button></div></div>
     <button type="button" class="da-exit da-menu" id="daMenu" aria-haspopup="true" aria-expanded="false" aria-controls="doors">MENU<span aria-hidden="true"> &#x25BE;</span></button>
     <div class="da-vfd" id="daVfd" aria-hidden="true"></div>
-    <div class="da-read" id="daRead" aria-hidden="true"><div class="dr-tw"><span class="dr-title" id="daReadT"></span></div><div class="dr-l2"><span class="dr-by" id="daReadB"></span><span class="dr-time" id="daReadTm"></span></div></div>
+    <div class="da-read" id="daRead" aria-hidden="true"><div class="dr-tw"><span class="dr-title" id="daReadT"></span></div><div class="dr-l2"><span class="dr-by" id="daReadB"></span></div></div>
     <div class="da-led" id="daLed" aria-hidden="true"><span class="dl-track" id="daLedTrack"></span></div>
     <div class="da-console r-da"><div class="da-dial" aria-hidden="true"><div class="dd-scale"><i class="dd-ticks"></i><span>0</span><span>88</span><span>92</span><span>96</span><span>100</span><span>104</span><span>108</span></div><span class="dd-needle" id="daNeedle"></span></div><div class="da-row"><div class="da-grille"><span class="da-eye" aria-hidden="true" title="tuning eye"></span></div><button type="button" id="daAudio" aria-pressed="true" title="turn visuals off">VFX</button><button type="button" id="daParty" aria-pressed="false" title="party mode">&#x2726;</button><button type="button" id="daChat" aria-pressed="false" title="live chat">CHAT</button></div>
       <details class="da-eps" id="daEps"><summary>EPISODES</summary><ol><li class="soon"><b>PILOT</b><small>not on air yet</small></li></ol></details><details class="da-eps" id="daTop"><summary>MOST STARRED</summary><ol id="daTopList"><li class="soon"><b>tuning in</b><small>…</small></li></ol></details></div>
@@ -7973,7 +7972,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
        over the new one, then the new bottom unfolds */
     /* split-flap counters in the dial's bottom corners, below the needle's sweep: FRQ left, song time left right */
     function flipBank(){ var b = []; for(var i = 0; i < 4; i++) b.push({ v: '0', o: '0', t0: -9 }); return b; }
-    var flipsF = flipBank(), flipsT = flipBank(), flipT = 0.16;
+    var flipsF = flipBank(), flipsT = flipBank(), flipT = 0.16, needleP = 0, needleT = -1;
     function flipDraw(bank, ds, cx, sep, cl){
       for(var i = 0; i < 4; i++){ var f = bank[i], ch = ds.charAt(i); if(ch !== f.v){ f.o = (t - f.t0 < flipT) ? f.o : f.v; f.v = ch; f.t0 = reduce ? -9 : t; } }
       var cw = 11, chh = 15, gapD = 6, gi = sep === '.' ? 3 : 2, x0 = cx - (cw * 4 + 2 * 2 + gapD) / 2, y0 = 218, mid = y0 + chh / 2;
@@ -8116,9 +8115,15 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       c.font = '700 10px ' + monoFont; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = ink;
       for(var L = 0; L < dialLabels.length; L++){ var la = dialA0 + dialP(88 + L * 4) * (dialA1 - dialA0); c.fillText(dialLabels[L], 320 + Math.cos(la) * 111, pivY + Math.sin(la) * 111); }
       /* the needle: DEAD AIR's frequency; the jukebox and youtube sit on their own spots */
-      var bi = bandIdx(), p = bi === 1 ? 0.52 : bi === 2 ? 0.9 : daFreqCur >= 880 ? dialP(daFreqCur / 10) : 0;
-      /* the flip counters: FRQ (000.0 when off) bottom left, the song's time left bottom right */
-      flipDraw(flipsF, flipFreq(radio.playing || (radio.src === 'da' && da.started) ? (p > 0 ? 87 + p * 22 : 0) : 0), 232, '.', cl);
+      var bi = bandIdx(), on = radio.playing || (radio.src === 'da' && da.started);
+      var pGoal = !on ? 0 : bi === 1 ? 0.52 : bi === 2 ? 0.9 : daFreqCur >= 880 ? dialP(daFreqCur / 10) : 0;
+      /* the needle swings slowly (eased, capped speed) so the FRQ counter is seen rolling with it; off parks it at zero */
+      var ndt = needleT < 0 ? 1 : clamp(t - needleT, 0, 0.1); needleT = t;
+      if(reduce) needleP = pGoal;
+      else { var dp = (pGoal - needleP) * (1 - Math.exp(-ndt * 1.4)), cap = 0.22 * ndt; needleP += clamp(dp, -cap, cap); if(Math.abs(pGoal - needleP) < 0.0005) needleP = pGoal; }
+      var p = needleP;
+      /* the flip counters: FRQ (000.0 at zero) bottom left, the song's time left bottom right */
+      flipDraw(flipsF, flipFreq(p > 0.004 ? 87 + p * 22 : 0), 232, '.', cl);
       flipDraw(flipsT, flipTime(), 408, ':', cl);
       if(party) p = clamp(p + Math.sin(t * 28) * 0.012 * beat, 0, 1);
       var na = dialA0 + clamp(p, 0, 1) * (dialA1 - dialA0);
@@ -8251,7 +8256,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
        like the LED strip when it doesn't fit), the artist and the time left under
        it. the frequency lives on the dial's flip counter. only touches the DOM
        when something changed */
-    var rdT = document.getElementById('daReadT'), rdTm = document.getElementById('daReadTm'), rdB = document.getElementById('daReadB'), rdBox = document.getElementById('daRead');
+    var rdT = document.getElementById('daReadT'), rdB = document.getElementById('daReadB'), rdBox = document.getElementById('daRead');
     var rdLast = '', rdA = -1, rdTitle = null, rdPlate = '';
     function daReadFit(){
       if(!rdT || rdTitle === null) return;
@@ -8271,17 +8276,16 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       if(a !== rdA){ rdA = a; rdBox.style.opacity = (0.5 + 0.5 * a).toFixed(2); }
       var pk = (rState ? rState.textContent : '') + '|' + rPanel.style.getPropertyValue('--lp');
       if(pk !== rdPlate){ rdPlate = pk; daPlateText(); }
-      var title, by = '', bi = bandIdx(), tm = '';
+      var title, by = '', bi = bandIdx();
       if(bi === 0){
         var item = da.started ? da.queue[da.idx] : null;
         if(!da.started) title = 'DEAD AIR';
         else if(item && item.type === 'song'){ title = item.item.t; by = item.item.a || ''; }
         else title = 'ON THE MIC';
-        tm = timerEl ? timerEl.textContent : '';
       } else { title = rNow.textContent || ''; by = (rBy.textContent || '').replace(/^by\s+/i, ''); }
-      var key = title + '|' + by + '|' + tm;
+      var key = title + '|' + by;
       if(key === rdLast) return;
-      rdLast = key; rdB.textContent = by; rdTm.textContent = tm;
+      rdLast = key; rdB.textContent = by;
       if(title !== rdTitle){ rdTitle = title; daReadFit(); }
     }
 
