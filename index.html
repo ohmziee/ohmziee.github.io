@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-HIQw8o1/TubioGqvgMCFZBnZU2dJqOVLH1MPdUYemek=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-qYdTSKUOWxTTQZktr22TyX3P/YglRFBxiu+C0V95nrI=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -8479,7 +8479,8 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   }
   if(dbEl){
     if(dbBtn) dbBtn.addEventListener('click', function(){ daBrowseOpen(dbEl.hidden); });
-    document.getElementById('dbClose').addEventListener('click', function(){ daBrowseOpen(false); if(dbBtn) dbBtn.focus(); });
+    /* focus goes back to LIST only after a keyboard press (detail 0): Safari rings a tapped button otherwise */
+    document.getElementById('dbClose').addEventListener('click', function(e){ daBrowseOpen(false); if(dbBtn && !e.detail) dbBtn.focus(); });
     dbTabs.forEach(function(b, i){
       b.addEventListener('click', function(){ dbShow(b.getAttribute('data-tab')); });
       b.addEventListener('keydown', function(e){
@@ -9007,7 +9008,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     daAudioOnly(false);
     try { localStorage.removeItem('exiled.daVfx'); } catch(e){}
   });
-  if(dvCloseB && dvCloseB.addEventListener) dvCloseB.addEventListener('click', function(){ daVfxOpen(false); if(daAudioBtn) daAudioBtn.focus(); });
+  if(dvCloseB && dvCloseB.addEventListener) dvCloseB.addEventListener('click', function(e){ daVfxOpen(false); if(daAudioBtn && !e.detail) daAudioBtn.focus(); });
   if(daVfxEl && daVfxEl.addEventListener) daVfxEl.addEventListener('keydown', function(e){ if(e.key === 'Escape'){ e.stopPropagation(); daVfxOpen(false); if(daAudioBtn) daAudioBtn.focus(); } });
   /* the old VFX off was never remembered on purpose; the menu's settings are */
   try { localStorage.removeItem('exiled.daAudio'); } catch(e){}
@@ -9758,7 +9759,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   }
   if(daHelpB) daHelpB.addEventListener('click', function(){ daGuideOpen(daGuideEl.hidden); });
   var dgClose = document.getElementById('dgClose');
-  if(dgClose) dgClose.addEventListener('click', function(){ daGuideOpen(false); if(daHelpB) daHelpB.focus(); });
+  if(dgClose) dgClose.addEventListener('click', function(e){ daGuideOpen(false); if(daHelpB && !e.detail) daHelpB.focus(); });
   if(daGuideEl) daGuideEl.addEventListener('keydown', function(e){ if(e.key === 'Escape'){ e.stopPropagation(); daGuideOpen(false); if(daHelpB) daHelpB.focus(); } });
   chatSetOff(chatOff, chatOffWhy() || '1');
   try { if(localStorage.getItem('exiled.daChat') && !chatOff) daChatOpen(true, true); } catch(e){}
