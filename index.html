@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-kGDD1PyQTW0LOSiukLRe2mxwATLPN6tR5keXcwmeVcU=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-VrrucduSes1Ac700BDSF7seWjeq7Q2WDDgqO+apv0/s=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -1862,8 +1862,8 @@ body.da-full #radio #radioPanel > .da-read{display:flex;flex-direction:column;ju
   padding:0 .65em;border-radius:0 2px 2px 0;font-family:var(--font-mono);color:#ffd58a;transition:opacity .4s;
   background:linear-gradient(180deg,rgba(255,220,160,.07),rgba(255,220,160,0) 45%),repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px),radial-gradient(ellipse at 35% 55%,rgba(255,150,40,.14),transparent 72%),#0b0603;
   box-shadow:inset 0 0 10px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,220,160,.06)}
-#radio .da-read .dr-tw{min-width:0;overflow:hidden;white-space:nowrap}
-#radio .da-read .dr-title{display:inline-block;font-weight:700;font-size:max(12px,calc(var(--rh,28px) * .46));line-height:1.05;letter-spacing:.04em;text-shadow:0 0 5px rgba(255,180,80,.55),0 0 12px rgba(255,140,40,.25)}
+#radio .da-read .dr-tw{min-width:0;overflow:hidden;white-space:nowrap;padding-bottom:.12em;margin-bottom:-.12em}
+#radio .da-read .dr-title{display:inline-block;font-weight:700;font-size:max(12px,calc(var(--rh,28px) * .44));line-height:1.2;letter-spacing:.04em;text-shadow:0 0 5px rgba(255,180,80,.55),0 0 12px rgba(255,140,40,.25)}
 #radio .da-read .dr-title i{font-style:normal;padding-right:2.5em}
 #radio .da-read .dr-title.run{animation:drloop var(--dr-dur,8s) linear infinite}
 @keyframes drloop{0%,8%{transform:none}100%{transform:translateX(var(--dr-off,0))}}
@@ -7693,11 +7693,11 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       rPanel.style.setProperty('--px', (setX + 320 * R).toFixed(1) + 'px'); rPanel.style.setProperty('--py', (setY + 306 * R).toFixed(1) + 'px'); rPanel.style.setProperty('--pw', Math.max(30, 28 * R).toFixed(1) + 'px');
       /* the sign + readout row sits in a brass bezel (rowBezel) under the dial; its
          face is 190..450 x rowT..273. the LED strip under it spans the bezel's outside */
-      var rh = Math.max(28, 23 * R); rowB = 273; rowT = rowB - rh / R;
+      var rh = Math.max(32, 26 * R); rowB = 276; rowT = rowB - rh / R;
       rPanel.style.setProperty('--rh', rh.toFixed(1) + 'px'); rPanel.style.setProperty('--ry', (setY + rowB * R - rh).toFixed(1) + 'px');
       rPanel.style.setProperty('--lx', (setX + 190 * R).toFixed(1) + 'px'); rPanel.style.setProperty('--lw', (260 * R).toFixed(1) + 'px');
       rPanel.style.setProperty('--bx', (setX + 186.5 * R).toFixed(1) + 'px'); rPanel.style.setProperty('--bw', (267 * R).toFixed(1) + 'px');
-      rPanel.style.setProperty('--ly', (setY + 280 * R).toFixed(1) + 'px'); rPanel.style.setProperty('--lh', Math.max(12, 11 * R).toFixed(1) + 'px');
+      rPanel.style.setProperty('--ly', (setY + 281.5 * R).toFixed(1) + 'px'); rPanel.style.setProperty('--lh', Math.max(12, 11 * R).toFixed(1) + 'px');
       daReadFit();
       daPlateFit(260 * R);
       at(pwrK, 196, knobY, 40); at(volK, 444, knobY, 40); at(bandK, 250, knobY, 34); at(backK, 390, knobY, 24, 32);
@@ -8115,7 +8115,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       c.font = '700 10px ' + monoFont; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = ink;
       for(var L = 0; L < dialLabels.length; L++){ var la = dialA0 + dialP(88 + L * 4) * (dialA1 - dialA0); c.fillText(dialLabels[L], 320 + Math.cos(la) * 111, pivY + Math.sin(la) * 111); }
       /* the needle: DEAD AIR's frequency; the jukebox and youtube sit on their own spots */
-      var bi = bandIdx(), on = radio.playing || (radio.src === 'da' && da.started);
+      var bi = bandIdx(), on = radio.playing;
       var pGoal = !on ? 0 : bi === 1 ? 0.52 : bi === 2 ? 0.9 : daFreqCur >= 880 ? dialP(daFreqCur / 10) : 0;
       /* the needle swings slowly (eased, capped speed) so the FRQ counter is seen rolling with it; off parks it at zero */
       var ndt = needleT < 0 ? 1 : clamp(t - needleT, 0, 0.1); needleT = t;
