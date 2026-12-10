@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-qYdTSKUOWxTTQZktr22TyX3P/YglRFBxiu+C0V95nrI=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-B1doD8FHCQ0efsT6LClzV1oo7pE1SWGxO7etY5ldmTo=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -1842,16 +1842,32 @@ body.da-full #radio #radioPanel > .r-jk{align-items:center;justify-content:cente
    its longest state by daPlateFit (--lp); beside
    it a Doto dot-matrix marquee (SIL OFL 1.1, self-hosted in deadair/fonts) */
 @font-face{font-family:'Doto';src:url('deadair/fonts/Doto-Bold.woff2') format('woff2');font-weight:700;font-display:swap}
-body.da-full #radio #radioPanel > .r-bar{display:flex;align-items:center;justify-content:center;gap:.45em;position:absolute;left:var(--lx,0);top:var(--ly,0);width:var(--lp,calc(var(--lw,248px) * .3));height:var(--lh,14px);box-sizing:border-box;z-index:3;margin:0;padding:0 .4em;
+body.da-full #radio #radioPanel > .r-bar{display:flex;align-items:center;justify-content:center;gap:.45em;position:absolute;left:var(--lx,0);top:var(--ry,0);width:var(--lp,calc(var(--lw,248px) * .3));height:var(--rh,28px);box-sizing:border-box;z-index:3;margin:0;padding:0 .4em;
   border:1px solid #6e4f1f;border-radius:3px 0 0 3px;background:linear-gradient(#1a0f07,#0a0503);box-shadow:inset 0 0 6px rgba(0,0,0,.8);font:700 calc(var(--lh,14px) * .56)/1 var(--font-mono);letter-spacing:.14em;color:#a8916a;white-space:nowrap;overflow:hidden;pointer-events:none}
 body.da-full #radio #radioPanel > .r-bar > :not(.r-dot):not(.r-state){display:none}
 body.da-full #radio.on #radioPanel > .r-bar{border-color:#c9a25a}
 body.da-full #radio.on.src-da.da-live #radioPanel > .r-bar{padding:0 .4em;border-color:#cc1133;box-shadow:inset 0 0 8px rgba(204,17,51,.35),0 0 10px rgba(255,45,85,.2)}
 body.da-full #radio #radioPanel > .r-bar .r-dot{width:calc(var(--lh,14px) * .4);height:calc(var(--lh,14px) * .4);flex:none}
 body.da-full #radio.on.src-da.da-live #radioPanel > .r-bar .da-not{position:relative;left:auto;bottom:auto;display:inline-block;margin:0 .4em 0 0;font-size:1em}
+/* the readout row (2026-12-10): what's on, beside the plate, where the LED
+   banner used to be. the dial above is only a dial now */
+#radio .da-read{display:none}
+body.da-full #radio #radioPanel > .da-read{display:flex;flex-direction:column;justify-content:center;gap:.12em;position:absolute;left:calc(var(--lx,0px) + var(--lp,calc(var(--lw,248px) * .3)));top:var(--ry,0);width:calc(var(--lw,248px) - var(--lp,calc(var(--lw,248px) * .3)));height:var(--rh,28px);box-sizing:border-box;z-index:3;overflow:hidden;pointer-events:none;
+  padding:0 .6em;border:1px solid #6e4f1f;border-left:0;border-radius:0 3px 3px 0;background:linear-gradient(#1a0f07,#0a0503);box-shadow:inset 0 0 8px rgba(0,0,0,.85);font-family:var(--font-mono);color:#ffd58a;transition:opacity .4s}
+body.da-full #radio.on #radioPanel > .da-read{border-color:#c9a25a}
+#radio .da-read .dr-l1{display:flex;align-items:baseline;gap:.6em;min-width:0}
+#radio .da-read .dr-tw{flex:1;min-width:0;overflow:hidden;white-space:nowrap}
+#radio .da-read .dr-title{display:inline-block;font-weight:700;font-size:max(12px,calc(var(--rh,28px) * .42));line-height:1.15;letter-spacing:.03em;text-shadow:0 0 6px rgba(255,190,90,.45)}
+#radio .da-read .dr-title.run{animation:drscroll var(--dr-dur,8s) ease-in-out infinite alternate}
+@keyframes drscroll{0%,15%{transform:none}85%,100%{transform:translateX(var(--dr-off,0))}}
+#radio .da-read .dr-time{flex:none;font-weight:700;font-size:max(10px,calc(var(--rh,28px) * .34));color:#ffb547;font-variant-numeric:tabular-nums}
+#radio .da-read .dr-l2{display:flex;gap:.8em;min-width:0;white-space:nowrap;font-size:max(9px,calc(var(--rh,28px) * .28));letter-spacing:.06em;color:#c9a25a}
+#radio .da-read .dr-frq{flex:none}
+#radio .da-read .dr-by{min-width:0;overflow:hidden;text-overflow:ellipsis}
+@media (prefers-reduced-motion:reduce){#radio .da-read .dr-title.run{animation:none}#radio .da-read .dr-tw{text-overflow:ellipsis}}
 #radio .da-led{display:none}
 body.da-full #radio #radioPanel > .da-led{display:block;position:absolute;left:calc(var(--lx,0px) + var(--lp,calc(var(--lw,248px) * .3)));top:var(--ly,0);width:calc(var(--lw,248px) - var(--lp,calc(var(--lw,248px) * .3)));height:var(--lh,14px);box-sizing:border-box;z-index:3;overflow:hidden;pointer-events:none;
-  border:1px solid #3b1d0a;border-left:0;border-radius:0 3px 3px 0;background-color:#0a0302;background-image:radial-gradient(rgba(255,40,30,.09) 30%,transparent 36%);background-size:calc(var(--lh,14px) / 6) calc(var(--lh,14px) / 6);box-shadow:inset 0 0 6px rgba(0,0,0,.9)}
+  border:1px solid #3b1d0a;border-radius:3px;background-color:#0a0302;background-image:radial-gradient(rgba(255,40,30,.09) 30%,transparent 36%);background-size:calc(var(--lh,14px) / 6) calc(var(--lh,14px) / 6);box-shadow:inset 0 0 6px rgba(0,0,0,.9)}
 #radio .da-led .dl-track{position:absolute;left:0;top:0;height:100%;display:flex;align-items:center;gap:.35em;white-space:nowrap;font:700 calc(var(--lh,14px) * .8)/1 'Doto',var(--font-mono);letter-spacing:.04em;text-shadow:0 0 3px currentColor;will-change:transform}
 #radio .da-led .dl-time{color:#ff2a3a}
 #radio .da-led .dl-digits{color:#39ff6a}
@@ -2030,6 +2046,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     <div class="da-browse" id="daBrowse" role="region" aria-label="browse" hidden><div class="db-tabs" role="tablist" aria-label="browse"><button type="button" role="tab" data-tab="eps" aria-selected="true">EPISODES</button><button type="button" role="tab" data-tab="top" aria-selected="false" aria-label="most starred">&#9733;</button><button type="button" role="tab" data-tab="juke" aria-selected="false">JUKEBOX</button><button type="button" role="tab" data-tab="yt" aria-selected="false">YOUTUBE</button><button type="button" role="tab" data-tab="amb" aria-selected="false" aria-label="ambience">AMB</button><button type="button" role="tab" data-tab="dev" aria-selected="false" aria-label="dev">DEV</button></div><div class="db-pane" data-pane="eps" role="tabpanel"></div><div class="db-pane" data-pane="top" role="tabpanel" hidden></div><div class="db-pane" data-pane="juke" role="tabpanel" hidden></div><div class="db-pane" data-pane="yt" role="tabpanel" hidden><button type="button" class="db-tune" id="dbYtTune">TUNE IN TO YOUTUBE</button><p class="db-note" id="dbYtNote">the playlist loads when you tune in</p></div><div class="db-pane" data-pane="amb" role="tabpanel" hidden></div><div class="db-pane" data-pane="dev" role="tabpanel" hidden><div class="db-dev"><p class="dv-row"><button type="button" class="db-tune" id="devCamp" aria-pressed="false" title="land at the campfire (CAMPFIRE.md, in progress)">CAMPFIRE HOME: OFF</button></p><p class="dv-row"><b id="devTuned">&ndash;</b><span>TUNED IN</span></p><p class="dv-row"><b id="devSite">&ndash;</b><span>ON SITE</span></p><p class="db-note" id="devNote">counting&hellip;</p></div></div><div class="db-foot"><button type="button" class="db-pg" data-pg="-1" aria-label="previous page">&lsaquo;</button><span class="db-sp" aria-hidden="true"></span><button type="button" class="db-pg" data-pg="1" aria-label="next page">&rsaquo;</button><button type="button" class="db-x" id="dbClose" aria-label="close browse">&times;</button></div></div>
     <button type="button" class="da-exit da-menu" id="daMenu" aria-haspopup="true" aria-expanded="false" aria-controls="doors">MENU<span aria-hidden="true"> &#x25BE;</span></button>
     <div class="da-vfd" id="daVfd" aria-hidden="true"></div>
+    <div class="da-read" id="daRead" aria-hidden="true"><div class="dr-l1"><span class="dr-tw"><span class="dr-title" id="daReadT"></span></span><span class="dr-time" id="daReadTm"></span></div><div class="dr-l2"><span class="dr-frq" id="daReadF"></span><span class="dr-by" id="daReadB"></span></div></div>
     <div class="da-led" id="daLed" aria-hidden="true"><span class="dl-track" id="daLedTrack"></span></div>
     <div class="da-console r-da"><div class="da-dial" aria-hidden="true"><div class="dd-scale"><i class="dd-ticks"></i><span>0</span><span>88</span><span>92</span><span>96</span><span>100</span><span>104</span><span>108</span></div><span class="dd-needle" id="daNeedle"></span></div><div class="da-row"><div class="da-grille"><span class="da-eye" aria-hidden="true" title="tuning eye"></span></div><button type="button" id="daAudio" aria-pressed="true" title="turn visuals off">VFX</button><button type="button" id="daParty" aria-pressed="false" title="party mode">&#x2726;</button><button type="button" id="daChat" aria-pressed="false" title="live chat">CHAT</button></div>
       <details class="da-eps" id="daEps"><summary>EPISODES</summary><ol><li class="soon"><b>PILOT</b><small>not on air yet</small></li></ol></details><details class="da-eps" id="daTop"><summary>MOST STARRED</summary><ol id="daTopList"><li class="soon"><b>tuning in</b><small>…</small></li></ol></details></div>
@@ -7551,7 +7568,8 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
        the screen is 200..440 x 322..502 */
     var scrX = 200, scrY = 322, scrW = 240, scrH = 180, knobY = 530;
     function cabinetPath(inset){ var l = 150 + inset, r = 490 - inset, top = 70 + inset, b = 566 - inset, rad = (r - l) / 2, cy = top + rad; c.beginPath(); c.moveTo(l, b); c.lineTo(l, cy); c.arc(320, cy, rad, Math.PI, 0); c.lineTo(r, b); c.closePath(); }
-    function winPath(){ c.beginPath(); c.moveTo(190, 272); c.lineTo(190, 235); c.arc(320, 235, 130, Math.PI, 0); c.lineTo(450, 272); c.closePath(); }
+    /* the dial window. its flat bottom sits at 241; the meter's pivot (272) is under the edge, so the needle swings up from below like an old set's */
+    function winPath(){ c.beginPath(); c.moveTo(190, 241); c.lineTo(190, 235); c.arc(320, 235, 130, Math.PI, 0); c.lineTo(450, 241); c.closePath(); }
     var dialA0 = Math.PI + 0.3, dialA1 = tau - 0.3, dialLabels = ['88', '92', '96', '100', '104', '108'];
     /* the dial reads 87.0 to 109.0 MHz, the same FM band as the FRQ digits; off parks the needle at 87 */
     function dialP(mhz){ return (mhz - 87) / 22; }
@@ -7651,6 +7669,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       rs.setProperty('--da-sx', (pr.left + setX + scrX * R).toFixed(1) + 'px'); rs.setProperty('--da-sy', (pr.top + setY + scrY * R).toFixed(1) + 'px');
       rs.setProperty('--da-sw', (scrW * R).toFixed(1) + 'px'); rs.setProperty('--da-sh', (scrH * R).toFixed(1) + 'px'); if(typeof daKbSync === 'function') setTimeout(daKbSync, 0);
       rPanel.style.setProperty('--px', (setX + 320 * R).toFixed(1) + 'px'); rPanel.style.setProperty('--py', (setY + 306 * R).toFixed(1) + 'px'); rPanel.style.setProperty('--pw', Math.max(30, 28 * R).toFixed(1) + 'px');
+      var rh = Math.max(28, 25 * R); rPanel.style.setProperty('--rh', rh.toFixed(1) + 'px'); rPanel.style.setProperty('--ry', (setY + 272 * R - rh).toFixed(1) + 'px'); daReadFit();
       rPanel.style.setProperty('--lx', (setX + 196 * R).toFixed(1) + 'px'); rPanel.style.setProperty('--ly', (setY + 277 * R).toFixed(1) + 'px'); rPanel.style.setProperty('--lw', (248 * R).toFixed(1) + 'px'); rPanel.style.setProperty('--lh', Math.max(12, 11 * R).toFixed(1) + 'px');
       daPlateFit(248 * R);
       at(pwrK, 196, knobY, 40); at(volK, 444, knobY, 40); at(bandK, 250, knobY, 34); at(backK, 390, knobY, 24, 32);
@@ -7996,7 +8015,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       }
       /* the dial: dark brown glass cold, amber when the lamp is lit */
       winPath(); c.fillStyle = '#1e0d03'; c.fill();
-      var dg = c.createRadialGradient(320, 268, 10, 320, 268, 150);
+      var dg = c.createRadialGradient(320, 240, 10, 320, 240, 150);
       dg.addColorStop(0, 'rgba(255,226,150,' + (0.95 * Math.min(1, cl)) + ')');
       dg.addColorStop(0.6, 'rgba(230,140,40,' + (0.85 * Math.min(1, cl)) + ')');
       dg.addColorStop(1, 'rgba(110,45,8,' + (0.25 + 0.65 * Math.min(1, cl)) + ')');
@@ -8004,7 +8023,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       c.save(); winPath(); c.clip();
       var ink = 'rgba(60,20,0,' + (0.35 + 0.55 * Math.min(1, cl)) + ')';
       c.strokeStyle = ink; c.lineWidth = 1.5;
-      /* the meter: pivot 320,272 on the window's flat bottom (the LED banner sits under the frame) */
+      /* the meter: pivot 320,272, just under the window's flat bottom (the readout and LED rows sit under the frame) */
       c.beginPath(); c.arc(320, 272, 112, dialA0, dialA1); c.stroke();
       c.beginPath(); c.arc(320, 272, 100, dialA0, dialA1); c.stroke();
       for(var k = 0; k <= 44; k++){ var a = dialA0 + k / 44 * (dialA1 - dialA0), len = k % 8 === 2 ? 16 : k % 2 ? 5 : 9; c.beginPath(); c.moveTo(320 + Math.cos(a) * 112, 272 + Math.sin(a) * 112); c.lineTo(320 + Math.cos(a) * (112 - len), 272 + Math.sin(a) * (112 - len)); c.stroke(); }
@@ -8017,8 +8036,8 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       c.strokeStyle = party ? 'hsl(' + hue + ',100%,55%)' : '#c4160a'; c.lineWidth = 2; c.lineCap = 'round';
       c.beginPath(); c.moveTo(320, 272); c.lineTo(320 + Math.cos(na) * 124, 272 + Math.sin(na) * 124); c.stroke();
       c.fillStyle = '#3a2410'; c.beginPath(); c.arc(320, 272, 8, 0, tau); c.fill();
-      var sg = c.createLinearGradient(190, 105, 330, 290); sg.addColorStop(0, 'rgba(255,255,255,.2)'); sg.addColorStop(0.5, 'rgba(255,255,255,.04)'); sg.addColorStop(1, 'rgba(255,255,255,0)');
-      c.fillStyle = sg; c.fillRect(190, 105, 260, 190);
+      var sg = c.createLinearGradient(190, 105, 330, 260); sg.addColorStop(0, 'rgba(255,255,255,.2)'); sg.addColorStop(0.5, 'rgba(255,255,255,.04)'); sg.addColorStop(1, 'rgba(255,255,255,0)');
+      c.fillStyle = sg; c.fillRect(190, 105, 260, 140);
       c.restore();
       winPath(); c.strokeStyle = '#6e4f1f'; c.lineWidth = 7; c.stroke(); c.strokeStyle = party ? 'hsl(' + ((hue + 40) % 360) + ',80%,62%)' : '#c9a25a'; c.lineWidth = 3; c.stroke();
       /* the crown: a plain brass finial */
@@ -8137,11 +8156,22 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       c.textAlign = 'center';
     }
 
-    /* what's on, glowing in the dial glass: band or frequency, title,
-       artist, time. drawn at screen size so it stays readable */
-    function glass(lamp){
-      var a = clamp(lamp, 0, 1);
-      if(a < 0.04) return;
+    /* what's on, in the readout row under the dial: band or frequency,
+       title, artist, time left. the title slides back and forth when it
+       doesn't fit. only touches the DOM when something changed */
+    var rdT = document.getElementById('daReadT'), rdTm = document.getElementById('daReadTm'), rdF = document.getElementById('daReadF'), rdB = document.getElementById('daReadB'), rdBox = document.getElementById('daRead');
+    var rdLast = '', rdA = -1;
+    function daReadFit(){
+      if(!rdT) return;
+      var tw = rdT.parentNode.clientWidth, over = rdT.scrollWidth - tw;
+      rdT.classList.toggle('run', over > 2 && !reduce);
+      rdT.style.setProperty('--dr-off', -Math.max(0, over) + 'px');
+      rdT.style.setProperty('--dr-dur', Math.max(4, over / 18 + 3).toFixed(1) + 's');
+    }
+    function readout(lamp){
+      if(!rdT) return;
+      var a = Math.round(clamp(lamp, 0, 1) * 20) / 20;
+      if(a !== rdA){ rdA = a; rdBox.style.opacity = (0.45 + 0.55 * a).toFixed(2); }
       var title, by = '', bi = bandIdx(), tm = '';
       var freq = bi === 1 ? 'JUKEBOX' : bi === 2 ? 'YOUTUBE' : daFreqCur >= 880 ? 'FRQ ' + (daFreqCur / 10).toFixed(1) : 'FRQ 000.0';
       if(bi === 0){
@@ -8151,23 +8181,11 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
         else title = 'ON THE MIC';
         tm = timerEl ? timerEl.textContent : '';
       } else { title = rNow.textContent || ''; by = rBy.textContent || ''; }
-      var cx = setX + 320 * R, w = 150 * R, fs = Math.max(12, 19 * R), fs2 = Math.max(9, 12 * R);
-      c.save(); c.translate(setX, setY); c.scale(R, R); winPath(); c.setTransform(D, 0, 0, D, 0, 0); c.clip();
-      c.textAlign = 'center'; c.textBaseline = 'middle';
-      c.fillStyle = 'rgba(52,16,0,' + (0.95 * a) + ')';
-      c.font = '700 ' + fs2 + 'px ' + monoFont; c.fillText(freq, cx, setY + 188 * R);
-      c.font = '700 ' + fs + 'px ' + monoFont;
-      var ty = setY + 210 * R, tw = c.measureText(title).width;
-      if(tw > w){
-        c.save(); c.beginPath(); c.rect(cx - w / 2, ty - fs, w, fs * 2); c.clip();
-        var gapW = fs * 3, off = reduce ? 0 : (t * 28) % (tw + gapW);
-        c.textAlign = 'left'; c.fillText(title, cx - w / 2 - off, ty); c.fillText(title, cx - w / 2 - off + tw + gapW, ty);
-        c.restore();
-      } else c.fillText(title, cx, ty);
-      c.font = '600 ' + fs2 + 'px ' + monoFont;
-      if(by){ var bw2 = c.measureText(by).width; if(bw2 > w){ while(by.length > 4 && c.measureText(by + '…').width > w) by = by.slice(0, -1); by += '…'; } c.fillText(by, cx, setY + 232 * R); }
-      if(tm) c.fillText(tm, cx, setY + 252 * R);
-      c.restore();
+      var key = title + '|' + by + '|' + tm + '|' + freq;
+      if(key === rdLast) return;
+      var newTitle = rdT.textContent !== title;
+      rdLast = key; rdT.textContent = title; rdB.textContent = by; rdTm.textContent = tm; rdF.textContent = freq;
+      if(newTitle) daReadFit();
     }
 
     function ghostie(dt, party, hue){
@@ -8238,7 +8256,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       if(!vfxOff()) wisps(dt, party, hue, voice);
       set(lamp, party, hue, voice, starred, st, !radio.playing && !(radio.src === 'da' && da.started), fl, cold);
       c.setTransform(D, 0, 0, D, 0, 0);
-      glass(lamp);
+      readout(lamp);
       if(md !== 'off') rainDraw(md === 'react' ? t : 0, rain);
       c.setTransform(1, 0, 0, 1, 0, 0);
       if(vigC) c.drawImage(vigC, 0, 0);
