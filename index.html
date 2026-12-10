@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-jHKH8eBixzHRKWKW8D0QpkVqEFS8ReazuFh3ksi9ydc=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Lf8s0331v3Q7kKDujdtaV4Iv9KJm20xLJ8spF8yE60Q=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -672,21 +672,13 @@ body.camp #ghostie{z-index:45}
 #camp.cam-out{transition:transform var(--cam-ms,650ms) cubic-bezier(.2,.6,.3,1),opacity calc(var(--cam-ms,650ms) * .4) ease}
 #camp.cam-fade{transition:opacity .22s ease}
 #campCv{position:absolute;inset:0;width:100%;height:100%;display:block}
-/* phase 1 placeholders: dashed blocks where the pixel art will stand. --x/--y is the object's foot */
-.camp-obj{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:var(--h);transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem;
-  font:700 .7rem/1.2 var(--font-mono);letter-spacing:.18em;color:#e0bd78;background:rgba(20,12,6,.72);border:2px dashed rgba(224,189,120,.55);border-radius:6px;cursor:pointer;transition:border-color .2s,box-shadow .2s,color .2s}
-.camp-obj small{font-weight:400;font-size:.58rem;letter-spacing:.12em;color:#a8916a}
-.camp-obj:hover,.camp-obj:focus-visible{color:#ffd58a;border-color:#ffd58a;box-shadow:0 0 18px rgba(255,170,60,.35);outline:none}
-#campRadio{--x:24%;--y:84%;--w:min(19vw,190px);--h:min(14vw,130px)}
-#campPc{--x:76%;--y:84%;--w:min(18vw,180px);--h:min(16vw,150px)}
-#campArcade{--x:62%;--y:64%;--w:min(10vw,100px);--h:min(17vw,170px)}
-#campRadio.on{border-style:solid;border-color:#ffd58a;box-shadow:0 0 24px rgba(255,170,60,.45)}
-#campRadio.on b::after{content:' \266A';}
-@media (max-aspect-ratio:1/1){
-  #campRadio{--x:25%;--y:93%;--w:40vw;--h:26vw}
-  #campPc{--x:75%;--y:93%;--w:40vw;--h:30vw}
-  #campArcade{--x:50%;--y:58%;--w:24vw;--h:40vw}
-}
+/* the things around the fire are sprites on the canvas; these buttons sit over them (placed by campPlace) with a name plate under each */
+.camp-obj{position:absolute;left:0;top:0;width:0;height:0;padding:0;background:none;border:0;border-radius:4px;cursor:pointer;color:#e0bd78;font:700 .66rem/1.2 var(--font-mono);letter-spacing:.18em}
+.camp-obj b{position:absolute;left:50%;top:calc(100% + 6px);translate:-50% 0;white-space:nowrap;padding:.22rem .5rem;background:rgba(10,7,4,.72);border:1px solid rgba(110,79,31,.7);border-radius:3px;transition:color .2s,border-color .2s}
+.camp-obj small{display:none}
+.camp-obj:hover b,.camp-obj:focus-visible b{color:#ffd58a;border-color:#ffd58a}
+.camp-obj:focus-visible{outline:2px solid #ffd58a;outline-offset:4px}
+#campRadio.on b::after{content:' \266A'}
 /* on the DEAD AIR page the set (30) and its chat (40) sit high: a door's page goes over them */
 body.focus-da #pageView.open{z-index:41}
 body.focus-da #pageView.open ~ #ghostie{z-index:42}
@@ -10751,49 +10743,79 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     return true;
   }
   function campHash(n){ var v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); }
+  /* phase 3: the scene is painted small (one pixel = campPx css px) and
+     scaled up without smoothing, so the woods and the sprites from
+     camp/camp.png (painted by camp/make_camp.mjs; cells as campCells)
+     share one chunky pixel. the buttons sit over the sprites */
+  var campSheet = typeof Image === 'function' ? new Image() : {}, campLow = document.createElement('canvas'), campLx = campLow.getContext ? campLow.getContext('2d') : null, campPx = 2, campBoxes = {};
+  campSheet.src = 'camp/camp.png';
+  var campCells = { radio: [[0, 0, 56, 48], [56, 0, 56, 48]], pc: [[112, 0, 56, 56], [168, 0, 56, 56]], arcade: [[224, 0, 36, 72], [260, 0, 36, 72]], fire: [[0, 72, 24, 24], [24, 72, 24, 24], [48, 72, 24, 24], [72, 72, 24, 24]] };
+  /* where each thing's foot stands, as fractions of the low canvas: landscape, then portrait */
+  var campFeet = { wide: { fire: [.5, .82], radio: [.24, .87], pc: [.76, .87], arcade: [.63, .66] }, tall: { fire: [.5, .74], radio: [.27, .93], pc: [.73, .93], arcade: [.5, .56] } };
+  function campSprite(x, name, f, fx, fy, sc){
+    sc = sc || 1;
+    var c = campCells[name][f], sw = c[2] * sc, sh = c[3] * sc, dx = Math.round(fx - sw / 2), dy = Math.round(fy - sh);
+    if(campSheet.complete && campSheet.naturalWidth) x.drawImage(campSheet, c[0], c[1], c[2], c[3], dx, dy, sw, sh);
+    else { x.fillStyle = 'rgba(224,189,120,.25)'; x.fillRect(dx, dy, sw, sh); }
+    return [dx, dy, sw, sh];
+  }
+  function campPlace(name, b){
+    var el = document.getElementById(campObj[name]); if(!el) return;
+    var k = [b[0] * campPx, b[1] * campPx, b[2] * campPx, b[3] * campPx].join();
+    if(campBoxes[name] === k) return; campBoxes[name] = k;
+    el.style.left = b[0] * campPx + 'px'; el.style.top = b[1] * campPx + 'px'; el.style.width = b[2] * campPx + 'px'; el.style.height = b[3] * campPx + 'px';
+  }
   function campDraw(){
-    var w = window.innerWidth, h = window.innerHeight, d = Math.min(1.5, window.devicePixelRatio || 1);
-    if(campCv.width !== Math.round(w * d) || campCv.height !== Math.round(h * d)){ campCv.width = Math.round(w * d); campCv.height = Math.round(h * d); }
-    var x = campX, hz = h * 0.6, k = intensity / 100, i, fx = w * 0.5, fy = h * (w < h ? 0.7 : 0.82);
-    x.setTransform(d, 0, 0, d, 0, 0);
+    var W = window.innerWidth, H = window.innerHeight, tall = W < H;
+    campPx = Math.max(2, Math.round(Math.min(W, H * 1.5) / 260));
+    var w = Math.ceil(W / campPx), h = Math.ceil(H / campPx);
+    if(campLow.width !== w || campLow.height !== h){ campLow.width = w; campLow.height = h; campBoxes = {}; }
+    if(campCv.width !== W || campCv.height !== H){ campCv.width = W; campCv.height = H; }
+    var x = campLx, feet = campFeet[tall ? 'tall' : 'wide'], hz = Math.round(h * (tall ? 0.6 : 0.6)), k = intensity / 100, i;
     campSky.draw(x, w, h, hz, k, campT * 1000, { bg: true, moon: true, sunY: 0.55 });
-    /* the treeline: two rows of pines, the near row darker */
-    [['#0b0a12', 0.24, 26], ['#050408', 0.32, 38]].forEach(function(row, r){
+    /* the treeline: two rows of stepped pines, the near row darker */
+    [['#0b0a12', 0.26, 9], ['#050408', 0.34, 12]].forEach(function(row, r){
       x.fillStyle = row[0];
-      for(var tx = -row[2], n = 0; tx < w + row[2]; tx += row[2] * (0.7 + campHash(n + r * 50) * 0.6), n++){
-        var th = h * row[1] * (0.55 + campHash(n * 3.7 + r) * 0.45), tw = row[2] * 1.4;
-        x.beginPath(); x.moveTo(tx, hz + r * 8 - th); x.lineTo(tx + tw / 2, hz + r * 8 + 2); x.lineTo(tx - tw / 2, hz + r * 8 + 2); x.closePath(); x.fill();
+      for(var tx = -row[2], n = 0; tx < w + row[2]; tx += Math.max(3, Math.round(row[2] * (0.6 + campHash(n + r * 50) * 0.6))), n++){
+        /* a pine: stacked tiers, each one flaring out at its foot, one pixel row at a time */
+        var th = Math.round(h * row[1] * (0.55 + campHash(n * 3.7 + r) * 0.45)), base = hz + r * 3, tiers = 4, half = row[2] * 0.7;
+        for(var yy = 0; yy < th; yy++){
+          var u = yy / th, q = Math.min(tiers - 1, Math.floor(u * tiers)), local = u * tiers - q;
+          var hw = Math.round(half * (0.25 + 0.75 * (q + 1) / tiers) * (0.35 + 0.65 * local));
+          x.fillRect(tx - hw, base - th + yy, hw * 2 + 1, 1);
+        }
+        x.fillRect(tx, base - 1, 1, 3);
       }
     });
-    var g = x.createLinearGradient(0, hz, 0, h); g.addColorStop(0, '#0d0907'); g.addColorStop(1, '#030202');
-    x.fillStyle = g; x.fillRect(0, hz + 6, w, h - hz);
-    /* the fire: a warm pool of light on the ground, then the flames */
-    var fl = 0.85 + 0.15 * Math.sin(campT * 9) * Math.sin(campT * 13.7), damp = 1 - 0.4 * k, R = Math.min(w, h) * 0.05;
-    var lg = x.createRadialGradient(fx, fy, R * 0.3, fx, fy, R * 7);
-    lg.addColorStop(0, 'rgba(255,140,50,' + (0.32 * fl * damp) + ')'); lg.addColorStop(1, 'rgba(255,90,30,0)');
-    x.fillStyle = lg; x.fillRect(fx - R * 7, fy - R * 7, R * 14, R * 14);
-    x.fillStyle = '#1a120c'; x.beginPath(); x.ellipse(fx, fy, R * 1.3, R * 0.3, 0, 0, 6.283); x.fill();
-    x.save(); x.globalCompositeOperation = 'lighter';
-    for(i = 0; i < 5; i++){
-      var ox = (i - 2) * R * 0.32, fh = R * (1.4 + 0.6 * Math.sin(campT * (6 + i) + i * 1.7)) * damp * (i === 2 ? 1.3 : 1);
-      x.fillStyle = 'rgba(255,' + (110 + i * 18) + ',40,0.55)';
-      x.beginPath(); x.moveTo(fx + ox - R * 0.3, fy); x.quadraticCurveTo(fx + ox + Math.sin(campT * 5 + i) * R * 0.25, fy - fh * 0.6, fx + ox + Math.sin(campT * 7 + i) * R * 0.15, fy - fh); x.quadraticCurveTo(fx + ox + R * 0.1, fy - fh * 0.4, fx + ox + R * 0.3, fy); x.closePath(); x.fill();
-    }
-    x.restore();
-    /* rain, as heavy as the sky says */
-    var nr = Math.round(k * (LOWPOWER ? 140 : 280));
+    var g = x.createLinearGradient(0, hz, 0, h); g.addColorStop(0, '#120c08'); g.addColorStop(1, '#040302');
+    x.fillStyle = g; x.fillRect(0, hz + 2, w, h - hz);
+    /* firelight on the ground and on whatever stands near it */
+    var ff = feet.fire, fx = Math.round(w * ff[0]), fy = Math.round(h * ff[1]), fl = 0.85 + 0.15 * Math.sin(campT * 9) * Math.sin(campT * 13.7), damp = 1 - 0.4 * k, R = Math.min(w, h) * 0.38;
+    var lg = x.createRadialGradient(fx, fy - 6, 2, fx, fy - 6, R);
+    lg.addColorStop(0, 'rgba(255,140,50,' + (0.34 * fl * damp) + ')'); lg.addColorStop(1, 'rgba(255,90,30,0)');
+    x.fillStyle = lg; x.fillRect(fx - R, fy - 6 - R, R * 2, R * 2);
+    /* the things, back to front, then the fire */
+    x.imageSmoothingEnabled = false;
+    var fr = reduce ? 0 : Math.floor(campT * 3) % 2;
+    campPlace('arcade', campSprite(x, 'arcade', fr, w * feet.arcade[0], h * feet.arcade[1]));
+    campPlace('radio', campSprite(x, 'radio', radio.playing ? 1 : 0, w * feet.radio[0], h * feet.radio[1]));
+    campPlace('pc', campSprite(x, 'pc', reduce ? 0 : Math.floor(campT * 1.6) % 2, w * feet.pc[0], h * feet.pc[1]));
+    campSprite(x, 'fire', reduce ? 0 : Math.floor(campT * 8) % 4, fx, fy, 2);
+    /* rain, as heavy as the sky says: one pixel wide streaks */
+    var nr = Math.round(k * w * h / (LOWPOWER ? 260 : 150));
     if(nr){
-      x.strokeStyle = 'rgba(170,190,230,' + (0.14 + 0.2 * k).toFixed(3) + ')'; x.lineWidth = 1; x.beginPath();
-      var len = 14 + 16 * k, sp = h + len * 2;
-      for(i = 0; i < nr; i++){ var rx = campHash(i * 1.3) * (w + 60) - 30, ry = ((campHash(i * 2.9) + campT * (0.9 + campHash(i) * 0.5) * (1 + 0.6 * k)) % 1) * sp - len; x.moveTo(rx, ry); x.lineTo(rx - (3 + 6 * k), ry + len); }
-      x.stroke();
+      x.fillStyle = 'rgba(170,190,230,' + (0.18 + 0.25 * k).toFixed(3) + ')';
+      var len = Math.round(3 + 4 * k), sp = h + len * 2;
+      for(i = 0; i < nr; i++){ var rx = Math.round(campHash(i * 1.3) * (w + 20) - 10), ry = Math.round(((campHash(i * 2.9) + campT * (0.9 + campHash(i) * 0.5) * (1 + 0.6 * k)) % 1) * sp - len); for(var s2 = 0; s2 < len; s2++) x.fillRect(rx - Math.floor(s2 * (0.3 + 0.4 * k)), ry + s2, 1, 1); }
     }
+    var out = campX; out.setTransform(1, 0, 0, 1, 0, 0); out.imageSmoothingEnabled = false;
+    out.drawImage(campLow, 0, 0, w, h, 0, 0, w * campPx, h * campPx);
     if(campRadioEl) campRadioEl.classList.toggle('on', !!radio.playing);
   }
   function campTick(now){
     campRaf = 0;
     if(!campIsOpen() || !campX) return;
-    var dt = Math.min((now - campLast) / 1000, 0.25); campLast = now;
+    var dt = Math.max(0, Math.min((now - campLast) / 1000, 0.25)); campLast = now;
     if(!document.hidden){ campT += reduce ? 0 : dt; campDraw(); }
     setTimeout(function(){ if(!campRaf) campRaf = requestAnimationFrame(campTick); }, document.hidden ? 500 : LOWPOWER ? 50 : 33);
   }
