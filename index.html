@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-JuiNVrrbZli2QUuVUfyxx1SxVumiWQkH68Ksl1FBpT8=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-faT+ZdXH3puG5kVs080AxO67euS+k6iSmQ+xn3pTWlw=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -1853,6 +1853,9 @@ body.da-full #radio #radioPanel > .da-led{display:block;position:absolute;left:c
   border:1px solid #3b1d0a;border-left:0;border-radius:0 3px 3px 0;background-color:#0a0302;background-image:radial-gradient(rgba(255,40,30,.09) 30%,transparent 36%);background-size:calc(var(--lh,14px) / 6) calc(var(--lh,14px) / 6);box-shadow:inset 0 0 6px rgba(0,0,0,.9)}
 #radio .da-led .dl-track{position:absolute;left:0;top:0;height:100%;display:flex;align-items:center;gap:.35em;white-space:nowrap;font:700 calc(var(--lh,14px) * .8)/1 'Doto',var(--font-mono);letter-spacing:.04em;text-shadow:0 0 3px currentColor;will-change:transform}
 #radio .da-led .dl-time{color:#ff2a3a}
+#radio .da-led .dl-digits{color:#39ff6a}
+#radio .da-led .dl-glitch{text-shadow:-2px 0 #ff2a3a,2px 0 #2ad4ff;transform:skewX(-8deg);display:inline-block}
+#radio .da-led .dl-note{opacity:.92}
 #radio .da-led .dl-hero{color:#ffb547}
 #radio .da-led .dl-skull{height:.95em;width:auto;flex:none}
 #radio .da-led .dl-track b{font-weight:700}
@@ -8282,6 +8285,37 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   var DA_LED_SKULL = ['#.........#', '##.#####.##', '.#########.', '.##..#..##.', '.#########.', '..##.#.##..', '...#.#.#...'];
   var daLedSkull = (function(){ var d = ''; DA_LED_SKULL.forEach(function(row, y){ for(var x = 0; x < row.length; x++) if(row.charAt(x) === '#') d += '<circle cx="' + (x + 0.5) + '" cy="' + (y + 0.5) + '" r=".42"/>'; }); return '<svg class="dl-skull" viewBox="0 0 11 7" fill="currentColor" aria-hidden="true">' + d + '</svg>'; })();
   var daLedStill = !!(window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches), daLedAn = null;
+  /* the time slot says something now and then: a line for the hour, or a
+     small wellness check. [from hour, to hour, lines] in local time */
+  var daLedHours = [
+    [0, 5, ['up late?', 'go to bed. the station will keep', 'still up? same', 'sleep is free. take some', 'the signal can wait till morning', 'night shift, huh']],
+    [5, 9, ['early riser, or never slept?', 'morning. you made it', 'breakfast exists. look into it', 'the birds are louder than us right now']],
+    [9, 12, ['coffee count?', 'still morning. no rush', 'open a window']],
+    [12, 17, ['ate lunch yet?', 'afternoon slump detected', 'step outside for five', 'snack check']],
+    [17, 21, ['dinner first, then the radio', 'evening. log off soon?', 'how was today? be honest']],
+    [21, 24, ['wind down soon?', 'screens off in an hour?', 'good hour for the radio', 'night falls. lights low']]
+  ];
+  var daLedWell = ['did you drink water?', 'fix your posture', 'unclench your jaw', 'drop your shoulders', 'blink. seriously', 'stretch something', 'look at something far away for 20 seconds', 'breathe out slower than you breathe in', 'text someone you miss', 'drink some water. we\'ll wait'];
+  var daLedSaid = '';
+  function daLedNote(h){
+    if(Math.random() < 0.3) return '';
+    var pool = daLedWell;
+    if(Math.random() < 0.55) for(var i = 0; i < daLedHours.length; i++) if(h >= daLedHours[i][0] && h < daLedHours[i][1]){ pool = daLedHours[i][2]; break; }
+    var s = pool[Math.floor(Math.random() * pool.length)];
+    if(s === daLedSaid) s = pool[(pool.indexOf(s) + 1) % pool.length];
+    return (daLedSaid = s);
+  }
+  /* the green digits glitch: a few frames of wrong glyphs and a split shadow */
+  function daLedGlitch(el){
+    var real = el.textContent, junk = '01#%&?/\\<>=+*';
+    setTimeout(function(){
+      var k = 0, iv = setInterval(function(){
+        if(++k > 6 || !el.isConnected){ clearInterval(iv); el.textContent = real; el.classList.remove('dl-glitch'); return; }
+        el.classList.add('dl-glitch');
+        el.textContent = real.replace(/[0-9]/g, function(c){ return Math.random() < 0.45 ? junk.charAt(Math.floor(Math.random() * junk.length)) : c; });
+      }, 70);
+    }, 600 + Math.random() * 2200);
+  }
   function daLedItem(){
     var kind;
     if(daLedQ.length && daLedLast !== 'chat') kind = 'chat';
@@ -8292,8 +8326,12 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       var q = daLedQ.shift(), tx = q.t.length > 90 ? q.t.slice(0, 88) + '\u2026' : q.t, u = document.createElement('b');
       u.textContent = q.u + ':'; daLedTrack.appendChild(u); daLedTrack.appendChild(document.createTextNode(tx)); daLedTrack.style.color = q.c;
     } else if(kind === 'time'){
-      var d = new Date(), h = d.getHours(), m = d.getMinutes();
-      daLedTrack.textContent = (h % 12 || 12) + ':' + (m < 10 ? '0' : '') + m + (h < 12 ? ' AM' : ' PM');
+      var d = new Date(), h = d.getHours(), m = d.getMinutes(), dg = document.createElement('span');
+      dg.className = 'dl-digits'; dg.textContent = (h % 12 || 12) + ':' + (m < 10 ? '0' : '') + m + (h < 12 ? ' AM' : ' PM');
+      daLedTrack.appendChild(dg);
+      var say = daLedNote(h);
+      if(say){ var n = document.createElement('span'); n.className = 'dl-note'; n.textContent = '· ' + say; daLedTrack.appendChild(n); }
+      if(!daLedStill && Math.random() < 0.35) daLedGlitch(dg);
     } else {
       var tmp = document.createElement('span'); tmp.innerHTML = taglines[Math.floor(Math.random() * taglines.length)];
       daLedTrack.innerHTML = daLedSkull;
