@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-83tNdUSGJUAST+CK9guGHQ3cL51tk3ElrpluoqHWqo8=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-jHKH8eBixzHRKWKW8D0QpkVqEFS8ReazuFh3ksi9ydc=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -663,9 +663,14 @@ body.stormmax .vignette{background:radial-gradient(ellipse at center,transparent
 #pageView.open{display:block}
 #pageView.open ~ #ghostie{z-index:26}
 /* the campfire home (CAMPFIRE.md): over the whole page, under the boot and ghostie's doors */
-#camp{position:fixed;inset:0;z-index:28;background:#05060b;overflow:hidden}
+#camp{position:fixed;inset:0;z-index:44;background:#05060b;overflow:hidden;transform-origin:var(--cx,50%) var(--cy,50%)}
 #camp[hidden]{display:none}
-body.camp #ghostie{z-index:29}
+body.camp #ghostie{z-index:45}
+/* the camera: in through an object (zoom), back out of one (arrive) */
+#camp.cam{transition:transform var(--cam-ms,650ms) cubic-bezier(.55,0,.35,1),opacity calc(var(--cam-ms,650ms) * .45) ease calc(var(--cam-ms,650ms) * .55)}
+#camp.cam-in{transform:scale(7);opacity:0}
+#camp.cam-out{transition:transform var(--cam-ms,650ms) cubic-bezier(.2,.6,.3,1),opacity calc(var(--cam-ms,650ms) * .4) ease}
+#camp.cam-fade{transition:opacity .22s ease}
 #campCv{position:absolute;inset:0;width:100%;height:100%;display:block}
 /* phase 1 placeholders: dashed blocks where the pixel art will stand. --x/--y is the object's foot */
 .camp-obj{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:var(--h);transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem;
@@ -9867,7 +9872,16 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     if(nosave) return;
     try { localStorage.setItem('exiled.focus', f); } catch(e){}
   }
-  focusBtns.forEach(function(b){ b.addEventListener('click', function(e){ e.preventDefault(); setFocus(b.getAttribute('data-focus')); }); });
+  focusBtns.forEach(function(b){ b.addEventListener('click', function(e){
+    e.preventDefault();
+    var f = b.getAttribute('data-focus'), inDa = document.body.classList.contains('focus-da');
+    /* the campfire home: between the radio and the computer, the camera swings across the fire */
+    if(campDev() && !document.body.classList.contains('camp') && fxMode !== 'cli' && ((f === 'da' && !inDa) || (f === 'all' && inDa))){
+      if(doorsShut) doorsShut(true);
+      if(campSwing(f === 'da' ? 'pc' : 'radio', f === 'da' ? 'radio' : 'pc')) return;
+    }
+    setFocus(f);
+  }); });
 
   /* ── chat ghost preview ── */
   var cgFeed = document.getElementById('cgFeed'), cgEl = document.getElementById('chatGhost');
@@ -10685,21 +10699,56 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   var campEl = document.getElementById('camp'), campCv = document.getElementById('campCv'), campX = campCv && campCv.getContext ? campCv.getContext('2d') : null;
   var campRadioEl = document.getElementById('campRadio'), campSky = skyKit(), campRaf = 0, campLast = 0, campT = 0, campDpr = 1;
   function campIsOpen(){ return !!campEl && !campEl.hidden; }
-  function campOpen(quiet){
-    if(!campEl) return;
-    if(doorsShut) doorsShut(true);
-    if(pageIsOpen()) pageClose();
-    if(bytesIsOpen()) bytesShut(true);
-    campEl.hidden = false; document.body.classList.add('camp');
-    if(!quiet) setFocus('all', true);
-    campKick();
+  /* the camera. reduced motion and LITE get a quick fade instead of the move */
+  var campBusy = false, campObj = { radio: 'campRadio', pc: 'campPc', arcade: 'campArcade' };
+  function campCalm(){ return reduce || fxMode === 'lite'; }
+  function campAim(to){
+    var el = document.getElementById(campObj[to] || 'campPc'); if(!el) return;
+    var r = el.getBoundingClientRect();
+    campEl.style.setProperty('--cx', Math.round(r.left + r.width / 2) + 'px'); campEl.style.setProperty('--cy', Math.round(r.top + r.height / 2) + 'px');
   }
-  function campLeave(to){
-    if(!campEl) return;
-    campEl.hidden = true; document.body.classList.remove('camp');
+  function campShow(){ campEl.hidden = false; document.body.classList.add('camp'); campKick(); }
+  function campHide(){ campEl.hidden = true; document.body.classList.remove('camp'); campEl.className = ''; }
+  /* where you are when you step out: the radio on DEAD AIR, the arcade in TEKNOA 2D, else the computer */
+  function campFrom(){ var c = document.body.classList; return c.contains('focus-da') ? 'radio' : c.contains('page-game') ? 'arcade' : 'pc'; }
+  function campOpen(quiet){
+    if(!campEl || campBusy) return;
+    if(doorsShut) doorsShut(true);
+    var from = campFrom(), was = !campEl.hidden;
+    campShow();
+    var settle = function(){ if(pageIsOpen()) pageClose(); if(bytesIsOpen()) bytesShut(true); if(!quiet || document.body.classList.contains('focus-da')) setFocus('all', true); };
+    if(quiet || was){ settle(); return; }
+    /* back out: start inside the object, pull the camera back to the fire */
+    campBusy = true; campAim(from);
+    if(campCalm()){ campEl.className = 'cam-fade'; campEl.style.opacity = '0'; requestAnimationFrame(function(){ campEl.style.opacity = ''; }); }
+    else { campEl.className = 'cam-in'; void campEl.offsetWidth; campEl.className = 'cam-out'; }
+    setTimeout(settle, 120);
+    setTimeout(function(){ campEl.className = ''; campBusy = false; }, campCalm() ? 260 : 700);
+  }
+  function campArrive(to){
     if(to === 'radio') setFocus('da');
     else if(to === 'arcade'){ setFocus('all'); pageOpen('teknoa2d/', true); }
     else { setFocus('all'); if(finePointer) setTimeout(function(){ tIn.focus(); }, 60); }
+  }
+  /* in: the camera moves into the object, the page sets up underneath, the fire fades away */
+  function campLeave(to){
+    if(!campEl || campBusy) return;
+    campBusy = true; campAim(to);
+    var ms = campCalm() ? 220 : 650;
+    if(campCalm()){ campEl.className = 'cam-fade'; campEl.style.opacity = '0'; }
+    else { campEl.className = 'cam'; void campEl.offsetWidth; campEl.classList.add('cam-in'); }
+    setTimeout(function(){ campArrive(to); }, ms * 0.5);
+    setTimeout(function(){ campHide(); campEl.style.opacity = ''; campBusy = false; }, ms + 40);
+  }
+  /* inside the computer, DEAD AIR swings the camera over to the radio (and the
+     radio's TERMINAL door back to the computer) instead of a flat cut */
+  function campSwing(from, to){
+    if(!campEl || campBusy) return false;
+    if(campCalm()){ campArrive(to); return true; }
+    campBusy = true; campAim(from); campShow();
+    campEl.style.setProperty('--cam-ms', '480ms'); campEl.className = 'cam-in'; void campEl.offsetWidth; campEl.className = 'cam-out';
+    setTimeout(function(){ campBusy = false; campEl.style.removeProperty('--cam-ms'); campLeave(to); }, 520);
+    return true;
   }
   function campHash(n){ var v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); }
   function campDraw(){
