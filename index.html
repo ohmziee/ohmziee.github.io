@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Ql+IllkbWmreeK4afkXFZe6HOhysp840fvueIkCocg0=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-jHscUmw83FwJWaz0B2qvC79YnKERYffxCHl1yAcKjyI=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -3710,11 +3710,11 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     if(ap0 && ambPresetList.indexOf(ap0) > 0) ambPreset = ap0;
     else if(!localStorage.getItem('exiled.ambMix') && localStorage.getItem('exiled.rain') === null) ambPreset = 'default';
   } catch(e){}
-  if(!ambCustom) ambCustom = { mix: ambMixNow(), rain: intensity };
+  if(!ambCustom) ambCustom = { mix: ambMixNow(), rain: intensity, vol: amb.vol };
   function ambCustomMark(){
-    ambPreset = 'custom'; ambCustom = { mix: ambMixNow(), rain: intensity };
+    ambPreset = 'custom'; ambCustom = { mix: ambMixNow(), rain: intensity, vol: amb.vol };
     try { localStorage.setItem('exiled.ambPreset', 'custom'); localStorage.setItem('exiled.ambCustom', JSON.stringify(ambCustom)); } catch(e){}
-    if(typeof daSet !== 'undefined' && daSet) daSet.kick();
+    ambPaint();
   }
   function ambPresetNow(){ return ambAll.getAttribute('aria-pressed') === 'true' ? ambPreset : 'off'; }
   function ambPresetSet(name){
@@ -3725,6 +3725,10 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       if(cm){ var m = cm[k] || {}; L.on = !!m.on && !ambSpec[k].soon; if(typeof m.vol === 'number') L.vol = m.vol; }
       else { L.on = P.on.indexOf(k) >= 0; L.vol = .5; }
     });
+    if(cm && typeof ambCustom.vol === 'number' && !isNaN(ambCustom.vol)){
+      amb.vol = Math.max(0, Math.min(1, ambCustom.vol));
+      try { localStorage.setItem('exiled.ambVol', String(amb.vol)); } catch(e){}
+    }
     ambPreset = name;
     try { localStorage.setItem('exiled.ambPreset', name); } catch(e){}
     ambSave();
@@ -3780,7 +3784,11 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     ambOpen = !ambOpen; ambPaint();
     try { localStorage.setItem('exiled.ambOpen', ambOpen ? '1' : ''); } catch(e){}
   });
-  ambAll.addEventListener('click', function(){ ambSet(ambAll.getAttribute('aria-pressed') !== 'true', true); });
+  ambAll.addEventListener('click', function(){
+    var on = ambAll.getAttribute('aria-pressed') !== 'true';
+    ambSet(on, true);
+    if(on) ambCustomMark();
+  });
   var ambRainInfoBtn = document.getElementById('ambRainInfo'), ambRainNote = document.getElementById('ambRainNote');
   if(ambRainInfoBtn) ambRainInfoBtn.addEventListener('click', function(){
     var open = ambRainNote.hidden;
@@ -3790,6 +3798,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   ambMaster.addEventListener('input', function(){
     amb.vol = +ambMaster.value / 100;
     if(amb.vol > 0) ambWake(); else { ambPaint(); ambTick(); }
+    ambCustomMark();
   });
   ambMaster.addEventListener('change', function(){ try { localStorage.setItem('exiled.ambVol', String(amb.vol)); } catch(e){} });
   ambKinds.forEach(function(k){
@@ -3804,6 +3813,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       L.vol = +r.value / 100;
       if(L.vol > 0 && !L.on) L.on = true;
       if(L.vol > 0) ambWake(); else { ambPaint(); ambTick(); }
+      ambCustomMark();
     });
     r.addEventListener('change', function(){ ambSave(); ambCustomMark(); });
   });
