@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-fkV7Fq5khLwg0b4JB+oxQEoovOSHIo6vISjIybzmfkQ=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-+DSCIJSXNl4M8lDvPuTvH+24n4swQfBQdqpImnsteMo=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -1596,6 +1596,27 @@ body #bytes .b-main{max-width:960px}
 #doors.drop .d-say{display:none}
 @media (prefers-reduced-motion:reduce){#doors{transition:none}}
 #doors li[hidden]{display:none}
+/* in the DEAD AIR set's screen: amber glass like LIST and the guide, same rows, no bubble */
+#doors.inset{max-height:none;box-sizing:border-box;border:0;border-radius:6px;padding:.6rem .7rem;background:linear-gradient(#1a1108,#0d0804);
+  box-shadow:inset 0 0 0 1px #6e4f1f,inset 0 0 30px rgba(0,0,0,.8);transform:none;transition:opacity .15s ease}
+#doors.inset .d-say{color:#ffd58a;font-size:.64rem;letter-spacing:.18em}
+#doors.inset .d-say::before{color:#c9a25a}
+#doors.inset .nodes{gap:.3rem;grid-template-columns:1fr 1fr}
+#doors.inset .node .name small,#doors.inset .node .state{display:none}
+#doors.inset .node{grid-template-columns:.7rem minmax(0,1fr);gap:.45rem}
+#doors.inset .node .name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#doors.inset .node{border-color:#4a3416;background:rgba(20,11,5,.6);padding:.4rem .5rem}
+#doors.inset .node .name{color:#e0bd78;font-size:.68rem;letter-spacing:.1em}
+#doors.inset .node .name small{color:#8a6d3b}
+#doors.inset .node .state{color:#c9a25a}
+#doors.inset .node .dot{background:#ffb547;border-color:#ffb547;box-shadow:0 0 6px rgba(255,181,71,.6)}
+#doors.inset .node.dead .dot{background:transparent;border-color:#6e4f1f;box-shadow:none}
+#doors.inset .node.dead .name{color:#8a6d3b}
+@media (hover:hover){#doors.inset .node.live:hover{border-color:#ffd58a}#doors.inset .node.live:hover .name{color:#ffd58a}}
+#doors.inset .node.live:focus-visible{border-color:#ffd58a;outline:none}
+#doors.inset .d-modes{border-top-color:#4a3416}
+#doors.inset .d-modes button{color:#c9a25a;border-color:#6e4f1f}
+body.fx-full #doors.inset{box-shadow:inset 0 0 0 1px #6e4f1f,inset 0 0 30px rgba(0,0,0,.8)}
 @media (max-width:640px){
   #doors{width:min(13rem,calc(100vw - 1.2rem));padding:.5rem .5rem .45rem}
   #doors .nodes{gap:.25rem}
@@ -1605,12 +1626,12 @@ body #bytes .b-main{max-width:960px}
   #doors .d-say{font-size:.66rem;margin-bottom:.4rem}
   #doors .d-modes{margin-top:.4rem;padding-top:.4rem}
   #doors .d-modes button{font-size:.56rem;padding:.35rem .3rem}
-  #doors:not(.drop){width:min(10.5rem,calc(100vw - 1.2rem));padding:.4rem .4rem .35rem}
-  #doors:not(.drop) .nodes{gap:.18rem}
-  #doors:not(.drop) .node{padding:.32rem .45rem}
-  #doors:not(.drop) .node .name{font-size:.68rem;letter-spacing:.1em}
-  #doors:not(.drop) .d-say{font-size:.6rem;margin-bottom:.3rem}
-  #doors:not(.drop) .d-modes button{font-size:.5rem;padding:.28rem .25rem}
+  #doors:not(.drop):not(.inset){width:min(10.5rem,calc(100vw - 1.2rem));padding:.4rem .4rem .35rem}
+  #doors:not(.drop):not(.inset) .nodes{gap:.18rem}
+  #doors:not(.drop):not(.inset) .node{padding:.32rem .45rem}
+  #doors:not(.drop):not(.inset) .node .name{font-size:.68rem;letter-spacing:.1em}
+  #doors:not(.drop):not(.inset) .d-say{font-size:.6rem;margin-bottom:.3rem}
+  #doors:not(.drop):not(.inset) .d-modes button{font-size:.5rem;padding:.28rem .25rem}
 }
 /* the skip link: first in the tab order, opens the doors */
 .skip{position:fixed;left:.6rem;top:.6rem;z-index:80;padding:.5rem .8rem;background:var(--deep);border:1px solid var(--lavender);color:var(--ice);
@@ -9838,6 +9859,8 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     if(keep !== 'cmd' && bc.contains('da-cmd')) daCmdOpen(false);
     if(keep !== 'guide' && daGuideEl && !daGuideEl.hidden) daGuideOpen(false);
     if(keep !== 'vfx' && daVfxEl && !daVfxEl.hidden) daVfxOpen(false);
+    var dr = document.getElementById('doors');
+    if(keep !== 'menu' && dr && !dr.hidden && dr.classList.contains('inset') && typeof doorsShut === 'function') doorsShut(true);
   }
   /* CMD: the real terminal in the screen. desktops get the cursor at once;
      on a touch screen a tap on the screen raises the keyboard */
@@ -10472,6 +10495,19 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   }
   function doorsPlace(){
     var W = window.innerWidth, H = window.innerHeight, m = 8, w = doorsEl.offsetWidth, h = doorsEl.offsetHeight, x, y;
+    /* the set's MENU opens the doors in the set's screen, like LIST, CMD and CHAT */
+    var inset = doorsFrom === 'menu' && menuAt && menuAt.id === 'daMenuK' && document.body.classList.contains('da-full');
+    doorsEl.classList.toggle('inset', inset);
+    if(inset){
+      var rp = document.getElementById('radioPanel'), pr = rp.getBoundingClientRect(), cs = getComputedStyle(rp);
+      doorsEl.classList.remove('drop');
+      doorsEl.style.width = cs.getPropertyValue('--sw').trim(); doorsEl.style.height = cs.getPropertyValue('--sh').trim();
+      doorsEl.style.left = Math.round(pr.left + rp.clientLeft + parseFloat(cs.getPropertyValue('--sx'))) + 'px';
+      doorsEl.style.top = Math.round(pr.top + rp.clientTop + parseFloat(cs.getPropertyValue('--sy'))) + 'px';
+      doorsEl.style.setProperty('--ox', '50%'); doorsEl.style.setProperty('--oy', '50%');
+      return;
+    }
+    doorsEl.style.width = ''; doorsEl.style.height = '';
     if(doorsFrom === 'menu' && menuAt.offsetWidth){
       var r = menuAt.getBoundingClientRect();
       doorsEl.classList.add('drop');
@@ -10497,6 +10533,8 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   }
   /* the bubble can grow after it opens (a longer line from her, a late font): keep it on screen */
   if(window.ResizeObserver) new ResizeObserver(function(){ if(doorsIsOpen()) doorsPlace(); }).observe(doorsEl);
+  window.addEventListener('scroll', function(){ if(doorsIsOpen() && doorsEl.classList.contains('inset')) doorsPlace(); }, true);
+  window.addEventListener('resize', function(){ if(doorsIsOpen() && doorsEl.classList.contains('inset')) doorsPlace(); });
   function doorsOpen(from, kb){
     clearTimeout(doorsCloseT);
     doorsFrom = from === 'scene' ? 'scene' : from === 'menu' || (from === 'skip' && gMode === 'gone') ? 'menu' : 'ghost';
@@ -10517,6 +10555,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     doorsEl.hidden = false; doorsEl.classList.remove('on');
     doorsPlace();
     requestAnimationFrame(function(){ doorsEl.classList.add('on'); });
+    if(doorsEl.classList.contains('inset') && typeof daScreenFree === 'function') daScreenFree('menu');
     menuBtns.forEach(function(b){ b.setAttribute('aria-expanded', String(doorsFrom === 'menu' && b === menuAt)); });
     gh.setAttribute('aria-expanded', String(doorsFrom === 'ghost'));
     if(daGhostK) daGhostK.setAttribute('aria-expanded', String(doorsFrom === 'scene'));
