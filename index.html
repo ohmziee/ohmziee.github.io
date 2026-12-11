@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-K6bqqhceYEgYCiaytFa6+TvuLKmlQtKAIA2hI0zN8Co=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-eQRtiyKHF8AiWSoiD5V+7OY6K4qiJyUvB5m2fE6jlhQ=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -700,9 +700,8 @@ body.bytes-open{overflow:hidden}
 @media (min-width:1100px) and (min-height:640px){
   #bytes .b-main{max-width:min(960px,calc(100vw - 2 * (max(380px,clamp(300px,24vw,420px)) + 2.5rem)))}
 }
-#bytes .b-top{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;margin-bottom:2.2rem;font-size:.72rem;letter-spacing:.16em;color:var(--rain)}
-#bytes .b-top button{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
-#bytes .b-top button:hover,#bytes .b-top button:focus-visible{color:var(--lavender)}
+#bytes .b-top{display:flex;justify-content:flex-end;align-items:baseline;gap:1rem;margin-bottom:2.2rem;font-size:.72rem;letter-spacing:.16em;color:var(--rain)}
+#bytes h1:focus{outline:none}
 #bytes h1{font-family:var(--font-display);font-weight:700;font-size:clamp(1.8rem,5vw,2.8rem);letter-spacing:.1em;line-height:1;color:var(--ice)}
 #bytes h1 small{display:block;font-family:var(--font-mono);font-weight:400;font-size:.74rem;letter-spacing:.14em;color:var(--rain);margin-top:.5rem}
 #bytes .b-filters{display:flex;flex-wrap:wrap;gap:.4rem;margin:1.6rem 0 2rem}
@@ -2064,7 +2063,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
      column keeps playing. -->
 <div id="stage">
 <aside id="col" aria-label="the signal">
-  <div class="focus-card" id="focusCard" aria-live="polite"><button type="button" class="f-back" data-focus="all">&larr; back to the signal</button><button type="button" class="f-back f-menu" id="fMenu" aria-haspopup="true" aria-expanded="false" aria-controls="doors">MENU<span aria-hidden="true"> &#x25BE;</span></button><h2 id="focusTitle"></h2><p id="focusLine">effects off. lighter on your battery.</p><p class="chat-offnote" id="chatOffNote">chat is off<button type="button" id="chatOnB">turn on</button></p></div>
+  <div class="focus-card" id="focusCard" aria-live="polite"><button type="button" class="f-back f-menu" id="fMenu" aria-haspopup="true" aria-expanded="false" aria-controls="doors">MENU<span aria-hidden="true"> &#x25BE;</span></button><h2 id="focusTitle"></h2><p id="focusLine">effects off. lighter on your battery.</p><p class="chat-offnote" id="chatOffNote">chat is off<button type="button" id="chatOnB">turn on</button></p></div>
   <div id="colMenu"><button type="button" id="colMenuBtn" aria-expanded="false" aria-controls="doors">MENU<span aria-hidden="true"> &#x25BE;</span></button></div>
 
   <!-- ═══ HERO / SIGNAL ═══ -->
@@ -2345,8 +2344,8 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
 <!-- ═══ DATABYTES ═══ opened over the page, so the radio and chat keep going -->
 <div id="bytes" role="dialog" aria-labelledby="bytesTitle">
   <div class="b-main">
-    <div class="b-top"><button type="button" id="bytesClose">&larr; back to the signal</button><span id="bytesCount"></span></div>
-    <h1 id="bytesTitle">Databytes<small>recovered fragments // case files, stills, footage, transmissions</small></h1>
+    <div class="b-top"><span id="bytesCount"></span></div>
+    <h1 id="bytesTitle" tabindex="-1">Databytes<small>recovered fragments // case files, stills, footage, transmissions</small></h1>
     <div class="b-filters" id="bytesFilters"></div>
     <div class="b-grid" id="bytesGrid"></div>
   </div>
@@ -10389,6 +10388,8 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   focusBtns.forEach(function(b){ b.addEventListener('click', function(e){
     e.preventDefault();
     var f = b.getAttribute('data-focus'), inDa = document.body.classList.contains('focus-da');
+    /* TERMINAL from a room: the room closes too, or the terminal would sit under it */
+    if(f === 'all'){ if(pageIsOpen()) pageClose(); if(bytesIsOpen()) bytesShut(false); }
     /* the campfire home: between the radio and the computer, the camera swings across the fire */
     if(campDev() && !document.body.classList.contains('camp') && fxMode !== 'cli' && ((f === 'da' && !inDa) || (f === 'all' && inDa))){
       if(doorsShut) doorsShut(true);
@@ -10544,12 +10545,14 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   var bytesReturn = null;
   function bytesOpen(push){
     if(bytesIsOpen()) return;
-    if(pageIsOpen()) pageClose();                  /* one room at a time: the frame gives way */
+    /* one room at a time: the frame gives way, but keeps its place in history so back returns to it */
+    if(pageIsOpen()) pageClose(push);
     bytesReturn = document.activeElement;
     bytesEl.classList.add('open'); document.body.classList.add('bytes-open');
     bytesEl.scrollTop = 0; bytesLoad();
     if(push){ try { history.pushState({ bytes: 1 }, '', '/databytes.html'); bytesPushed = true; } catch(e){} }
-    setTimeout(function(){ document.getElementById('bytesClose').focus(); }, 50);
+    /* the way out is MENU (or Escape, or back): focus lands on the title for screen readers */
+    setTimeout(function(){ document.getElementById('bytesTitle').focus({ preventScroll: true }); }, 50);
   }
   function bytesShut(fromNav){
     if(!bytesIsOpen()) return;
@@ -10564,7 +10567,6 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     if(e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return;
     e.preventDefault(); bytesOpen(true);
   });
-  document.getElementById('bytesClose').addEventListener('click', function(){ bytesShut(false); });
   bytesFilters.addEventListener('click', function(e){
     var b = e.target && e.target.closest && e.target.closest('button');
     if(!b) return;
@@ -10626,7 +10628,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     if(push){ try { history.pushState({ page: 1 }, '', '/' + p); } catch(e){} }
     return true;
   }
-  function pageClose(){
+  function pageClose(keepUrl){
     if(!pageIsOpen()) return;
     pageView.classList.remove('open'); document.body.classList.remove('page-open'); document.body.classList.remove('page-game'); chatPlace(); setTimeout(dodgeDocks, 50);
     if(pageReturn && pageReturn.focus){ try { pageReturn.focus(); } catch(e){} } pageReturn = null;
@@ -10634,7 +10636,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     document.title = shellTitle;
     try { pageFrame.contentWindow.location.replace('about:blank'); } catch(e){}
     pageFrame.removeAttribute('data-path');
-    if(pagePath(here())){ try { history.replaceState(null, '', '/'); } catch(e){} }
+    if(!keepUrl && pagePath(here())){ try { history.replaceState(null, '', '/'); } catch(e){} }
     readFileRemark(2500);
   }
   pageFrame.addEventListener('load', function(){
@@ -10785,6 +10787,13 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     { id: 'redacted', name: '[REDACTED]', what: '404', el: red }
   ];
   function doorsIsOpen(){ return !!doorsEl && !doorsEl.hidden; }
+  /* the place a visitor is looking at: a room on top, else the focus mode, else the terminal */
+  function doorsHere(){
+    if(bytesIsOpen()) return 'databytes';
+    if(pageIsOpen()){ var p = pageFrame.getAttribute('data-path') || ''; return /^wiki\//.test(p) ? 'wiki' : /^teknoa2d\//.test(p) ? 'teknoa2d' : /^socials/.test(p) ? 'socials' : /^mindscape/.test(p) ? 'redacted' : 'page'; }
+    var c = document.body.classList;
+    return c.contains('focus-da') ? 'deadair' : c.contains('focus-chat') ? 'livechat' : 'terminal';
+  }
   function doorsModesPaint(){
     var b = gMode === 'gone' ? [['summon', 'summon ghostie']] : gMode === 'fade' ? [['full', 'solid'], ['vanish', 'vanish']] : [['fade', 'fade'], ['vanish', 'vanish']];
     doorsModesEl.innerHTML = b.map(function(x){ return '<button type="button" data-mode="' + x[0] + '">' + x[1] + '</button>'; }).join('');
@@ -10835,12 +10844,13 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     clearTimeout(doorsCloseT);
     doorsFrom = from === 'scene' ? 'scene' : from === 'menu' || (from === 'skip' && gMode === 'gone') ? 'menu' : 'ghost';
     if(from === 'skip') menuAt = colMenuBtn;
-    /* the DEAD AIR page's way back to the terminal */
-    /* the page you're on has no door: DEAD AIR on DEAD AIR, LIVE CHAT on LIVE CHAT, TERMINAL on the terminal */
-    var bcl = document.body.classList, onDa = bcl.contains('focus-da'), onChat = bcl.contains('focus-chat');
+    /* the place on top has no door: a room (DATABYTES, or the wiki, TEKNOA 2D
+       or SOCIALS in the frame) over DEAD AIR is the room, not DEAD AIR. every
+       other place has one, TERMINAL included: it's the way home from anywhere */
+    var top = doorsHere();
     var termLi = document.querySelector('#doors .door-term');
-    if(termLi) termLi.hidden = !(onDa || onChat);
-    [['[data-focus="da"]', onDa], ['[data-focus="chat"]', onChat]].forEach(function(d){ var a = document.querySelector('#doors ' + d[0]); if(a && a.parentNode) a.parentNode.hidden = d[1]; });
+    if(termLi) termLi.hidden = top === 'terminal';
+    [['[data-focus="da"]', 'deadair'], ['[data-focus="chat"]', 'livechat'], ['#bytesOpen', 'databytes'], ['#wikiNode', 'wiki'], ['#t2dOpen', 'teknoa2d'], ['#socialsOpen', 'socials']].forEach(function(d){ var a = document.querySelector('#doors ' + d[0]); if(a && a.parentNode) a.parentNode.hidden = top === d[1]; });
     var campLi = document.querySelector('#doors .door-camp');
     if(campLi) campLi.hidden = !campDev();
     doorsReturn = document.activeElement;
