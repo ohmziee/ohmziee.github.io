@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rZgMYZaXp174gZUcukNWEkNTi2ARkznojXxHCBkoj/4=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-n6A0NJ0rDx4Jbd+p840fW0Tr7LysOwivpIO7w3pSYrw=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -1697,6 +1697,8 @@ body.fx-lite #ghostie.fade{animation:bob 4.2s ease-in-out infinite;--gh-hue:300d
 body.fx-cli #col,body.fx-cli #colDrag,body.fx-cli #ghostie,body.fx-cli #sky,body.fx-cli #rain,body.fx-cli #bolt,body.fx-cli #trail,
 body.fx-cli #aura,body.fx-cli #glow,body.fx-cli #flash,body.fx-cli #babyPerch,body.fx-cli #chatGhost,body.fx-cli .vignette,body.fx-cli::before{display:none !important}
 body.fx-cli #termPane{background:#030504}
+/* the blood moon (rain -1): the pane thins so the red sky shows through */
+body.bloodmoon:not(.fx-cli) #termPane{background:rgba(5,6,11,.36);transition:background 1.6s ease}
 body.fx-cli #termOut{color:#c9ffe0}
 body.fx-cli #termOut,body.fx-cli #termLine,body.fx-cli #term .bar{text-shadow:0 0 5px rgba(124,255,178,.5),0 0 1px rgba(124,255,178,.8)}
 body.fx-cli #termIn{caret-color:#7CFFB2}
@@ -3041,11 +3043,25 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   var intensity = 55;
   try{ var sv = localStorage.getItem('exiled.rain'); if(sv !== null) intensity = +sv; }catch(e){}
   if(reduce) intensity = 0;
+  /* the blood moon (CMD rain -1, an Easter egg): the whole site's sky turns a
+     purple-indigo iridescent sunset under a blood moon, a sparse iridescent
+     drizzle falls and every campfire rages red and indigo. it lasts until the
+     rain is set again (any setRain without keep), and is never remembered */
+  var bloodMoon = false, moonRgb = ['176,120,255', '120,96,255', '214,120,255', '255,96,210', '130,160,255'];
+  function bloodMoonRise(){
+    bloodMoon = true;
+    setRain(10, true);
+    document.body.classList.add('bloodmoon');
+    if(typeof daSet !== 'undefined' && daSet) daSet.kick();
+    setTimeout(function(){ speak('oh no. oh no it\u2019s pretty.', 3400); }, 900);
+  }
 
-  function setRain(v){
+  /* keep: the blood moon's own drizzle, not saved and not ending it */
+  function setRain(v, keep){
     var was = intensity;
+    if(!keep){ bloodMoon = false; if(document.body) document.body.classList.remove('bloodmoon'); }
     intensity = Math.max(0, Math.min(100, +v));
-    try{ localStorage.setItem('exiled.rain', intensity); }catch(e){}
+    if(!keep){ try{ localStorage.setItem('exiled.rain', intensity); }catch(e){} }
     build();
     ambTick();
     if(reduce && skx) skyDraw(0);
@@ -3072,7 +3088,8 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       var o = Math.round((.07 + Math.random()*.22) * 20) / 20;
       /* at full storm every drop picks its own colour. precomputed, so the
          draw loop never builds a string per drop per frame. */
-      var rgb = intensity >= 100 ? RAIN_RGB[Math.floor(Math.random()*RAIN_RGB.length)] : '159,140,255';
+      var rgb = bloodMoon ? moonRgb[Math.floor(Math.random()*moonRgb.length)] : intensity >= 100 ? RAIN_RGB[Math.floor(Math.random()*RAIN_RGB.length)] : '159,140,255';
+      if(bloodMoon) o = Math.min(.45, o + .12);
       drops.push({ x: Math.random()*W, y: Math.random()*H, l: (8 + Math.random()*18) * sp,
                    s: (6 + Math.random()*9) * sp, o: o, c: 'rgba(' + rgb + ',' + o + ')' });
     }
@@ -3119,6 +3136,8 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   function skyKit(){
     var stars = [], rays = [], clouds = [], aurC = document.createElement('canvas'), aurX = aurC.getContext ? aurC.getContext('2d') : null;
     var cloudC = document.createElement('canvas'), cloudX = cloudC.getContext ? cloudC.getContext('2d') : null, size = '';
+    /* the blood moon eases in and out over a couple of seconds, per sky */
+    var bmE = 0, bmT = 0, blood0 = [[16, 6, 42], [72, 20, 112], [206, 42, 84]];
     function mix(a, b, u){ return [0, 1, 2].map(function(i){ return Math.round(a[i] + (b[i] - a[i]) * u); }); }
     function rgb(c){ return 'rgb(' + c.join(',') + ')'; }
     var night0 = [[3, 2, 8], [10, 8, 18], [23, 15, 16]], storm0 = [[9, 8, 13], [20, 17, 27], [34, 26, 34]], dusk0 = [[38, 22, 62], [122, 52, 78], [255, 138, 60]];
@@ -3201,12 +3220,32 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     function draw(x, w, h, hz, k, t, o){
       o = o || {};
       build(w, h, hz);
-      var day = 1 - skyEase(0, .12, k), storm = skyEase(.45, 1, k), aur = skyEase(.15, .5, k), col = skyEase(.55, 1, k), dpr = o.dpr || 1, i;
+      var bmGo = bloodMoon ? 1 : 0;
+      if(reduce || !bmT || t <= bmT) bmE = bmGo; else bmE += (bmGo - bmE) * Math.min(1, Math.max(0, Math.min(500, t - bmT)) / 1600);
+      bmT = t; if(Math.abs(bmE - bmGo) < .002) bmE = bmGo;
+      var day = (1 - skyEase(0, .12, k)) * (1 - bmE), storm = skyEase(.45, 1, k), aur = skyEase(.15, .5, k), col = skyEase(.55, 1, k), dpr = o.dpr || 1, i;
       if(o.bg){
-        var night = night0.map(function(c, j){ return mix(c, storm0[j], storm); }), sky = night.map(function(c, j){ return mix(c, dusk0[j], day); });
+        var night = night0.map(function(c, j){ return mix(c, storm0[j], storm); }), sky = night.map(function(c, j){ return mix(mix(c, dusk0[j], day), blood0[j], bmE); });
         var g = x.createLinearGradient(0, 0, 0, hz);
         g.addColorStop(0, rgb(sky[0])); g.addColorStop(.65, rgb(sky[1])); g.addColorStop(1, rgb(sky[2]));
         x.fillStyle = g; x.fillRect(0, 0, w, hz + 2);
+      } else if(bmE > .01){
+        /* the page has its own background: the blood sky lays over it */
+        var pg = x.createLinearGradient(0, 0, 0, hz);
+        pg.addColorStop(0, rgb(blood0[0])); pg.addColorStop(.65, rgb(blood0[1])); pg.addColorStop(1, rgb(blood0[2]));
+        x.globalAlpha = .82 * bmE; x.fillStyle = pg; x.fillRect(0, 0, w, hz + 2); x.globalAlpha = 1;
+      }
+      if(bmE > .01){
+        /* iridescence: three soft bands low in the sky, their hues sliding
+           through violet, indigo and magenta */
+        var op0 = x.globalCompositeOperation; x.globalCompositeOperation = 'lighter';
+        for(i = 0; i < 3; i++){
+          var bh = 268 + 42 * Math.sin(t * .00035 + i * 2.1), by = hz * (.5 + i * .16);
+          var bg2 = x.createLinearGradient(0, by - hz * .2, 0, by + hz * .2);
+          bg2.addColorStop(0, 'hsla(' + bh.toFixed(0) + ',90%,55%,0)'); bg2.addColorStop(.5, 'hsla(' + bh.toFixed(0) + ',90%,58%,' + (.16 * bmE).toFixed(3) + ')'); bg2.addColorStop(1, 'hsla(' + bh.toFixed(0) + ',90%,55%,0)');
+          x.fillStyle = bg2; x.fillRect(0, by - hz * .2, w, hz * .4);
+        }
+        x.globalCompositeOperation = op0;
       }
       /* the sun, low and swollen over the trees */
       if(day > .01){
@@ -3225,8 +3264,23 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
         if(st.big){ x.globalAlpha = .25; x.fillRect(st.x * w - r * 1.5, st.y * hz - r * 1.5, r * 3, r * 3); x.globalAlpha = 1; }
       }
       if(o.moon){
-        var ma = (1 - day) * (1 - skyEase(.3, .6, k));
+        var ma = (1 - day) * (1 - skyEase(.3, .6, k)) * (1 - bmE);
         if(ma > .01){ x.fillStyle = 'rgba(230,232,250,' + (.6 * ma) + ')'; x.beginPath(); x.arc(w * .78, hz * .2, Math.max(10, Math.min(w, hz) * .035), 0, 6.283); x.fill(); }
+      }
+      /* the blood moon itself, swollen and red, where the sun would sit */
+      if(bmE > .01){
+        var mx = w * (o.sunX || .72), my = hz * Math.min(.32, o.sunY || .3), mr = Math.max(14, Math.min(w, hz) * .065);
+        var mg = x.createRadialGradient(mx, my, mr * .8, mx, my, mr * 5.5);
+        mg.addColorStop(0, 'rgba(225,40,72,' + (.42 * bmE).toFixed(3) + ')'); mg.addColorStop(.5, 'rgba(140,30,150,' + (.14 * bmE).toFixed(3) + ')'); mg.addColorStop(1, 'rgba(90,20,140,0)');
+        x.fillStyle = mg; x.fillRect(mx - mr * 5.5, my - mr * 5.5, mr * 11, mr * 11);
+        var md2 = x.createRadialGradient(mx - mr * .3, my - mr * .35, mr * .1, mx, my, mr);
+        md2.addColorStop(0, 'rgba(255,128,96,' + bmE + ')'); md2.addColorStop(.55, 'rgba(184,26,44,' + bmE + ')'); md2.addColorStop(1, 'rgba(86,8,34,' + bmE + ')');
+        x.fillStyle = md2; x.beginPath(); x.arc(mx, my, mr, 0, 6.283); x.fill();
+        x.fillStyle = 'rgba(60,4,24,' + (.28 * bmE).toFixed(3) + ')';
+        [[-.3, .1, .22], [.25, -.25, .16], [.15, .35, .12], [-.1, -.45, .09]].forEach(function(q){ x.beginPath(); x.arc(mx + q[0] * mr, my + q[1] * mr, q[2] * mr, 0, 6.283); x.fill(); });
+        var rh = 285 + 35 * Math.sin(t * .0005);
+        x.strokeStyle = 'hsla(' + rh.toFixed(0) + ',95%,70%,' + (.45 * bmE).toFixed(3) + ')'; x.lineWidth = Math.max(1, mr * .06);
+        x.beginPath(); x.arc(mx, my, mr * 1.04, 0, 6.283); x.stroke();
       }
       if(aur > .01 && aurX) aurora(x, w, hz, t, aur * (.72 + col * .03) * (1 - .3 * storm) * (o.aurBoost || 1), col, o.aurY || 0);
       if(storm > .01 && cloudX) cloudsDraw(x, w, hz, t, storm);
@@ -3736,7 +3790,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     try { localStorage.setItem('exiled.ambPreset', name); } catch(e){}
     ambSave();
     var r = cm ? ambCustom.rain : P.rain;
-    if(typeof r === 'number' && !isNaN(r) && r !== intensity) setRain(r);
+    if(typeof r === 'number' && !isNaN(r) && (r !== intensity || bloodMoon)) setRain(r);
     ambSet(true, true);
   }
   function ambPaint(){
@@ -5684,6 +5738,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     },
     rain: function(a){
       if(a === undefined || isNaN(+a)) return tprint('rain: give a number 0-100', 'err');
+      if(+a === -1){ bloodMoonRise(); return tprint('rain set to -1  // that number isn\u2019t on the dial. something answered anyway.', 'ok'); }
       setRain(a); ambCustomMark();
       tprint('rain set to ' + intensity + (intensity >= 100 ? '  // FULL STORM. something is awake in it.' : intensity >= 75 ? '  // lightning' : intensity ? '' : '  // silence'), 'ok');
     },
@@ -7968,6 +8023,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     /* fire colours: warm, cold ghost fire on the jukebox, rainbow at a party */
     function fireCol(k, party, hue, cold){
       if(party) return [hsl((hue + k * 40) % 360, 100, 72), hsl((hue + k * 40 + 30) % 360, 100, 55)];
+      if(bloodMoon) return k % 2 ? ['170,130,255', '78,40,220'] : ['255,120,96', '214,18,40'];
       if(cold) return ['205,215,255', '120,80,255'];
       return ['255,232,170', '255,95,25'];
     }
@@ -8026,7 +8082,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     /* the campfire: stones, logs, flames, the light it throws */
     function fire(x, tt, md, party, hue, cold, rain, lvlNow){
       var damp = 1 - 0.45 * rain, react = md === 'react';
-      var size = damp * (react ? 0.8 + 0.55 * lvlNow + (party ? 0.35 * beat : 0) : 0.95);
+      var size = damp * (react ? 0.8 + 0.55 * lvlNow + (party ? 0.35 * beat : 0) : 0.95) * (bloodMoon && !party ? 1.55 : 1);
       var light = (cold ? 0.55 : 1) * damp * (react ? flick : 1);
       var cols = fireCol(0, party, hue, cold);
       x.save(); x.globalCompositeOperation = 'lighter';
@@ -8060,9 +8116,9 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     }
     function burst(n){ if(mode() !== 'react') return; for(var i = 0; i < n; i++) sparks.push({ x: fx + (Math.random() - 0.5) * 30 * fR, y: fy - 20 * fR, vx: (Math.random() - 0.5) * 60 * fR, vy: -(80 + Math.random() * 110) * fR, l: 1 + Math.random() * 1.5, a: 0 }); }
     function sparksDraw(dt, party, hue, cold, rain){
-      var want = (LOWPOWER ? 4 : 9) * (1 + 2 * lvl) * (1 - 0.6 * rain);
+      var want = (LOWPOWER ? 4 : 9) * (1 + 2 * lvl) * (1 - 0.6 * rain) * (bloodMoon ? 3 : 1);
       if(Math.random() < dt * want) burst(1);
-      var max = LOWPOWER ? 18 : 45;
+      var max = (LOWPOWER ? 18 : 45) * (bloodMoon ? 2 : 1);
       if(sparks.length > max) sparks.splice(0, sparks.length - max);
       if(!LOWPOWER && Math.random() < dt * 0.8) smoke.push({ x: fx + (Math.random() - 0.5) * 20 * fR, y: fy - 50 * fR, r: 14 * fR, a: 0 });
       if(smoke.length > 6) smoke.shift();
@@ -8075,7 +8131,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       for(var i = sparks.length - 1; i >= 0; i--){
         var p = sparks[i]; p.a += dt * (1 + 2 * rain); if(p.a > p.l){ sparks.splice(i, 1); continue; }
         p.x += (p.vx + Math.sin(t * 3 + i) * 20 * R) * dt; p.y += p.vy * dt; p.vy *= 1 - dt * 0.4;
-        var col = party ? hsl((hue + i * 29) % 360, 100, 65) : cold ? '170,160,255' : '255,180,80';
+        var col = party ? hsl((hue + i * 29) % 360, 100, 65) : bloodMoon ? (i % 3 ? '255,70,70' : '160,120,255') : cold ? '170,160,255' : '255,180,80';
         c.fillStyle = 'rgba(' + col + ',' + (0.9 * (1 - p.a / p.l)) + ')'; c.fillRect(p.x, p.y, Math.max(1.5, 2 * R), Math.max(1.5, 2 * R));
       }
       c.restore();
@@ -8097,13 +8153,19 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     /* rain over everything, as heavy as the sky over the page */
     function rainDraw(tt, rain){
       var n = Math.round(rain * (LOWPOWER ? 170 : 340)); if(!n) return;
-      c.strokeStyle = 'rgba(170,190,230,' + (0.16 + 0.22 * rain).toFixed(3) + ')'; c.lineWidth = Math.max(0.7, R * 0.8); c.beginPath();
+      c.lineWidth = Math.max(0.7, R * 0.8);
       var len = (14 + 14 * rain) * Math.max(0.8, R), sp = boxH + len * 2, slant = (3 + 7 * rain) * R;
-      for(var j = 0; j < n; j++){
-        var sx = hh(j * 1.3) * (boxW + 60) - 30, fall = (hh(j * 2.9) + tt * (0.9 + hh(j) * 0.5) * (1 + 0.6 * rain)) % 1, sy = fall * sp - len;
-        c.moveTo(sx, sy); c.lineTo(sx - slant, sy + len);
+      /* under the blood moon the drizzle shimmers: three hues, sliding */
+      var shades = bloodMoon ? 3 : 1;
+      for(var q = 0; q < shades; q++){
+        c.strokeStyle = bloodMoon ? 'hsla(' + (262 + 40 * Math.sin(t * 0.6 + q * 2.1)).toFixed(0) + ',90%,72%,.55)' : 'rgba(170,190,230,' + (0.16 + 0.22 * rain).toFixed(3) + ')';
+        c.beginPath();
+        for(var j = q; j < n; j += shades){
+          var sx = hh(j * 1.3) * (boxW + 60) - 30, fall = (hh(j * 2.9) + tt * (0.9 + hh(j) * 0.5) * (1 + 0.6 * rain)) % 1, sy = fall * sp - len;
+          c.moveTo(sx, sy); c.lineTo(sx - slant, sy + len);
+        }
+        c.stroke();
       }
-      c.stroke();
     }
     function washes(party, hue){
       c.save(); c.globalCompositeOperation = 'lighter';
@@ -8580,7 +8642,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
         c.fillStyle = og; c.fillRect(0, 0, boxW, boxH);
       } else if(md === 'still'){
         /* one frame of the woods, kept until something it shows changes */
-        var key = [boxW, boxH, D, Math.round(rain * 10), cold, party, party ? Math.round(hue / 30) : 0].join();
+        var key = [boxW, boxH, D, Math.round(rain * 10), cold, bloodMoon, party, party ? Math.round(hue / 30) : 0].join();
         if(key !== stillKey || !stillC){
           stillKey = key; var L = layer(), sx = L[1];
           backdrop(sx, 3, md, party, hue, cold, rain);
@@ -11257,7 +11319,8 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     /* firelight on the ground and on whatever stands near it */
     var ff = feet.fire, fx = Math.round(w * ff[0]), fy = Math.round(h * ff[1]), fl = 0.85 + 0.15 * Math.sin(campT * 9) * Math.sin(campT * 13.7), damp = 1 - 0.4 * k, R = Math.min(w, h) * 0.38;
     var lg = x.createRadialGradient(fx, fy - 6, 2, fx, fy - 6, R);
-    lg.addColorStop(0, 'rgba(255,140,50,' + (0.34 * fl * damp) + ')'); lg.addColorStop(1, 'rgba(255,90,30,0)');
+    if(bloodMoon){ lg.addColorStop(0, 'rgba(230,40,60,' + (0.42 * fl) + ')'); lg.addColorStop(.6, 'rgba(110,50,230,' + (0.12 * fl) + ')'); lg.addColorStop(1, 'rgba(90,30,200,0)'); }
+    else { lg.addColorStop(0, 'rgba(255,140,50,' + (0.34 * fl * damp) + ')'); lg.addColorStop(1, 'rgba(255,90,30,0)'); }
     x.fillStyle = lg; x.fillRect(fx - R, fy - 6 - R, R * 2, R * 2);
     /* the things, back to front, then the fire */
     x.imageSmoothingEnabled = false;
@@ -11265,11 +11328,21 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     campPlace('arcade', campSprite(x, 'arcade', fr, w * feet.arcade[0], h * feet.arcade[1]));
     campPlace('radio', campSprite(x, 'radio', radio.playing ? 1 : 0, w * feet.radio[0], h * feet.radio[1]));
     campPlace('pc', campSprite(x, 'pc', reduce ? 0 : Math.floor(campT * 1.6) % 2, w * feet.pc[0], h * feet.pc[1]));
-    campSprite(x, 'fire', reduce ? 0 : Math.floor(campT * 8) % 4, fx, fy, 2);
+    /* under the blood moon the fire rages: taller, redder, an indigo heart */
+    if(bloodMoon){
+      x.save(); if('filter' in x) x.filter = 'hue-rotate(-28deg) saturate(1.9)';
+      campSprite(x, 'fire', reduce ? 0 : Math.floor(campT * 11) % 4, fx, fy, 3);
+      x.restore();
+      x.save(); x.globalCompositeOperation = 'lighter'; x.globalAlpha = 0.35 + 0.15 * Math.sin(campT * 7);
+      var ig = x.createRadialGradient(fx, fy - 10, 1, fx, fy - 10, 14); ig.addColorStop(0, 'rgba(120,80,255,.9)'); ig.addColorStop(1, 'rgba(80,40,220,0)');
+      x.fillStyle = ig; x.fillRect(fx - 14, fy - 24, 28, 28); x.restore();
+      x.fillStyle = 'rgba(255,90,80,.85)';
+      for(var em = 0; em < 10; em++){ var ea = (campT * (0.6 + campHash(em) * 0.5) + campHash(em * 4.1)) % 1; x.fillRect(Math.round(fx + (campHash(em * 2.3) - 0.5) * 20 + Math.sin(campT * 2 + em) * 3), Math.round(fy - 14 - ea * 40), 1, 1); }
+    } else campSprite(x, 'fire', reduce ? 0 : Math.floor(campT * 8) % 4, fx, fy, 2);
     /* rain, as heavy as the sky says: one pixel wide streaks */
     var nr = Math.round(k * w * h / (LOWPOWER ? 260 : 150));
     if(nr){
-      x.fillStyle = 'rgba(170,190,230,' + (0.18 + 0.25 * k).toFixed(3) + ')';
+      x.fillStyle = bloodMoon ? 'hsla(' + (262 + 40 * Math.sin(campT * 0.6)).toFixed(0) + ',90%,72%,.6)' : 'rgba(170,190,230,' + (0.18 + 0.25 * k).toFixed(3) + ')';
       var len = Math.round(3 + 4 * k), sp = h + len * 2;
       for(i = 0; i < nr; i++){ var rx = Math.round(campHash(i * 1.3) * (w + 20) - 10), ry = Math.round(((campHash(i * 2.9) + campT * (0.9 + campHash(i) * 0.5) * (1 + 0.6 * k)) % 1) * sp - len); for(var s2 = 0; s2 < len; s2++) x.fillRect(rx - Math.floor(s2 * (0.3 + 0.4 * k)), ry + s2, 1, 1); }
     }
