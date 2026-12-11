@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-jHscUmw83FwJWaz0B2qvC79YnKERYffxCHl1yAcKjyI=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-R0JD+/Pl4z5ShpBzFm3dI+5iDwOhIyf22MctEhmaS/E=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -2126,7 +2126,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
         <button type="button" id="ambAll" aria-pressed="false">off</button>
       </div>
       <div class="a-body" id="ambBody" hidden>
-        <span class="a-all">ALL</span><input type="range" id="ambMaster" min="0" max="100" value="50" aria-label="ambience volume">
+        <span class="a-all">ALL</span><input type="range" id="ambMaster" min="0" max="100" value="35" aria-label="ambience volume">
         <span class="a-rain-cell"><button type="button" id="ambOn-rain" aria-pressed="false" title="rain, as heavy as the sky above the page: no rain, no sound">RAIN</button><button type="button" class="a-info" id="ambRainInfo" aria-expanded="false" aria-controls="ambRainNote" title="about rain">?</button></span><input type="range" id="ambVol-rain" min="0" max="100" value="50" aria-label="rain volume">
         <small class="a-note" id="ambRainNote" hidden>rain intensity is set by the <kbd>rain</kbd> command in TERMINAL &mdash; <kbd>rain 0</kbd> means clear sky, no sound</small>
         <button type="button" id="ambOn-crickets" aria-pressed="false">CRICKETS</button><input type="range" id="ambVol-crickets" min="0" max="100" value="50" aria-label="crickets volume">
@@ -3424,7 +3424,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     birds:    { base: 1.4, room: .7,  send: .05, duck: true, file: 'birds', seam: 3 }
   };
   var ambDir = 'jukebox/ambient/';
-  var amb = { ac: null, on: false, vol: .5, master: null, out: null, mix: null, verb: null, body: null, bodyF: null, hiss: null, hissF: null,
+  var amb = { ac: null, on: false, vol: .35, master: null, out: null, mix: null, verb: null, body: null, bodyF: null, hiss: null, hissF: null,
               thunder: null, rumble: null, white: null, lastBoom: 0, layer: {} };
   ambKinds.forEach(function(k){ amb.layer[k] = { on: !!ambSpec[k].on, vol: .5, g: null, duck: null, next: -1 }; });
   try { var vs = localStorage.getItem('exiled.ambVol'); if(vs !== null && vs !== '' && !isNaN(+vs)) amb.vol = Math.max(0, Math.min(1, +vs)); } catch(e){}
