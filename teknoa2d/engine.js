@@ -160,9 +160,14 @@
   function applyAll(s, list, now) { for (var i = 0; i < (list || []).length; i++) apply(s, list[i], now); }
 
   /* the same handle rules as the live chat and the terminal, so a handle
-     carried over from either comes out identical */
+     carried over from either comes out identical: letters (accented Latin
+     too, so øms and Zoë survive), digits, _ . -, spaces turned to _ */
+  var HANDLE_BAD = /[^A-Za-z0-9_.\-À-ÖØ-öø-ɏḀ-ỿ]/g;
+  var HANDLE_INVISIBLE = /[​-‏‪-‮⁠-⁤﻿]/g;
   function cleanHandle(raw) {
-    return String(raw || '').trim().replace(/\s+/g, '_').replace(/[^\w.-]/g, '').slice(0, 25);
+    var h = String(raw || '');
+    if (h.normalize) h = h.normalize('NFC');
+    return h.replace(HANDLE_INVISIBLE, '').trim().replace(/\s+/g, '_').replace(HANDLE_BAD, '').slice(0, 25);
   }
   /* Chippin' In is done once there is a handle and an origin */
   function chippedIn(s) { return !!(s.player.handle && s.player.origin); }

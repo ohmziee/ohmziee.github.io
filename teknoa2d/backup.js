@@ -92,7 +92,7 @@
 
   /* hand the code over as a file */
   function download(code, handle) {
-    var name = 'exiled-' + (String(handle || '').replace(/[^\w.-]/g, '').slice(0, 25) || 'backup') + '.save';
+    var name = 'exiled-' + (String(handle || '').replace(/[^A-Za-z0-9_.\-À-ÖØ-öø-ɏḀ-ỿ]/g, '').slice(0, 25) || 'backup') + '.save';
     var a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([code + '\n'], { type: 'text/plain' }));
     a.download = name;
