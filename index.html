@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-bzB0DUdv1ZFtOMj8Qtx4n+UCIGMO/gSPJCB+yf9kQh8=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-K6bqqhceYEgYCiaytFa6+TvuLKmlQtKAIA2hI0zN8Co=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -1860,14 +1860,19 @@ body.focus-da.da-full.da-cmd #termPane::after{content:'';position:absolute;inset
 body.da-full.da-cmd #termPane #term{padding:.45rem .6rem .5rem}
 body.da-full.da-cmd #termPane #term .bar,body.da-full.da-cmd #termPane #babyPerch{display:none}
 body.da-full.da-cmd #termPane #termOut{font-size:.68rem;line-height:1.45;color:#b8ffd2;text-shadow:0 0 6px rgba(124,255,178,.35)}
-body.da-full.da-cmd #termPane #termLine{font-size:.7rem;margin-top:.35rem}
+body.da-full.da-cmd #termPane #termLine{font-size:.68rem;line-height:1.45;margin-top:.35rem}
 body.da-full.da-cmd #termPane #termLine .p{color:#7CFFB2}
 body.da-full.da-cmd #termPane #termIn{color:#d8ffe6;caret-color:#7CFFB2}
-body.da-full.da-cmd #termPane #termChips{gap:.25rem;margin-top:.3rem}
-body.da-full.da-cmd #termPane #termChips button{font-size:.58rem;padding:.2rem .4rem}
 #termChips [data-cmd=radio],#termChips [data-cmd=chat]{display:none}
-body.da-full.da-cmd #termPane #termChips button{display:none}
-body.da-full.da-cmd #termPane #termChips :is([data-cmd=help],[data-cmd=radio],[data-cmd=ls],[data-cmd=chat]){display:inline-block}
+/* the set's CMD screen has no quick chips: typed commands only */
+body.da-full.da-cmd #termPane #termChips{display:none}
+/* phones zoom in on a text box under 16px, so the box stays 16px and is
+   scaled down to the output lines' size (.68rem); the negative margin gives
+   it back the width the scale takes away */
+@media (pointer:coarse){
+  body.da-full.da-cmd #termPane #termLine{overflow:hidden}
+  body.da-full.da-cmd #termPane #termIn{font-size:16px;flex:1 1 0;min-width:0;transform:scale(.68);transform-origin:0 50%;margin:-.3em -47% -.3em 0}
+}
 body.da-full.da-cmd #termPane #termOut{scrollbar-width:thin;scrollbar-color:#2c6b45 transparent}
 body.da-full.da-cmd #termPane #termOut .tune{display:none}
 /* VFX off: the DEAD AIR visuals go dark; the glass of the set shows through */
@@ -7031,7 +7036,6 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     { t: 'The Pigeon', f: 'DJ Break _ The Pigeon [ANY].m4a', cat: 'dj_break', tag: 'ANY', d: 13 },
     { t: 'The Receipt', f: 'DJ Break _ The Receipt [POST].m4a', cat: 'dj_break', tag: 'POST', d: 28 },
     { t: 'The Rumor', f: 'DJ Break _ The Rumor [PRE].m4a', cat: 'dj_break', tag: 'PRE', d: 21 },
-    { t: 'The Sixty-First Minute', f: 'DJ Break _ The Sixty-First Minute [ANY].m4a', cat: 'dj_break', tag: 'ANY', d: 48 },
     { t: 'The Stairs', f: 'DJ Break _ The Stairs [ANY].m4a', cat: 'dj_break', tag: 'ANY', d: 18 },
     { t: 'The Suggestion', f: 'DJ Break _ The Suggestion [ANY].m4a', cat: 'dj_break', tag: 'ANY', d: 36 },
     { t: 'The Terms', f: 'DJ Break _ The Terms [PRE].m4a', cat: 'dj_break', tag: 'PRE', d: 61 },
@@ -8574,7 +8578,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     function daReadFit(){
       if(!rdT || rdTitle === null) return;
       rdT.textContent = ''; rdT.classList.remove('run');
-      var one = document.createElement('i'); one.textContent = rdTitle; rdT.appendChild(one);
+      var one = document.createElement('i'); one.textContent = rdTitle || ' '; rdT.appendChild(one);
       var over = rdT.scrollWidth - rdT.parentNode.clientWidth;
       if(over > 1 && !reduce){
         var two = one.cloneNode(true); rdT.appendChild(two);
@@ -8590,7 +8594,9 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       var pk = (rState ? rState.textContent : '') + '|' + rPanel.style.getPropertyValue('--lp');
       if(pk !== rdPlate){ rdPlate = pk; daPlateText(); }
       var title, by = '', bi = bandIdx();
-      if(bi === 0){
+      /* off: no title, no artist, the readout goes dark */
+      if(!radio.playing) title = '';
+      else if(bi === 0){
         var item = da.started ? da.queue[da.idx] : null;
         if(!da.started) title = 'DEAD AIR';
         else if(item && item.type === 'song'){ title = item.item.t; by = item.item.a || ''; }
@@ -8790,7 +8796,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   }
   function daLedRun(){
     if(!daLedBox || !daLedTrack) return;
-    if(document.body.classList.contains('da-audio') || document.body.classList.contains('vfx-nolights')){ daLedTrack.textContent = ''; daLedBox.removeAttribute('data-kind'); setTimeout(daLedRun, 1200); return; }
+    if(document.body.classList.contains('da-audio') || document.body.classList.contains('vfx-nolights') || (!radio.playing && radio.src === 'da')){ daLedTrack.textContent = ''; daLedBox.removeAttribute('data-kind'); setTimeout(daLedRun, 1200); return; }
     if(!document.body.classList.contains('da-full') || document.hidden || !daLedBox.clientWidth){ setTimeout(daLedRun, 1200); return; }
     daLedItem();
     var bw = daLedBox.clientWidth, tw = daLedTrack.offsetWidth;
@@ -9666,7 +9672,9 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     rEl.classList.toggle('da-live', radio.playing && radio.src === 'da');
     if(label) rState.textContent = label;
     else if(radio.playing && radio.src === 'da') rState.innerHTML = '<span class="da-not" data-t="NOT">NOT</span><span class="da-live">LIVE<span class="da-dead">DEAD</span></span>';
-    else rState.textContent = radio.playing ? (radio.src === 'yt' && radio.mine ? 'YOUR PICK' : 'ON AIR') : live ? 'PAUSED' : 'OFF AIR';
+    else rState.textContent = radio.playing ? (radio.src === 'yt' && radio.mine ? 'YOUR PICK' : 'ON AIR') : live && radio.src !== 'da' ? 'PAUSED' : 'OFF AIR';
+    /* DEAD AIR off: the LED strip goes dark with the set */
+    if(!radio.playing && radio.src === 'da') daLedVfx(true);
     rPlay.textContent = radio.playing ? 'PAUSE' : 'TUNE IN';
     if(daPowerK){ daPowerK.setAttribute('aria-pressed', String(radio.playing)); daPowerK.title = radio.playing ? 'turn off' : 'tune in'; daPowerK.setAttribute('aria-label', radio.playing ? 'turn DEAD AIR off' : 'tune in to DEAD AIR'); }
     if(volKnob) volKnob.paint();
