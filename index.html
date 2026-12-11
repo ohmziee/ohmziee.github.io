@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-y6IlITVysQZ9l5Qiq5R+LKggwEDgQrP6U/+CYvl4WtQ=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OA89q/wpq9g+AjNc2cwGAmDhJLq8m2iOtyUM8asVWKw=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -4542,7 +4542,8 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   }
 
   /* a line about whatever DEAD AIR is playing at time at, or null. Each
-     kind walks its own shuffle, one step per radio slot */
+     kind walks its own shuffle, one step per chat slot (a step per block of
+     10 gave two radio lines in one block the same words) */
   var DA_CHAT_ARTISTS = ['Tekna', 'Ren', 'Gilly'];
   function radioLine(k, at){
     if(typeof daAt !== 'function') return null;
@@ -4560,7 +4561,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       /* a third of the song talk is about who made it (the station's own artists only) */
       if(DA_CHAT_ARTISTS.indexOf(on.item.a) >= 0 && hash2(0xDA6, k) % 3 === 0){ set = R.artist; id = 6; }
     }
-    return set[drawAt(set.length, 0xDA10 + id, Math.floor(k / 10))].replace('{title}', on.item.t).replace(/\{artist\}/g, on.item.a || '');
+    return set[drawAt(set.length, 0xDA10 + id, k)].replace('{title}', on.item.t).replace(/\{artist\}/g, on.item.a || '');
   }
   /* what someone else says a few seconds after slot k, if anything:
      the typo fix, an answer to a question, a clapback to a hater, or a
@@ -6286,7 +6287,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     { t: 'Proof of Life', f: 'jukebox/deadair/proof-of-life-1.mp3', d: 180, a: 'Tekna' },
     { t: 'Read 3:04', f: 'jukebox/deadair/read-3-04-2.mp3', d: 180, a: 'Tekna' },
     { t: 'Rooftop Signal', f: 'jukebox/deadair/rooftop-signal-2.mp3', d: 180, a: 'Tekna' },
-    { t: 'Teach Me to Cry', f: 'jukebox/deadair/teach-me-to-cry-1.mp3', d: 180, a: 'Tekna' },
+    { t: 'Teach Me to Cry', f: 'jukebox/deadair/teach-me-to-cry-r4-3.mp3', d: 180, a: 'Tekna' },
     { t: 'The Archive', f: 'jukebox/deadair/the-archive-1.mp3', d: 180, a: 'Tekna' },
     { t: 'Touchscreen', f: 'jukebox/deadair/touchscreen-1.mp3', d: 180, a: 'Tekna' },
     { t: 'Uptime', f: 'jukebox/deadair/uptime-1.mp3', d: 180, a: 'Tekna' },
@@ -6887,7 +6888,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     { t: 'The Rules Under the Desk', f: 'Monologue _ The Rules Under the Desk [ANY].m4a', cat: 'monologue', tag: 'ANY', d: 57 },
     { t: 'The Snooze Button', f: 'Monologue _ The Snooze Button [ANY].m4a', cat: 'monologue', tag: 'ANY', d: 17 },
     { t: 'Thermostats', f: 'Monologue _ Thermostats [ANY].m4a', cat: 'monologue', tag: 'ANY', d: 25 },
-    { t: 'Umbrellas', f: 'Monologue _ Umbrellas [ANY].m4a', cat: 'monologue', tag: 'ANY', d: 20 },
+    { t: 'Umbrellas', f: 'Monologue _ Umbrellas [ANY].m4a', cat: 'monologue', tag: 'ANY', d: 19 },
     { t: 'Waiting Rooms', f: 'Monologue _ Waiting Rooms [ANY].m4a', cat: 'monologue', tag: 'ANY', d: 27 },
     { t: 'Apology', f: 'Stinger _ Apology [ANY].m4a', cat: 'stinger', tag: 'ANY', d: 8 },
     { t: 'Complaints', f: 'Stinger _ Complaints [ANY] Recording 2.m4a', cat: 'stinger', tag: 'ANY', d: 10 },
@@ -7027,6 +7028,21 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     { t: 'Sleeping In', f: 'Plague Bit _ Sleeping In [ANY].m4a', cat: 'plague_bit', tag: 'ANY', d: 69, sp: [[0,'o'],[10.42,'p'],[14.06,'o'],[18.89,'p'],[28.02,'o'],[32.56,'p'],[36.03,'o'],[37.23,'p'],[40.9,'o'],[44.98,'p'],[61.67,'o'],[67.29,'p']] },
     { t: 'Who\'s That', f: 'Plague Bit _ Who\'s That [ANY].m4a', cat: 'plague_bit', tag: 'ANY', d: 43, sp: [[0,'o'],[9.16,'p'],[10.7,'o'],[15.54,'p'],[18.48,'o'],[20.88,'p'],[23.44,'o'],[29.17,'p'],[30.67,'o'],[40.22,'p']] },
     { t: 'Career Advice', f: 'Plague Bit _ Career Advice [ANY].m4a', cat: 'plague_bit', tag: 'ANY', d: 76, sp: [[0,'o'],[5.3,'p'],[6.65,'o'],[8.6,'p'],[14.52,'o'],[16.93,'p'],[44.28,'o'],[50.85,'p'],[69.5,'o']] },
+    { t: 'Fan Mail', f: 'Plague Bit _ Fan Mail [ANY].m4a', cat: 'plague_bit', tag: 'ANY', d: 43, sp: [[0,'p'],[1.77,'o'],[4.2,'p'],[12.06,'o'],[15.37,'p'],[19.54,'o'],[20.91,'p'],[25.64,'o'],[26.82,'p'],[31.84,'o'],[33.7,'p'],[37.21,'o'],[39.6,'p']] },
+    { t: 'Lost Property', f: 'Plague Bit _ Lost Property [ANY].m4a', cat: 'plague_bit', tag: 'ANY', d: 53, sp: [[0,'p'],[1.74,'o'],[3.36,'p'],[9.01,'o'],[10.23,'p'],[17.02,'o'],[18.22,'p'],[30.71,'o'],[32.62,'p'],[40.25,'o'],[41.2,'p'],[46.67,'o'],[48.19,'p']] },
+    { t: 'Night Off', f: 'Plague Bit _ Night Off [ANY].m4a', cat: 'plague_bit', tag: 'ANY', d: 38, sp: [[0,'o'],[2.97,'p'],[3.72,'o'],[4.66,'p'],[6.79,'o'],[15.15,'p'],[17.29,'o'],[18.73,'p'],[20.8,'o'],[22.64,'p'],[25.56,'o'],[26.97,'p'],[28.25,'o'],[30.37,'p'],[33.8,'o'],[36.15,'p']] },
+    { t: 'Requests', f: 'Plague Bit _ Requests [ANY].m4a', cat: 'plague_bit', tag: 'ANY', d: 44, sp: [[0,'o'],[3.21,'p'],[4.67,'o'],[6.3,'p'],[13.31,'o'],[14.53,'p'],[16.47,'o'],[18.89,'p'],[23.12,'o'],[24.52,'p'],[32.06,'o'],[37.31,'p'],[39.38,'o'],[41,'p']] },
+    { t: 'The Apology', f: 'Plague Bit _ The Apology [ANY].m4a', cat: 'plague_bit', tag: 'ANY', d: 38, sp: [[0,'o'],[2.6,'p'],[4.2,'o'],[5.48,'p'],[12.72,'o'],[14.03,'p'],[18.64,'o'],[20.69,'p'],[23.3,'o'],[25.13,'p'],[28.59,'o'],[29.76,'p'],[31.61,'o'],[34.85,'p']] },
+    { t: 'The Gap', f: 'Plague Bit _ The Gap [ANY].m4a', cat: 'plague_bit', tag: 'ANY', d: 39, sp: [[0,'o'],[6.35,'p'],[9.52,'o'],[11.36,'p'],[13.27,'o'],[14.82,'p'],[19.13,'o'],[21.4,'p'],[23.15,'o'],[24.44,'p'],[28.1,'o'],[31.63,'p'],[34.14,'o'],[35.18,'p']] },
+    { t: 'The Impression', f: 'Plague Bit _ The Impression [ANY].m4a', cat: 'plague_bit', tag: 'ANY', d: 35, sp: [[0,'p'],[2.16,'o'],[5.54,'p'],[13.99,'o'],[16.67,'p'],[19.39,'o'],[21.27,'p'],[23.48,'o'],[24.87,'p'],[30.74,'o'],[32.7,'p']] },
+    { t: 'The Mute Button', f: 'Plague Bit _ The Mute Button [ANY].m4a', cat: 'plague_bit', tag: 'ANY', d: 42, sp: [[0,'o'],[4.52,'p'],[7.18,'o'],[9.54,'p'],[12.06,'o'],[13.28,'p'],[18.35,'o'],[20.79,'p'],[28.74,'o'],[30.75,'p'],[35.75,'o'],[39.18,'p']] },
+    { t: 'The Pep Talk', f: 'Plague Bit _ The Pep Talk [ANY].m4a', cat: 'plague_bit', tag: 'ANY', d: 46, sp: [[0,'o'],[5.83,'p'],[8.23,'o'],[9.75,'p'],[13.09,'o'],[15,'p'],[38.45,'o'],[42.41,'p']] },
+    { t: 'The Shout-Outs', f: 'Plague Bit _ The Shout-Outs [ANY].m4a', cat: 'plague_bit', tag: 'ANY', d: 38, sp: [[0,'o'],[1.82,'p'],[3.5,'o'],[5.79,'p'],[13.73,'o'],[15.33,'p'],[26.38,'o'],[27.77,'p'],[29.81,'o'],[30.79,'p'],[32.52,'o'],[33.97,'p']] },
+    { t: 'The Sponsor', f: 'Plague Bit _ The Sponsor [ANY].m4a', cat: 'plague_bit', tag: 'ANY', d: 44, sp: [[0,'p'],[4.24,'o'],[5.97,'p'],[9.42,'o'],[11.04,'p'],[20.29,'o'],[23.26,'p'],[32.74,'o'],[34.79,'p'],[36.39,'o'],[37.53,'p']] },
+    { t: 'The Tour', f: 'Plague Bit _ The Tour [ANY].m4a', cat: 'plague_bit', tag: 'ANY', d: 48, sp: [[0,'p'],[4.68,'o'],[5.7,'p'],[10.09,'o'],[11.98,'p'],[20.26,'o'],[22.16,'p'],[30.07,'o'],[32.64,'p'],[39.13,'o'],[41.28,'p']] },
+    { t: 'Twenty Questions', f: 'Plague Bit _ Twenty Questions [ANY].m4a', cat: 'plague_bit', tag: 'ANY', d: 39, sp: [[0,'o'],[3.33,'p'],[6.16,'o'],[7.33,'p'],[9.39,'o'],[10.58,'p'],[12.37,'o'],[14.51,'p'],[17.28,'o'],[24.91,'p'],[26.36,'o'],[27.94,'p'],[30.67,'o'],[33.09,'p'],[34.97,'o'],[36.47,'p']] },
+    { t: 'Wellness Check', f: 'Plague Bit _ Wellness Check [ANY].m4a', cat: 'plague_bit', tag: 'ANY', d: 38, sp: [[0,'o'],[5.07,'p'],[6.33,'o'],[7.15,'p'],[12.61,'o'],[14.4,'p'],[18.47,'o'],[19.59,'p'],[23.18,'o'],[26.22,'p'],[34.83,'o'],[36.51,'p']] },
+    { t: 'Why Are You Still Here', f: 'Plague Bit _ Why Are You Still Here [ANY].m4a', cat: 'plague_bit', tag: 'ANY', d: 45, sp: [[0,'p'],[1.12,'o'],[1.98,'p'],[4.02,'o'],[5.44,'p'],[7.87,'o'],[13.6,'p'],[15.36,'o'],[16.66,'p'],[18.32,'o'],[21.14,'p'],[25.7,'o'],[31.44,'p'],[37.74,'o'],[41.08,'p']] },
     { t: 'Copyright Notice', f: 'Stinger _ Copyright Notice [ANY].m4a', cat: 'stinger', tag: 'ANY', d: 5 },
     { t: 'Dead Air PSA', f: 'Stinger _ Dead Air PSA [ANY].m4a', cat: 'stinger', tag: 'ANY', d: 10 },
     { t: 'Frequency Drift', f: 'Stinger _ Frequency Drift [ANY].m4a', cat: 'stinger', tag: 'ANY', d: 5 },
@@ -7048,12 +7064,27 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     { t: 'The Wrong Button', f: 'DJ Break _ The Wrong Button [ANY].m4a', cat: 'dj_break', tag: 'ANY', d: 21 },
     { t: 'The Snack Report', f: 'DJ Break _ The Snack Report [ANY].m4a', cat: 'dj_break', tag: 'ANY', d: 19 },
     { t: 'Shout Out', f: 'DJ Break _ Shout Out [ANY].m4a', cat: 'dj_break', tag: 'ANY', d: 18 },
+    { t: 'The Call Sign', f: 'DJ Break _ The Call Sign [ANY].m4a', cat: 'dj_break', tag: 'ANY', d: 31 },
+    { t: 'The Coat Hook', f: 'DJ Break _ The Coat Hook [ANY].m4a', cat: 'dj_break', tag: 'ANY', d: 31 },
+    { t: 'The Echo', f: 'DJ Break _ The Echo [ANY].m4a', cat: 'dj_break', tag: 'ANY', d: 26 },
+    { t: 'The Hallway', f: 'DJ Break _ The Hallway [ANY].m4a', cat: 'dj_break', tag: 'ANY', d: 26 },
+    { t: 'The Head Count', f: 'DJ Break _ The Listener Count [ANY].m4a', cat: 'dj_break', tag: 'ANY', d: 44 },
+    { t: 'The Second Mug', f: 'DJ Break _ The Second Mug [ANY].m4a', cat: 'dj_break', tag: 'ANY', d: 29 },
+    { t: 'The Second Ring', f: 'DJ Break _ The Second Ring [ANY].m4a', cat: 'dj_break', tag: 'ANY', d: 35 },
+    { t: 'The Silence Log', f: 'DJ Break _ The Silence Log [ANY].m4a', cat: 'dj_break', tag: 'ANY', d: 28 },
+    { t: 'The Spare Chair', f: 'DJ Break _ The Spare Chair [ANY].m4a', cat: 'dj_break', tag: 'ANY', d: 24 },
+    { t: 'The Tape', f: 'DJ Break _ The Tape [ANY].m4a', cat: 'dj_break', tag: 'ANY', d: 28 },
     { t: 'Turn Signals', f: 'Monologue _ Turn Signals [ANY].m4a', cat: 'monologue', tag: 'ANY', d: 24 },
     { t: 'Hiccups', f: 'Monologue _ Hiccups [ANY].m4a', cat: 'monologue', tag: 'ANY', d: 26 },
     { t: 'Pens', f: 'Monologue _ Pens [ANY].m4a', cat: 'monologue', tag: 'ANY', d: 21 },
     { t: 'Ketchup Packets', f: 'Monologue _ Ketchup Packets [ANY].m4a', cat: 'monologue', tag: 'ANY', d: 26 },
     { t: 'Sticky Notes', f: 'Monologue _ Sticky Notes [ANY].m4a', cat: 'monologue', tag: 'ANY', d: 27 },
     { t: 'Holding the Door', f: 'Monologue _ Holding the Door [ANY].m4a', cat: 'monologue', tag: 'ANY', d: 28 },
+    { t: 'The Host Before Me', f: 'Monologue _ The Host Before Me [ANY].m4a', cat: 'monologue', tag: 'ANY', d: 59 },
+    { t: 'The Last Listener', f: 'Monologue _ The Last Listener [ANY].m4a', cat: 'monologue', tag: 'ANY', d: 48 },
+    { t: 'The Mic Remembers', f: 'Monologue _ The Mic Remembers [ANY].m4a', cat: 'monologue', tag: 'ANY', d: 59 },
+    { t: 'The Space Between Stations', f: 'Monologue _ The Space Between Stations [ANY].m4a', cat: 'monologue', tag: 'ANY', d: 53 },
+    { t: "Why I Don't Say Goodbye", f: "Monologue _ Why I Don't Say Goodbye [ANY].m4a", cat: 'monologue', tag: 'ANY', d: 55 },
     { t: 'The Voice Memo', f: 'Short Segment _ The Voice Memo [ANY].m4a', cat: 'short_segment', tag: 'ANY', d: 111 },
     { t: 'Back From the Fridge', f: 'Cold Open _ Back From the Fridge [PRE].m4a', cat: 'cold_open', tag: 'PRE', d: 23 },
     { t: 'Still Chewing', f: 'Cold Open _ Still Chewing [PRE].m4a', cat: 'cold_open', tag: 'PRE', d: 24 },
