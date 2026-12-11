@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OA89q/wpq9g+AjNc2cwGAmDhJLq8m2iOtyUM8asVWKw=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-svUleE78F5Zix1GZSYu0qtS920UyZGHNPf1ddi89QV8=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -1348,6 +1348,12 @@ body.stormmax #radioPanel,body.stormmax #radioTab{border-color:var(--storm-accen
 #ghostie.glitch{animation:bob 4.2s ease-in-out infinite,gjit .3s steps(2) 3}
 /* too many taps: a quick dash away, then a poof */
 #ghostie.dash{transition:opacity 1.2s ease 1.6s,left .55s cubic-bezier(.2,.8,.2,1),top .55s cubic-bezier(.2,.8,.2,1)}
+/* the power nudge: she hangs on the POWER knob and leans back, pulling (--tug
+   is -1 when the knob is on her right, 1 on her left), then flops */
+#ghostie.tug .frame{animation:gtug .9s ease-in-out 3;transform-origin:50% 60%}
+@keyframes gtug{0%,100%{transform:none}30%{transform:translateX(calc(var(--tug,-1) * 9px)) rotate(calc(var(--tug,-1) * 7deg))}
+  45%{transform:translateX(calc(var(--tug,-1) * 3px)) rotate(calc(var(--tug,-1) * 2deg))}65%{transform:translateX(calc(var(--tug,-1) * 11px)) rotate(calc(var(--tug,-1) * 9deg))}}
+#ghostie.flop .frame{transform:translateY(7px) rotate(calc(var(--tug,-1) * -10deg)) scale(.96,.92);transition:transform .35s ease}
 #ghostie.poof{
   opacity:0;scale:.2;filter:blur(8px);pointer-events:none;
   transition:opacity .45s ease,scale .45s cubic-bezier(.5,0,.75,0),filter .45s ease;
@@ -2839,7 +2845,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     return out;
   }
   function wander(){
-    if(gPlaced || gDrag || poofed || fxLite() || !document.getElementById('doors').hidden){ setTimeout(wander, 18000 + Math.random()*22000); return; }
+    if(gPlaced || gDrag || poofed || tugBusy || fxLite() || !document.getElementById('doors').hidden){ setTimeout(wander, 18000 + Math.random()*22000); return; }
     var w = window.innerWidth, gw = gh.offsetWidth, ghh = gh.offsetHeight, spots = haunts();
     var p, tries = 0;
     do { p = spots[Math.floor(Math.random()*spots.length)]; tries++; } while(tries < 12 && hitsBaby(p[0], p[1], gw, ghh));
@@ -2851,6 +2857,63 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       if(Math.hypot((b.left+b.width/2)-(r.left+r.width/2), (b.top+b.height/2)-(r.top+r.height/2)) < 320){ babySlowBlink(); } }, 4000); }
     setTimeout(wander, 18000 + Math.random()*22000);
   }
+  /* the power nudge: on the DEAD AIR page with the set off, she flies to the
+     POWER knob and tugs at it, too light to pull it out, flops, and asks you
+     to do it. on landing she tries straight away (the first tap still tunes
+     in); once the visitor switches off, or if they did last visit, she waits
+     five minutes, and tries again every five minutes after that. ghTug is
+     what the set reads to shake the knob */
+  var ghTug = 0, tugBusy = false, tugAt = 0, tugWasDa = false, tugWasOn = false, tugWait = 300000;
+  var tugLines = ["it won't budge. you do it.", 'too heavy. you pull it.', 'my hands go through it. help.', "pull the knob. please. it's so quiet."];
+  function tugFree(){
+    return gMode === 'full' && !poofed && !gDrag && !talking && !document.hidden && document.getElementById('doors').hidden;
+  }
+  function tugTry(){
+    var k = document.getElementById('daPowerK'), kr = k && k.getBoundingClientRect();
+    if(!kr || !kr.width || !tugFree()) return false;
+    var tl = tugLines[Math.floor(Math.random() * tugLines.length)];
+    if(reduce){ speak(tl, 3200); return true; }
+    tugBusy = true;
+    var g0 = gh.getBoundingClientRect(), keep = { l: gh.style.left, t: gh.style.top, r: gh.style.right, b: gh.style.bottom, f: gh.classList.contains('flip') };
+    var gw = gh.offsetWidth, ghh = gh.offsetHeight, left = kr.left - gw + kr.width * 0.3 > 4;
+    var x = left ? kr.left - gw + kr.width * 0.3 : kr.right - kr.width * 0.3, y = kr.top + kr.height / 2 - ghh * 0.55;
+    gh.style.setProperty('--tug', left ? '-1' : '1');
+    gh.style.right = 'auto'; gh.style.bottom = 'auto';
+    gh.style.left = g0.left + 'px'; gh.style.top = g0.top + 'px';
+    void gh.offsetWidth;
+    gh.classList.add('dash');
+    gh.style.left = x + 'px'; gh.style.top = y + 'px';
+    gh.classList.toggle('flip', !left);
+    var steps = [], done = false;
+    function at(ms, fn){ steps.push(setTimeout(function(){ if(done) return; if(radio.playing || gDrag) return finish(); fn(); }, ms)); }
+    function finish(){
+      if(done) return; done = true; steps.forEach(clearTimeout);
+      gh.classList.remove('tug', 'flop'); ghTug = 0;
+      if(gDrag){ gh.classList.remove('dash'); tugBusy = false; return; }
+      if(radio.playing) speak(['there it is.', 'yes. that.', 'thank you.'][Math.floor(Math.random() * 3)], 1800);
+      if(keep.l && keep.l !== 'auto'){ gh.style.left = keep.l; gh.style.top = keep.t; }
+      else { gh.style.left = g0.left + 'px'; gh.style.top = g0.top + 'px'; }
+      gh.classList.toggle('flip', keep.f);
+      setTimeout(function(){
+        gh.classList.remove('dash');
+        if(!gDrag){ gh.style.left = keep.l; gh.style.top = keep.t; gh.style.right = keep.r; gh.style.bottom = keep.b; }
+        tugBusy = false;
+      }, 650);
+    }
+    at(650, function(){ gh.classList.add('tug'); ghTug = 1; speak('hnnnngh.', 2400); });
+    at(3400, function(){ gh.classList.remove('tug'); ghTug = 0; gh.classList.add('flop'); speak(tl, 2800); });
+    at(6400, finish);
+    return true;
+  }
+  setInterval(function(){
+    var onDa = document.body.classList.contains('da-full'), on = !!radio.playing;
+    if(onDa && !on){
+      if(!tugWasDa || tugWasOn) tugAt = Date.now() + (tugWasOn || radioPref === 'off' ? tugWait : 1500);
+      if(tugAt && !tugBusy && Date.now() >= tugAt) tugAt = Date.now() + (tugTry() ? tugWait : 20000);
+    } else tugAt = 0;
+    tugWasDa = onDa; tugWasOn = on;
+  }, 1000);
+
   if(!reduce){
     setTimeout(wander, 16000);
     setTimeout(blink, 3000);
@@ -8042,6 +8105,40 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       c.beginPath(); c.moveTo(Math.cos(ang) * 4, Math.sin(ang) * 4); c.lineTo(Math.cos(ang) * (r - 5), Math.sin(ang) * (r - 5)); c.stroke();
       c.restore();
     }
+    /* the power switch is a push-pull knob: oxblood bakelite on a brass skirt.
+       pushed in (off) it sits flush and in shadow; pulled out (pop 1) it rides
+       forward on a brass shaft, an amber ring glowing round it as the valves
+       warm. wig shakes it a hair while ghostie tugs at it */
+    var pwrPop = 0;
+    function pullKnob(x, y, r, pop, wig){
+      var jx = wig ? Math.sin(t * 38) * 1.1 * wig : 0, jy = wig ? Math.cos(t * 29) * 0.5 * wig : 0;
+      pop = Math.min(1, pop + 0.07 * wig);
+      c.save(); c.translate(x, y);
+      c.fillStyle = 'rgba(0,0,0,.5)'; c.beginPath(); c.arc(2, 4, r + 5, 0, tau); c.fill();
+      var bk = c.createLinearGradient(-r, -r, r, r); bk.addColorStop(0, '#e0bd78'); bk.addColorStop(0.5, '#8a6a2c'); bk.addColorStop(1, '#3a2810');
+      c.fillStyle = bk; c.beginPath(); c.arc(0, 0, r + 4, 0, tau); c.fill();
+      c.fillStyle = '#120a05'; c.beginPath(); c.arc(0, 0, r + 0.6, 0, tau); c.fill();
+      if(pop > 0.02){
+        c.globalAlpha = pop * (0.6 + 0.4 * warm);
+        if(!LOWPOWER){ c.shadowColor = '#ffb347'; c.shadowBlur = 14; }
+        c.strokeStyle = '#ffc266'; c.lineWidth = 2.6; c.beginPath(); c.arc(0, 0, r + 1.6, 0, tau); c.stroke();
+        c.shadowBlur = 0; c.globalAlpha = 1;
+        var sh = c.createLinearGradient(-4, 0, 4, 0); sh.addColorStop(0, '#5a4320'); sh.addColorStop(0.5, '#e0bd78'); sh.addColorStop(1, '#5a4320');
+        c.fillStyle = sh; c.fillRect(-3, -5 * pop, 6, 5 * pop + 1);
+      }
+      c.fillStyle = 'rgba(0,0,0,' + (0.3 * pop) + ')'; c.beginPath(); c.arc(jx + 3 * pop, jy + 5 * pop, r * (1 + 0.1 * pop), 0, tau); c.fill();
+      c.translate(jx - 1.5 * pop, jy - 4 * pop); var k = 1 + 0.16 * pop; c.scale(k, k);
+      var kg = c.createRadialGradient(-r * 0.35, -r * 0.4, 1.5, 0, 0, r);
+      kg.addColorStop(0, '#a5483a'); kg.addColorStop(0.45, '#5e1b14'); kg.addColorStop(1, '#1e0605');
+      c.fillStyle = kg; c.beginPath(); c.arc(0, 0, r, 0, tau); c.fill();
+      c.strokeStyle = 'rgba(255,200,170,.16)'; c.lineWidth = 1;
+      for(var i = 0; i < 30; i++){ var a = i / 30 * tau; c.beginPath(); c.moveTo(Math.cos(a) * (r - 3.5), Math.sin(a) * (r - 3.5)); c.lineTo(Math.cos(a) * r, Math.sin(a) * r); c.stroke(); }
+      c.fillStyle = 'rgba(255,230,210,.18)'; c.beginPath(); c.ellipse(-r * 0.3, -r * 0.42, r * 0.38, r * 0.2, -0.5, 0, tau); c.fill();
+      c.strokeStyle = '#efe2c4'; c.lineWidth = 2.6; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(0, -3); c.lineTo(0, -(r - 5)); c.stroke();
+      if(pop < 0.98){ c.fillStyle = 'rgba(0,0,0,' + (0.32 * (1 - pop)) + ')'; c.beginPath(); c.arc(0, 0, r + 0.5, 0, tau); c.fill(); }
+      c.restore();
+    }
     function bandIdx(){ return radio.src === 'juke' ? 1 : radio.src === 'yt' ? 2 : 0; }
 
     /* the flip counter: four split-flap digits and a fixed dot, set into the
@@ -8306,10 +8403,10 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       }
       rr(scrX, scrY, scrW, scrH, 6); c.fillStyle = '#030303'; c.fill();
       rowBezel(party, hue);
-      /* power knob: off points down-left, on points up-right. a soft halo
-         asks for the first tap */
+      /* power knob: pushed in is off, pulled out is on. a soft halo asks for
+         the first tap */
       if(hint){ var hp = 0.5 + 0.5 * Math.sin(t * 2.6); c.strokeStyle = 'rgba(255,213,138,' + (0.25 + 0.45 * hp) + ')'; c.lineWidth = 2.5; c.beginPath(); c.arc(196, knobY, 23 + 3 * hp, 0, tau); c.stroke(); }
-      knob(196, knobY, 17, -Math.PI / 2 + (radio.playing ? 0.9 : -2.2));
+      pullKnob(196, knobY, 17, pwrPop, ghTug);
       var vol = (+rVol.value || 0) / 100;
       knob(444, knobY, 17, -Math.PI / 2 - 2.36 + vol * 4.71);
       /* the band switch: three stops, DEAD AIR / JUKEBOX / YOUTUBE */
@@ -8400,6 +8497,8 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       if(on){ warm = Math.min(1, warm + dt / 2.4); }
       else warm *= Math.exp(-dt / 1.6);
       if(warm < 0.002) warm = 0;
+      /* the power knob pops out with a snap, sinks back in a bit slower */
+      pwrPop = reduce ? (on ? 1 : 0) : on ? Math.min(1, pwrPop + dt / 0.12) : Math.max(0, pwrPop - dt / 0.25);
       listen(dt, on);
       var md = mode(), cold = radio.src === 'juke';
       var voice = on && radio.src === 'da' && daVizMode() === 'tx', party = daPartyOn && !vfxOff() ? 1 : 0, hue = typeof daDiscoHue === 'number' ? daDiscoHue : 250;
