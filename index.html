@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-e7rYZaUIeBx4B0raH8r3bNMLUsO2FuFTbOfiaznWlXM=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0FeVJf8l8vRmyPuSva9Vsr/GopBCKAC0RRt7iEDolNI=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -1809,8 +1809,8 @@ body.focus-da.da-cab #radio #radioPanel:has(> .da-vfx:not([hidden])) > .r-scene{
 @media (max-width:560px){body.focus-da.da-cab #radio #radioPanel > .da-vfx:not([hidden]){height:auto;margin:.4rem .5rem .3rem;padding:.6rem .7rem}}
 #radio .da-vfx .dv-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:.35rem}
 #radio .da-vfx .dv-head .dg-h{margin:0}
-#radio .da-vfx .dv-list{display:grid;grid-template-columns:1fr 1fr;gap:.24rem}
-#radio .da-vfx .dv-sub{display:block;margin:.4rem 0 .25rem;font-weight:700;letter-spacing:.24em;font-size:.62rem;color:#ffd58a}
+#radio .da-vfx .dv-list{display:grid;grid-template-columns:1fr 1fr;gap:.18rem}
+#radio .da-vfx .dv-sub{display:block;margin:.3rem 0 .2rem;font-weight:700;letter-spacing:.24em;font-size:.62rem;color:#ffd58a}
 #radio .da-vfx .dv-sub small{font-weight:400;letter-spacing:.1em;color:#8a6a2c}
 #radio .da-vfx button[aria-pressed]{display:flex;justify-content:space-between;align-items:center;gap:.35rem;padding:.28rem .45rem;font:700 .54rem/1.15 var(--font-mono);letter-spacing:.06em;text-align:left;color:#8a6a2c;background:#140b05;border:1px solid #4a3414;border-radius:4px;cursor:pointer}
 /* a small lamp per row: lit green while that effect is on */
@@ -1967,6 +1967,27 @@ body.da-full #radio #radioPanel > .da-exit:hover,body.da-full #radio #radioPanel
    amber phosphor (the radio is its case). daSet puts the screen's box in
    --da-sx/--da-sy/--da-sw/--da-sh on the root, since the chat lives outside #radio */
 body.da-full #radio #daChat[aria-pressed=true]{color:#7CFFB2;border-color:#7CFFB2;box-shadow:inset 0 2px 3px rgba(0,0,0,.5)}
+/* the key row: dark plaques with a fine brass rim, on the wood. a plaque that
+   is on sinks a hair and its letters glow amber, as if a lamp sat behind them;
+   a starred song turns the star plaque gold. the star glyph is the letters' size */
+body.da-full #radio .r-scene .da-set-ctl > .dk-list:not(#x),body.da-full #radio #daAudio:not(#x),body.da-full #radio #daChat:not(#x),body.da-full #radio .r-scene .da-knobs > .r-star:not(#x){
+  border:1px solid #8a6a2c;border-radius:3px;background:linear-gradient(#2a1c0f,#140b05);color:#e0bd78;
+  font:700 max(9px,min(calc(var(--h,22px) * .42),calc(var(--w,38px) * .19)))/1 var(--font-mono);letter-spacing:.14em;text-shadow:none;
+  box-shadow:inset 0 1px 0 rgba(255,222,160,.12),0 1px 0 #0a0603,0 2px 3px rgba(0,0,0,.45);
+  transition:transform .08s,box-shadow .15s,color .15s,border-color .15s}
+@media (hover:hover){body.da-full #radio .r-scene .da-set-ctl > .dk-list:not(#x):not(:disabled):hover,body.da-full #radio #daAudio:not(#x):not(:disabled):hover,body.da-full #radio #daChat:not(#x):not(:disabled):hover,body.da-full #radio .r-scene .da-knobs > .r-star:not(#x):not(:disabled):hover{color:#ffd58a;border-color:#c9a25a}}
+body.da-full #radio .r-scene .da-set-ctl > .dk-list:not(#x):not(:disabled):active,body.da-full #radio #daAudio:not(#x):not(:disabled):active,body.da-full #radio #daChat:not(#x):not(:disabled):active,body.da-full #radio .r-scene .da-knobs > .r-star:not(#x):not(:disabled):active,
+body.da-full #radio .r-scene .da-set-ctl > .dk-list:not(#x)[aria-expanded=true],body.da-full #radio .r-scene .da-set-ctl > .dk-list:not(#x)[aria-pressed=true],body.da-full #radio #daAudio:not(#x)[aria-pressed=true],body.da-full #radio #daChat:not(#x)[aria-pressed=true],body.da-full #radio .r-scene .da-knobs > .r-star:not(#x)[aria-pressed=true]{transform:translate(-50%,calc(-50% + 1px))}
+body.da-full #radio .r-scene .da-set-ctl > .dk-list:not(#x)[aria-expanded=true],body.da-full #radio .r-scene .da-set-ctl > .dk-list:not(#x)[aria-pressed=true],body.da-full #radio #daAudio:not(#x)[aria-pressed=true],body.da-full #radio #daChat:not(#x)[aria-pressed=true]{
+  color:#ffd58a;border-color:#ffd58a;text-shadow:0 0 6px rgba(255,190,90,.7);
+  background:radial-gradient(ellipse 70% 80% at 50% 55%,rgba(255,170,60,.22),rgba(255,170,60,0) 75%),linear-gradient(#24170b,#120a04);
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.6),0 0 8px rgba(255,170,60,.3)}
+body.da-full #radio .r-scene .da-knobs > .r-star:not(#x){font-size:max(11px,min(calc(var(--h,22px) * .5),calc(var(--w,38px) * .24)));letter-spacing:0}
+body.da-full #radio .r-scene .da-knobs > .r-star:not(#x)[aria-pressed=true]{color:#ffe27a;border-color:#ffe17a;text-shadow:0 0 6px rgba(255,214,80,.9);
+  background:radial-gradient(ellipse 70% 80% at 50% 55%,rgba(255,214,80,.32),rgba(255,214,80,0) 75%),linear-gradient(#2a1c0b,#140b04);
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.6),0 0 10px rgba(255,214,80,.45)}
+body.da-full #radio .r-scene .da-knobs > .r-star:not(#x):disabled{color:#5a4320;border-color:#4a3416;background:linear-gradient(#1c1209,#0e0804)}
+body.da-full #radio .r-scene .da-set-ctl > .dk-list:not(#x):focus-visible,body.da-full #radio #daAudio:not(#x):focus-visible,body.da-full #radio #daChat:not(#x):focus-visible,body.da-full #radio .r-scene .da-knobs > .r-star:not(#x):focus-visible{outline:2px solid #ffd58a;outline-offset:2px}
 body.da-full.da-chat:not(.chat-off) #radio:not(#x){margin-left:0}
 body.da-full.da-chat:not(.chat-off) #chatDock:not(#x):not(#y){display:block;position:fixed;left:var(--da-sx,0);top:var(--da-sy,0);width:var(--da-sw,0);height:var(--da-sh,0);right:auto;bottom:auto;margin:0;z-index:24;animation:none}
 body.da-full.da-chat #chatDock:not(#x):not(#y) .chat{height:100%;margin:0;padding:0;border:0;border-radius:6px;background:none;box-shadow:none}
@@ -7834,7 +7855,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     function rr(x, y, w, h, r){ c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
     /* the set, in its own units: cabinet x 150..490, y 70..566, feet to 582.
        the screen is 200..440 x 322..502 */
-    var scrX = 200, scrY = 322, scrW = 240, scrH = 180, knobY = 530;
+    var scrX = 200, scrY = 326, scrW = 240, scrH = 176, knobY = 530;
     function cabinetPath(inset){ var l = 150 + inset, r = 490 - inset, top = 70 + inset, b = 566 - inset, rad = (r - l) / 2, cy = top + rad; c.beginPath(); c.moveTo(l, b); c.lineTo(l, cy); c.arc(320, cy, rad, Math.PI, 0); c.lineTo(r, b); c.closePath(); }
     /* the dial window. its flat bottom sits at 241; the meter's pivot (272) is under the edge, so the needle swings up from below like an old set's */
     function winPath(){ c.beginPath(); c.moveTo(190, 241); c.lineTo(190, 235); c.arc(320, 235, 130, Math.PI, 0); c.lineTo(450, 241); c.closePath(); }
@@ -7954,7 +7975,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       var pr = rPanel.getBoundingClientRect(), rs = document.documentElement.style;
       rs.setProperty('--da-sx', (pr.left + setX + scrX * R).toFixed(1) + 'px'); rs.setProperty('--da-sy', (pr.top + setY + scrY * R).toFixed(1) + 'px');
       rs.setProperty('--da-sw', (scrW * R).toFixed(1) + 'px'); rs.setProperty('--da-sh', (scrH * R).toFixed(1) + 'px'); if(typeof daKbSync === 'function') setTimeout(daKbSync, 0);
-      rPanel.style.setProperty('--px', (setX + 320 * R).toFixed(1) + 'px'); rPanel.style.setProperty('--py', (setY + 306 * R).toFixed(1) + 'px'); rPanel.style.setProperty('--pw', Math.max(30, 28 * R).toFixed(1) + 'px');
+      rPanel.style.setProperty('--px', (setX + 320 * R).toFixed(1) + 'px'); rPanel.style.setProperty('--py', (setY + 305 * R).toFixed(1) + 'px'); rPanel.style.setProperty('--pw', Math.max(30, 28 * R).toFixed(1) + 'px');
       /* the sign + readout row sits in a brass bezel (rowBezel) under the dial; its
          face is 190..450 x rowT..273. the LED strip under it spans the bezel's outside */
       var rh = Math.max(32, 26 * R); rowB = 276; rowT = rowB - rh / R;
@@ -7965,9 +7986,9 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       daReadFit();
       daPlateFit(260 * R);
       at(pwrK, 196, knobY, 40); at(volK, 444, knobY, 40); at(ambK, 250, knobY, 34); at(backK, 390, knobY, 24, 32);
-      at(daMenuK, 195, 306, 38, 17, 22); at(listB, 238, 306, 38, 17, 22); at(cmdB, 281, 306, 38, 17, 22);
-      if(daStarEl && daStarEl.parentNode === document.getElementById('daKnobs')) at(daStarEl, 445, 306, 38, 17, 22);
-      at(chatB, 359, 306, 38, 17, 22); at(vfxB, 402, 306, 38, 17, 22);
+      at(daMenuK, 195, 305, 38, 16, 22); at(listB, 238, 305, 38, 16, 22); at(cmdB, 281, 305, 38, 16, 22);
+      if(daStarEl && daStarEl.parentNode === document.getElementById('daKnobs')) at(daStarEl, 445, 305, 38, 16, 22);
+      at(chatB, 359, 305, 38, 16, 22); at(vfxB, 402, 305, 38, 16, 22);
     }
     /* the controls sit over what they look like: set units to css px */
     function at(el, x, y, w, h, min){
@@ -8458,7 +8479,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
          the rim) closes its shadow wedge as the signal comes in; a black target
          cap sits in the middle and the glass dome catches the light. it is
          also the party switch: a rainbow ring pulses round it while it's on */
-      var eyX = 320, eyY = 306;
+      var eyX = 320, eyY = 305;
       var ebz = c.createLinearGradient(eyX - 14, eyY - 14, eyX + 14, eyY + 14); ebz.addColorStop(0, '#e6c27a'); ebz.addColorStop(0.45, '#8a6a2c'); ebz.addColorStop(1, '#4a3414');
       c.fillStyle = ebz; c.beginPath(); c.arc(eyX, eyY, 14, 0, tau); c.fill();
       c.strokeStyle = 'rgba(40,26,8,.7)'; c.lineWidth = 0.7;
