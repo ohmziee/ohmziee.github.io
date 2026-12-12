@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0FeVJf8l8vRmyPuSva9Vsr/GopBCKAC0RRt7iEDolNI=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NWeTv3G+XksefeLWqlgU/dk89DnrW3615qX+YeFTcKw=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -1892,6 +1892,8 @@ body.da-full #radio #radioPanel > .r-jk{align-items:center;justify-content:cente
    its longest state by daPlateFit (--lp); beside
    it a Doto dot-matrix marquee (SIL OFL 1.1, self-hosted in deadair/fonts) */
 @font-face{font-family:'Doto';src:url('deadair/fonts/Doto-Bold.woff2') format('woff2');font-weight:700;font-display:swap}
+/* the dial's maker's mark: Yesteryear (SIL OFL 1.1, Astigmatic), self-hosted unmodified in deadair/fonts */
+@font-face{font-family:'DA Maker';src:url('deadair/fonts/Yesteryear-Regular.ttf') format('truetype');font-display:swap}
 body.da-full #radio #radioPanel > .r-bar{display:flex;align-items:center;justify-content:center;gap:.45em;position:absolute;left:var(--lx,0);top:var(--ry,0);width:var(--lp,calc(var(--lw,248px) * .3));height:var(--rh,28px);box-sizing:border-box;z-index:3;margin:0;padding:0 .4em;
   border:0;border-right:1px solid #8a6a2c;border-radius:2px 0 0 2px;background:radial-gradient(ellipse at 50% 60%,rgba(255,40,60,.08),transparent 70%),linear-gradient(#140904,#070302);box-shadow:inset 0 0 8px rgba(0,0,0,.9);font:700 calc(var(--rh,28px) * .42)/1 var(--font-mono);letter-spacing:.14em;color:#a8916a;white-space:nowrap;overflow:hidden;pointer-events:none}
 body.da-full #radio #radioPanel > .r-bar > :not(.r-dot):not(.r-state){display:none}
@@ -7860,6 +7862,119 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     /* the dial window. its flat bottom sits at 241; the meter's pivot (272) is under the edge, so the needle swings up from below like an old set's */
     function winPath(){ c.beginPath(); c.moveTo(190, 241); c.lineTo(190, 235); c.arc(320, 235, 130, Math.PI, 0); c.lineTo(450, 241); c.closePath(); }
     var dialA0 = Math.PI + 0.3, dialA1 = tau - 0.3, dialLabels = ['88', '92', '96', '100', '104', '108'];
+    /* the dial's printing, in the same ink as the scale (faint cold, dark when
+       the lamp is lit): a finer SIGNAL ring inside the band, the maker's mark (MINDSCAPE INDUSTRIES),
+       and art nouveau vines with a lily and a moth climbing the rim on each side */
+    /* the canvas never asks for a web font itself: load the maker's script once */
+    if(document.fonts && document.fonts.load) document.fonts.load('15px "DA Maker"').catch(function(){});
+    function dialFace(pivY, ink, paper){
+      var Ri = 64, a, k;
+      c.strokeStyle = ink; c.fillStyle = ink; c.lineWidth = 0.7;
+      c.beginPath(); c.arc(320, pivY, Ri, dialA0, dialA1); c.stroke();
+      c.beginPath(); c.arc(320, pivY, Ri - 2.2, dialA0, dialA1); c.stroke();
+      for(k = 0; k <= 30; k++){ a = dialA0 + k / 30 * (dialA1 - dialA0); var tl = k % 5 ? 2.4 : 5; c.beginPath(); c.moveTo(320 + Math.cos(a) * Ri, pivY + Math.sin(a) * Ri); c.lineTo(320 + Math.cos(a) * (Ri + tl), pivY + Math.sin(a) * (Ri + tl)); c.stroke(); }
+      c.font = '600 5.5px Georgia, serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      for(k = 0; k <= 6; k++){ a = dialA0 + k / 6 * (dialA1 - dialA0); c.fillText(String(k), 320 + Math.cos(a) * (Ri - 7), pivY + Math.sin(a) * (Ri - 7)); }
+      c.font = 'italic 600 4.6px Georgia, serif'; c.fillText('SIGNAL', 320, pivY - Ri + 17);
+      /* the maker's mark (the brass badge on the rail still says EXiLED) */
+      c.font = '400 15px "DA Maker", Georgia, serif'; c.fillText('Mindscape', 320, pivY - 36.6); if('letterSpacing' in c) c.letterSpacing = '0.9px';
+      c.font = '600 4.3px Georgia, serif'; c.fillText('INDUSTRIES', 320.45, pivY - 26.2);
+      c.font = 'italic 600 3.9px Georgia, serif'; if('letterSpacing' in c) c.letterSpacing = '0px'; c.fillText('Valve Receiver', 320, pivY - 21.1);
+      /* a small nouveau flourish under the maker's line */
+      c.lineWidth = 0.6;
+      for(var fs = -1; fs <= 1; fs += 2){
+        c.beginPath(); c.moveTo(320 + fs * 2.5, pivY - 16.5); c.bezierCurveTo(320 + fs * 8, pivY - 19, 320 + fs * 13, pivY - 13.5, 320 + fs * 19, pivY - 16.5); c.stroke();
+        c.beginPath(); c.arc(320 + fs * 21, pivY - 17.4, 1.6, 0, tau); c.stroke();
+        leaf(320 + fs * 9.5, pivY - 16.4, fs > 0 ? -0.5 : Math.PI + 0.5, 2.8);
+      }
+      c.beginPath(); c.moveTo(320, pivY - 18.6); c.lineTo(321.6, pivY - 16.5); c.lineTo(320, pivY - 14.4); c.lineTo(318.4, pivY - 16.5); c.closePath(); c.fill();
+      function leaf(x, y, ang, ls){
+        c.save(); c.translate(x, y); c.rotate(ang);
+        c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(ls * 0.3, -ls * 0.5, ls * 0.75, -ls * 0.42, ls, 0); c.bezierCurveTo(ls * 0.75, ls * 0.42, ls * 0.3, ls * 0.5, 0, 0); c.fill();
+        c.restore();
+      }
+      function curl(x, y, ang, sz, dir){
+        c.save(); c.translate(x, y); c.rotate(ang); c.beginPath();
+        for(var u = 0; u <= 1.0001; u += 0.05){ var th = u * Math.PI * 2.2, rr2 = sz * (1 - u * 0.78); c.lineTo(Math.sin(th) * rr2, dir * (sz - Math.cos(th) * rr2)); }
+        c.stroke(); c.restore();
+      }
+      for(var sd = -1; sd <= 1; sd += 2){
+        c.save(); c.translate(320, 235); c.scale(sd, 1);
+        /* the vine: a whiplash stem up the band between the scale's numbers and the rim, from the counter to the crown */
+        var th0 = Math.PI * 1.02, th1 = Math.PI * 1.37, pts = [];
+        for(k = 0; k <= 60; k++){ var th = th0 + (th1 - th0) * k / 60, rv = 123.6 + 1.8 * Math.sin(k / 60 * Math.PI * 3.5); pts.push([Math.cos(th) * rv, Math.sin(th) * rv, th]); }
+        c.lineWidth = 1.25; c.beginPath(); pts.forEach(function(q, i){ if(i) c.lineTo(q[0], q[1]); else c.moveTo(q[0], q[1]); }); c.stroke();
+        /* a second, thinner stem twining round it */
+        c.lineWidth = 0.6; c.beginPath();
+        for(k = 0; k <= 44; k++){ var q2 = pts[k], wv = 2.6 * Math.sin(k / 44 * Math.PI * 5); c.lineTo(Math.cos(q2[2]) * (123.6 + wv), Math.sin(q2[2]) * (123.6 + wv)); }
+        c.stroke();
+        /* leaves on alternating sides, tendrils between */
+        for(k = 3; k < 56; k += 5){
+          var q = pts[k], tn = q[2] + Math.PI / 2, side = Math.round(k / 5) % 2 ? 1 : -1;
+          leaf(q[0], q[1], tn + side * 0.6, 5.4);
+          if(k % 15 === 13) { c.lineWidth = 0.55; curl(q[0], q[1], tn - side * 1.2, 2.6, side); }
+        }
+        /* a bud partway up */
+        var bq = pts[30]; c.save(); c.translate(bq[0], bq[1]); c.rotate(bq[2] + Math.PI); c.lineWidth = 0.6;
+        c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(2, 0.4, 4, 0); c.stroke();
+        c.beginPath(); c.ellipse(5.4, 0, 1.6, 1.1, 0, 0, tau); c.fill(); c.restore();
+        /* the climbing stem ends in a curl and a bud under the crown */
+        var e = pts[60]; c.lineWidth = 0.8; curl(e[0], e[1], e[2] + Math.PI, 3.4, -1);
+        /* the low vine (as in the sample): it starts behind the counter (drawn
+           later, over it), slips out at its inner edge and runs along the dial's
+           foot toward the needle, ending in the lily */
+        c.lineWidth = 1.15; c.beginPath(); c.moveTo(-121, -2); c.bezierCurveTo(-92, 1, -70, -4, -58, -9); c.bezierCurveTo(-48, -13, -40, -15, -31, -11); c.stroke();
+        c.lineWidth = 0.55; c.beginPath(); c.moveTo(-60, -8); c.bezierCurveTo(-56, -15, -50, -20, -44, -19); c.stroke();
+        curl(-44, -19, 0.2, 2.2, 1);
+        leaf(-55, -10.4, -2.3, 5.6); leaf(-47, -13.6, 0.5, 5); leaf(-39, -13.4, -2.6, 4.2);
+        /* the lily: three curled petals and stamens, opening toward the pivot */
+        c.save(); c.translate(-31, -11); c.rotate(0.3); c.lineWidth = 0.7;
+        for(var pt = -1; pt <= 1; pt++){ c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(2.6, pt * 2.4 - 0.5, 6, pt * 3.8, 8.4, pt * 4.9 + (pt ? 0 : -0.6)); c.bezierCurveTo(5.6, pt * 2.9 + 1, 2.6, pt * 1.2 + 0.5, 0, 0); c.fill(); }
+        for(pt = -1; pt <= 1; pt++){ c.beginPath(); c.moveTo(1, 0); c.lineTo(10.2, pt * 1.8); c.stroke(); c.beginPath(); c.arc(10.2, pt * 1.8, 0.65, 0, tau); c.fill(); }
+        c.restore();
+        /* the moth, bigger, in the middle of the dial: in the clear band between the main scale and the SIGNAL ring, either side of the 3 */
+        var mth = Math.PI * 1.5 - 0.6, mr = 77.5; c.save(); c.translate(Math.cos(mth) * mr, Math.sin(mth) * mr - 7); c.rotate(mth + Math.PI / 2 + 0.25);
+        var ms;
+        if(sd < 0){
+          /* right: a death's-head hawkmoth. long swept-back forewings with
+             pale zigzags, small hindwings, a striped body, the skull on its back */
+          c.scale(1.9, 1.9);
+          for(ms = -1; ms <= 1; ms += 2){
+            c.beginPath(); c.moveTo(0, 1); c.bezierCurveTo(ms * 2.2, 1.3, ms * 3.2, 2.6, ms * 2.6, 3.1); c.bezierCurveTo(ms * 1.6, 3.2, ms * 0.8, 2.6, 0, 2.2); c.fill();
+            c.beginPath(); c.moveTo(ms * 0.6, -1.3); c.bezierCurveTo(ms * 3, -2.3, ms * 6.2, -0.4, ms * 7, 1.4); c.bezierCurveTo(ms * 5.4, 1.5, ms * 2.6, 1.2, ms * 0.7, 0.8); c.fill();
+            c.strokeStyle = paper; c.lineWidth = 0.28; c.beginPath(); c.moveTo(ms * 1.6, -0.9);
+            for(var zz = 1; zz <= 6; zz++) c.lineTo(ms * (1.6 + zz * 0.8), -0.9 + zz * 0.34 + (zz % 2 ? -0.35 : 0.2));
+            c.stroke(); c.strokeStyle = ink;
+            c.lineWidth = 0.45; c.beginPath(); c.moveTo(ms * 0.35, -2.1); c.quadraticCurveTo(ms * 0.9, -3.3, ms * 1.6, -3.4); c.stroke();
+          }
+          c.beginPath(); c.ellipse(0, 2.7, 0.95, 2.4, 0, 0, tau); c.fill();
+          c.fillStyle = paper; for(var bs = 0; bs < 4; bs++) c.fillRect(-0.95, 1.6 + bs * 0.95, 1.9, 0.3);
+          c.fillStyle = ink; c.beginPath(); c.ellipse(0, -0.5, 1.25, 1.55, 0, 0, tau); c.fill();
+          c.beginPath(); c.arc(0, -2.2, 0.6, 0, tau); c.fill();
+          /* the skull */
+          c.fillStyle = paper; c.beginPath(); c.arc(0, -0.75, 0.78, 0, tau); c.fill(); c.fillRect(-0.42, -0.25, 0.84, 0.6);
+          c.fillStyle = ink; c.beginPath(); c.arc(-0.3, -0.75, 0.22, 0, tau); c.arc(0.3, -0.75, 0.22, 0, tau); c.fill();
+          c.fillRect(-0.05, -0.45, 0.1, 0.18); c.fillRect(-0.3, 0.12, 0.08, 0.23); c.fillRect(-0.04, 0.12, 0.08, 0.23); c.fillRect(0.22, 0.12, 0.08, 0.23);
+        } else {
+          /* left: a luna moth. broad round forewings and long trailing tails, an
+             eyespot on each wing, feathery antennae */
+          c.scale(1.7, 1.7);
+          for(ms = -1; ms <= 1; ms += 2){
+            c.beginPath(); c.moveTo(0, -1); c.bezierCurveTo(ms * 2.8, -4.4, ms * 6.2, -2.6, ms * 5, 0.6); c.bezierCurveTo(ms * 4, 1.4, ms * 1.6, 0.9, 0, 0.3); c.fill();
+            c.beginPath(); c.moveTo(0, 0.4); c.bezierCurveTo(ms * 3.6, 0.6, ms * 4.4, 2.6, ms * 2.8, 3.6); c.bezierCurveTo(ms * 2.4, 4.8, ms * 3.3, 6.3, ms * 2.5, 7.6);
+            c.bezierCurveTo(ms * 1.7, 6.3, ms * 1.4, 4.9, ms * 1.2, 4); c.bezierCurveTo(ms * 0.8, 3.2, ms * 0.4, 2, 0, 1.6); c.fill();
+            c.fillStyle = paper; c.beginPath(); c.arc(ms * 3.2, -0.9, 0.85, 0, tau); c.fill(); c.beginPath(); c.arc(ms * 2.2, 2.4, 0.6, 0, tau); c.fill();
+            c.fillStyle = ink; c.beginPath(); c.arc(ms * 3.2, -0.9, 0.38, 0, tau); c.fill(); c.beginPath(); c.arc(ms * 2.2, 2.4, 0.26, 0, tau); c.fill();
+            c.lineWidth = 0.3; c.beginPath(); c.moveTo(ms * 0.3, -2.3); c.quadraticCurveTo(ms * 1.2, -4, ms * 2.2, -4.3); c.stroke();
+            for(var fe = 0; fe < 5; fe++){ var fx = ms * (0.55 + fe * 0.38), fy = -2.75 - fe * 0.32; c.beginPath(); c.moveTo(fx, fy); c.lineTo(fx + ms * 0.15, fy - 0.45); c.moveTo(fx, fy); c.lineTo(fx + ms * 0.45, fy + 0.1); c.stroke(); }
+          }
+          c.beginPath(); c.ellipse(0, 0.4, 0.8, 2.6, 0, 0, tau); c.fill();
+          c.fillStyle = paper; c.beginPath(); c.ellipse(0, -1, 0.45, 0.9, 0, 0, tau); c.fill(); c.fillStyle = ink;
+        }
+        c.restore();
+        c.restore();
+      }
+    }
     /* the dial reads 87.0 to 109.0 MHz, the same FM band as the FRQ digits; off parks the needle at 87 */
     function dialP(mhz){ return (mhz - 87) / 22; }
     /* the AMBIENCE knob's five stops: OFF, DEFAULT, CUSTOM, NIGHT, DUSK */
@@ -8440,6 +8555,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       for(var k = 0; k <= 44; k++){ var a = dialA0 + k / 44 * (dialA1 - dialA0), len = k % 8 === 2 ? 14 : k % 2 ? 4 : 8; c.beginPath(); c.moveTo(320 + Math.cos(a) * 100, pivY + Math.sin(a) * 100); c.lineTo(320 + Math.cos(a) * (100 - len), pivY + Math.sin(a) * (100 - len)); c.stroke(); }
       c.font = '700 10px ' + monoFont; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = ink;
       for(var L = 0; L < dialLabels.length; L++){ var la = dialA0 + dialP(88 + L * 4) * (dialA1 - dialA0); c.fillText(dialLabels[L], 320 + Math.cos(la) * 111, pivY + Math.sin(la) * 111); }
+      dialFace(pivY, ink, 'rgba(255,214,140,' + (0.12 + 0.75 * Math.min(1, cl)) + ')');
       /* the needle: DEAD AIR's frequency; the jukebox and youtube sit on their own spots */
       var bi = bandIdx(), on = radio.playing;
       var pGoal = !on ? 0 : bi === 1 ? 0.52 : bi === 2 ? 0.9 : daFreqCur >= 880 ? dialP(daFreqCur / 10) : 0;
