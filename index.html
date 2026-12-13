@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-PhAjlOI7gdeL7Ht0g14QZFNX7zciPBiAoMGxHGkMgWA=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Jx0XmKHcOJaymrA3jvgp+vti4xX50McI0H2k+cQmm0w=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -2824,15 +2824,45 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     poofed = true;
     if(quiet){ gh.classList.add('poof', 'gone'); return; }
     clearInterval(flapIv); talking = true; say.textContent = pick(["fine. i'll be in the menu.", 'poof. find me up top.', 'out of sight. not out of reach.']); say.classList.add('on'); gframe('talk');
-    gh.classList.add('glitch');
+    /* on the DEAD AIR set she goes into the dial's moon instead of glitching out */
+    var onSet = !!(window.daMoonSpot && window.daMoonSpot());
+    if(!onSet) gh.classList.add('glitch');
     setTimeout(function(){
       say.classList.remove('on'); talking = false; gframe('idle');
       gh.classList.remove('glitch');
+      var spot = onSet && window.daMoonSpot();
+      if(spot && gMode === 'gone') return moonVanish(spot);
       smudgeAt(gh.getBoundingClientRect());
       gh.classList.add('poof');
       setTimeout(function(){ if(gMode === 'gone') gh.classList.add('gone'); }, 480);
       colMenu.classList.remove('fold'); void colMenu.offsetWidth; colMenu.classList.add('fold');
     }, 900);
+  }
+  /* the vanish on the DEAD AIR set (S3, Oms 2026-12-13): eyes closed, she floats up
+     over the set on a curve, shrinking to the size of her outline, to just above the
+     dial's moon; poofs there, and the set draws the rest (daMoonLand: her outline
+     frames down onto the moon's ghost, which takes her face; a green and purple ripple) */
+  var moonAn = null;
+  function moonVanish(spot){
+    var r = gh.getBoundingClientRect(), x0 = r.left + r.width / 2, y0 = r.top + r.height / 2;
+    var still = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches, fly = still || !gh.animate ? 0 : 1000;
+    if(fly){
+      var k1 = spot.w / r.width, cx = x0 + (spot.x - x0) * 0.19, cy = spot.y + (y0 - spot.y) * 0.07, kf = [];
+      for(var i = 0; i <= 12; i++){
+        var u = i / 12, v = 1 - u, px = v * v * x0 + 2 * v * u * cx + u * u * spot.x, py = v * v * y0 + 2 * v * u * cy + u * u * spot.y;
+        kf.push({ transform: 'translate(' + (px - x0).toFixed(1) + 'px,' + (py - y0).toFixed(1) + 'px) scale(' + (1 + (k1 - 1) * u).toFixed(3) + ')' });
+      }
+      gframe('closed');
+      moonAn = gh.animate(kf, { duration: fly, easing: 'cubic-bezier(.45,.05,.3,1)', fill: 'forwards' });
+    }
+    setTimeout(function(){
+      if(gMode !== 'gone') return;
+      smudgeAt(gh.getBoundingClientRect());
+      gh.classList.add('poof');
+      if(window.daMoonLand) window.daMoonLand();
+      setTimeout(function(){ if(gMode !== 'gone') return; gh.classList.add('gone'); if(moonAn){ moonAn.cancel(); moonAn = null; } gframe('idle'); }, 480);
+      colMenu.classList.remove('fold'); void colMenu.offsetWidth; colMenu.classList.add('fold');
+    }, fly ? fly + 250 : 0);
   }
   /* iOS WebKit keeps the bitmap it drew while she was shrunk and blurred by
      the poof, and scales that back up: she comes back soft until a reload.
@@ -2847,6 +2877,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   /* the reverse poof: a puff where MENU was, and out she drifts */
   function ghostSummon(quiet){
     poofed = false;
+    if(moonAn){ moonAn.cancel(); moonAn = null; gframe('idle'); }
     var r = colMenuBtn.getBoundingClientRect();
     gh.classList.remove('gone');
     if(quiet || !r || !r.width){ gh.classList.remove('poof'); setTimeout(function(){ ghRepaint(); ghRebuild(); }, 600); return; }
@@ -8238,6 +8269,63 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
        art nouveau vines climbing the rim, a wild vine along the foot and a moth on each side */
     /* the canvas never asks for a web font itself: load the maker's script once */
     if(document.fonts && document.fonts.load) document.fonts.load('15px "DA Maker"').catch(function(){});
+    /* the moon's ghost on the dial, in set units (centre of its head, scale) */
+    var DA_MOON_GHOST = { x: 320, y: 145, s: 1.22 };
+    function ghostPath(w, h){
+      c.beginPath(); c.moveTo(-w, h * 0.55); c.lineTo(-w, 0); c.arc(0, 0, w, Math.PI, 0); c.lineTo(w, h * 0.55);
+      for(var i = 0, sw = 2 * w / 3; i < 3; i++){ var x1 = w - i * sw, x2 = x1 - sw; c.quadraticCurveTo((x1 + x2) / 2, h * 0.55 + 3.2, x2, h * 0.55); }
+      c.closePath();
+    }
+    /* Ghostie's VANISH into the moon (S3 + ripple, Oms 2026-12-13). ghostVanish asks
+       daMoonSpot where to float (the spot just above the moon, in page pixels, and how
+       wide she should be by then: her outline's size), poofs there and calls daMoonLand.
+       Then, over the dial: her green-to-purple outline frames down onto the moon's
+       ghost, green and purple ripples spread from it, and the moon ghost takes her face
+       (G2), and keeps it while she is gone (#ghostie.gone) */
+    var moonLand = -1, ghEl = document.getElementById('ghostie'), DA_GH_G = '124,255,178', DA_GH_P = '185,140,255';
+    window.daMoonSpot = function(){
+      if(!active() || !boxW) return null;
+      var b = cv.getBoundingClientRect();
+      return { x: b.left + setX + DA_MOON_GHOST.x * R, y: b.top + setY + 113 * R, w: 43 * R };
+    };
+    window.daMoonLand = function(){ moonLand = reduce ? -1 : t; kick(); };
+    /* how much of her face the moon ghost wears, 0..1 */
+    function moonFace(){
+      var gone = ghEl && ghEl.classList.contains('gone');
+      if(moonLand >= 0){ var e = t - moonLand; if(e < 3) return clamp((e - 0.6) / 0.5, 0, 1); moonLand = -1; }
+      return gone ? 1 : 0;
+    }
+    /* the landing, drawn over the dial (outside the glass clip so the outline's first
+       frames are not cut by the window's top) */
+    function moonFx(){
+      if(moonLand < 0) return;
+      var e = t - moonLand, G = DA_MOON_GHOST, i;
+      if(e > 2.6) return;
+      c.save(); c.lineJoin = 'round';
+      /* the outline: from her poof size just above the moon down onto the moon ghost */
+      if(e < 1.3){
+        var q = 1 - Math.pow(1 - clamp(e / 0.9, 0, 1), 3), oy = 113 + (G.y - 113) * q, os = 3.6 + (G.s - 3.6) * q;
+        c.save(); c.translate(G.x, oy); c.scale(os, os); c.globalAlpha = e < 0.9 ? 0.95 : 0.95 * (1 - (e - 0.9) / 0.4);
+        var gg = c.createLinearGradient(-4.2, 0, 4.2, 0); gg.addColorStop(0, 'rgb(' + DA_GH_G + ')'); gg.addColorStop(1, 'rgb(' + DA_GH_P + ')');
+        if(!LOWPOWER){ c.shadowColor = 'rgba(' + DA_GH_G + ',.9)'; c.shadowBlur = 8 * R * D; }
+        c.strokeStyle = gg; c.lineWidth = 1.3 / os; ghostPath(4.2, 6.2); c.stroke(); c.restore();
+      }
+      /* a soft glow where she lands */
+      var ga = e < 0.7 ? e / 0.7 : Math.max(0, 1 - (e - 0.7) / 1.6);
+      var rg = c.createRadialGradient(G.x, G.y + 1, 0.5, G.x, G.y + 1, 14);
+      rg.addColorStop(0, 'rgba(210,255,225,' + (0.55 * ga).toFixed(3) + ')'); rg.addColorStop(0.6, 'rgba(' + DA_GH_P + ',' + (0.22 * ga).toFixed(3) + ')'); rg.addColorStop(1, 'rgba(' + DA_GH_P + ',0)');
+      c.fillStyle = rg; c.fillRect(G.x - 14, G.y - 13, 28, 28);
+      /* the ripple: three rings in her colours, green, purple, green */
+      for(i = 0; i < 3; i++){
+        var ri = (e - 0.75 - i * 0.2) / 1.2;
+        if(ri < 0 || ri > 1) continue;
+        var rad = 6 + 36 * Math.pow(ri, 0.7), col = i % 2 ? DA_GH_P : DA_GH_G;
+        c.strokeStyle = 'rgba(' + col + ',' + (0.85 * (1 - ri)).toFixed(3) + ')'; c.lineWidth = 0.9 * (1 - 0.5 * ri);
+        if(!LOWPOWER){ c.shadowColor = 'rgba(' + col + ',.8)'; c.shadowBlur = 5 * R * D; }
+        c.beginPath(); c.ellipse(G.x, G.y + 3, rad, rad * 0.55, 0, 0, tau); c.stroke();
+      }
+      c.restore();
+    }
     function dialFace(pivY, ink, paper){
       var Ri = 64, a, k;
       c.strokeStyle = ink; c.fillStyle = ink; c.lineWidth = 0.7;
@@ -8271,13 +8359,33 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       for(var fs = -1; fs <= 1; fs += 2){
         c.beginPath(); c.moveTo(320 + fs * 2.5, pivY - 16.5); c.bezierCurveTo(320 + fs * 8, pivY - 19, 320 + fs * 13, pivY - 13.5, 320 + fs * 19, pivY - 16.5); c.stroke();
         c.beginPath(); c.arc(320 + fs * 21, pivY - 17.4, 1.6, 0, tau); c.stroke();
-        leaf(320 + fs * 9.5, pivY - 16.4, fs > 0 ? -0.5 : Math.PI + 0.5, 2.8);
+        leafLens(320 + fs * 9.5, pivY - 16.4, fs > 0 ? -0.5 : Math.PI + 0.5, 2.8);
       }
       c.beginPath(); c.moveTo(320, pivY - 18.6); c.lineTo(321.6, pivY - 16.5); c.lineTo(320, pivY - 14.4); c.lineTo(318.4, pivY - 16.5); c.closePath(); c.fill();
-      function leaf(x, y, ang, ls){
+      /* the flourish's small lens leaf */
+      function leafLens(x, y, ang, ls){
         c.save(); c.translate(x, y); c.rotate(ang);
         c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(ls * 0.3, -ls * 0.5, ls * 0.75, -ls * 0.42, ls, 0); c.bezierCurveTo(ls * 0.75, ls * 0.42, ls * 0.3, ls * 0.5, 0, 0); c.fill();
         c.restore();
+      }
+      /* the vines' leaves (L4, Oms 2026-12-13): an art nouveau leaf on a stalk, the blade
+         bending to one side, a pale midrib and veins and a pale fold line along its
+         turned-over lower edge. L is the drawn length; the detail is fea (dims with the lamp) */
+      function leaf(x, y, ang, L){
+        var s = 0.2 * L, vw = Math.max(0.14, L * (L < 9 ? 0.022 : 0.03)), top = [], bot = [], n = 24, i, u;
+        function ax(u){ return [s + u * (L - s), -0.2 * L * u * u]; }
+        c.save(); c.translate(x, y); c.rotate(ang);
+        c.strokeStyle = ink; c.lineWidth = Math.max(0.35, L * 0.06); c.beginPath(); c.moveTo(0, 0); c.lineTo(s + 0.6, 0); c.stroke();
+        for(i = 0; i <= n; i++){ u = i / n; var a = ax(u), w = 0.34 * L * Math.pow(Math.sin(Math.PI * u), 0.85) * (1 - 0.2 * u); top.push([a[0], a[1] - w]); bot.push([a[0], a[1] + w * 0.85]); }
+        c.fillStyle = ink; c.beginPath(); c.moveTo(s, 0); top.forEach(function(p){ c.lineTo(p[0], p[1]); }); for(i = bot.length - 1; i >= 0; i--) c.lineTo(bot[i][0], bot[i][1]); c.closePath(); c.fill();
+        c.strokeStyle = fea; c.lineWidth = vw; c.beginPath();
+        for(i = 1; i <= n - 2; i++){ var m = ax(i / n); if(i > 1) c.lineTo(m[0], m[1]); else c.moveTo(m[0], m[1]); }
+        [0.3, 0.48, 0.66].forEach(function(t){ var a3 = ax(t), b3 = ax(t + 0.14); c.moveTo(a3[0], a3[1]); c.lineTo(b3[0], b3[1] - 0.2 * L * (1 - t)); });
+        c.stroke();
+        c.lineWidth = vw * 1.4; c.beginPath();
+        for(i = 4; i <= n - 5; i++){ var q = ax(i / n), fy = q[1] + (bot[i][1] - q[1]) * 0.62; if(i > 4) c.lineTo(q[0], fy); else c.moveTo(q[0], fy); }
+        c.stroke();
+        c.restore(); c.fillStyle = ink; c.strokeStyle = ink;
       }
       function curl(x, y, ang, sz, dir){
         c.save(); c.translate(x, y); c.rotate(ang); c.beginPath();
@@ -8286,13 +8394,8 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       }
       /* the fine detail (leaf veins): the paper colour, a little fainter, so it dims with the lamp */
       var fea = paper.replace(/[\d.]+\)$/, function(a){ return (parseFloat(a) * 0.69).toFixed(3) + ')'; });
-      function leafV(x, y, ang, ls){
-        leaf(x, y, ang, ls);
-        c.save(); c.translate(x, y); c.rotate(ang); c.strokeStyle = fea; c.lineWidth = 0.2;
-        c.beginPath(); c.moveTo(ls * 0.1, 0); c.lineTo(ls * 0.85, 0); c.stroke();
-        if(ls > 3.6){ c.beginPath(); c.moveTo(ls * 0.35, 0); c.lineTo(ls * 0.5, -ls * 0.14); c.moveTo(ls * 0.55, 0); c.lineTo(ls * 0.7, ls * 0.12); c.stroke(); }
-        c.restore(); c.strokeStyle = ink;
-      }
+      /* the low vine's leaves, 1.35x the old lens */
+      function leafV(x, y, ang, ls){ leaf(x, y, ang, ls * 1.35); }
       function bud(x, y, ang, len){
         c.save(); c.translate(x, y); c.rotate(ang); c.lineWidth = 0.45; c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(len * 0.5, -0.6, len, 0); c.stroke();
         c.beginPath(); c.ellipse(len + 1.3, 0, 1.5, 1, 0, 0, tau); c.fill();
@@ -8336,7 +8439,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
         /* leaves on alternating sides, tendrils between */
         for(k = 3; k < 56; k += 5){
           var q = pts[k], tn = q[2] + Math.PI / 2, side = Math.round(k / 5) % 2 ? 1 : -1;
-          leaf(q[0], q[1], tn + side * 0.6, 5.4);
+          leaf(q[0], q[1], tn + side * 0.42, 7.8);
           if(k % 15 === 13) { c.lineWidth = 0.55; curl(q[0], q[1], tn - side * 1.2, 2.6, side); }
         }
         /* a bud partway up */
@@ -8397,9 +8500,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
          moon, its dark limb faint (earthshine), a lit crescent with seas and craters, the
          ghost sitting in its bowl, four stars round it. Colours are the sample's shades of
          ink and paper, scaled by the live lamp, so it all dims with the dial */
-      c.save(); c.translate(320, 153); c.scale(0.96, 0.96); c.translate(0, -1);
       ghostMoon();
-      c.restore();
       /* up top between 96 and 100 (Oms 2026-12-13): the all-seeing eye with its rays */
       c.save(); c.translate(320, 117.5); c.scale(0.72, 0.72); seeingEye(); c.restore();
       c.fillStyle = ink; c.strokeStyle = ink;
@@ -8421,18 +8522,11 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       }
       function shade(col, k){ return col.replace(/[\d.]+\)$/, function(a){ return (parseFloat(a) * k).toFixed(3) + ')'; }); }
       function moonStar(x, y, r){ c.beginPath(); for(var i = 0; i < 10; i++){ var a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.42 : r; c.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } c.closePath(); c.fill(); }
-      function ghostPath(w, h){
-        c.beginPath(); c.moveTo(-w, h * 0.55); c.lineTo(-w, 0); c.arc(0, 0, w, Math.PI, 0); c.lineTo(w, h * 0.55);
-        for(var i = 0, sw = 2 * w / 3; i < 3; i++){ var x1 = w - i * sw, x2 = x1 - sw; c.quadraticCurveTo((x1 + x2) / 2, h * 0.55 + 3.2, x2, h * 0.55); }
-        c.closePath();
-      }
-      function moonDisk(R){
-        /* the faint full disk */
-        c.fillStyle = shade(ink, 0.2); c.beginPath(); c.arc(0, 0, R, 0, tau); c.fill();
-        c.strokeStyle = shade(ink, 0.5); c.lineWidth = 0.35; c.beginPath(); c.arc(0, 0, R, 0, tau); c.stroke();
-        /* the lit crescent: the limb minus an offset disk (light from below) */
+      function moonCrescent(R){
+        /* the lit crescent alone: the limb minus an offset disk (light from below) */
         c.save(); c.beginPath(); c.arc(0, 0, R, 0, tau); c.clip();
-        c.fillStyle = ink; c.beginPath(); c.arc(0, 0, R, 0, tau); c.arc(0, -R * 0.42, R * 0.95, 0, tau, true); c.fill('evenodd');
+        c.beginPath(); c.rect(-R - 1, -R - 1, 2 * R + 2, 2 * R + 2); c.arc(0, -R * 0.42, R * 0.95, 0, tau, true); c.clip('evenodd');
+        c.fillStyle = ink; c.fillRect(-R - 1, -R - 1, 2 * R + 2, 2 * R + 2);
         /* seas and craters in paper */
         c.fillStyle = shade(paper, 0.4);
         c.beginPath(); c.ellipse(-R * 0.45, R * 0.62, R * 0.2, R * 0.1, 0.4, 0, tau); c.fill();
@@ -8443,18 +8537,36 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
         [[-0.72, 0.4, 0.07], [0.55, 0.58, 0.08]].forEach(function(k){ c.beginPath(); c.arc(k[0] * R, k[1] * R, k[2] * R * 1.6, 0, tau); c.stroke(); });
         c.restore();
       }
+      /* M3 (Oms 2026-12-13): the crescent alone, 26 wide, filling the band between the big
+         scale's arc (y 138) and the inner ring's middle tick (y 159) with a gap each side;
+         the ghost sits in its bowl. DA_MOON_GHOST is where Ghostie's vanish lands */
       function ghostMoon(){
-        c.save(); c.translate(0, 2.5); moonDisk(8.2); c.restore();
+        c.save(); c.translate(320, 144.6); moonCrescent(13); c.restore();
         /* the plain engraved ghost (G0) */
-        c.save(); c.translate(0, -1.2); c.fillStyle = shade(paper, 0.63); ghostPath(4.2, 6.2); c.fill();
+        c.save(); c.translate(DA_MOON_GHOST.x, DA_MOON_GHOST.y); c.scale(DA_MOON_GHOST.s, DA_MOON_GHOST.s); c.fillStyle = shade(paper, 0.63); ghostPath(4.2, 6.2); c.fill();
         c.strokeStyle = ink; c.lineWidth = 0.65; ghostPath(4.2, 6.2); c.stroke();
         c.fillStyle = ink; c.beginPath(); c.arc(-1.45, -0.2, 0.55, 0, tau); c.arc(1.45, -0.2, 0.55, 0, tau); c.fill(); c.restore();
-        c.fillStyle = ink; moonStar(-12.5, -4, 1.3); moonStar(12.5, -4, 1.3); moonStar(-10, -9, 0.8); moonStar(10, -9, 0.8);
+        /* G2: while Ghostie is vanished the moon ghost wears her face (closed eyes, smile,
+           purple tear, green xo), paler than G0; it all follows the lamp like the rest */
+        var mf = moonFace();
+        if(mf > 0){
+          var pa = parseFloat(paper.match(/[\d.]+\)$/)[0]), lk = Math.min(1, pa / 0.87), fk = 0.95;
+          c.save(); c.translate(DA_MOON_GHOST.x, DA_MOON_GHOST.y); c.scale(DA_MOON_GHOST.s, DA_MOON_GHOST.s); c.globalAlpha = mf;
+          c.fillStyle = 'rgba(255,236,190,' + Math.min(0.95, pa * 1.06).toFixed(3) + ')'; ghostPath(4.2, 6.2); c.fill();
+          c.strokeStyle = ink; c.lineWidth = 0.65; ghostPath(4.2, 6.2); c.stroke();
+          c.lineWidth = 0.32 * fk; c.lineCap = 'round';
+          c.beginPath(); c.arc(-1.5 * fk, -0.5 * fk, 0.75 * fk, 0.25, Math.PI - 0.25); c.stroke(); c.beginPath(); c.arc(1.5 * fk, -0.5 * fk, 0.75 * fk, 0.25, Math.PI - 0.25); c.stroke();
+          c.beginPath(); c.moveTo(-0.9 * fk, 1.1 * fk); c.quadraticCurveTo(0, 1.6 * fk, 0.9 * fk, 1.05 * fk); c.stroke();
+          c.fillStyle = 'rgba(' + DA_GH_P + ',' + lk.toFixed(3) + ')'; c.beginPath(); c.moveTo(-2.1 * fk, 0.5 * fk); c.quadraticCurveTo(-1.6 * fk, 1.3 * fk, -2.1 * fk, 1.5 * fk); c.quadraticCurveTo(-2.6 * fk, 1.3 * fk, -2.1 * fk, 0.5 * fk); c.fill();
+          c.fillStyle = 'rgba(' + DA_GH_G + ',' + lk.toFixed(3) + ')'; c.font = '700 ' + (1.1 * fk).toFixed(3) + 'px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('xo', 2.5 * fk, 1.1 * fk);
+          c.restore();
+        }
+        c.fillStyle = ink; moonStar(302.2, 150.6, 1.25); moonStar(337.8, 150.6, 1.25); moonStar(304.2, 145, 0.77); moonStar(335.8, 145, 0.77);
       }
     }
-    /* the ravens on the counters (Oms 2026-12-13): left, a perched raven in profile facing
-       in; right, a just-landed raven with its wings spread, its tail dropping behind the
-       counter. Feet on the counters' tops (y 214.2), nothing on the bezels. Drawn after the
+    /* the ravens on the counters (Oms 2026-12-13): a perched raven in profile on each,
+       facing in, the right one the left one mirrored (the spread-wing raven went the same
+       day). Feet on the counters' tops (y 214.2), nothing on the bezels. Drawn after the
        counters, before the needle. The pale detail (feather shafts, sheen, eyes) is the
        paper colour scaled, so it dims with the lamp like the rest of the printing */
     function daRavens(ink, paper){
@@ -8470,74 +8582,6 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
         c.strokeStyle = gl; c.lineWidth = 0.16; c.stroke();
         c.strokeStyle = pp(0.63); c.lineWidth = 0.12; c.beginPath(); c.moveTo(0.3, 0); c.lineTo(L * 0.9, tip === 'finger' ? -W * 0.02 : 0); c.stroke();
         c.strokeStyle = sheen; c.lineWidth = 0.22; c.beginPath(); c.moveTo(L * 0.15, -W * 0.22); c.lineTo(L * 0.55, -W * 0.3); c.stroke();
-      }
-      /* the spread raven's outline (round 2's), all ink: the solid wing under the feathers */
-      function spreadSilhouette(){
-        c.fillStyle = ink;
-        var F = [[30.5, -9.4, 25.6, -7.6], [31, -6.6, 25.2, -5.4], [30, -3.6, 24.4, -3.4], [28, -1, 23, -1.6], [25.4, 1, 21, 0.2]];
-        for(var s = -1; s <= 1; s += 2){
-          c.beginPath(); c.moveTo(s * 1.4, -3.4);
-          c.bezierCurveTo(s * 6, -9.5, s * 13, -11.8, s * 19.5, -11.2); c.bezierCurveTo(s * 22, -11, s * 24, -10.6, s * 25.4, -10);
-          for(var i = 0; i < F.length; i++){ var f = F[i]; c.quadraticCurveTo(s * (f[0] - 1.5), f[1] - 0.9, s * f[0], f[1]); c.lineTo(s * f[2], f[3]); }
-          for(var k = 0; k < 7; k++){ var x = 21 - k * 2.85, y = 0.9 + Math.sin(k / 6 * Math.PI) * 0.7; c.lineTo(s * x, y + 1.2); c.lineTo(s * (x - 1.4), y + 0.2); }
-          c.lineTo(s * 1.6, 3.6); c.closePath(); c.fill();
-        }
-        c.beginPath(); c.ellipse(0, 1, 3, 6.4, 0, 0, tau); c.fill();
-        c.beginPath(); c.moveTo(-2, 5.2); c.lineTo(-3.4, 9.6); c.lineTo(0, 13.4); c.lineTo(3.4, 9.6); c.lineTo(2, 5.2); c.fill();
-        c.beginPath(); c.arc(0, -5.8, 2.6, 0, tau); c.fill();
-        c.beginPath(); c.moveTo(-1, -4.4); c.lineTo(1.2, -2.2); c.lineTo(1.6, -3.6); c.lineTo(2.6, -1.8); c.lineTo(2.6, -4.2); c.fill();
-        c.beginPath(); c.moveTo(1.6, -7.4); c.bezierCurveTo(4, -7.9, 6.4, -7.4, 7.8, -5.9); c.quadraticCurveTo(7.6, -5.1, 7, -5.4); c.lineTo(2, -4.6); c.fill();
-      }
-      /* one spread wing, every feather: primaries fanned, secondaries, greater coverts, the scalloped arm, a sheen */
-      function detailWing(s){
-        c.save(); c.scale(s, 1);
-        var i;
-        for(i = 4; i >= 0; i--){ c.save(); c.translate(19.6 + i * 0.2, -9.6 + i * 1.7); c.rotate(-0.12 + i * 0.2); feather(11.4 - i * 0.8, 2.4, 'finger'); c.restore(); }
-        for(i = 8; i >= 0; i--){ c.save(); c.translate(3.4 + i * 2.05, -6.8 - Math.sin(i / 8 * Math.PI * 0.9) * 2.2); c.rotate(1.5 - i * 0.045); feather(9 - i * 0.1, 2.6, 'round'); c.restore(); }
-        for(i = 10; i >= 0; i--){ c.save(); c.translate(3 + i * 2.05, -7.6 - Math.sin(i / 10 * Math.PI * 0.9) * 2.4); c.rotate(1.3 - i * 0.06); feather(4.6, 2.2, 'round'); c.restore(); }
-        c.fillStyle = ink; c.beginPath(); c.moveTo(1.4, -3.6); c.bezierCurveTo(6, -9.6, 14, -11.6, 22.6, -10.4); c.lineTo(22, -8.6); c.bezierCurveTo(14, -9.4, 7, -7.6, 2.6, -1.6); c.closePath(); c.fill();
-        c.strokeStyle = gl; c.lineWidth = 0.16;
-        for(var r = 0; r < 2; r++) for(i = 0; i < 7; i++){ var t = (i + r * 0.5) / 7; c.beginPath(); c.arc(3.6 + t * 17.4, -5.6 - Math.sin(t * Math.PI * 0.9) * 4 + r, 0.9, 0.3, Math.PI - 0.3); c.stroke(); }
-        c.strokeStyle = sheen; c.lineWidth = 0.3; c.beginPath(); c.moveTo(4, -6.6); c.bezierCurveTo(9, -10, 15, -10.8, 21, -10); c.stroke();
-        c.restore();
-      }
-      /* the spread raven's tail, body, legs and head, facing +x, feet at 0,8.8 */
-      function spreadBody(){
-        var r, k, f;
-        c.fillStyle = ink; c.beginPath(); c.moveTo(-2, 5); c.lineTo(-3.6, 9.6); c.lineTo(0, 13.6); c.lineTo(3.6, 9.6); c.lineTo(2, 5); c.fill();
-        c.beginPath(); c.ellipse(0, 1, 3.2, 6.6, 0, 0, tau); c.fill();
-        c.strokeStyle = gl; c.lineWidth = 0.15;
-        for(r = 0; r < 6; r++) for(k = 0; k < 3; k++){ var x = -1.6 + k * 1.6 + (r % 2 ? 0.8 : 0), y = -2 + r * 1.3; if(Math.abs(x) < 2.6 - r * 0.1){ c.beginPath(); c.arc(x, y, 0.75, 0.3, Math.PI - 0.3); c.stroke(); } }
-        c.strokeStyle = ink; c.lineWidth = 0.75; c.beginPath(); c.moveTo(-1.3, 6.6); c.lineTo(-1.7, 8.8); c.moveTo(1.3, 6.6); c.lineTo(1.7, 8.8); c.stroke();
-        c.strokeStyle = gl; c.lineWidth = 0.12; for(var sc = 0; sc < 3; sc++){ c.beginPath(); c.moveTo(-1.8, 7 + sc * 0.55); c.lineTo(-1.1, 7.05 + sc * 0.55); c.moveTo(1.1, 7 + sc * 0.55); c.lineTo(1.8, 7.05 + sc * 0.55); c.stroke(); }
-        c.strokeStyle = ink; c.lineWidth = 0.4; c.beginPath(); for(var s = -1; s <= 1; s += 2) for(var i = -1; i <= 1; i++){ c.moveTo(s * 1.7, 8.8); c.lineTo(s * 1.7 + i * 1.2, 8.8); c.quadraticCurveTo(s * 1.7 + i * 1.5, 8.7, s * 1.7 + i * 1.5, 8.2); } c.stroke();
-        c.fillStyle = ink; c.beginPath(); c.arc(0, -5.8, 2.7, 0, tau); c.fill();
-        c.beginPath(); c.moveTo(-1.2, -4.2); c.lineTo(0.6, -1.6); c.lineTo(1, -3); c.lineTo(1.9, -1.3); c.lineTo(2.2, -2.8); c.lineTo(3, -1.8); c.lineTo(2.8, -4.4); c.fill();
-        c.strokeStyle = gl; c.lineWidth = 0.13; c.beginPath(); c.moveTo(0.4, -3.6); c.lineTo(0.8, -2.2); c.moveTo(1.4, -3.4); c.lineTo(1.8, -1.9); c.moveTo(2.2, -3.6); c.lineTo(2.6, -2.3); c.stroke();
-        c.beginPath(); for(f = 0; f < 4; f++){ c.moveTo(-2 + f * 0.9, -8.1 + Math.abs(f - 1.5) * 0.25); c.lineTo(-1.3 + f * 0.9, -7.4 + Math.abs(f - 1.5) * 0.25); } c.stroke();
-        c.fillStyle = ink; c.beginPath(); c.moveTo(1.6, -7.5); c.bezierCurveTo(4.2, -8.1, 6.8, -7.6, 8.2, -5.9); c.quadraticCurveTo(8, -5, 7.3, -5.4); c.lineTo(2, -4.5); c.fill();
-        c.strokeStyle = pp(0.69); c.lineWidth = 0.16; c.beginPath(); c.moveTo(2.4, -7.3); c.quadraticCurveTo(5.4, -7.8, 7.8, -6.1); c.stroke();
-        c.beginPath(); c.moveTo(2.2, -5.4); c.lineTo(7.2, -5.6); c.stroke();
-        c.beginPath(); for(f = 0; f < 5; f++){ c.moveTo(1.7 + f * 0.2, -7.2 + f * 0.35); c.lineTo(3.2 + f * 0.25, -7 + f * 0.35); } c.stroke();
-        c.fillStyle = pp(0.63); c.beginPath(); c.arc(0.7, -6.5, 0.82, 0, tau); c.fill();
-        c.fillStyle = paper; c.beginPath(); c.arc(0.7, -6.5, 0.58, 0, tau); c.fill();
-        c.fillStyle = ink; c.beginPath(); c.arc(0.82, -6.5, 0.32, 0, tau); c.fill();
-        c.fillStyle = glint; c.beginPath(); c.arc(0.6, -6.7, 0.13, 0, tau); c.fill();
-        c.strokeStyle = sheen; c.lineWidth = 0.26; c.beginPath(); c.arc(-0.3, -6.2, 2, Math.PI * 1.1, Math.PI * 1.5); c.stroke();
-        c.beginPath(); c.moveTo(-1.6, -2); c.quadraticCurveTo(-2.4, 1, -1.8, 4); c.stroke();
-      }
-      /* right: just landed. wings at 78% and lowered 2.4 so the head stands clear, tips down 0.14 rad; nothing below the counter's top */
-      function spreadRaven(ws, drop, droop){
-        c.save(); c.beginPath(); c.rect(-40, -40, 80, 40); c.clip();
-        c.translate(0, -8.8);
-        for(var s = -1; s <= 1; s += 2){
-          c.save(); c.beginPath(); c.rect(s > 0 ? 1.8 : -40, -30, 38.2, 40); c.clip();
-          c.translate(s * 2, -4 + drop); c.rotate(s * droop); c.scale(ws, ws); c.translate(-s * 2, 4);
-          spreadSilhouette(); detailWing(s);
-          c.restore();
-        }
-        spreadBody();
-        c.restore();
       }
       /* left: perched in profile, facing +x, feet at 0,0 */
       function perchedRaven(){
@@ -8578,7 +8622,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       }
       c.save(); c.lineCap = 'butt';
       c.save(); c.translate(212.5, 214.2); c.scale(0.95, 0.95); perchedRaven(); c.restore();
-      c.save(); c.translate(398, 214.2); c.scale(-0.7, 0.7); spreadRaven(0.78, 2.4, 0.14); c.restore();
+      c.save(); c.translate(427.5, 214.2); c.scale(-0.95, 0.95); perchedRaven(); c.restore();
       c.restore();
     }
     /* the dial reads 87.0 to 109.0 MHz, the same FM band as the FRQ digits; off parks the needle at 87 */
@@ -9287,6 +9331,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       var sg = c.createLinearGradient(190, 105, 330, 260); sg.addColorStop(0, 'rgba(255,255,255,.2)'); sg.addColorStop(0.5, 'rgba(255,255,255,.04)'); sg.addColorStop(1, 'rgba(255,255,255,0)');
       c.fillStyle = sg; c.fillRect(190, 105, 260, 140);
       c.restore();
+      moonFx();
       winPath(); c.strokeStyle = '#6e4f1f'; c.lineWidth = 7; c.stroke(); c.strokeStyle = party ? 'hsl(' + ((hue + 40) % 360) + ',80%,62%)' : '#c9a25a'; c.lineWidth = 3; c.stroke();
       /* the crown: a plain brass finial */
       c.fillStyle = '#1a1007'; c.beginPath(); c.arc(320, 92, 8, 0, tau); c.fill(); c.strokeStyle = '#8a6a2c'; c.lineWidth = 2; c.stroke();
