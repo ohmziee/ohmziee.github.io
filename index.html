@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-PROnJhsHD1nHXgin7BMJMPIwx/oWX+z6M+zCU9AIYP0=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Rj7+RqQlP54BrNNU2CqJXqh/v062Yb2V3wie4GXRMKE=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -1560,7 +1560,6 @@ body:not(.focus-da):not(.focus-chat) #col #chatDock .chat-feed{flex:1 1 auto;hei
 /* the home screen */
 #termOut .home{margin:.2rem 0 1.1rem;max-width:72ch}
 #termOut .home .hk{color:var(--ice)}
-#termOut .home .mk{display:block;margin:.8rem 0;padding-left:.9rem;border-left:2px solid var(--violet);color:var(--lavender)}
 #termOut .home .cr{display:block;color:var(--rain);letter-spacing:.1em}
 #termOut .home .cr::before{content:'// ';color:var(--violet)}
 #termOut .home .hint{display:block;margin-top:.9rem;color:var(--rain)}
@@ -2494,28 +2493,26 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
 <template id="manifestoText">
   <p class="dim">Notice recovered from the signal. Origin unknown. Reproduced as found.</p>
 
-  <p>You know the feeling. The room is full and you are still the only one in it. You learned to be fine with that. You got very good at it. Too good.</p>
+  <p>You know the feeling. The room is full and you are still the only one in it. You got very good at being fine with that. Too good.</p>
 
-  <p>You are the one who always texts first. You went quiet once, just to see if anyone would notice. Nobody did. You told yourself that was fine, and most days it is.</p>
+  <p>You are the one who texts first. You went quiet once, just to see. Nobody noticed. Most days that's fine.</p>
 
-  <p>Maybe the group you had dissolved without anyone deciding to end it. Maybe you have people and still feel like a guest in your own life. Maybe it is three in the morning and you are reading this instead of sleeping. That part is not an accident.</p>
+  <p>Maybe the group dissolved without anyone deciding to end it. Maybe you have people and still feel like a guest in your own life. Maybe it is three in the morning and you are reading this instead of sleeping. That part is not an accident.</p>
 
   <p class="mark">This place exists because someone wanted it to exist for them, and it didn't. So they built it.</p>
 
-  <p>They spent years putting things into the silence. Music, photographs, art, all of it sent out into a room with no echo. The work was never the problem. The problem was that nothing ever answered back.</p>
+  <p>They spent years sending things into the silence. Music, photographs, art, out into a room with no echo. The work was never the problem. Nothing ever answered back.</p>
 
-  <p>So this time the answer comes first. EXiLED is not a brand, not a persona, not a product. It is a frequency. Outcasts, ghosts, the ones who read the manual and still didn't fit. Nobody is coming to save us. That was never the point. The point is that we found each other in the dark.</p>
+  <p>So this time the answer comes first. EXiLED is not a brand, not a persona, not a product. It is a frequency. Outcasts, ghosts, the ones who read the manual and still didn't fit. Nobody is coming to save us. That was never the point. We've learned to go on without needing to be saved.</p>
 
-  <p>There is nothing to join. No application, no vibe check, no bar to clear. Show up. Say nothing for a year if that is what you need. Lurking counts. Being here counts. You are already one of us, you just haven't been told yet.</p>
+  <p>There is nothing to join. No application, no vibe check. Show up. Say nothing for a year if you need to. Lurking counts. You are already one of us, you just haven't been told yet.</p>
 
-  <p>The stream is the campfire. Bring nothing. Stay anyway.</p>
+  <p>The radio is the campfire. Bring nothing. Stay anyway.</p>
 
   <div class="creed">
     <span>we're all alone here. together.</span>
-    <span>nothing is deleted. only exiled.</span>
-    <span>no one is coming. we came anyway.</span>
-    <span>lurking is loyalty.</span>
-    <span>if you feel it, you're one of us.</span>
+    <span>you've felt it for a long time too, haven't you?</span>
+    <span>then you're already one of us.</span>
   </div>
 </template>
 
@@ -2632,7 +2629,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     if(!reduce) setInterval(function(){ if(!covered() && Math.random() < (intensity >= 100 ? .85 : .35)) tear(); }, 5200);
   }
   /* ── fragments ── */
-  var frags = ["ghosts in the machine", "nostalgia is a curse", "remnant protocol v0.1", "choombas wanted", "we're all alone here. together.", "integrity 33% and holding", "high-tech / low-life", "no gods in this network", "you were not supposed to find this", "signal degrades past this point", "outcasts found each other in the dark", "nothing is deleted. only exiled.", "no one is coming. we came anyway.", "lurking is loyalty", "the stream is the campfire", "bring nothing. stay anyway.", "if you feel it, you're one of us", "not lost. exiled.", "the machine keeps its ghosts", "built by one of us, for the rest of us", "hellogoodhaunter", "the door is not built yet"];
+  var frags = ["ghosts in the machine", "nostalgia is a curse", "remnant protocol v0.1", "choombas wanted", "we're all alone here. together.", "integrity 33% and holding", "high-tech / low-life", "no gods in this network", "you were not supposed to find this", "signal degrades past this point", "something answered in the static", "nothing is deleted. only exiled.", "no one is coming. we came anyway.", "lurking is loyalty", "the stream is the campfire", "bring nothing. stay anyway.", "if you feel it, you're one of us", "not lost. exiled.", "the machine keeps its ghosts", "built by one of us, for the rest of us", "hellogoodhaunter", "the door is not built yet"];
   var fragHTML = frags.map(function(f,i){ return (i%4===3 ? '<i>'+f+'</i>' : (i%2 ? '<b>'+f+'</b>' : f)) + ' &nbsp;//&nbsp; '; }).join('');
   document.getElementById('frag').innerHTML = fragHTML;
   document.getElementById('frag2').innerHTML = fragHTML;
@@ -2680,7 +2677,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     origCopy,
     "we're all alone here &nbsp;//&nbsp; together",
     "we're on our own &nbsp;//&nbsp; always were",
-    "outcasts found each other in the dark",
+    "something answered in the static",
     "no one is coming &nbsp;//&nbsp; that's the point",
     "not lost &nbsp;//&nbsp; exiled",
     "if you feel it, you're one of us"
@@ -12102,7 +12099,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   }
 
   /* ── the terminal's home screen ──
-     the notice, cut short, the creed, where the doors are, and the big
+     the notice's first line, the creed, where the doors are, and the big
      TUNE IN. once DEAD AIR is on, the button turns into what's playing */
   var homeTune = null;
   function termHome(compact){
@@ -12112,8 +12109,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     var doors = gMode === 'gone' ? 'the doors are under MENU.' : 'the doors are with the ghost.';
     h.innerHTML = (compact ? '' :
       '<span class="hk">You know the feeling. The room is full and you are still the only one in it.</span>' +
-      '<span class="mk">This place exists because someone wanted it to exist for them, and it didn\'t. So they built it.</span>' +
-      ["we're all alone here. together.", 'nothing is deleted. only exiled.', 'no one is coming. we came anyway.', 'lurking is loyalty.', "if you feel it, you're one of us."]
+      ["we're all alone here. together.", "you've felt it for a long time too, haven't you?", "then you're already one of us."]
         .map(function(c){ return '<span class="cr">' + c + '</span>'; }).join('')) +
       '<span class="hint">' + doors + ' type <span class="p">help</span> to begin, or read the <span class="act" data-act="manifesto">manifesto</span>.</span>';
     tOut.appendChild(h);
