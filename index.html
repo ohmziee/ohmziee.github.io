@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FG/oNuPooanpfyx91VKeyuou4ImABwISHrbsAhSHpHs=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-cwfxVfcGGCv5iqDyhseD0H53kR3KvvDeSQ0Xk4Qr13Q=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -1090,8 +1090,8 @@ body.focus-da #radio:not(.on) .r-screen.r-da > :not(.da-crt-veil){visibility:hid
   66%{background:radial-gradient(circle,#05060B 0 3px,#66ff99 4px)}
   100%{background:radial-gradient(circle,#05060B 0 3px,#ff66ff 4px)}}
 body.da-party.focus-da #radio.on.src-da .da-vinyl{animation:jspin 1.8s linear infinite,partyvinyl 4s linear infinite}
-body.da-party.focus-da #radio .da-vlabel{animation:partylabel 4s linear infinite}
-body.da-party.focus-da #radio .da-embers span{animation:partyspin 3s linear infinite}
+body.da-party.focus-da #radio.on .da-vlabel{animation:partylabel 4s linear infinite}
+body.da-party.focus-da #radio.on .da-embers span{animation:partyspin 3s linear infinite}
 /* disco lights: four beams from the top corners sweep behind the set.
    daDiscoTick turns them each frame (faster with the bass, a kick throws
    them); only while a DEAD AIR song plays in party mode, never with AUDIO ONLY */
@@ -1129,8 +1129,8 @@ body.da-party.focus-da:has(#radio.on.src-da) #radioPanel::after{content:'';posit
 body.lowpower.da-party.focus-da:has(#radio.on.src-da) #radioPanel::after{animation:none;background-position:50% 0}
 body.lowpower.da-party.focus-da #radio .da-embers span,body.lowpower.da-party.focus-da #radio .da-vlabel{animation:none}
 /* beat pulse: --da-beat (0..1) is set by daBeatTick on every kick */
-body.da-party.focus-da #radioPanel{box-shadow:0 0 0 1px #120a04,0 30px 80px -20px #000,0 0 calc(60px + 70px * var(--da-beat,0)) calc(-20px + 14px * var(--da-beat,0)) rgba(98,72,255,calc(.3 + .6 * var(--da-beat,0)))}
-body.da-party.focus-da #radio .r-screen.r-da{filter:brightness(calc(1 + .45 * var(--da-beat,0))) saturate(calc(1 + .6 * var(--da-beat,0)))}
+body.da-party.focus-da:has(#radio.on) #radioPanel{box-shadow:0 0 0 1px #120a04,0 30px 80px -20px #000,0 0 calc(60px + 70px * var(--da-beat,0)) calc(-20px + 14px * var(--da-beat,0)) rgba(98,72,255,calc(.3 + .6 * var(--da-beat,0)))}
+body.da-party.focus-da #radio.on .r-screen.r-da{filter:brightness(calc(1 + .45 * var(--da-beat,0))) saturate(calc(1 + .6 * var(--da-beat,0)))}
 body.da-party.focus-da #radio.on.src-da .da-vinyl{scale:calc(1 + .07 * var(--da-beat,0))}
 @media (prefers-reduced-motion:reduce){body.da-party.focus-da #radio.on.src-da .da-vinyl{animation:jspin 3.6s linear infinite}body.da-party.focus-da #radioPanel{--da-beat:0;--da-wob:0}body.da-party.focus-da:has(#radio.on.src-da) #radioPanel::after{animation:none}body.da-party.focus-da #radio .da-vlabel,body.da-party.focus-da #radio .da-embers span{animation:none}}
 /* touch screens set the volume with their own buttons (iPhones won't let a page do it at all) */
@@ -8538,8 +8538,9 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       env += (e - env) * Math.min(1, dt * (e > env ? 30 : 9));
       eye += (l - eye) * Math.min(1, dt * (l > eye ? 16 : 4.5));
       var pb = daPartyOn && on && radio.src === 'da';
-      beat = pb ? (da.beat || 0) : daPartyOn ? Math.max(0, Math.sin(t * 8.4)) * (on ? 0.6 : 0.45) : beat * Math.exp(-dt * 6);
-      if(daPartyOn && !pb && !reduce && beat > 0.4 && beatWas <= 0.4){ hop = 1; tilt = -Math.sign(tilt || 1) * 0.08; burst(6); }
+      /* a set that's off doesn't dance: the drawn set would bounce while its real buttons stayed put */
+      beat = pb ? (da.beat || 0) : daPartyOn && on ? Math.max(0, Math.sin(t * 8.4)) * 0.6 : beat * Math.exp(-dt * 6);
+      if(daPartyOn && on && !pb && !reduce && beat > 0.4 && beatWas <= 0.4){ hop = 1; tilt = -Math.sign(tilt || 1) * 0.08; burst(6); }
       beatWas = beat;
       if(pb && da.beatAt && da.beatAt !== lastBeat){ lastBeat = da.beatAt; tilt = -Math.sign(tilt || 1) * (0.1 + 0.08 * (da.beat || 0)); hop = 1; burst(10); }
       hop *= Math.exp(-dt * 7); tilt *= Math.exp(-dt * 2.5);
@@ -10320,7 +10321,10 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     if(daPartyBtn){ daPartyBtn.setAttribute('aria-pressed', String(on)); daPartyBtn.title = on ? 'party mode off' : 'party mode'; }
     if(!nosave) try { localStorage.setItem('exiled.daParty', on ? '1' : ''); } catch(e){}
   }
-  if(daPartyBtn) daPartyBtn.addEventListener('click', function(){ daPartySet(!daPartyOn); if(typeof daVfd === 'function') daVfd(daPartyOn ? 'PARTY ON' : 'PARTY OFF'); });
+  if(daPartyBtn) daPartyBtn.addEventListener('click', function(){
+    /* no power, no party: the eye stays dark until the set is on */
+    if(!rEl.classList.contains('on')) return;
+    daPartySet(!daPartyOn); if(typeof daVfd === 'function') daVfd(daPartyOn ? 'PARTY ON' : 'PARTY OFF'); });
   try { if(localStorage.getItem('exiled.daParty')) daPartySet(true, true); } catch(e){}
   function daScreenOff(){ var c = document.body.classList; return rPanel.hidden || ((c.contains('da-audio') || c.contains('da-mini')) && c.contains('focus-da')); }
   var daCrtEl = document.getElementById('daCrt');
