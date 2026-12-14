@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-N9YqCQ+1r2+4oguC4si77MxT1MK7oQsTNVmw2nTFZ2s=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-HAqnrXAM0efAG5pse3NVY/uSeODheX/ZpCyyM9Z7eh0=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -4951,7 +4951,8 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     try { on = daAt(at); } catch(e){ return null; }
     if(!on || !on.item) return null;
     if(on.type === 'tx') { set = on.item.cat === 'sign_off' ? R.signoff : R.voice; id = on.item.cat === 'sign_off' ? 1 : 2; }
-    else if(RADIO_DA_RARE.indexOf(on.item) >= 0) { set = R.rare; id = 3; }
+    /* Oms's songs keep the "is this him singing" lines after leaving the rare tier */
+    else if(RADIO_DA_RARE.indexOf(on.item) >= 0 || on.item.a === 'øms') { set = R.rare; id = 3; }
     else if(on.since < 40) { set = R.fresh; id = 4; }
     else {
       /* a title that clashes with the reader's hour sits this one out */
@@ -6659,6 +6660,13 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     { t: 'Poltergizzard', f: 'jukebox/deadair/poltergizzard.mp3', d: 175, a: 'Gilly' },
     { t: 'Find the Well', f: 'jukebox/deadair/find-the-well.mp3', d: 214, a: 'øms' },
     { t: 'Dead Branch', f: 'jukebox/deadair/dead-branch.mp3', d: 151, a: 'øms' },
+    { t: 'Working for What', f: 'jukebox/deadair/working-for-what.mp3', d: 180, a: 'øms' },
+    { t: 'Son of a Witch', f: 'jukebox/deadair/son-of-a-witch.mp3', d: 255, a: 'øms' },
+    { t: 'Magnetic', f: 'jukebox/deadair/magnetic.mp3', d: 265, a: 'øms' },
+    { t: "Morningstar's Bastard", f: 'jukebox/deadair/morningstars-bastard.mp3', d: 277, a: 'øms' },
+    { t: 'Let It Fall', f: 'jukebox/deadair/let-it-fall.mp3', d: 200, a: 'øms' },
+    { t: 'Porchlight Letters', f: 'jukebox/deadair/porchlight-letters.mp3', d: 96, a: 'øms' },
+    { t: 'After Hours Static', f: 'jukebox/deadair/after-hours-static.mp3', d: 90, a: 'øms' },
     { t: 'Afterparty', f: 'jukebox/deadair/afterparty.mp3', d: 210, a: "Ur Mommy's AI" },
     { t: 'Ash Garden', f: 'jukebox/deadair/ash-garden.mp3', d: 210, a: 'Dr. Dank' },
     { t: 'Bass Religion', f: 'jukebox/deadair/bass-religion.mp3', d: 195, a: 'Punkimonkey' },
@@ -6874,12 +6882,8 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     { t: 'Golden Gate', f: 'jukebox/deadair/golden-gate.mp3', d: 220, a: 'Naturian' }
   ];
   var RADIO_DA_RARE = [
-    { t: 'Working for What', f: 'jukebox/deadair/working-for-what.mp3', d: 180, a: 'øms' },
-    { t: 'Son of a Witch', f: 'jukebox/deadair/son-of-a-witch.mp3', d: 255, a: 'øms' },
-    { t: 'Magnetic', f: 'jukebox/deadair/magnetic.mp3', d: 265, a: 'øms' },
-    { t: "Morningstar's Bastard", f: 'jukebox/deadair/morningstars-bastard.mp3', d: 277, a: 'øms' },
-    { t: 'Let It Fall', f: 'jukebox/deadair/let-it-fall.mp3', d: 200, a: 'øms' },
-    /* PLAGUE (p: 1): rarer still, one per broadcast against Oms's two */
+    /* PLAGUE (p: 1): the one rare tier left, one per broadcast. Oms's own songs left it
+       for the regular rotation and the jukebox (2026-12-13) */
     { t: 'Fuck the Police', f: 'jukebox/deadair/fuck-the-police.mp3', d: 120, a: 'PLAGUE', p: 1 },
     { t: 'Thin Blue Lie', f: 'jukebox/deadair/thin-blue-lie.mp3', d: 120, a: 'PLAGUE', p: 1 },
     { t: 'Rent Is Theft', f: 'jukebox/deadair/rent-is-theft.mp3', d: 120, a: 'PLAGUE', p: 1 }
@@ -6887,7 +6891,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   /* every DEAD AIR song is in the jukebox too (the jazz noir first), so a
      song cut from the station leaves both. paths drop the "jukebox/" the
      station needs, since the jukebox plays from jukebox/ already. the rare
-     songs (Oms's and PLAGUE's vocals) stay rare: DEAD AIR only, never in the jukebox */
+     songs (PLAGUE's) stay rare: DEAD AIR only, never in the jukebox */
   var RADIO_JUKE = (function(){
     var seen = {}, out = [];
     RADIO_DA_SONGS.forEach(function(t){
@@ -6917,6 +6921,28 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
         if(Array.isArray(a)) localStorage.setItem(k, JSON.stringify(a.map(mv)));
       });
       localStorage.setItem('exiled.songNames1', '1');
+    } catch(e){}
+  })();
+  /* one-time move (2026-12-13): Oms's songs left the rare tier for the rotation
+     and the jukebox, so their rare stars become jukebox picks. the server's
+     star counts are keyed by file and stay as they are. remove after
+     2027-01-31 along with the exiled.omsUnrare1 flag. */
+  (function(){
+    try {
+      if(localStorage.getItem('exiled.omsUnrare1')) return;
+      var r = JSON.parse(localStorage.getItem('exiled.daRareStars') || 'null');
+      if(Array.isArray(r) && r.length){
+        var inJ = function(k){ return RADIO_JUKE.some(function(t){ return t.f === k; }); };
+        var mv = r.filter(inJ);
+        if(mv.length){
+          var j = JSON.parse(localStorage.getItem('exiled.juke') || 'null') || {};
+          if(!Array.isArray(j.picks)) j.picks = [];
+          mv.forEach(function(k){ if(j.picks.indexOf(k) < 0) j.picks.push(k); });
+          localStorage.setItem('exiled.juke', JSON.stringify(j));
+          localStorage.setItem('exiled.daRareStars', JSON.stringify(r.filter(function(k){ return !inJ(k); })));
+        }
+      }
+      localStorage.setItem('exiled.omsUnrare1', '1');
     } catch(e){}
   })();
   try {
@@ -7138,7 +7164,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   }
   jOne.addEventListener('click', function(){ juke.one = !juke.one; jukeSave(); jukePicks(); });
   var daStarEl = document.getElementById('daStar');
-  /* jukebox songs star into the jukebox loop. the rare ones (Oms's and PLAGUE's vocals)
+  /* jukebox songs star into the jukebox loop. the rare ones (PLAGUE's)
      star too, onto their own list (exiled.daRareStars) that the star
      leaderboard reads, but never into the jukebox: they stay DEAD AIR only */
   var daRareStars = [];
@@ -7588,7 +7614,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
      and how long before the night the day part starts keeping clear of it */
   var DA_SONG_HOLD = 80, DA_TX_HOLD = 100, DA_CLEAR = 4 * 3600, DA_SEAM = 30;
   /* rare songs a day, all in the day part: three of Oms's, one of PLAGUE's (rarer still) */
-  var DA_RARE_OMS = 3, DA_RARE_PLAGUE = 1;
+  var DA_RARE_OMS = 0, DA_RARE_PLAGUE = 1; /* Oms's songs are in the rotation now (2026-12-13) */
   var daHashMemo = {};
   function daHash(str){
     var h = daHashMemo[str];
