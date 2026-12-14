@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Rj7+RqQlP54BrNNU2CqJXqh/v062Yb2V3wie4GXRMKE=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-N9YqCQ+1r2+4oguC4si77MxT1MK7oQsTNVmw2nTFZ2s=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -1373,11 +1373,11 @@ body.stormmax #radioPanel,body.stormmax #radioTab{border-color:var(--storm-accen
 #ghostie.glitch{animation:bob 4.2s ease-in-out infinite,gjit .3s steps(2) 3}
 /* too many taps: a quick dash away, then a poof */
 #ghostie.dash{transition:opacity 1.2s ease 1.6s,left .55s cubic-bezier(.2,.8,.2,1),top .55s cubic-bezier(.2,.8,.2,1)}
-/* the power nudge: she hangs on the POWER knob and leans back, pulling (--tug
-   is -1 when the knob is on her right, 1 on her left), then flops */
-#ghostie.tug .frame{animation:gtug .9s ease-in-out 3;transform-origin:50% 60%}
-@keyframes gtug{0%,100%{transform:none}30%{transform:translateX(calc(var(--tug,-1) * 9px)) rotate(calc(var(--tug,-1) * 7deg))}
-  45%{transform:translateX(calc(var(--tug,-1) * 3px)) rotate(calc(var(--tug,-1) * 2deg))}65%{transform:translateX(calc(var(--tug,-1) * 11px)) rotate(calc(var(--tug,-1) * 9deg))}}
+/* the power nudge: she hovers on the POWER button and pushes down with her
+   whole body (a squash on each push, three times), too light to press it in,
+   then flops (--tug picks which way) */
+#ghostie.phase .frame{animation:gpush .9s ease-in-out 3;transform-origin:50% 100%}
+@keyframes gpush{0%,100%{transform:none}35%,50%{transform:translateY(12px) scale(1.06,.88)}70%{transform:translateY(-3px) scale(.98,1.03)}}
 #ghostie.flop .frame{transform:translateY(7px) rotate(calc(var(--tug,-1) * -10deg)) scale(.96,.92);transition:transform .35s ease}
 #ghostie.poof{
   opacity:0;scale:.2;filter:blur(8px);pointer-events:none;
@@ -3070,14 +3070,15 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       if(Math.hypot((b.left+b.width/2)-(r.left+r.width/2), (b.top+b.height/2)-(r.top+r.height/2)) < 320){ babySlowBlink(); } }, 4000); }
     setTimeout(wander, 18000 + Math.random()*22000);
   }
-  /* the power nudge: on the DEAD AIR page with the set off, she flies to the
-     POWER knob and tugs at it, too light to pull it out, flops, and asks you
-     to do it. on landing she tries straight away (the first tap still tunes
+  /* the power nudge: on the DEAD AIR page with the set off, she flies onto the
+     POWER button and pushes down on it, too light to press it in, flops, and
+     asks you to do it. on landing she tries straight away (the first tap still tunes
      in); once the visitor switches off, or if they did last visit, she waits
      five minutes, and tries again every five minutes after that. ghTug is
-     what the set reads to shake the knob */
-  var ghTug = 0, tugBusy = false, tugAt = 0, tugWasDa = false, tugWasOn = false, tugWait = 300000;
-  var tugLines = ["it won't budge. you do it.", 'too heavy. you pull it.', 'my hands go through it. help.', "pull the knob. please. it's so quiet."];
+     what the set reads to dip the dome, stir the smoke and flicker the lamp;
+     ghTugAt keeps the dome's dips in step with her pushes */
+  var ghTugAt = 0, ghTug = 0, tugBusy = false, tugAt = 0, tugWasDa = false, tugWasOn = false, tugWait = 300000;
+  var tugLines = ["press it. please. it's so quiet.", "it won't go down. you do it.", "i'm too light. you press it.", 'i pushed with everything. your turn.'];
   function tugFree(){
     return gMode === 'full' && !poofed && !gDrag && !talking && !document.hidden && document.getElementById('doors').hidden;
   }
@@ -3088,20 +3089,19 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     if(reduce){ speak(tl, 3200); return true; }
     tugBusy = true;
     var g0 = gh.getBoundingClientRect(), keep = { l: gh.style.left, t: gh.style.top, r: gh.style.right, b: gh.style.bottom, f: gh.classList.contains('flip') };
-    var gw = gh.offsetWidth, ghh = gh.offsetHeight, left = kr.left - gw + kr.width * 0.3 > 4;
-    var x = left ? kr.left - gw + kr.width * 0.3 : kr.right - kr.width * 0.3, y = kr.top + kr.height / 2 - ghh * 0.55;
-    gh.style.setProperty('--tug', left ? '-1' : '1');
+    var gw = gh.offsetWidth, ghh = gh.offsetHeight;
+    var x = kr.left + kr.width / 2 - gw / 2, y = Math.max(4, kr.top + kr.height * 0.2 - ghh * 0.92);
+    gh.style.setProperty('--tug', Math.random() < 0.5 ? '-1' : '1');
     gh.style.right = 'auto'; gh.style.bottom = 'auto';
     gh.style.left = g0.left + 'px'; gh.style.top = g0.top + 'px';
     void gh.offsetWidth;
     gh.classList.add('dash');
     gh.style.left = x + 'px'; gh.style.top = y + 'px';
-    gh.classList.toggle('flip', !left);
     var steps = [], done = false;
     function at(ms, fn){ steps.push(setTimeout(function(){ if(done) return; if(radio.playing || gDrag) return finish(); fn(); }, ms)); }
     function finish(){
       if(done) return; done = true; steps.forEach(clearTimeout);
-      gh.classList.remove('tug', 'flop'); ghTug = 0;
+      gh.classList.remove('phase', 'flop'); ghTug = 0;
       if(gDrag){ gh.classList.remove('dash'); tugBusy = false; return; }
       if(radio.playing) speak(['there it is.', 'yes. that.', 'thank you.'][Math.floor(Math.random() * 3)], 1800);
       if(keep.l && keep.l !== 'auto'){ gh.style.left = keep.l; gh.style.top = keep.t; }
@@ -3113,8 +3113,8 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
         tugBusy = false;
       }, 650);
     }
-    at(650, function(){ gh.classList.add('tug'); ghTug = 1; speak('hnnnngh.', 2400); });
-    at(3400, function(){ gh.classList.remove('tug'); ghTug = 0; gh.classList.add('flop'); speak(tl, 2800); });
+    at(650, function(){ gh.classList.add('phase'); ghTug = 1; ghTugAt = performance.now(); speak('hnnnngh.', 2400); });
+    at(3400, function(){ gh.classList.remove('phase'); ghTug = 0; gh.classList.add('flop'); speak(tl, 2800); });
     at(6400, finish);
     return true;
   }
@@ -9039,18 +9039,29 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     /* the power switch is a push-pull knob: oxblood bakelite on a brass skirt.
        pushed in (off) it sits flush and in shadow; pulled out (pop 1) it rides
        forward on a brass shaft, an amber ring glowing round it as the valves
-       warm. wig shakes it a hair while ghostie tugs at it */
-    var pwrPop = 0, pwrLamp = 0;
+       warm */
+    var pwrPop = 0, pwrLamp = 0, pwrFlick = 0;
     /* POWER (Oms 2026-12-12): a clear glass plunger in a knurled brass collar,
        an amber jewel pilot lamp to its left. pushed in (on) the dome sinks a
        touch and green smoke billows up inside the glass, curls and keeps
        rolling; the power mark behind it glows green through the smoke.
        pushed off, the smoke fades. drawn at the sample's size, scaled down */
     var pwrSmoke = { p: [], dens: 0, acc: 0, t: 0 };
-    function pwrSmokeStep(dt, on){
+    /* stir: ghostie is pushing on the glass with the set off. a few wisps curl
+       up off the bottom and die back once she lets go */
+    function pwrSmokeStep(dt, on, stir){
       var S = pwrSmoke; S.t += dt;
       if(reduce){ S.dens = on ? 1 : 0; S.p.length = 0; return; }
       S.dens = on ? Math.min(1, S.dens + dt / 1.6) : Math.max(0, S.dens - dt / 0.9);
+      if(!on && stir){
+        S.acc += 7 * dt;
+        while(S.acc >= 1){
+          S.acc--;
+          if(S.p.length >= 12) continue;
+          var Rs = Math.random;
+          S.p.push({ x: (Rs() * 2 - 1) * 0.5, y: 0.5 + Rs() * 0.3, vx: (Rs() - 0.5) * 0.4, vy: -(0.25 + Rs() * 0.35), r0: 0.12 + Rs() * 0.1, grow: 0.18 + Rs() * 0.2, age: 0, life: 1.2 + Rs() * 1.2, rot: Rs() * tau, spin: (Rs() - 0.5) * 1.6, el: 1.2 + Rs() * 1.1, s: Rs(), wisp: Rs() < 0.5 });
+        }
+      }
       if(on){
         var filling = S.dens < 1, cap = LOWPOWER ? 18 : 60;
         S.acc += (filling ? 30 : 7) * (LOWPOWER ? 0.5 : 1) * dt;
@@ -9072,7 +9083,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
         var d = Math.hypot(q.x, q.y);
         if(d > 0.82){ var nx = q.x / d, ny = q.y / d, vn = q.vx * nx + q.vy * ny; if(vn > 0){ q.vx -= 1.6 * vn * nx; q.vy -= 1.6 * vn * ny; } q.x = nx * 0.82; q.y = ny * 0.82; }
         q.rot += q.spin * dt;
-        q.age += dt * (on ? 1 : 2.2);
+        q.age += dt * (on || stir ? 1 : 2.2);
         return q.age < q.life;
       });
     }
@@ -9424,8 +9435,10 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       /* power knob: pushed in is off, pulled out is on. a soft halo asks for
          the first tap */
       if(hint){ var hp = 0.5 + 0.5 * Math.sin(t * 2.6); c.strokeStyle = 'rgba(255,213,138,' + (0.25 + 0.45 * hp) + ')'; c.lineWidth = 2.5; c.beginPath(); c.arc(196, knobY, 23 + 3 * hp, 0, tau); c.stroke(); }
-      powerButton(196, knobY, pwrPop, ghTug);
-      pilotLamp(DA_LAMP_X, knobY - 22, 3.4, pwrLamp * (0.6 + 0.4 * warm));
+      /* ghostie pushing (gpush: down by 35%, held to 50%, up by 70% of each .9 s) */
+      var ghK = ghTug ? ((performance.now() - ghTugAt) % 900) / 900 : 0, ghDip = !ghTug || reduce ? 0 : ghK < 0.35 ? ghK / 0.35 : ghK < 0.5 ? 1 : ghK < 0.7 ? 1 - (ghK - 0.5) / 0.2 : 0;
+      powerButton(196, knobY, Math.max(pwrPop, ghDip * 0.45), 0);
+      pilotLamp(DA_LAMP_X, knobY - 22, 3.4, Math.max(pwrLamp * (0.6 + 0.4 * warm), pwrFlick));
       var vol = (+rVol.value || 0) / 100;
       knob(444, knobY, 17, -Math.PI / 2 - 2.36 + vol * 4.71);
       /* the AMBIENCE knob: five stops */
@@ -9545,7 +9558,9 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
          loading), comes back out a bit slower; the smoke follows the press */
       var pressed = on || (!!radio.want && radio.src === 'da' && !!da.el && !da.el.paused);
       pwrPop = reduce ? (pressed ? 1 : 0) : pressed ? Math.min(1, pwrPop + dt / 0.12) : Math.max(0, pwrPop - dt / 0.25);
-      pwrSmokeStep(dt, pressed);
+      pwrSmokeStep(dt, pressed, ghTug > 0);
+      /* ghostie pushing: the lamp catches a faint, uneven flicker */
+      pwrFlick = !pressed && ghTug && !reduce ? (Math.random() < 0.2 ? 0.08 + Math.random() * 0.22 : pwrFlick * 0.85) : 0;
       /* the pilot lamp glows up slowly and dies away slower, like a filament */
       pwrLamp = reduce ? (pressed ? 1 : 0) : pressed ? Math.min(1, pwrLamp + dt / 1.1) : Math.max(0, pwrLamp - dt / 1.6);
       listen(dt, on);
