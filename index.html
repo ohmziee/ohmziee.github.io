@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FNBth4wOYx8p6XV9pDI0tVcg8QW5NXD1/9pq7x9i2Xw=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-5CCpmGKY6mWKb6TKvDQkPQqjypqeqLK05LHFKOgJpjE=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -1620,6 +1620,7 @@ body #bytes .b-main{max-width:960px}
 #ghostie.fade .frame img{filter:url(#ghOutline) hue-rotate(var(--gh-hue))}
 #ghostie.fade .phones{opacity:.4}
 @keyframes ghhue{to{--gh-hue:360deg}}
+#ghostie.rise{transition:none;pointer-events:none}
 #ghostie.summon{transition:opacity .5s ease,scale .55s cubic-bezier(.2,.9,.3,1.3),filter .5s ease,left 3.8s cubic-bezier(.45,.05,.3,1),top 3.8s cubic-bezier(.45,.05,.3,1)}
 @media (prefers-reduced-motion:reduce){#ghostie.fade{animation:none}}
 
@@ -2868,26 +2869,66 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
      dial's moon; poofs there, and the set draws the rest (daMoonLand: her outline
      frames down onto the moon's ghost, which takes her face; a green and purple ripple) */
   var moonAn = null;
-  function moonVanish(spot){
+  /* the curve between where she stands and the spot over the moon, 13 steps.
+     everything is in one transform: the CSS scale of .poof would shrink the
+     distance too, and drag her back the way she came */
+  function moonPath(spot){
     var r = gh.getBoundingClientRect(), x0 = r.left + r.width / 2, y0 = r.top + r.height / 2;
-    var still = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches, fly = still || !gh.animate ? 0 : 1000;
+    var k1 = spot.w / gh.offsetWidth, cx = x0 + (spot.x - x0) * 0.19, cy = spot.y + (y0 - spot.y) * 0.07, kf = [];
+    for(var i = 0; i <= 12; i++){
+      var u = i / 12, v = 1 - u, px = v * v * x0 + 2 * v * u * cx + u * u * spot.x, py = v * v * y0 + 2 * v * u * cy + u * u * spot.y;
+      kf.push({ transform: 'translate(' + (px - x0).toFixed(1) + 'px,' + (py - y0).toFixed(1) + 'px) scale(' + (1 + (k1 - 1) * u).toFixed(3) + ')' });
+    }
+    var end = kf[12].transform;
+    return { steps: kf, at: end, small: end.replace(/scale\(.*/, 'scale(' + (k1 * 0.2).toFixed(3) + ')') };
+  }
+  function moonStill(){ return !gh.animate || !!(window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches); }
+  function moonVanish(spot){
+    var fly = moonStill() ? 0 : 1000, path = fly ? moonPath(spot) : null;
     if(fly){
-      var k1 = spot.w / r.width, cx = x0 + (spot.x - x0) * 0.19, cy = spot.y + (y0 - spot.y) * 0.07, kf = [];
-      for(var i = 0; i <= 12; i++){
-        var u = i / 12, v = 1 - u, px = v * v * x0 + 2 * v * u * cx + u * u * spot.x, py = v * v * y0 + 2 * v * u * cy + u * u * spot.y;
-        kf.push({ transform: 'translate(' + (px - x0).toFixed(1) + 'px,' + (py - y0).toFixed(1) + 'px) scale(' + (1 + (k1 - 1) * u).toFixed(3) + ')' });
-      }
       gframe('closed');
-      moonAn = gh.animate(kf, { duration: fly, easing: 'cubic-bezier(.45,.05,.3,1)', fill: 'forwards' });
+      moonAn = gh.animate(path.steps, { duration: fly, easing: 'cubic-bezier(.45,.05,.3,1)', fill: 'forwards' });
     }
     setTimeout(function(){
       if(gMode !== 'gone') return;
       smudgeAt(gh.getBoundingClientRect());
-      gh.classList.add('poof');
+      if(fly){
+        var puff = gh.animate([{ transform: path.at, opacity: 1 }, { transform: path.small, opacity: 0 }], { duration: 450, easing: 'ease-in', fill: 'forwards' });
+        moonAn.cancel(); moonAn = puff;
+      } else gh.classList.add('poof');
       if(window.daMoonLand) window.daMoonLand();
-      setTimeout(function(){ if(gMode !== 'gone') return; gh.classList.add('gone'); if(moonAn){ moonAn.cancel(); moonAn = null; } gframe('idle'); }, 480);
+      setTimeout(function(){
+        if(gMode !== 'gone') return;
+        gh.classList.add('gone', 'poof');
+        /* let go of the animation only once she is hidden on the screen */
+        var an = moonAn; moonAn = null;
+        setTimeout(function(){ if(an) an.cancel(); if(gMode === 'gone') gframe('idle'); }, 600);
+      }, 480);
       colMenu.classList.remove('fold'); void colMenu.offsetWidth; colMenu.classList.add('fold');
     }, fly ? fly + 250 : 0);
+  }
+  /* and back: the moon ghost lets go of her face, her outline lifts off it
+     (daMoonRise), she pops out just above and floats home, growing */
+  function moonSummon(spot){
+    gh.classList.add('rise');                       /* no CSS transitions on the way */
+    gh.classList.remove('poof');
+    var path = moonPath(spot);
+    gframe('closed');
+    if(window.daMoonRise) window.daMoonRise();
+    var an = moonAn = gh.animate([{ transform: path.small, opacity: 0 }, { transform: path.small, opacity: 0, offset: .6 }, { transform: path.at, opacity: 1 }], { duration: 1150, easing: 'linear', fill: 'both' });
+    gh.classList.remove('gone');
+    setTimeout(function(){
+      if(moonAn !== an) return;
+      gframe('idle');
+      moonAn = gh.animate(path.steps.slice().reverse(), { duration: 1200, easing: 'cubic-bezier(.45,.05,.3,1)', fill: 'forwards' });
+      an.cancel(); an = moonAn;
+      setTimeout(function(){
+        if(moonAn !== an) return;
+        an.cancel(); moonAn = null;
+        gh.classList.remove('rise'); ghRebuild(); ghRepaint();
+        speak(pick(['you rang?', 'missed me. say it.', 'back. the moon was cramped.']), 2600);
+      }, 1230);
+    }, 1200);
   }
   /* iOS WebKit keeps the bitmap it drew while she was shrunk and blurred by
      the poof, and scales that back up: she comes back soft until a reload.
@@ -2903,21 +2944,27 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   function ghostSummon(quiet){
     poofed = false;
     if(moonAn){ moonAn.cancel(); moonAn = null; gframe('idle'); }
+    var spot = !quiet && !moonStill() && window.daMoonSpot && window.daMoonSpot();
+    if(spot) return moonSummon(spot);
     var r = colMenuBtn.getBoundingClientRect();
     gh.classList.remove('gone');
-    if(quiet || !r || !r.width){ gh.classList.remove('poof'); setTimeout(function(){ ghRepaint(); ghRebuild(); }, 600); return; }
-    smudgeAt(r);
+    if(quiet){ gh.classList.remove('poof'); setTimeout(function(){ ghRepaint(); ghRebuild(); }, 600); return; }
+    /* MENU isn't on this page: she comes back where she stood */
+    var stay = !r || !r.width;
+    if(stay) smudgeAt(gh.getBoundingClientRect()); else smudgeAt(r);
     gh.classList.add('summon');
-    placeGhostie(r.left + r.width/2 - gh.offsetWidth/2, r.top);
+    if(!stay) placeGhostie(r.left + r.width/2 - gh.offsetWidth/2, r.top);
     void gh.offsetWidth;
     gh.classList.remove('poof');
     setTimeout(ghRepaint, 700);
     setTimeout(function(){
       speak(pick(['you rang?', 'missed me. say it.', 'back. the menu was cramped.']), 2600);
-      var sp = haunts(), p = sp[Math.floor(Math.random()*sp.length)];
-      var q = placeGhostie(p[0], p[1]);
-      if(gPlaced){ try{ localStorage.setItem('exiled.ghostiePos', JSON.stringify({ x: q[0], y: q[1] })); }catch(e){} }
-      setTimeout(function(){ gh.classList.remove('summon'); ghRebuild(); ghRepaint(); }, 3900);
+      if(!stay){
+        var sp = haunts(), p = sp[Math.floor(Math.random()*sp.length)];
+        var q = placeGhostie(p[0], p[1]);
+        if(gPlaced){ try{ localStorage.setItem('exiled.ghostiePos', JSON.stringify({ x: q[0], y: q[1] })); }catch(e){} }
+      }
+      setTimeout(function(){ gh.classList.remove('summon'); ghRebuild(); ghRepaint(); }, stay ? 300 : 3900);
     }, 650);
   }
   /* the vault needs them now: back at once, no comeback line */
@@ -3290,7 +3337,11 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   var bloodMoon = false, moonRgb = ['176,120,255', '120,96,255', '214,120,255', '255,96,210', '130,160,255'];
   function bloodMoonRise(quiet){
     bloodMoon = true;
-    try{ localStorage.setItem('exiled.bloodMoon', '1'); }catch(e){}
+    try{
+      localStorage.setItem('exiled.bloodMoon', '1');
+      if(!quiet) localStorage.removeItem('exiled.moonFire');
+      moonRage = localStorage.getItem('exiled.moonFire') !== 'set';
+    }catch(e){}
     setRain(10, true);
     document.body.classList.add('bloodmoon');
     if(typeof daSet !== 'undefined' && daSet) daSet.kick();
@@ -3300,7 +3351,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   /* the campfire's level, 0-100 (terminal: fire N): how high every campfire on
      the site burns and how loud it is heard. 0 is out, down to the coals, 50 a
      good campfire, 100 a rage. remembered: exiled.fire */
-  var fireLvl = 50;
+  var fireLvl = 50, moonRage = true;
   try{ var fsv = localStorage.getItem('exiled.fire'); if(fsv !== null && fsv !== '' && !isNaN(+fsv)) fireLvl = Math.max(0, Math.min(100, +fsv)); }catch(e){}
   function setFire(v){
     fireLvl = Math.max(0, Math.min(100, +v));
@@ -3308,8 +3359,9 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     ambTick();
     if(typeof daSet !== 'undefined' && daSet) daSet.kick();
   }
-  /* the level as it burns, 0..1: a blood moon makes a lit fire rage */
-  function fireNow(){ return (bloodMoon && fireLvl ? Math.max(fireLvl, 80) : fireLvl) / 100; }
+  /* the level as it burns, 0..1: a blood moon makes a lit fire rage as it
+     rises, until somebody sets the fire by hand under it (exiled.moonFire) */
+  function fireNow(){ return (bloodMoon && moonRage && fireLvl ? Math.max(fireLvl, 80) : fireLvl) / 100; }
   /* how tall the flames stand against a good campfire's: 0 out, 1 at 50, 2.5 at 100 */
   function fireTall(f){ return f <= 0.5 ? Math.pow(f * 2, 0.7) : 1 + Math.pow(f * 2 - 1, 1.3) * 1.5; }
   /* rain beats a fire down, a raging one much less */
@@ -6147,6 +6199,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     },
     fire: function(a){
       if(!a || isNaN(+a)) return tprint('fire: give a number 0-100', 'err');
+      if(bloodMoon){ moonRage = false; try{ localStorage.setItem('exiled.moonFire', 'set'); }catch(e){} }
       setFire(a);
       /* asking for a fire means wanting to hear it */
       if(fireLvl) amb.layer.fire.on = true;
@@ -8567,31 +8620,36 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
        Then, over the dial: her green-to-purple outline frames down onto the moon's
        ghost, green and purple ripples spread from it, and the moon ghost takes her face
        (G2), and keeps it while she is gone (#ghostie.gone) */
-    var moonLand = -1, ghEl = document.getElementById('ghostie'), DA_GH_G = '124,255,178', DA_GH_P = '185,140,255';
+    var moonLand = -1, moonRise = -1, ghEl = document.getElementById('ghostie'), DA_GH_G = '124,255,178', DA_GH_P = '185,140,255';
     var daDialK = 1.109;   /* how much bigger the dial is drawn than its own numbers, from (320, 241) */
     window.daMoonSpot = function(){
       if(!active() || !boxW) return null;
       var b = cv.getBoundingClientRect();
       return { x: b.left + setX + (320 + (DA_MOON_GHOST.x - 320) * daDialK) * R, y: b.top + setY + (241 - 128 * daDialK) * R, w: 43 * daDialK * R };
     };
-    window.daMoonLand = function(){ moonLand = reduce ? -1 : t; kick(); };
+    window.daMoonLand = function(){ moonRise = -1; moonLand = reduce ? -1 : t; kick(); };
+    /* her way out: the same landing, run backwards and quicker */
+    window.daMoonRise = function(){ moonLand = -1; moonRise = reduce ? -1 : t; kick(); };
     /* how much of her face the moon ghost wears, 0..1 */
     function moonFace(){
       var gone = ghEl && ghEl.classList.contains('gone');
+      if(moonRise >= 0){ var b = t - moonRise; if(b < 2) return clamp(1 - b / 0.4, 0, 1); moonRise = -1; }
       if(moonLand >= 0){ var e = t - moonLand; if(e < 3) return clamp((e - 0.6) / 0.5, 0, 1); moonLand = -1; }
       return gone ? 1 : 0;
     }
     /* the landing, drawn over the dial (outside the glass clip so the outline's first
        frames are not cut by the window's top) */
     function moonFx(){
-      if(moonLand < 0) return;
-      var e = t - moonLand, G = DA_MOON_GHOST, i;
+      var up = moonRise >= 0 ? t - moonRise : -1, G = DA_MOON_GHOST, i;
+      if(moonLand < 0 && (up < 0 || up > 1.9)) return;
+      var e = up >= 0 ? up + 0.65 : t - moonLand;   /* rising: the rings spread at once */
       if(e > 2.6) return;
       c.save(); c.lineJoin = 'round';
       /* the outline: from her poof size just above the moon down onto the moon ghost */
-      if(e < 1.3){
-        var q = 1 - Math.pow(1 - clamp(e / 0.9, 0, 1), 3), oy = 113 + (G.y - 113) * q, os = 3.6 + (G.s - 3.6) * q;
-        c.save(); c.translate(G.x, oy); c.scale(os, os); c.globalAlpha = e < 0.9 ? 0.95 : 0.95 * (1 - (e - 0.9) / 0.4);
+      var oe = up >= 0 ? (up < 0.85 ? 0.85 - up : 9) : e;   /* the outline: down onto the moon, or up off it */
+      if(oe < 1.3){
+        var q = 1 - Math.pow(1 - clamp(oe / 0.9, 0, 1), 3), oy = 113 + (G.y - 113) * q, os = 3.6 + (G.s - 3.6) * q;
+        c.save(); c.translate(G.x, oy); c.scale(os, os); c.globalAlpha = oe < 0.9 ? 0.95 : 0.95 * (1 - (oe - 0.9) / 0.4);
         var gg = c.createLinearGradient(-4.2, 0, 4.2, 0); gg.addColorStop(0, 'rgb(' + DA_GH_G + ')'); gg.addColorStop(1, 'rgb(' + DA_GH_P + ')');
         if(!LOWPOWER){ c.shadowColor = 'rgba(' + DA_GH_G + ',.9)'; c.shadowBlur = 8 * R * D; }
         c.strokeStyle = gg; c.lineWidth = 1.3 / os; ghostPath(4.2, 6.2); c.stroke(); c.restore();
@@ -9965,7 +10023,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
         c.fillStyle = og; c.fillRect(0, 0, boxW, boxH);
       } else if(md === 'still'){
         /* one frame of the woods, kept until something it shows changes */
-        var key = [boxW, boxH, D, Math.round(rain * 10), fireLvl, cold, bloodMoon, party, party ? Math.round(hue / 30) : 0].join();
+        var key = [boxW, boxH, D, Math.round(rain * 10), fireNow(), cold, bloodMoon, party, party ? Math.round(hue / 30) : 0].join();
         if(key !== stillKey || !stillC){
           stillKey = key; var L = layer(), sx = L[1];
           backdrop(sx, 3, md, party, hue, cold, rain);
@@ -12936,7 +12994,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   }
   function campFlames(x, fx, fy, f, damp){
     if(!campFireX) return;
-    var key = [fireLvl, bloodMoon, Math.round(damp * 20)].join(), runs = 0, i;
+    var key = [fireNow(), bloodMoon, Math.round(damp * 20)].join(), runs = 0, i;
     /* the first look, or a held picture (reduced motion) that changed: already burning */
     if(campFireV < 0 || (reduce && key !== campFireK)){ campFireV = f; runs = campFh + 20; campHeat.fill(0); campFireAt = campT; }
     else if(!reduce){ campFireV += (f - campFireV) * 0.06; if(Math.abs(f - campFireV) < 0.01) campFireV = f; runs = Math.min(3, Math.floor((campT - campFireAt) * 26)); if(runs) campFireAt = runs === 3 ? campT : campFireAt + runs / 26; }
