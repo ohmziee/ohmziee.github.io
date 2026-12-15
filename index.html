@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-BZhDJPG6x1Tv3gR8r0Yp3ZC1ei/kq4PhpltkN5gGXBs=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-B7aqVaNPIdBLj6QtQ1CYP1bulVA6KXpvlKZQg6P873E=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -244,6 +244,8 @@ main{position:relative;z-index:3}
 @keyframes prizespin{50%{transform:scale(.8);opacity:.6}}
 @media (prefers-reduced-motion:reduce){.chat-say .prize.rolling button{animation:none}}
 .chat-msg .t{color:var(--ice);min-width:0;word-break:break-word}
+.chat-msg .t a{color:inherit;text-decoration:underline;text-underline-offset:.18em;white-space:nowrap}
+.chat-msg .t a:hover,.chat-msg .t a:focus-visible{color:#FF9F4A}
 @media (prefers-reduced-motion:reduce){.chat-msg{animation:none}.live-dot{animation:none}}
 
 /* composer — only shown when the live bridge is configured */
@@ -5115,6 +5117,52 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   /* the two regulars wear their own badges; nobody else can (chat-post refuses them) */
   var regularBadges = { slater: '🦈', ghostgirl222: '👻' };
   function regularBadge(h){ var k = String(h || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, ''); return regularBadges[k] || ''; }
+  /* ── chat commands ──
+     !help, !socials, and one per place on the SOCIALS page (!discord,
+     !instagram...). the line goes to everyone like any other, and every open
+     page works out the same answer from it, so nothing extra is posted.
+     every link is read from socials.html: a place added there is a command
+     here. one answer per command a minute, however often it's typed */
+  var cmdAlias = { ig: 'instagram', insta: 'instagram', yt: 'youtube', tt: 'tiktok', bsky: 'bluesky', twitter: 'x', links: 'socials', commands: 'help' };
+  var cmdNames = ['help', 'socials', 'twitch', 'kick', 'bluesky', 'instagram', 'tiktok', 'youtube', 'x', 'discord'];
+  var cmdSaid = { help: 'say one of these and i go find it:', socials: 'where the signal leaks out:' };
+  var cmdAnswered = {}, cmdLinks = null, cmdGap = 60000;
+  function cmdOf(body){
+    var m = /^!([a-z]{1,12})$/i.exec(String(body).trim()); if(!m) return '';
+    var k = m[1].toLowerCase(); k = cmdAlias.hasOwnProperty(k) ? cmdAlias[k] : k;
+    return cmdNames.indexOf(k) >= 0 ? k : '';
+  }
+  /* the answer to a line said at `at`, or nothing (not a command, or just answered) */
+  function cmdPlan(body, at){
+    var k = cmdOf(body); if(!k) return [];
+    if(cmdAnswered[k] && Math.abs(at - cmdAnswered[k]) < cmdGap) return [];
+    cmdAnswered[k] = at;
+    return [{ after: 1400, m: { u: 'ghostie', c: '#FF9F4A', t: cmdSaid[k] || k + '? this way:', cmd: k } }];
+  }
+  function cmdFetch(){
+    return cmdLinks || (cmdLinks = fetch('socials.html').then(function(r){ if(!r.ok) throw 0; return r.text(); }).then(function(h){
+      return [].map.call(new DOMParser().parseFromString(h, 'text/html').querySelectorAll('a.node'), function(a){
+        var n = a.querySelector('.name');
+        return { k: n ? n.firstChild.textContent.trim().toLowerCase() : '', href: a.getAttribute('href') || '' };
+      }).filter(function(l){ return l.k && /^https:\/\//.test(l.href); });
+    }).catch(function(){ cmdLinks = null; return []; }));
+  }
+  function cmdFill(t, k){
+    cmdFetch().then(function(all){
+      if(k === 'help'){ t.appendChild(document.createTextNode(' !socials ' + all.map(function(l){ return '!' + l.k; }).join(' '))); return; }
+      var some = k === 'socials' ? all : all.filter(function(l){ return l.k === k; });
+      /* no list to read: the page itself still knows */
+      if(!some.length) some = [{ k: 'socials', href: 'socials.html' }];
+      some.forEach(function(l){
+        var a = document.createElement('a');
+        a.href = l.href; a.target = '_blank'; a.rel = 'noopener';
+        a.textContent = k === 'socials' ? l.k : l.href.replace(/^https:\/\//, '');
+        t.appendChild(document.createTextNode(' ')); t.appendChild(a);
+      });
+      chatFeed.scrollTop = chatFeed.scrollHeight;
+    });
+  }
+
   function renderMessage(m, animate){
     var row = document.createElement('div');
     row.className = 'chat-msg';
@@ -5127,6 +5175,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     u.className = 'u'; u.style.color = m.c; u.textContent = m.u;
     var t = document.createElement('span');
     t.className = 't'; t.textContent = m.t;
+    if(m.cmd) cmdFill(t, m.cmd);
     row.appendChild(u); row.appendChild(t);
     chatFeed.appendChild(row);
     while(chatFeed.children.length > CHAT_KEEP) chatFeed.removeChild(chatFeed.firstChild);
@@ -5507,6 +5556,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     /* names already talking in this room */
     var inRoom = {};
     CHAT_USERS.forEach(function(u){ inRoom[nameFold(u)] = 1; });
+    inRoom[nameFold('ghostie')] = 1;
 
     var lastId = 0, seen = {}, echoes = [];
 
@@ -5639,6 +5689,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       /* a heavy line always gets answered, first message or not */
       if(DISTRESS_HINT.test(b)) return swarmPlan(h, true, seed, b);
       if(fresh) return swarmPlan(h, false, seed, b);
+      if(cmdOf(b)) return [];   /* ghostie answers those */
       return rngFrom(hash2(0x3EB, seed))() < 0.35 ? reactPlan(seed, b) : [];
     }
 
@@ -5663,6 +5714,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
 
     function receive(handle, body, id, saidAt, ci, badge){
       renderMessage({ u: handle, c: handleCol(handle, ci), t: body, b: badge || '' }, true);
+      stage(cmdPlan(body, saidAt), saidAt);
       var kn = knownOf(handle);
       if(kn){
         if(!kn.arrive) return stage(knownPlan(kn, handle, lineSeed(handle, body), false, body), saidAt);
@@ -5733,6 +5785,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       var wear = myBadge();
       var row = renderMessage({ u: h, c: handleCol(h, myCol), t: b, b: wear }, true);
       echoes.push({ h: h.toLowerCase(), b: b, at: saidAt });
+      stage(cmdPlan(b, saidAt), saidAt);
       var payload = { handle: h, body: b };
       if(myCol >= 0) payload.color = myCol;
       if(sid) payload.sid = sid;
@@ -5780,7 +5833,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
         /* a regular's words stay in their own mouth */
         var lines = (rows || []).filter(function(r){ return !regs[nameFold(r.handle)]; })
           .map(function(r){ return r.body; })
-          .filter(function(b){ return b && b.length > 2 && b.length < 120; });
+          .filter(function(b){ return b && b.length > 2 && b.length < 120 && b.charAt(0) !== '!'; });
         var i, was = DECK;
         for(i = 0; i < CHAT_POOLS.length; i++) if(CHAT_POOLS[i].recycled) CHAT_POOLS[i].lines = lines;
         /* every device lands the same rows, so they all reshape the deck
@@ -5815,10 +5868,12 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
         return lastSaid(r.handle, r.id).then(function(t){ prevs[r.id] = t; });
       }))).then(function(){
         var now = Date.now(), extra = [], later = [];
+        cmdAnswered = {};
         rows.forEach(function(r){
           var at = Math.min(stamp(r.created_at) || 0, now);
           extra.push({ at: at, m: { u: r.handle, c: handleCol(r.handle, r.color), t: r.body, b: r.badge || '' } });
           var kn = knownOf(r.handle), plan;
+          cmdPlan(r.body, at).forEach(function(p){ if(at + p.after <= now) extra.push({ at: at + p.after, m: p.m }); else later.push({ at: at, p: p }); });
           if(kn) plan = knownPlan(kn, r.handle, lineSeed(r.handle, r.body), !!kn.arrive && backAfterAWhile(prevs[r.id], at), r.body);
           else if(r.handle in firsts) plan = planFor(r.handle, r.body, !firsts[r.handle] || firsts[r.handle] >= r.id);
           else return;
