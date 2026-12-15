@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-VBrMEup13c1LvbL+ti3wWi0FxJ3ff2/puvlCF7VcYEA=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-5FMXER3NJQtjSF2Q2woi4Aayewml4wpiTNam5ZqIzSQ=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -337,7 +337,8 @@ main{position:relative;z-index:3}
 }
 /* ⤢ on the terminal layout: the radio grows into DEAD AIR, the chat into LIVE CHAT */
 body.focus-da #radioMax,body.focus-chat #radioMax,body.focus-da #chatDock #chatMax,body.focus-chat #chatDock #chatMax{display:none}
-@media (max-width:900px){#radio #radioMax,#chatDock #chatMax{display:none}}
+/* ≡ is for the DEAD AIR cabinet only: in the column ⤢ has its place */
+body:not(.focus-da) #radio #radioList{display:none}
 #chatDock .chat-min:hover,#chatDock .chat-min:focus-visible{border-color:var(--lavender)}
 #chatDock .chat.mini .chat-feed,#chatDock .chat.mini .chat-say{display:none}
 #chatDock .chat.mini .chat-bar{border-bottom:0;cursor:pointer}
@@ -1196,8 +1197,6 @@ body.focus-da .focus-card p{color:#a8916a;font-style:italic}
 body.focus-da #radio:not(.src-da) #radioList,body.focus-da #radio #radioMini,body.focus-da #radio #radioHide{display:none}
 /* phones: – takes the DEAD AIR page down to the terminal */
 @media (max-width:760px){body.focus-da #radio #radioMini{display:inline-block}}
-/* the column: ≡ on DEAD AIR shows the episodes list, without the rest of the console */
-body:not(.focus-da) #radio.src-da.eps-open .da-console{display:block;padding:0 .75rem .7rem}
 body:not(.focus-da) #radio.src-da .da-console > :not(#daEps){display:none}
 body.focus-da #radio.src-da #radioClose{display:none}
 body.focus-da #radio .r-tracks{max-height:none}
@@ -2084,6 +2083,7 @@ body.da-full.da-cmd #daMax,body.da-full.da-chat:not(.chat-off) #daMax,body.da-fu
   box-shadow:0 1px 0 #0a0603,inset 0 1px 0 rgba(255,220,150,.12);cursor:pointer;-webkit-tap-highlight-color:transparent}
 @media (hover:hover){body.da-full #daMax:hover{color:#ffd58a;border-color:#ffd58a;box-shadow:0 0 8px rgba(255,190,90,.35)}}
 #daMax:focus-visible{outline:1px solid #ffd58a;outline-offset:1px}
+body.da-full.da-wiki #daMax,body.da-full.da-bytes #daMax{left:calc(var(--da-sx,0px) + var(--da-sw,0px) - 4.2rem)}
 body.da-full.da-cmd #termPane #term{padding-right:1.9rem}
 body.da-full.da-chat:not(.chat-off) #chatDock:not(#x):not(#y){display:block;position:fixed;left:var(--da-sx,0);top:var(--da-sy,0);width:var(--da-sw,0);height:var(--da-sh,0);right:auto;bottom:auto;margin:0;z-index:24;animation:none}
 body.da-full.da-chat #chatDock:not(#x):not(#y) .chat{height:100%;margin:0;padding:0;border:0;border-radius:6px;background:none;box-shadow:none}
@@ -2107,7 +2107,10 @@ body.da-full #radio #radioPanel > .da-browse:not([hidden]){flex-direction:column
 #radio .db-tabs button:last-child{border-right:0}
 /* the lists are picked from MENU now: the strip just names the one showing */
 #radio .db-tabs > button{display:none}
-#radio .db-title{flex:1 1 auto;padding:.45rem .6rem;font:700 .56rem/1 var(--font-mono);letter-spacing:.16em;color:#ffd58a;text-shadow:0 0 8px rgba(255,190,90,.4)}
+/* ✕ in the top right corner, like every other window; ⤢ sits beside it */
+#radio .db-tabs > .db-x{display:block;flex:0 0 2.5rem;min-height:2rem;padding:0;border-left:1px solid #2a1c0f;font-size:1.05rem;letter-spacing:0;color:#e0bd78}
+@media (hover:hover){#radio .db-tabs > .db-x:hover{color:#ffd58a}}
+#radio .db-title{flex:1 1 auto;align-self:center;padding:.45rem .6rem;font:700 .56rem/1 var(--font-mono);letter-spacing:.16em;color:#ffd58a;text-shadow:0 0 8px rgba(255,190,90,.4)}
 #radio .db-tabs .db-star{flex:0 0 auto;padding:0 .55rem;font-size:1rem;line-height:.6}
 #radio .db-tabs .db-morebtn{flex:0 0 auto;padding:0 .6rem;font-size:1.15rem;font-weight:700;letter-spacing:0;line-height:.4}
 #radio .db-tabs .db-morebtn[aria-expanded=true],#radio .db-tabs .db-morebtn.on{color:#ffd58a;background:linear-gradient(#2a1c0f,#1a1108);text-shadow:0 0 8px rgba(255,190,90,.4)}
@@ -2186,7 +2189,8 @@ body.da-full #radio #radioPanel > .da-browse:not([hidden]){flex-direction:column
 #radio .db-foot button{padding:.3rem .8rem;font:700 .9rem/1 var(--font-mono);color:#e0bd78}
 #radio .db-foot button:disabled{color:#3a2a14;cursor:default}
 #radio .db-sp{flex:1 1 auto}
-#radio .db-foot .db-x{border-left:1px solid #2a1c0f;font-size:1rem}
+/* the TOP 5 fits on one page: no page arrows */
+#radio .db-fit .db-foot{display:none}
 #radio .db-back{display:block;width:100%;margin:0 0 .5rem;padding:.6rem .9rem;font:700 .62rem/1 var(--font-mono);letter-spacing:.16em;color:#ffd58a;background:linear-gradient(#2a1c0f,#1a1108);border:1px solid #b08a4a;border-radius:4px;text-align:left;cursor:pointer}
 #radio .db-back:hover,#radio .db-back:focus-visible{color:#1a0f08;background:#ffd58a}
 #radio .db-tune{display:block;margin:1rem auto .5rem;padding:.55rem .9rem;font:700 .62rem/1 var(--font-mono);letter-spacing:.16em;color:#1a0f08;background:#ffd58a;border-radius:4px}
@@ -2296,7 +2300,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     <div class="r-screen r-jk" id="daJkScr" aria-hidden="true"><div class="da-vinyl"><span class="da-vlabel">JUKE<br>BOX</span></div></div>
     <div class="da-guide" id="daGuide" role="region" aria-label="what everything does" hidden><b class="dg-h">THE SET</b><dl><dt>POWER</dt><dd>tune in / switch off</dd><dt>TONE</dt><dd>off, static, bass boosted</dd><dt>AMBIENCE</dt><dd>off, night, dusk, custom (your own mix), default</dd><dt>VOLUME</dt><dd>drag, scroll or arrow keys</dd><dt>&#9733;</dt><dd>star the song that is playing</dd><dt>MENU</dt><dd>jukebox, ambience, episodes, this help and every other room</dd><dt>LIST</dt><dd>the top 5, a new chart every Monday</dd><dt>EYE</dt><dd>the green eye: party mode</dd><dt>CHAT</dt><dd>the live chat</dd><dt>CMD</dt><dd>the terminal, right here</dd><dt>VFX</dt><dd>the effects menu</dd></dl><button type="button" class="dg-x" id="dgClose">CLOSE</button></div>
 <div class="da-guide da-vfx" id="daVfx" role="region" aria-label="effects" hidden><div class="dv-head"><b class="dg-h">VFX</b><span class="dv-hb"><button type="button" data-layout="mini" aria-pressed="false" title="fold the set into one slim bar">MINI BAR</button><button type="button" data-layout="cab" aria-pressed="false" title="the compact valve cabinet instead of the woods set">CABINET</button><button type="button" id="dvAll" aria-pressed="true" title="every effect on / off">ON</button></span></div><div class="dv-list"><button type="button" data-vfx="viz" aria-pressed="true">SCREEN VISUALIZER</button><button type="button" data-vfx="embers" aria-pressed="true">EMBERS + TRANSITIONS</button><button type="button" data-vfx="back" aria-pressed="true">BACKDROP</button><button type="button" data-vfx="rain" aria-pressed="true">RAIN</button><button type="button" data-vfx="lights" aria-pressed="true">SET LIGHTS</button><button type="button" data-vfx="vinyl" aria-pressed="true">VINYL</button></div><b class="dv-sub">VISUALIZER STYLE <small>(songs)</small></b><div class="dv-styles"><button type="button" data-vstyle="mirror" aria-pressed="true">MIRROR</button><button type="button" data-vstyle="radial" aria-pressed="false">RADIAL</button><button type="button" data-vstyle="bars" aria-pressed="false">BARS</button><button type="button" data-vstyle="scope" aria-pressed="false">SCOPE</button><button type="button" data-vstyle="stars" aria-pressed="false">STARS</button></div><b class="dv-sub">PARTY <small>(the eye)</small></b><div class="dv-list"><button type="button" data-vfx="pulse" aria-pressed="true">BEAT PULSE</button><button type="button" data-vfx="beams" aria-pressed="true">BEAMS + CONFETTI</button><button type="button" data-vfx="strobe" aria-pressed="true">STROBE</button><button type="button" data-vfx="wobble" aria-pressed="true">WOBBLE + RAINBOW</button></div><div class="dv-foot"><button type="button" class="dg-x" id="dvReset">RESTORE DEFAULTS</button><button type="button" class="dg-x" id="dvClose">CLOSE</button></div></div>
-    <div class="da-browse" id="daBrowse" role="region" aria-label="browse" hidden><div class="db-tabs" role="tablist" aria-label="browse"><b class="db-title" id="dbTitle" aria-live="polite">EPISODES</b><button type="button" role="tab" data-tab="top" class="db-star" aria-selected="false" aria-label="most starred">&#9733;</button><button type="button" role="tab" data-tab="eps" aria-selected="true">EPISODES</button><button type="button" role="tab" data-tab="juke" aria-selected="false">JUKEBOX</button><button type="button" role="tab" data-tab="amb" aria-selected="false" aria-label="ambience">AMBIENCE</button><button type="button" class="db-morebtn" id="dbMoreB" aria-haspopup="true" aria-expanded="false" aria-controls="dbMore" aria-label="more: youtube, help" title="more">&hellip;</button></div><div class="db-more" id="dbMore" hidden><button type="button" role="tab" data-tab="yt" aria-selected="false">YOUTUBE</button><button type="button" role="tab" data-tab="dev" aria-selected="false" aria-label="dev">DEV</button><button type="button" class="db-help" id="dbHelp" title="what everything does">HELP</button></div><div class="db-pane" data-pane="eps" role="tabpanel"></div><div class="db-pane" data-pane="top" role="tabpanel" hidden></div><div class="db-pane" data-pane="juke" role="tabpanel" hidden><button type="button" class="db-back" id="dbJukeBack">&#9664; BACK TO DEAD AIR</button></div><div class="db-pane" data-pane="yt" role="tabpanel" hidden><button type="button" class="db-tune" id="dbYtTune">TUNE IN TO YOUTUBE</button><p class="db-note" id="dbYtNote">the playlist loads when you tune in</p></div><div class="db-pane" data-pane="amb" role="tabpanel" hidden></div><div class="db-pane" data-pane="dev" role="tabpanel" hidden><div class="db-dev"><p class="dv-row"><button type="button" class="db-tune" id="devCamp" aria-pressed="false" title="land at the campfire (CAMPFIRE.md, in progress)">CAMPFIRE HOME: OFF</button></p><p class="dv-row"><b id="devTuned">&ndash;</b><span>TUNED IN</span></p><p class="dv-row"><b id="devSite">&ndash;</b><span>ON SITE</span></p><p class="db-note" id="devNote">counting&hellip;</p></div></div><div class="db-pane wk" data-pane="wiki" role="tabpanel" hidden><div class="wk-find" id="wkFind"><input type="search" id="wkQ" maxlength="60" placeholder="search the vault" aria-label="search the wiki" autocomplete="off" spellcheck="false"></div><div class="wk-list" id="wkList"></div><div class="wk-read" id="wkRead" hidden><button type="button" class="wk-back" id="wkBack">&#9666; VAULT</button><div class="wk-doc" id="wkDoc" aria-live="polite"></div></div></div><div class="db-pane wk by" data-pane="bytes" role="tabpanel" hidden><div class="wk-find" id="byFind"><input type="search" id="byQ" maxlength="60" placeholder="search the archive" aria-label="search databytes" autocomplete="off" spellcheck="false"></div><div class="wk-list" id="byList"></div><div class="wk-read" id="byRead" hidden><button type="button" class="wk-back" id="byBack">&#9666; ARCHIVE</button><div class="wk-doc by-doc" id="byDoc" aria-live="polite"></div></div></div><div class="db-foot"><button type="button" class="db-pg" data-pg="-1" aria-label="previous page">&lsaquo;</button><span class="db-sp" aria-hidden="true"></span><button type="button" class="db-pg" data-pg="1" aria-label="next page">&rsaquo;</button><button type="button" class="db-x" id="dbClose" aria-label="close browse">&times;</button></div></div>
+    <div class="da-browse" id="daBrowse" role="region" aria-label="browse" hidden><div class="db-tabs" role="tablist" aria-label="browse"><b class="db-title" id="dbTitle" aria-live="polite">EPISODES</b><button type="button" role="tab" data-tab="top" class="db-star" aria-selected="false" aria-label="most starred">&#9733;</button><button type="button" role="tab" data-tab="eps" aria-selected="true">EPISODES</button><button type="button" role="tab" data-tab="juke" aria-selected="false">JUKEBOX</button><button type="button" role="tab" data-tab="amb" aria-selected="false" aria-label="ambience">AMBIENCE</button><button type="button" class="db-morebtn" id="dbMoreB" aria-haspopup="true" aria-expanded="false" aria-controls="dbMore" aria-label="more: youtube, help" title="more">&hellip;</button><button type="button" class="db-x" id="dbClose" title="close" aria-label="close browse">&times;</button></div><div class="db-more" id="dbMore" hidden><button type="button" role="tab" data-tab="yt" aria-selected="false">YOUTUBE</button><button type="button" role="tab" data-tab="dev" aria-selected="false" aria-label="dev">DEV</button><button type="button" class="db-help" id="dbHelp" title="what everything does">HELP</button></div><div class="db-pane" data-pane="eps" role="tabpanel"></div><div class="db-pane" data-pane="top" role="tabpanel" hidden></div><div class="db-pane" data-pane="juke" role="tabpanel" hidden><button type="button" class="db-back" id="dbJukeBack">&#9664; BACK TO DEAD AIR</button></div><div class="db-pane" data-pane="yt" role="tabpanel" hidden><button type="button" class="db-tune" id="dbYtTune">TUNE IN TO YOUTUBE</button><p class="db-note" id="dbYtNote">the playlist loads when you tune in</p></div><div class="db-pane" data-pane="amb" role="tabpanel" hidden></div><div class="db-pane" data-pane="dev" role="tabpanel" hidden><div class="db-dev"><p class="dv-row"><button type="button" class="db-tune" id="devCamp" aria-pressed="false" title="land at the campfire (CAMPFIRE.md, in progress)">CAMPFIRE HOME: OFF</button></p><p class="dv-row"><b id="devTuned">&ndash;</b><span>TUNED IN</span></p><p class="dv-row"><b id="devSite">&ndash;</b><span>ON SITE</span></p><p class="db-note" id="devNote">counting&hellip;</p></div></div><div class="db-pane wk" data-pane="wiki" role="tabpanel" hidden><div class="wk-find" id="wkFind"><input type="search" id="wkQ" maxlength="60" placeholder="search the vault" aria-label="search the wiki" autocomplete="off" spellcheck="false"></div><div class="wk-list" id="wkList"></div><div class="wk-read" id="wkRead" hidden><button type="button" class="wk-back" id="wkBack">&#9666; VAULT</button><div class="wk-doc" id="wkDoc" aria-live="polite"></div></div></div><div class="db-pane wk by" data-pane="bytes" role="tabpanel" hidden><div class="wk-find" id="byFind"><input type="search" id="byQ" maxlength="60" placeholder="search the archive" aria-label="search databytes" autocomplete="off" spellcheck="false"></div><div class="wk-list" id="byList"></div><div class="wk-read" id="byRead" hidden><button type="button" class="wk-back" id="byBack">&#9666; ARCHIVE</button><div class="wk-doc by-doc" id="byDoc" aria-live="polite"></div></div></div><div class="db-foot"><button type="button" class="db-pg" data-pg="-1" aria-label="previous page">&lsaquo;</button><span class="db-sp" aria-hidden="true"></span><button type="button" class="db-pg" data-pg="1" aria-label="next page">&rsaquo;</button></div></div>
     <button type="button" class="da-exit da-menu" id="daMenu" aria-haspopup="true" aria-expanded="false" aria-controls="doors">MENU<span aria-hidden="true"> &#x25BE;</span></button>
     <div class="da-vfd" id="daVfd" aria-hidden="true"></div>
     <div class="da-read" id="daRead" aria-hidden="true"><div class="dr-tw"><span class="dr-title" id="daReadT"></span></div><div class="dr-l2"><span class="dr-by" id="daReadB"></span></div></div>
@@ -3384,7 +3388,40 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
      its own background), o.moon adds the moon, o.dpr scales the stars,
      o.sunX/o.sunY place the sun (fractions of w and hz), o.aurBoost
      brightens the aurora (the woods sit under a heavy vignette), o.aurY
-     lowers it (a fraction of hz). */
+     lowers it (a fraction of hz), o.moonX/o.moonY/o.moonR place the blood
+     moon (R against the shorter side). */
+  /* the blood moon's face, painted once: seas and craters on a sphere, with the
+     earth's shadow across its lower right */
+  var moonFace = null;
+  function moonTex(){
+    if(moonFace) return moonFace;
+    var n = LOWPOWER ? 260 : 400, cv = document.createElement('canvas'); cv.width = cv.height = n;
+    var g = cv.getContext('2d'), im = g.createImageData(n, n), d = im.data, i, px, py;
+    var rnd = function(a, b, c){ var h = Math.imul(a, 374761393) ^ Math.imul(b, 668265263) ^ Math.imul(c, 2147483647); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+    var mix = function(p, q, k){ return p + (q - p) * k; };
+    var noise = function(a, b, c){
+      var i = Math.floor(a), j = Math.floor(b), k = Math.floor(c), u = a - i, v = b - j, q = c - k;
+      u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v); q = q * q * (3 - 2 * q);
+      return mix(mix(mix(rnd(i, j, k), rnd(i + 1, j, k), u), mix(rnd(i, j + 1, k), rnd(i + 1, j + 1, k), u), v),
+                 mix(mix(rnd(i, j, k + 1), rnd(i + 1, j, k + 1), u), mix(rnd(i, j + 1, k + 1), rnd(i + 1, j + 1, k + 1), u), v), q);
+    };
+    var layers = function(a, b, c, o){ var s = 0, am = .5; for(var z = 0; z < o; z++){ s += am * noise(a, b, c); a *= 2.03; b *= 2.03; c *= 2.03; am *= .5; } return s; };
+    var craters = [];
+    for(i = 0; i < 46; i++){ var ca = rnd(i, 3, 9) * 6.283, cb = Math.acos(1 - rnd(i, 5, 7)), big = rnd(i, 1, 4); craters.push([Math.sin(cb) * Math.cos(ca), Math.sin(cb) * Math.sin(ca), Math.cos(cb), .025 + .075 * big * big]); }
+    for(py = 0; py < n; py++) for(px = 0; px < n; px++){
+      var nx = (px + .5) / n * 2 - 1, ny = (py + .5) / n * 2 - 1, r2 = nx * nx + ny * ny; if(r2 > 1) continue;
+      var nz = Math.sqrt(1 - r2), sea = layers(nx * 1.7 + 5, ny * 1.7 + 9, nz * 1.7 + 2, 5), fine = layers(nx * 7 + 1, ny * 7, nz * 7 + 3, 4);
+      var alb = .62 + (fine - .47) * .34 - .3 * Math.max(0, Math.min(1, (sea - .46) * 4.5));
+      for(i = 0; i < craters.length; i++){
+        var cr = craters[i], dot = nx * cr[0] + ny * cr[1] + nz * cr[2]; if(dot < .98) continue;
+        var dt = Math.acos(Math.min(1, dot)) / cr[3];
+        if(dt < 1.5) alb += dt < .82 ? -.03 : dt < 1.05 ? .045 * (1 - Math.abs(dt - .93) / .13) : .02 * (1.5 - dt);
+      }
+      var limb = .38 + .62 * Math.pow(nz, .55), umb = Math.max(0, Math.min(1, .62 - (nx * .55 + ny * .62) * .62)), li = Math.max(0, alb) * limb * (.5 + .95 * umb), p = (py * n + px) * 4;
+      d[p] = Math.min(255, 22 + 300 * li); d[p + 1] = Math.min(255, 3 + 118 * li * li * (.3 + umb * .9)); d[p + 2] = Math.min(255, 16 + 74 * li * li + 22 * (1 - umb)); d[p + 3] = 255 * Math.min(1, (1 - Math.sqrt(r2)) * n / 2);
+    }
+    g.putImageData(im, 0, 0); return (moonFace = cv);
+  }
   function skyKit(){
     var stars = [], rays = [], clouds = [], aurC = document.createElement('canvas'), aurX = aurC.getContext ? aurC.getContext('2d') : null;
     var cloudC = document.createElement('canvas'), cloudX = cloudC.getContext ? cloudC.getContext('2d') : null, size = '';
@@ -3519,20 +3556,19 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
         var ma = (1 - day) * (1 - skyEase(.3, .6, k)) * (1 - bmE);
         if(ma > .01){ x.fillStyle = 'rgba(230,232,250,' + (.6 * ma) + ')'; x.beginPath(); x.arc(w * .78, hz * .2, Math.max(10, Math.min(w, hz) * .035), 0, 6.283); x.fill(); }
       }
-      /* the blood moon itself, swollen and red, where the sun would sit */
+      /* the blood moon itself: huge and low, sunk behind the trees */
       if(bmE > .01){
-        var mx = w * (o.sunX || .72), my = hz * Math.min(.32, o.sunY || .3), mr = Math.max(14, Math.min(w, hz) * .065);
-        var mg = x.createRadialGradient(mx, my, mr * .8, mx, my, mr * 5.5);
-        mg.addColorStop(0, 'rgba(225,40,72,' + (.42 * bmE).toFixed(3) + ')'); mg.addColorStop(.5, 'rgba(140,30,150,' + (.14 * bmE).toFixed(3) + ')'); mg.addColorStop(1, 'rgba(90,20,140,0)');
-        x.fillStyle = mg; x.fillRect(mx - mr * 5.5, my - mr * 5.5, mr * 11, mr * 11);
-        var md2 = x.createRadialGradient(mx - mr * .3, my - mr * .35, mr * .1, mx, my, mr);
-        md2.addColorStop(0, 'rgba(255,128,96,' + bmE + ')'); md2.addColorStop(.55, 'rgba(184,26,44,' + bmE + ')'); md2.addColorStop(1, 'rgba(86,8,34,' + bmE + ')');
-        x.fillStyle = md2; x.beginPath(); x.arc(mx, my, mr, 0, 6.283); x.fill();
-        x.fillStyle = 'rgba(60,4,24,' + (.28 * bmE).toFixed(3) + ')';
-        [[-.3, .1, .22], [.25, -.25, .16], [.15, .35, .12], [-.1, -.45, .09]].forEach(function(q){ x.beginPath(); x.arc(mx + q[0] * mr, my + q[1] * mr, q[2] * mr, 0, 6.283); x.fill(); });
-        var rh = 285 + 35 * Math.sin(t * .0005);
-        x.strokeStyle = 'hsla(' + rh.toFixed(0) + ',95%,70%,' + (.45 * bmE).toFixed(3) + ')'; x.lineWidth = Math.max(1, mr * .06);
-        x.beginPath(); x.arc(mx, my, mr * 1.04, 0, 6.283); x.stroke();
+        var mr = Math.min(w, hz) * (o.moonR || .1625), mx = Math.min(w * (o.moonX || (o.sunX || .72) + .09), w - mr * .7), my = hz * (o.moonY || .34);
+        var mg = x.createRadialGradient(mx, my, mr * .92, mx, my, mr * 3.2);
+        mg.addColorStop(0, 'rgba(255,86,60,' + (.42 * bmE).toFixed(3) + ')'); mg.addColorStop(.22, 'rgba(190,34,70,' + (.2 * bmE).toFixed(3) + ')'); mg.addColorStop(.6, 'rgba(110,30,150,' + (.08 * bmE).toFixed(3) + ')'); mg.addColorStop(1, 'rgba(80,20,130,0)');
+        x.fillStyle = mg; x.fillRect(mx - mr * 3.2, my - mr * 3.2, mr * 6.4, mr * 6.4);
+        x.save(); x.globalAlpha = bmE; x.imageSmoothingEnabled = true; x.drawImage(moonTex(), mx - mr, my - mr, mr * 2, mr * 2); x.restore();
+        /* thin cloud sliding across its face */
+        [[-.28, .07, 1.5], [.2, .1, 1.9], [.52, .16, 2.3]].forEach(function(q, n){
+          x.save(); x.translate(mx + Math.sin(t * .00006 + n * 2) * mr * .5, my + q[0] * mr); x.scale(q[2], q[1]);
+          var cg = x.createRadialGradient(0, 0, 0, 0, 0, mr); cg.addColorStop(0, 'rgba(38,10,52,' + (.62 * bmE).toFixed(3) + ')'); cg.addColorStop(1, 'rgba(38,10,52,0)');
+          x.fillStyle = cg; x.beginPath(); x.arc(0, 0, mr, 0, 6.283); x.fill(); x.restore();
+        });
       }
       if(aur > .01 && aurX) aurora(x, w, hz, t, aur * (.72 + col * .03) * (1 - .3 * storm) * (o.aurBoost || 1), col, o.aurY || 0);
       if(storm > .01 && cloudX) cloudsDraw(x, w, hz, t, storm);
@@ -9051,7 +9087,9 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     /* the woods, the ground, the stump the set stands on */
     function backdrop(x, tt, md, party, hue, cold, rain){
       /* the site's one sky (skyKit): dusk at rain 0, night, aurora, then storm */
-      setSky.draw(x, boxW, boxH, hz, rain, tt * 1000, { bg: true, moon: true, aurBoost: tallBox ? 2.2 : 1.25, aurY: 0.1, sunY: tallBox ? 0.48 : 0.6 });
+      setSky.draw(x, boxW, boxH, hz, rain, tt * 1000, { bg: true, moon: true, aurBoost: tallBox ? 2.2 : 1.25, aurY: 0.1, sunY: tallBox ? 0.48 : 0.6,
+        /* phones: between the pines over the set, clear of ghostie's corner */
+        moonX: tallBox ? 0.48 : 0, moonY: tallBox ? 0.5 : 0, moonR: tallBox ? 0.24 : 0 });
       if(bolt && bolt.a > 0.05) boltDraw(x);
       if(party > 0) aurora(x, tt, party, hue);
       x.drawImage(treeC, 0, 0, boxW, boxH);
@@ -10135,6 +10173,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   }
   function dbShow(t){
     dbTab = t; dbMoreOpen(false);
+    dbEl.classList.toggle('db-fit', t === 'top');
     dbTitlePaint();
     if(t === 'top') daTopLoad();
     if(t === 'wiki') wkLoad();
@@ -11912,12 +11951,12 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   });
   document.getElementById('radioPrev').addEventListener('click', function(){ radioSkip(-1); });
   document.getElementById('radioNext').addEventListener('click', function(){ radioSkip(1); });
-  /* ≡: the track list, or on DEAD AIR the episodes list */
+  /* ≡ (the DEAD AIR cabinet): the episodes list */
   var rListBtn = document.getElementById('radioList'), daEpsEl = document.getElementById('daEps');
   function rListPaint(){
     if(!rListBtn) return;
     var da0 = radio.src === 'da';
-    var open = da0 ? !!daEpsEl && daEpsEl.open && (document.body.classList.contains('focus-da') || rEl.classList.contains('eps-open')) : !rTracks.hidden;
+    var open = da0 ? !!daEpsEl && daEpsEl.open : !rTracks.hidden;
     rListBtn.setAttribute('aria-expanded', String(open));
     rListBtn.setAttribute('aria-controls', da0 ? 'daEps' : radio.src === 'juke' ? 'jukeTracks' : 'radioTracks');
     rListBtn.title = da0 ? 'episodes' : 'track list'; rListBtn.setAttribute('aria-label', rListBtn.title);
@@ -11925,7 +11964,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   rListBtn.addEventListener('click', function(){
     if(radio.src === 'da' && daEpsEl){
       var open = rListBtn.getAttribute('aria-expanded') !== 'true';
-      rEl.classList.toggle('eps-open', open); daEpsEl.open = open;
+      daEpsEl.open = open;
       if(open && daEpsEl.scrollIntoView) daEpsEl.scrollIntoView({ block: 'nearest' });
       return rListPaint();
     }
@@ -11933,7 +11972,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     rTracks.hidden = hide; jList.hidden = hide; jNote.hidden = hide;
     rListPaint();
   });
-  if(daEpsEl) daEpsEl.addEventListener('toggle', function(){ if(!daEpsEl.open) rEl.classList.remove('eps-open'); rListPaint(); });
+  if(daEpsEl) daEpsEl.addEventListener('toggle', rListPaint);
   rListPaint();
   rVol.addEventListener('input', function(){
     radioVolume(+rVol.value);
