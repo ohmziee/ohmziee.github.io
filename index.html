@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-B7aqVaNPIdBLj6QtQ1CYP1bulVA6KXpvlKZQg6P873E=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-E7Lv0Hzdb7G70ri81mayfSMNvOgvlxuZGckBIrPb0/Q=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -918,7 +918,7 @@ body.focus-da #radio .r-screen.r-da{height:min(20rem,36vh);margin:.8rem .9rem .5
   box-shadow:inset 0 0 40px rgba(0,0,0,.95),0 0 0 1px #4a3416,0 0 0 4px #1a0f08}
 body.focus-da #radio .r-screen.r-da::after{content:'';position:absolute;inset:0;z-index:6;pointer-events:none;border-radius:inherit;
   background:linear-gradient(160deg,rgba(255,240,210,.09),rgba(255,255,255,0) 38%),radial-gradient(ellipse at 50% 120%,rgba(0,0,0,.45),transparent 60%)}
-body.da-finish.focus-da #radio .r-screen.r-da::after{background:linear-gradient(160deg,rgba(255,240,210,.11),rgba(255,255,255,0) 34%),radial-gradient(ellipse 60% 22% at 22% 4%,rgba(255,248,230,.10),transparent 70%),radial-gradient(ellipse at 50% 50%,transparent 62%,rgba(0,0,0,.32) 100%),radial-gradient(ellipse at 50% 120%,rgba(0,0,0,.45),transparent 60%);box-shadow:inset 0 1px 0 rgba(255,240,210,.12),inset 0 -1px 0 rgba(0,0,0,.6)}
+body.focus-da #radio .r-screen.r-da::after{background:linear-gradient(160deg,rgba(255,240,210,.11),rgba(255,255,255,0) 34%),radial-gradient(ellipse 60% 22% at 22% 4%,rgba(255,248,230,.10),transparent 70%),radial-gradient(ellipse at 50% 50%,transparent 62%,rgba(0,0,0,.32) 100%),radial-gradient(ellipse at 50% 120%,rgba(0,0,0,.45),transparent 60%);box-shadow:inset 0 1px 0 rgba(255,240,210,.12),inset 0 -1px 0 rgba(0,0,0,.6)}
 body.focus-da #radio .r-da .da-vinyl{width:11rem;height:11rem;min-width:11rem;min-height:11rem;max-width:11rem;max-height:11rem;flex:0 0 11rem}
 body.focus-da #radio .da-vlabel{width:4rem;height:4rem}
 #radio .da-dial{position:relative;height:2.7rem;border-radius:6px;overflow:hidden;
@@ -2320,6 +2320,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
         <span class="a-all">ALL</span><input type="range" id="ambMaster" min="0" max="100" value="35" aria-label="ambience volume">
         <span class="a-rain-cell"><button type="button" id="ambOn-rain" aria-pressed="false" title="rain, as heavy as the sky above the page: no rain, no sound">RAIN</button><button type="button" class="a-info" id="ambRainInfo" aria-expanded="false" aria-controls="ambRainNote" title="about rain">?</button></span><input type="range" id="ambVol-rain" min="0" max="100" value="50" aria-label="rain volume">
         <small class="a-note" id="ambRainNote" hidden>rain intensity is set by the <kbd>rain</kbd> command in TERMINAL &mdash; <kbd>rain 0</kbd> means clear sky, no sound</small>
+        <button type="button" id="ambOn-fire" aria-pressed="false">FIRE</button><input type="range" id="ambVol-fire" min="0" max="100" value="50" aria-label="fire volume">
         <button type="button" id="ambOn-crickets" aria-pressed="false">CRICKETS</button><input type="range" id="ambVol-crickets" min="0" max="100" value="50" aria-label="crickets volume">
         <button type="button" id="ambOn-loons" aria-pressed="false">LOONS</button><input type="range" id="ambVol-loons" min="0" max="100" value="50" aria-label="loons volume">
         <button type="button" id="ambOn-frogs" aria-pressed="false">FROGS</button><input type="range" id="ambVol-frogs" min="0" max="100" value="50" aria-label="frogs volume">
@@ -3666,17 +3667,19 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
 
   /* ── the night, heard ───────────────────────────────────────
      AMBIENCE, at the foot of the radio, is a small mixer: rain, crickets,
-     waves, loons, frogs, ocean and birds, each with a switch and a level,
+     fire, loons, frogs, ocean and birds, each with a switch and a level,
      under an ALL row (one switch, one master level).
      Rain is made here with Web Audio and is on by default. It follows the
      rain level exactly (the slider, or `rain N` in the terminal): 0 is
      silence, low numbers a soft drizzle with the odd far-off roll, 100 a
      downpour with thunder close and often. Each lightning strike is
      answered a beat late, nearer strikes sooner.
-     The other six are field recordings (Pixabay, free to use), cut to short
+     The others are field recordings (Pixabay, free to use), cut to short
      loops and matched in loudness (-24 LUFS, the loon -22), served from
-     jukebox/ambient/ beside the radio's tracks. They start off, and a file
-     is only fetched when its layer is first switched on. The loops are
+     jukebox/ambient/ beside the radio's tracks. The fire is left at its own
+     -31 so the crackles keep their snap: it is on by default and sits well
+     under the rain. The rest start off, and a file is only fetched when
+     its layer is first switched on. The loops are
      decoded at 22 kHz (half the memory) and sewn end to start with a
      crossfade, so they never click, and each starts at a random point. A
      layer switched off lets go of its sound 20 seconds later.
@@ -3692,7 +3695,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
      starts then. It sits lower while the radio plays and keeps going in a
      background tab. Remembered: exiled.ambience (ALL on/off), exiled.ambVol
      (the master level) and exiled.ambMix (each layer's switch and level). */
-  var ambKinds = ['rain', 'crickets', 'loons', 'frogs', 'ocean', 'birds'];
+  var ambKinds = ['rain', 'fire', 'crickets', 'loons', 'frogs', 'ocean', 'birds'];
   /* base: the gain that puts a layer at its half-way level on a par with
      the rest. room: how much of the mix it takes when on, so a busy layer
      pulls the others back more than a sparse one. send: how much goes to
@@ -3702,6 +3705,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
      soon: built but not offered yet: its row is hidden and it stays off */
   var ambSpec = {
     rain:     { base: 1,   room: 1,   send: 0,   on: true },
+    fire:     { base: .8,  room: .2,  send: 0,   on: true, duck: true, file: 'fire', seam: 3 },
     crickets: { base: 1,   room: .6,  send: .05, duck: true, file: 'crickets', seam: 2 },
     loons:    { base: .6,  room: .3,  send: .25, file: 'loon' },
     frogs:    { base: 1,   room: .7,  send: .08, duck: true, file: 'frogs', seam: 2 },
@@ -3716,6 +3720,9 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   try { var vs = localStorage.getItem('exiled.ambVol'); if(vs !== null && vs !== '' && !isNaN(+vs)) amb.vol = Math.max(0, Math.min(1, +vs)); } catch(e){}
   try {
     var mixSaved = JSON.parse(localStorage.getItem('exiled.ambMix') || 'null');
+    /* a mix kept from before the fire: lit on DEFAULT, left out of a mix of their own */
+    var pre0 = localStorage.getItem('exiled.ambPreset'), own0 = JSON.parse(localStorage.getItem('exiled.ambCustom') || 'null');
+    if(pre0 ? pre0 !== 'default' : mixSaved || localStorage.getItem('exiled.rain') !== null) amb.layer.fire.on = pre0 === 'dusk' || !!(pre0 === 'custom' && own0 && own0.mix && own0.mix.fire && own0.mix.fire.on);
     if(mixSaved) ambKinds.forEach(function(k){
       var m = mixSaved[k];
       if(!m) return;
@@ -3984,9 +3991,9 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
      exiled.ambPreset and exiled.ambCustom ({ mix, rain }) */
   var ambPresetList = ['off', 'night', 'dusk', 'custom', 'default'];
   var ambPresetMix = {
-    'default': { rain: 55, on: ['rain'] },
+    'default': { rain: 55, on: ['rain', 'fire'] },
     night:     { rain: 72, on: ['rain', 'crickets', 'loons', 'frogs'] },
-    dusk:      { rain: 0,  on: ['birds'] }
+    dusk:      { rain: 0,  on: ['birds', 'fire'] }
   };
   var ambPreset = 'custom', ambCustom = null;
   function ambMixNow(){ var m = {}; ambKinds.forEach(function(k){ m[k] = { on: amb.layer[k].on, vol: amb.layer[k].vol }; }); return m; }
@@ -7457,7 +7464,6 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     { t: 'The Moth', f: 'Monologue _ The Moth [ANY].m4a', cat: 'monologue', tag: 'ANY', d: 34 },
     { t: 'The Recommendations', f: 'Monologue _ The Recommendations [ANY].m4a', cat: 'monologue', tag: 'ANY', d: 42 },
     { t: 'The Rehearsal', f: 'Monologue _ The Rehearsal [ANY].m4a', cat: 'monologue', tag: 'ANY', d: 42 },
-    { t: 'The Rules Under the Desk', f: 'Monologue _ The Rules Under the Desk [ANY].m4a', cat: 'monologue', tag: 'ANY', d: 57 },
     { t: 'The Snooze Button', f: 'Monologue _ The Snooze Button [ANY].m4a', cat: 'monologue', tag: 'ANY', d: 17 },
     { t: 'Thermostats', f: 'Monologue _ Thermostats [ANY].m4a', cat: 'monologue', tag: 'ANY', d: 25 },
     { t: 'Umbrellas', f: 'Monologue _ Umbrellas [ANY].m4a', cat: 'monologue', tag: 'ANY', d: 19 },
@@ -7646,6 +7652,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     { t: 'The Silence Log', f: 'DJ Break _ The Silence Log [ANY].m4a', cat: 'dj_break', tag: 'ANY', d: 28 },
     { t: 'The Spare Chair', f: 'DJ Break _ The Spare Chair [ANY].m4a', cat: 'dj_break', tag: 'ANY', d: 24 },
     { t: 'The Tape', f: 'DJ Break _ The Tape [ANY].m4a', cat: 'dj_break', tag: 'ANY', d: 28 },
+    { t: 'House Rules', f: 'DJ Break _ House Rules [ANY].m4a', cat: 'dj_break', tag: 'ANY', d: 79 },
     { t: 'Turn Signals', f: 'Monologue _ Turn Signals [ANY].m4a', cat: 'monologue', tag: 'ANY', d: 24 },
     { t: 'Hiccups', f: 'Monologue _ Hiccups [ANY].m4a', cat: 'monologue', tag: 'ANY', d: 26 },
     { t: 'Pens', f: 'Monologue _ Pens [ANY].m4a', cat: 'monologue', tag: 'ANY', d: 21 },
@@ -8376,11 +8383,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
        the screen is 200..440 x 322..502 */
     var scrX = 200, scrY = 326, scrW = 240, scrH = 176, knobY = 538;
     /* the set finish (beautify step 4): lacquer, hairline brass, soft contact
-       shadows, glass reflections. off until Oms signs it off: exiled.daFinish = '1' turns it on
-       for review shots */
-    var daFin = false;
-    try { daFin = localStorage.getItem('exiled.daFinish') === '1'; } catch(e){}
-    document.body.classList.toggle('da-finish', daFin);
+       shadows, glass reflections */
     /* a hairline catching the light from the top left: bright where the edge
        faces up-left, dark where it faces down-right */
     function hairArc(x, y, r, w, a){
@@ -9147,12 +9150,10 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
 
     function knob(x, y, r, ang){
       c.save(); c.translate(x, y);
-      if(daFin){
-        /* a soft contact shadow, darkest right under the skirt */
-        var ksh = c.createRadialGradient(1.5, 3, r * 0.6, 1.5, 3, r + 9);
-        ksh.addColorStop(0, 'rgba(0,0,0,.7)'); ksh.addColorStop(0.55, 'rgba(0,0,0,.35)'); ksh.addColorStop(1, 'rgba(0,0,0,0)');
-        c.fillStyle = ksh; c.beginPath(); c.arc(1.5, 3, r + 9, 0, tau); c.fill();
-      } else { c.fillStyle = 'rgba(0,0,0,.5)'; c.beginPath(); c.arc(2, 4, r + 5, 0, tau); c.fill(); }
+      /* a soft contact shadow, darkest right under the skirt */
+      var ksh = c.createRadialGradient(1.5, 3, r * 0.6, 1.5, 3, r + 9);
+      ksh.addColorStop(0, 'rgba(0,0,0,.7)'); ksh.addColorStop(0.55, 'rgba(0,0,0,.35)'); ksh.addColorStop(1, 'rgba(0,0,0,0)');
+      c.fillStyle = ksh; c.beginPath(); c.arc(1.5, 3, r + 9, 0, tau); c.fill();
       /* a brass skirt with a scale of ticks */
       var bk = c.createLinearGradient(-r, -r, r, r); bk.addColorStop(0, '#e0bd78'); bk.addColorStop(0.5, '#8a6a2c'); bk.addColorStop(1, '#3a2810');
       c.fillStyle = bk; c.beginPath(); c.arc(0, 0, r + 4, 0, tau); c.fill();
@@ -9165,15 +9166,13 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       for(var i = 0; i < 24; i++){ var a = i / 24 * tau; c.beginPath(); c.moveTo(Math.cos(a) * (r - 4), Math.sin(a) * (r - 4)); c.lineTo(Math.cos(a) * r, Math.sin(a) * r); c.stroke(); }
       c.strokeStyle = '#e9d9b6'; c.lineWidth = 3; c.lineCap = 'round';
       c.beginPath(); c.moveTo(Math.cos(ang) * 4, Math.sin(ang) * 4); c.lineTo(Math.cos(ang) * (r - 5), Math.sin(ang) * (r - 5)); c.stroke();
-      if(daFin){
-        c.lineCap = 'butt';
-        hairArc(0, 0, r + 3.7, 0.6, 0.55);
-        hairArc(0, 0, r - 0.4, 0.5, 0.3);
-        /* the bakelite's gloss: a soft window of light up and left */
-        var kgl = c.createRadialGradient(-r * 0.38, -r * 0.42, 0, -r * 0.38, -r * 0.42, r * 0.55);
-        kgl.addColorStop(0, 'rgba(255,250,235,.3)'); kgl.addColorStop(1, 'rgba(255,250,235,0)');
-        c.fillStyle = kgl; c.beginPath(); c.arc(0, 0, r - 0.6, 0, tau); c.fill();
-      }
+      c.lineCap = 'butt';
+      hairArc(0, 0, r + 3.7, 0.6, 0.55);
+      hairArc(0, 0, r - 0.4, 0.5, 0.3);
+      /* the bakelite's gloss: a soft window of light up and left */
+      var kgl = c.createRadialGradient(-r * 0.38, -r * 0.42, 0, -r * 0.38, -r * 0.42, r * 0.55);
+      kgl.addColorStop(0, 'rgba(255,250,235,.3)'); kgl.addColorStop(1, 'rgba(255,250,235,0)');
+      c.fillStyle = kgl; c.beginPath(); c.arc(0, 0, r - 0.6, 0, tau); c.fill();
       c.restore();
     }
     /* the power switch is a push-pull knob: oxblood bakelite on a brass skirt.
@@ -9372,7 +9371,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       for(var ft = 0; ft < 2; ft++){
         var fx0 = ft ? 424 : 166, fgr = c.createLinearGradient(fx0, 0, fx0 + 50, 0);
         fgr.addColorStop(0, '#120804'); fgr.addColorStop(0.45, '#4a2a12'); fgr.addColorStop(1, '#100703');
-        if(daFin){ var fsh = c.createRadialGradient(fx0 + 25, 602, 2, fx0 + 25, 602, 32); fsh.addColorStop(0, 'rgba(0,0,0,.75)'); fsh.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = fsh; c.beginPath(); c.ellipse(fx0 + 25, 602, 32, 5, 0, 0, tau); c.fill(); }
+        var fsh = c.createRadialGradient(fx0 + 25, 602, 2, fx0 + 25, 602, 32); fsh.addColorStop(0, 'rgba(0,0,0,.75)'); fsh.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = fsh; c.beginPath(); c.ellipse(fx0 + 25, 602, 32, 5, 0, 0, tau); c.fill();
         c.fillStyle = fgr; rr(fx0, 582, 50, 20, 7); c.fill();
         c.fillStyle = 'rgba(255,210,150,.12)'; c.fillRect(fx0 + 6, 585, 38, 2);
       }
@@ -9402,14 +9401,12 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
         var sg0 = c.createLinearGradient(150, 0, 330, 0); sg0.addColorStop(0, 'rgba(' + fl[1] + ',' + (0.28 * fl[0]) + ')'); sg0.addColorStop(1, 'rgba(' + fl[1] + ',0)');
         c.globalCompositeOperation = 'lighter'; c.fillStyle = sg0; c.fillRect(150, 70, 180, 516); c.globalCompositeOperation = 'source-over';
       }
-      if(daFin){
-        /* deep lacquer: the wood sinks darker toward the floor, and the
-           clear coat holds a broad soft reflection across the upper left */
-        var lq = c.createLinearGradient(0, 70, 0, 586); lq.addColorStop(0, 'rgba(0,0,0,0)'); lq.addColorStop(0.55, 'rgba(10,4,1,.12)'); lq.addColorStop(1, 'rgba(10,4,1,.38)');
-        c.fillStyle = lq; c.fillRect(150, 70, 340, 516);
-        var lr = c.createLinearGradient(170, 80, 330, 330); lr.addColorStop(0, 'rgba(255,232,200,0)'); lr.addColorStop(0.42, 'rgba(255,232,200,.13)'); lr.addColorStop(0.5, 'rgba(255,232,200,.02)'); lr.addColorStop(0.58, 'rgba(255,232,200,.08)'); lr.addColorStop(1, 'rgba(255,232,200,0)');
-        c.fillStyle = lr; c.fillRect(150, 70, 340, 516);
-      }
+      /* deep lacquer: the wood sinks darker toward the floor, and the
+         clear coat holds a broad soft reflection across the upper left */
+      var lq = c.createLinearGradient(0, 70, 0, 586); lq.addColorStop(0, 'rgba(0,0,0,0)'); lq.addColorStop(0.55, 'rgba(10,4,1,.12)'); lq.addColorStop(1, 'rgba(10,4,1,.38)');
+      c.fillStyle = lq; c.fillRect(150, 70, 340, 516);
+      var lr = c.createLinearGradient(170, 80, 330, 330); lr.addColorStop(0, 'rgba(255,232,200,0)'); lr.addColorStop(0.42, 'rgba(255,232,200,.13)'); lr.addColorStop(0.5, 'rgba(255,232,200,.02)'); lr.addColorStop(0.58, 'rgba(255,232,200,.08)'); lr.addColorStop(1, 'rgba(255,232,200,0)');
+      c.fillStyle = lr; c.fillRect(150, 70, 340, 516);
       c.restore();
       cabinetPath(3); c.strokeStyle = 'rgba(138,90,44,.6)'; c.lineWidth = 2; c.stroke();
       /* wear: the finish rubbed pale along the edges, worst at the corners hands grab */
@@ -9420,15 +9417,13 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       var ash = c.createLinearGradient(0, 70, 0, 200); ash.addColorStop(0, 'rgba(255,225,180,.16)'); ash.addColorStop(1, 'rgba(255,225,180,0)');
       cabinetPath(1); c.strokeStyle = ash; c.lineWidth = 6; c.stroke(); c.restore();
       cabinetPath(9); c.strokeStyle = party ? 'hsla(' + ((hue + 40) % 360) + ',80%,62%,.5)' : 'rgba(201,162,90,.4)'; c.lineWidth = 1.2; c.stroke();
-      if(daFin){
-        /* a crisp outer edge, a lit hairline round the crown, and the brass
-           inlay catching the light along its top */
-        cabinetPath(0); c.strokeStyle = 'rgba(0,0,0,.65)'; c.lineWidth = 0.8; c.stroke();
-        var eh = c.createLinearGradient(0, 70, 0, 330); eh.addColorStop(0, 'rgba(255,228,185,.65)'); eh.addColorStop(1, 'rgba(255,228,185,0)');
-        cabinetPath(1.2); c.strokeStyle = eh; c.lineWidth = 0.9; c.stroke();
-        var ih = c.createLinearGradient(0, 79, 0, 380); ih.addColorStop(0, 'rgba(255,236,190,.6)'); ih.addColorStop(1, 'rgba(255,236,190,0)');
-        if(!party){ cabinetPath(8.5); c.strokeStyle = ih; c.lineWidth = 0.45; c.stroke(); }
-      }
+      /* a crisp outer edge, a lit hairline round the crown, and the brass
+         inlay catching the light along its top */
+      cabinetPath(0); c.strokeStyle = 'rgba(0,0,0,.65)'; c.lineWidth = 0.8; c.stroke();
+      var eh = c.createLinearGradient(0, 70, 0, 330); eh.addColorStop(0, 'rgba(255,228,185,.65)'); eh.addColorStop(1, 'rgba(255,228,185,0)');
+      cabinetPath(1.2); c.strokeStyle = eh; c.lineWidth = 0.9; c.stroke();
+      var ih = c.createLinearGradient(0, 79, 0, 380); ih.addColorStop(0, 'rgba(255,236,190,.6)'); ih.addColorStop(1, 'rgba(255,236,190,0)');
+      if(!party){ cabinetPath(8.5); c.strokeStyle = ih; c.lineWidth = 0.45; c.stroke(); }
       cabinetPath(14); c.strokeStyle = 'rgba(0,0,0,.5)'; c.lineWidth = 3; c.stroke();
       cabinetPath(20); c.fillStyle = '#140a05'; c.fill();
       /* the face: darker wood with its own faint grain, rubbed lighter where
@@ -9504,19 +9499,17 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       c.fillStyle = cap; c.beginPath(); c.arc(320, pivY, 6.5, 0, tau); c.fill(); c.strokeStyle = 'rgba(30,16,6,.8)'; c.lineWidth = 0.8; c.stroke();
       var sg = c.createLinearGradient(190, 105, 330, 260); sg.addColorStop(0, 'rgba(255,255,255,.2)'); sg.addColorStop(0.5, 'rgba(255,255,255,.04)'); sg.addColorStop(1, 'rgba(255,255,255,0)');
       c.fillStyle = sg; c.fillRect(190, 105, 260, 140);
-      if(daFin){
-        /* the dial glass: a curved window reflection hugging the upper-left
-           rim, and a thin bright edge where the glass meets the bezel */
-        c.lineCap = 'round';
-        c.strokeStyle = 'rgba(255,250,235,.2)'; c.lineWidth = 10; c.beginPath(); c.arc(320, 235, 116, Math.PI * 1.13, Math.PI * 1.42); c.stroke();
-        c.strokeStyle = 'rgba(255,250,235,.34)'; c.lineWidth = 1.6; c.beginPath(); c.arc(320, 235, 109, Math.PI * 1.17, Math.PI * 1.36); c.stroke();
-        c.strokeStyle = 'rgba(255,250,235,.1)'; c.lineWidth = 5; c.beginPath(); c.arc(320, 235, 116, Math.PI * 1.62, Math.PI * 1.72); c.stroke();
-        c.lineCap = 'butt';
-      }
+      /* the dial glass: a curved window reflection hugging the upper-left
+         rim, and a thin bright edge where the glass meets the bezel */
+      c.lineCap = 'round';
+      c.strokeStyle = 'rgba(255,250,235,.2)'; c.lineWidth = 10; c.beginPath(); c.arc(320, 235, 116, Math.PI * 1.13, Math.PI * 1.42); c.stroke();
+      c.strokeStyle = 'rgba(255,250,235,.34)'; c.lineWidth = 1.6; c.beginPath(); c.arc(320, 235, 109, Math.PI * 1.17, Math.PI * 1.36); c.stroke();
+      c.strokeStyle = 'rgba(255,250,235,.1)'; c.lineWidth = 5; c.beginPath(); c.arc(320, 235, 116, Math.PI * 1.62, Math.PI * 1.72); c.stroke();
+      c.lineCap = 'butt';
       c.restore();
       moonFx();
       winPath(); c.strokeStyle = '#6e4f1f'; c.lineWidth = 7; c.stroke(); c.strokeStyle = party ? 'hsl(' + ((hue + 40) % 360) + ',80%,62%)' : '#c9a25a'; c.lineWidth = 3; c.stroke();
-      if(daFin && !party){ hairArc(320, 235, 131.2, 0.6, 0.6); hairArc(320, 235, 128.6, 0.5, 0.35); }
+      if(!party){ hairArc(320, 235, 131.2, 0.6, 0.6); hairArc(320, 235, 128.6, 0.5, 0.35); }
       /* the crown: a plain brass finial */
       c.fillStyle = '#1a1007'; c.beginPath(); c.arc(320, 92, 8, 0, tau); c.fill(); c.strokeStyle = '#8a6a2c'; c.lineWidth = 2; c.stroke();
       c.fillStyle = 'rgba(255,220,160,.25)'; c.beginPath(); c.arc(318, 90, 2, 0, tau); c.fill();
@@ -9587,7 +9580,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
         c.fillStyle = 'rgba(30,16,6,0.95)'; c.fillRect(GX + GW / 2 - 1.2, GY, 2.4, GHh);
         c.restore();
         rr(GX, GY, GW, GHh, 6); c.strokeStyle = '#8a6a2c'; c.lineWidth = 2; c.stroke();
-        if(daFin && !party){ rr(GX - 0.7, GY - 0.7, GW + 1.4, GHh + 1.4, 6.6); var fh = c.createLinearGradient(0, GY, 0, GY + GHh); fh.addColorStop(0, 'rgba(255,236,190,.45)'); fh.addColorStop(1, 'rgba(255,236,190,0)'); c.strokeStyle = fh; c.lineWidth = 0.5; c.stroke(); }
+        if(!party){ rr(GX - 0.7, GY - 0.7, GW + 1.4, GHh + 1.4, 6.6); var fh = c.createLinearGradient(0, GY, 0, GY + GHh); fh.addColorStop(0, 'rgba(255,236,190,.45)'); fh.addColorStop(1, 'rgba(255,236,190,0)'); c.strokeStyle = fh; c.lineWidth = 0.5; c.stroke(); }
       }
       /* the screen's bezel (the screen itself is the DOM box over it) */
       var bz = c.createLinearGradient(scrX, scrY - 6, scrX + scrW, scrY + scrH + 6);
@@ -9600,7 +9593,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
         c.strokeStyle = '#4a3414'; c.lineWidth = 0.9; c.beginPath(); c.moveTo(scx - 1.8, scy - 1); c.lineTo(scx + 1.8, scy + 1); c.stroke();
       }
       rr(scrX, scrY, scrW, scrH, 6); c.fillStyle = '#030303'; c.fill();
-      if(daFin && !party){
+      if(!party){
         /* the bezel's edges: lit along the top and left, shadowed below */
         var bh = c.createLinearGradient(scrX, scrY - 7, scrX + scrW * 0.4, scrY + scrH + 7); bh.addColorStop(0, 'rgba(255,240,200,.7)'); bh.addColorStop(0.5, 'rgba(255,240,200,.1)'); bh.addColorStop(1, 'rgba(0,0,0,.5)');
         rr(scrX - 6.6, scrY - 6.6, scrW + 13.2, scrH + 13.2, 9.6); c.strokeStyle = bh; c.lineWidth = 0.6; c.stroke();
