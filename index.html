@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-dNgQS1wlrtOFpgjexbHnmH+RA/2OCym+53+wjYM+PCw=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-VBrMEup13c1LvbL+ti3wWi0FxJ3ff2/puvlCF7VcYEA=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -3690,7 +3690,8 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
      fire, loons, frogs, ocean and birds, each with a switch and a level,
      under an ALL row (one switch, one master level).
      Rain is made here with Web Audio and is on by default. It follows the
-     rain level exactly (the slider, or `rain N` in the terminal): 0 is
+     rain level exactly (the slider, or `rain N` in the terminal), and at
+     55 it is as loud as the crickets and frogs (-24 LUFS, measured): 0 is
      silence, low numbers a soft drizzle with the odd far-off roll, 100 a
      downpour with thunder close and often. Each lightning strike is
      answered a beat late, nearer strikes sooner.
@@ -3699,7 +3700,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
      jukebox/ambient/ beside the radio's tracks. The fire is left at its own
      -31 so the crackles keep their snap. It is on in every preset, since the
      campfire is in every scene, and follows the fire level (`fire N` in the
-     terminal): out is silence, 50 sits under the rain, and toward 100 it
+     terminal): out is silence, 50 sits 3 dB under the rain, and toward 100 it
      roars. The rest start off, and a file is only fetched when
      its layer is first switched on. The loops are
      decoded at 22 kHz (half the memory) and sewn end to start with a
@@ -3726,7 +3727,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
      seam: a loop, crossfaded over this many seconds (none: a one-shot).
      soon: built but not offered yet: its row is hidden and it stays off */
   var ambSpec = {
-    rain:     { base: 1,   room: 1,   send: 0,   on: true },
+    rain:     { base: .63, room: 1,   send: 0,   on: true },
     fire:     { base: .8,  room: .2,  send: 0,   on: true, duck: true, file: 'fire', seam: 3 },
     crickets: { base: 1,   room: .6,  send: .05, duck: true, file: 'crickets', seam: 2 },
     loons:    { base: .6,  room: .3,  send: .25, file: 'loon' },
@@ -3954,7 +3955,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     });
     /* the fire surges as it rages, and is heard over the rain by then */
     var f = fireNow(), big = Math.max(0, f * 2 - 1), surge = 1 + (Math.random() - .5) * .5 * big;
-    var fireK = f ? (.25 + 1.4 * f + 2.85 * f * f * f) * surge : 0;
+    var fireK = f ? (.25 + 3.44 * f + .81 * f * f * f) * surge : 0;
     var pull = Math.pow(Math.max(1, room), -.4);
     ambKinds.forEach(function(n){
       var L = amb.layer[n];
