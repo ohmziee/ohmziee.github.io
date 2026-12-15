@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-zxbuPZ8B+iNBzpbzRWa3SEu37zaBBCIrWXhf9Z3foLc=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-2vY7oB2fE7FG3RLKapcaZw42MRxd6mHI9eSpsQZuF7Y=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -2319,7 +2319,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       <div class="a-body" id="ambBody" hidden>
         <span class="a-all">ALL</span><input type="range" id="ambMaster" min="0" max="100" value="35" aria-label="ambience volume">
         <span class="a-rain-cell"><button type="button" id="ambOn-rain" aria-pressed="false" title="rain, as heavy as the sky above the page: no rain, no sound">RAIN</button><button type="button" class="a-info" id="ambRainInfo" aria-expanded="false" aria-controls="ambRainNote" title="about rain">?</button></span><input type="range" id="ambVol-rain" min="0" max="100" value="50" aria-label="rain volume">
-        <small class="a-note" id="ambRainNote" hidden>rain intensity is set by the <kbd>rain</kbd> command in TERMINAL &mdash; <kbd>rain 0</kbd> means clear sky, no sound</small>
+        <small class="a-note" id="ambRainNote" hidden>rain intensity is set by the <kbd>rain</kbd> command in TERMINAL &mdash; <kbd>rain 0</kbd> means clear sky, no sound. the campfire has <kbd>fire</kbd> too, from <kbd>fire 0</kbd> (out) to <kbd>fire 100</kbd></small>
         <button type="button" id="ambOn-fire" aria-pressed="false">FIRE</button><input type="range" id="ambVol-fire" min="0" max="100" value="50" aria-label="fire volume">
         <button type="button" id="ambOn-crickets" aria-pressed="false">CRICKETS</button><input type="range" id="ambVol-crickets" min="0" max="100" value="50" aria-label="crickets volume">
         <button type="button" id="ambOn-loons" aria-pressed="false">LOONS</button><input type="range" id="ambVol-loons" min="0" max="100" value="50" aria-label="loons volume">
@@ -3286,6 +3286,26 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     if(!quiet) setTimeout(function(){ speak('oh no. oh no it\u2019s pretty.', 3400); }, 900);
   }
 
+  /* the campfire's level, 0-100 (terminal: fire N): how high every campfire on
+     the site burns and how loud it is heard. 0 is out, down to the coals, 50 a
+     good campfire, 100 a rage. remembered: exiled.fire */
+  var fireLvl = 50;
+  try{ var fsv = localStorage.getItem('exiled.fire'); if(fsv !== null && fsv !== '' && !isNaN(+fsv)) fireLvl = Math.max(0, Math.min(100, +fsv)); }catch(e){}
+  function setFire(v){
+    fireLvl = Math.max(0, Math.min(100, +v));
+    try{ localStorage.setItem('exiled.fire', fireLvl); }catch(e){}
+    ambTick();
+    if(typeof daSet !== 'undefined' && daSet) daSet.kick();
+  }
+  /* the level as it burns, 0..1: a blood moon makes a lit fire rage */
+  function fireNow(){ return (bloodMoon && fireLvl ? Math.max(fireLvl, 80) : fireLvl) / 100; }
+  /* how tall the flames stand against a good campfire's: 0 out, 1 at 50, 2.5 at 100 */
+  function fireTall(f){ return f <= 0.5 ? Math.pow(f * 2, 0.7) : 1 + Math.pow(f * 2 - 1, 1.3) * 1.5; }
+  /* rain beats a fire down, a raging one much less */
+  function fireDamp(f, rain){ return 1 - 0.45 * rain * (1 - 0.75 * Math.max(0, f * 2 - 1)); }
+  /* the light it throws: nothing but the coals at 0, 1 at 50, half as much again at 100 */
+  function fireLit(f){ return f <= 0.5 ? 0.08 + 1.84 * f : 1 + (f - 0.5) * 1.1; }
+
   /* keep: the blood moon's own drizzle, not saved and not ending it */
   function setRain(v, keep){
     var was = intensity;
@@ -3677,8 +3697,10 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
      The others are field recordings (Pixabay, free to use), cut to short
      loops and matched in loudness (-24 LUFS, the loon -22), served from
      jukebox/ambient/ beside the radio's tracks. The fire is left at its own
-     -31 so the crackles keep their snap: it is on by default and sits well
-     under the rain. The rest start off, and a file is only fetched when
+     -31 so the crackles keep their snap. It is on in every preset, since the
+     campfire is in every scene, and follows the fire level (`fire N` in the
+     terminal): out is silence, 50 sits under the rain, and toward 100 it
+     roars. The rest start off, and a file is only fetched when
      its layer is first switched on. The loops are
      decoded at 22 kHz (half the memory) and sewn end to start with a
      crossfade, so they never click, and each starts at a random point. A
@@ -3720,9 +3742,15 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   try { var vs = localStorage.getItem('exiled.ambVol'); if(vs !== null && vs !== '' && !isNaN(+vs)) amb.vol = Math.max(0, Math.min(1, +vs)); } catch(e){}
   try {
     var mixSaved = JSON.parse(localStorage.getItem('exiled.ambMix') || 'null');
-    /* a mix kept from before the fire: lit on DEFAULT, left out of a mix of their own */
-    var pre0 = localStorage.getItem('exiled.ambPreset'), own0 = JSON.parse(localStorage.getItem('exiled.ambCustom') || 'null');
-    if(pre0 ? pre0 !== 'default' : mixSaved || localStorage.getItem('exiled.rain') !== null) amb.layer.fire.on = pre0 === 'dusk' || !!(pre0 === 'custom' && own0 && own0.mix && own0.mix.fire && own0.mix.fire.on);
+    /* the campfire is in every scene, so a mix kept from before it was heard is
+       lit once; put out by hand after that, it stays out */
+    if(localStorage.getItem('exiled.fireLit') === null){
+      var own0 = JSON.parse(localStorage.getItem('exiled.ambCustom') || 'null');
+      [mixSaved, own0 && own0.mix].forEach(function(m){ if(m) m.fire = { on: true, vol: m.fire && m.fire.vol > 0 ? m.fire.vol : .5 }; });
+      if(mixSaved) localStorage.setItem('exiled.ambMix', JSON.stringify(mixSaved));
+      if(own0) localStorage.setItem('exiled.ambCustom', JSON.stringify(own0));
+      localStorage.setItem('exiled.fireLit', '1');
+    }
     if(mixSaved) ambKinds.forEach(function(k){
       var m = mixSaved[k];
       if(!m) return;
@@ -3797,7 +3825,12 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     amb.hiss = ac.createGain(); amb.hiss.gain.value = 0;
     s2.connect(hp); hp.connect(amb.hissF); amb.hissF.connect(amb.hiss); amb.hiss.connect(R);
     amb.thunder = ac.createGain(); amb.thunder.gain.value = 1.3; amb.thunder.connect(R);
-    s1.start(0); s2.start(0, 1.7);
+    /* a big fire's roar: the low breath under the crackle, only heard past half way */
+    var s3 = ac.createBufferSource(); s3.buffer = amb.white; s3.loop = true;
+    var rf = ac.createBiquadFilter(); rf.type = 'lowpass'; rf.frequency.value = 240; rf.Q.value = .4;
+    amb.roar = ac.createGain(); amb.roar.gain.value = 0;
+    s3.connect(rf); rf.connect(amb.roar); amb.roar.connect(amb.layer.fire.duck);
+    s1.start(0); s2.start(0, 1.7); s3.start(0, .9);
   }
   /* decoded at 22 kHz where the browser allows it (half the memory of the
      page's own rate; nothing out here sings above 11 kHz) */
@@ -3851,7 +3884,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
      while on, let go of 20 seconds after it is switched off */
   function ambLoop(k, now){
     var L = amb.layer[k];
-    if(L.on && L.vol > 0){
+    if(L.on && L.vol > 0 && (k !== 'fire' || fireLvl)){
       L.offAt = 0;
       if(!L.buf){ ambLoad(k); return; }
       if(!L.src){
@@ -3919,11 +3952,15 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       var L = amb.layer[n];
       if(L.on && L.vol > 0 && (n !== 'rain' || k)) room += ambSpec[n].room * (n === 'rain' ? .4 + k * .6 : 1);
     });
+    /* the fire surges as it rages, and is heard over the rain by then */
+    var f = fireNow(), big = Math.max(0, f * 2 - 1), surge = 1 + (Math.random() - .5) * .5 * big;
+    var fireK = f ? (.25 + 1.4 * f + 2.85 * f * f * f) * surge : 0;
     var pull = Math.pow(Math.max(1, room), -.4);
     ambKinds.forEach(function(n){
       var L = amb.layer[n];
-      L.g.gain.setTargetAtTime(L.on ? ambSpec[n].base * ambCurve(L.vol) * pull : 0, t, .4);
+      L.g.gain.setTargetAtTime(L.on ? ambSpec[n].base * ambCurve(L.vol) * pull * (n === 'fire' ? fireK : 1) : 0, t, n === 'fire' ? .7 : .4);
     });
+    amb.roar.gain.setTargetAtTime(big * big * .6, t, .9);
     amb.body.gain.setTargetAtTime(k ? (.06 + k * .62) * gust : 0, t, 1.4);
     amb.bodyF.frequency.setTargetAtTime(500 + k * 900, t, 2);
     amb.hiss.gain.setTargetAtTime(k ? (.008 + k * k * .2) * gust : 0, t, 1.1);
@@ -3985,15 +4022,15 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     try { localStorage.setItem('exiled.ambMix', JSON.stringify(m)); } catch(e){}
   }
   /* presets, turned on the set's AMBIENCE knob: OFF, NIGHT, DUSK, CUSTOM (the
-     visitor's own: the mix and rain they last set by hand) and DEFAULT (how a
+     visitor's own: the mix, rain and fire they last set by hand) and DEFAULT (how a
      first visit lands; a returning visitor lands on the one they left). a hand on a layer, a level or the rain makes
      it CUSTOM again and remembers that as theirs. remembered:
-     exiled.ambPreset and exiled.ambCustom ({ mix, rain }) */
+     exiled.ambPreset and exiled.ambCustom ({ mix, rain, fire }) */
   var ambPresetList = ['off', 'night', 'dusk', 'custom', 'default'];
   var ambPresetMix = {
-    'default': { rain: 55, on: ['rain', 'fire'] },
-    night:     { rain: 72, on: ['rain', 'crickets', 'loons', 'frogs'] },
-    dusk:      { rain: 0,  on: ['birds', 'fire'] }
+    'default': { rain: 55, fire: 50, on: ['rain', 'fire'] },
+    night:     { rain: 72, fire: 50, on: ['rain', 'fire', 'crickets', 'loons', 'frogs'] },
+    dusk:      { rain: 0,  fire: 50, on: ['birds', 'fire'] }
   };
   var ambPreset = 'custom', ambCustom = null;
   function ambMixNow(){ var m = {}; ambKinds.forEach(function(k){ m[k] = { on: amb.layer[k].on, vol: amb.layer[k].vol }; }); return m; }
@@ -4003,12 +4040,12 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     if(ap0 && ambPresetList.indexOf(ap0) > 0) ambPreset = ap0;
     else if(!localStorage.getItem('exiled.ambMix') && localStorage.getItem('exiled.rain') === null) ambPreset = 'default';
   } catch(e){}
-  if(!ambCustom) ambCustom = { mix: ambMixNow(), rain: intensity, vol: amb.vol };
+  if(!ambCustom) ambCustom = { mix: ambMixNow(), rain: intensity, fire: fireLvl, vol: amb.vol };
   /* CUSTOM remembers a blood moon (moon: true) and keeps the rain from before it,
      never the moon's own drizzle, so turning back to CUSTOM raises it again */
   function ambCustomMark(){
     var r = bloodMoon && ambCustom && typeof ambCustom.rain === 'number' ? ambCustom.rain : intensity;
-    ambPreset = 'custom'; ambCustom = { mix: ambMixNow(), rain: r, vol: amb.vol };
+    ambPreset = 'custom'; ambCustom = { mix: ambMixNow(), rain: r, fire: fireLvl, vol: amb.vol };
     if(bloodMoon) ambCustom.moon = true;
     try { localStorage.setItem('exiled.ambPreset', 'custom'); localStorage.setItem('exiled.ambCustom', JSON.stringify(ambCustom)); } catch(e){}
     ambPaint();
@@ -4035,7 +4072,8 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     ambPreset = name;
     try { localStorage.setItem('exiled.ambPreset', name); } catch(e){}
     ambSave();
-    var r = cm ? ambCustom.rain : P.rain;
+    var r = cm ? ambCustom.rain : P.rain, fr = cm ? ambCustom.fire : P.fire;
+    if(typeof fr === 'number' && !isNaN(fr) && fr !== fireLvl) setFire(fr);
     if(cm && ambCustom.moon){ if(!bloodMoon) bloodMoonRise(true); }
     else if(typeof r === 'number' && !isNaN(r) && (r !== intensity || bloodMoon)) setRain(r);
     ambSet(true, true);
@@ -6036,7 +6074,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   function prompt(){ return (mindscapeOpen ? 'root@mindscape' : whoAmI() + '@exiled') + ':~$'; }
 
   var CMDS = {
-    help: function(){ tprint('commands:\n  help       this\n  tune       DEAD AIR. same as radio\n  radio      tune in  //  radio next, radio off\n  manifesto  the notice, in full\n  menu       the doors, as links\n  socials    where the signal leaks out\n  chat       listen in on the chat\n  ls         list files\n  cat FILE   read a file\n  whoami     identify\n  rain N     set rain 0-100 (75+ lightning, 100 storm)\n  fx MODE    full, regular, lite or cli\n  ghostie    she answers  //  ghostie fade, vanish, summon, reset\n  summon X   ...\n  unlock     ...\n  backup     keep a copy of what you earned\n  restore    bring a copy back\n  clear      wipe\n  exit       leave', 'dim'); },
+    help: function(){ tprint('commands:\n  help       this\n  tune       DEAD AIR. same as radio\n  radio      tune in  //  radio next, radio off\n  manifesto  the notice, in full\n  menu       the doors, as links\n  socials    where the signal leaks out\n  chat       listen in on the chat\n  ls         list files\n  cat FILE   read a file\n  whoami     identify\n  rain N     set rain 0-100 (75+ lightning, 100 storm)\n  fire N     set the campfire 0-100 (0 out, 100 a rage)\n  fx MODE    full, regular, lite or cli\n  ghostie    she answers  //  ghostie fade, vanish, summon, reset\n  summon X   ...\n  unlock     ...\n  backup     keep a copy of what you earned\n  restore    bring a copy back\n  clear      wipe\n  exit       leave', 'dim'); },
     ls: function(a){ var all = /^-\w*a/.test(a || ''); tprint(Object.keys(FILES).filter(function(f){ return f[0] !== '.' || mindscapeOpen || all; }).map(function(f){ return (FILES[f].locked && !mindscapeOpen ? '<span class="err">-r--------</span>  ' : '<span class="ok">-rw-r--r--</span>  ') + f; }).join('\n')); },
     cat: function(a){
       if(!a) return tprint('cat: what file?', 'err');
@@ -6052,7 +6090,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
         : esc(me) + '. you gave the chat a name. it remembers you.');
     },
     rain: function(a){
-      if(a === undefined || isNaN(+a)) return tprint('rain: give a number 0-100', 'err');
+      if(!a || isNaN(+a)) return tprint('rain: give a number 0-100', 'err');
       /* the blood moon is a change to the rain too, so the knob goes CUSTOM;
          CUSTOM keeps the rain from before it (the moon's drizzle is never saved) */
       if(+a === -1){
@@ -6062,6 +6100,14 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       }
       setRain(a); ambCustomMark();
       tprint('rain set to ' + intensity + (intensity >= 100 ? '  // FULL STORM. something is awake in it.' : intensity >= 75 ? '  // lightning' : intensity ? '' : '  // silence'), 'ok');
+    },
+    fire: function(a){
+      if(!a || isNaN(+a)) return tprint('fire: give a number 0-100', 'err');
+      setFire(a);
+      /* asking for a fire means wanting to hear it */
+      if(fireLvl) amb.layer.fire.on = true;
+      ambSave(); ambCustomMark(); ambTick(); ambPlan();
+      tprint('fire set to ' + fireLvl + (fireLvl >= 100 ? '  // A RAGE. stand back.' : fireLvl >= 75 ? '  // roaring' : fireLvl ? '' : '  // out. only the coals.'), 'ok');
     },
     ghostie: function(a){
       var k = (a || '').toLowerCase();
@@ -8400,7 +8446,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     var raf = 0, last = 0, since = 1, t = 0;
     var beatWas = 0, warm = 0, lvl = 0, env = 0, eye = 0, wph = 0, sway = 0, beat = 0, hop = 0, tilt = 0, lastBeat = 0, flash = 0, flick = 1;
     var fd = null, td = null, vigC = null, treeC = null, setSky = skyKit(), bolt = null, stillC = null, stillKey = '', blinkAt = 3, blinkOn = false;
-    var sparks = [], smoke = [];
+    var sparks = [], smoke = [], fireV = fireNow();   /* fireV: the fire's level as drawn, easing to the one set */
     var pwrK = document.getElementById('daPowerK'), volK = document.getElementById('daVolK'), ghK = document.getElementById('daGhostK');
     var ambK = document.getElementById('daAmbK'), backK = document.getElementById('daBackK'), listB = document.getElementById('daBrowseB'), partyB = document.getElementById('daParty'), vfxB = document.getElementById('daAudio'), chatB = document.getElementById('daChat'), cmdB = document.getElementById('daCmdB'), daMenuK = document.getElementById('daMenuK');
     var ghImg = { idle: document.querySelector('#ghostie .f-idle'), closed: document.querySelector('#ghostie .f-closed') };
@@ -8989,12 +9035,12 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       hop *= Math.exp(-dt * 7); tilt *= Math.exp(-dt * 2.5);
     }
 
-    /* fire colours: warm, cold ghost fire on the jukebox, rainbow at a party */
+    /* fire colours (heart, edge, the gold between): warm, cold ghost fire on the jukebox, rainbow at a party */
     function fireCol(k, party, hue, cold){
-      if(party) return [hsl((hue + k * 40) % 360, 100, 72), hsl((hue + k * 40 + 30) % 360, 100, 55)];
-      if(bloodMoon) return k % 2 ? ['170,130,255', '78,40,220'] : ['255,120,96', '214,18,40'];
-      if(cold) return ['205,215,255', '120,80,255'];
-      return ['255,232,170', '255,95,25'];
+      if(party) return [hsl((hue + k * 40) % 360, 100, 72), hsl((hue + k * 40 + 30) % 360, 100, 55), hsl((hue + k * 40 + 15) % 360, 100, 62)];
+      if(bloodMoon) return k % 2 ? ['190,150,255', '78,40,220', '124,70,255'] : ['255,170,150', '214,18,40', '255,60,66'];
+      if(cold) return ['205,215,255', '120,80,255', '150,140,255'];
+      return ['255,232,170', '255,95,25', '255,178,48'];
     }
     function hsl(h, s, l){ s /= 100; l /= 100; var k = function(n){ return (n + h / 30) % 12; }, a = s * Math.min(l, 1 - l); var f = function(n){ return Math.round(255 * (l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1)))); }; return f(0) + ',' + f(8) + ',' + f(4); }
 
@@ -9049,14 +9095,14 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       x.restore();
     }
     /* the campfire: stones, logs, flames, the light it throws */
-    function fire(x, tt, md, party, hue, cold, rain, lvlNow){
-      var damp = 1 - 0.45 * rain, react = md === 'react';
-      var size = damp * (react ? 0.8 + 0.55 * lvlNow + (party ? 0.35 * beat : 0) : 0.95) * (bloodMoon && !party ? 1.55 : 1);
-      var light = (cold ? 0.55 : 1) * damp * (react ? flick : 1);
+    function fire(x, tt, md, party, hue, cold, rain, lvlNow, f){
+      var damp = fireDamp(f, rain), react = md === 'react';
+      var size = damp * (react ? 0.8 + 0.55 * lvlNow + (party ? 0.35 * beat : 0) : 0.95) * fireTall(f);
+      var light = (cold ? 0.55 : 1) * damp * (react ? flick : 1) * fireLit(f), far = 520 * fR * (0.85 + 0.3 * f);
       var cols = fireCol(0, party, hue, cold);
       x.save(); x.globalCompositeOperation = 'lighter';
       /* the light: over the ground, the stump, the trees nearby */
-      var g = x.createRadialGradient(fx, fy - 30 * fR, 5 * fR, fx, fy - 30 * fR, 520 * fR);
+      var g = x.createRadialGradient(fx, fy - 30 * fR, 5 * fR, fx, fy - 30 * fR, far);
       g.addColorStop(0, 'rgba(' + cols[1] + ',' + (0.32 * light) + ')'); g.addColorStop(0.4, 'rgba(' + cols[1] + ',' + (0.1 * light) + ')'); g.addColorStop(1, 'rgba(' + cols[1] + ',0)');
       x.fillStyle = g; x.fillRect(0, 0, boxW, boxH);
       x.restore();
@@ -9069,38 +9115,85 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       x.beginPath(); x.moveTo(fx - 20 * fR, fy - 2 * fR); x.lineTo(fx + 18 * fR, fy - 8 * fR); x.stroke();
       /* the flames: tongues that lick up, taller on loud parts */
       x.save(); x.globalCompositeOperation = 'lighter';
-      for(var i = 0; i < 7; i++){
-        var cc = fireCol(i, party, hue, cold), ox = (i - 3) * 9 * fR + Math.sin(tt * 3 + i) * 2 * fR;
-        var hgt = (48 + 34 * hh(i * 3.3)) * fR * size * (react ? 0.85 + 0.25 * Math.sin(tt * (7 + i * 1.3) + i * 2) : 1) * (1 - Math.abs(i - 3) * 0.13);
-        var wd = (13 - Math.abs(i - 3) * 1.4) * fR, lean = react ? Math.sin(tt * 2.1 + i) * 8 * fR : 0;
-        var fg = x.createLinearGradient(0, fy - 4 * fR, 0, fy - 4 * fR - hgt);
-        fg.addColorStop(0, 'rgba(' + cc[0] + ',.85)'); fg.addColorStop(0.45, 'rgba(' + cc[1] + ',.55)'); fg.addColorStop(1, 'rgba(' + cc[1] + ',0)');
-        x.fillStyle = fg; x.beginPath();
-        x.moveTo(fx + ox - wd, fy - 4 * fR);
-        x.quadraticCurveTo(fx + ox - wd * 0.9, fy - hgt * 0.5, fx + ox + lean, fy - 4 * fR - hgt);
-        x.quadraticCurveTo(fx + ox + wd * 0.9, fy - hgt * 0.5, fx + ox + wd, fy - 4 * fR);
-        x.closePath(); x.fill();
+      /* the bed of coals under them, the last thing to go out */
+      var coal = (0.3 + 0.5 * Math.min(1, f * 2)) * (0.85 + 0.15 * Math.sin(tt * 1.7)) * (cold ? 0.7 : 1), by = fy - 3 * fR;
+      x.save(); x.translate(fx, by); x.scale(1, 0.3);
+      g = x.createRadialGradient(0, 0, 2 * fR, 0, 0, 40 * fR); g.addColorStop(0, 'rgba(' + cols[0] + ',' + coal + ')'); g.addColorStop(0.4, 'rgba(' + cols[1] + ',' + (coal * 0.7) + ')'); g.addColorStop(1, 'rgba(' + cols[1] + ',0)');
+      x.fillStyle = g; x.beginPath(); x.arc(0, 0, 40 * fR, 0, tau); x.fill(); x.restore();
+      if(f > 0.005){
+        var tall = 90 * fR * size, broad = Math.min(1.7, 0.45 + 0.55 * Math.sqrt(size) + 0.15 * size), gale = Math.sin(tt * 0.7) * 0.6 + Math.sin(tt * 1.9) * 0.4;
+        /* the glow in the air around the flames */
+        g = x.createRadialGradient(fx, by - tall * 0.4, 2, fx, by - tall * 0.4, tall * 1.25 + 20 * fR);
+        g.addColorStop(0, 'rgba(' + cols[1] + ',' + (0.2 * Math.min(1.3, light)) + ')'); g.addColorStop(1, 'rgba(' + cols[1] + ',0)');
+        x.fillStyle = g; x.fillRect(fx - tall * 1.5 - 24 * fR, by - tall * 1.9 - 24 * fR, tall * 3 + 48 * fR, tall * 2.6 + 48 * fR);
+        /* three skins, each inside the last: deep outside, hot middle, pale heart.
+           every tongue is born at the logs, licks up, thins and goes, then
+           starts again somewhere else */
+        for(var sk = 0; sk < flameSkins.length; sk++){
+          x.globalCompositeOperation = sk ? 'source-over' : 'lighter';   /* the outside glows; the inside is painted, so it stays gold and never bleaches */
+          var S = flameSkins[sk], n = LOWPOWER ? S[0] - 2 : S[0];
+          for(var i = 0; i < n; i++){
+            var sd = sk * 17 + i * 3.3, beatN = tt * (S[5] + 0.5 * hh(sd + 1)) + hh(sd) * 9, u = beatN % 1, id = Math.floor(beatN);
+            var off = n > 1 ? (i / (n - 1)) * 2 - 1 : 0, env = Math.pow(Math.sin(Math.PI * u), 0.6);
+            var h = tall * S[1] * (1 - 0.5 * off * off) * (0.62 + 0.5 * hh(sd + id * 7.7)) * (0.45 + 0.6 * env);
+            var bx = fx + (off * S[3] + (hh(sd * 2 + id * 3.1) - 0.5) * 9) * fR * broad;
+            var cc = fireCol(i, party, hue, cold);
+            tongue(x, bx, by + (3 - 5 * Math.abs(off) + 3 * hh(sd + 4)) * fR, h, S[2] * fR * broad, sd, tt, gale, (fx - bx) * 0.55, sk === 2 ? cc[0] : sk ? cc[2] : pale(cc[1], cc[2], 0.2), sk === 2 ? cc[2] : sk ? pale(cc[1], cc[2], 0.45) : cc[1], S[4] * (0.25 + 0.75 * env));
+          }
+        }
+        x.globalCompositeOperation = 'lighter';
+        /* licks that tear loose at the top and burn out on the way up */
+        var loose = Math.round((LOWPOWER ? 2 : 3) + 6 * Math.max(0, f * 2 - 1));
+        if(f > 0.2) for(var q = 0; q < loose; q++){
+          var ln = tt * (0.9 + 0.5 * hh(q + 40)) + hh(q * 5.3) * 7, lu = ln % 1, li = Math.floor(ln), lc = fireCol(q, party, hue, cold);
+          var lh = tall * (0.2 + 0.14 * hh(li + q)) * (1 - 0.6 * lu);
+          tongue(x, fx + (hh(li * 3.7 + q) - 0.5) * 30 * fR * broad + gale * 12 * fR * lu, by - tall * (0.62 + 0.6 * lu), lh, 5 * fR * broad * (1 - 0.6 * lu), q + li, tt, gale, 0, lc[2], lc[1], 0.65 * Math.sin(Math.PI * lu), true);
+        }
       }
       x.restore();
     }
-    function burst(n){ if(mode() !== 'react') return; for(var i = 0; i < n; i++) sparks.push({ x: fx + (Math.random() - 0.5) * 30 * fR, y: fy - 20 * fR, vx: (Math.random() - 0.5) * 60 * fR, vy: -(80 + Math.random() * 110) * fR, l: 1 + Math.random() * 1.5, a: 0 }); }
+    /* how many, height, width, spread, strength, how often each is born again */
+    var flameSkins = [[8, 1.12, 15, 28, 0.5, 0.95], [6, 0.76, 11, 19, 0.7, 1.2], [4, 0.46, 8, 10, 0.85, 1.5]];
+    function pale(a, b, k){ a = a.split(','); b = b.split(','); return [0, 1, 2].map(function(i){ return Math.round(+a[i] + (+b[i] - +a[i]) * k); }).join(); }
+    /* one tongue of flame: a bulge low down, a thin tip, and waves that climb
+       it, so it licks rather than sways. inn: how far the tip leans home to the
+       middle of the fire. free: torn loose, pointed at both ends */
+    function tongue(x, bx, by, h, w, sd, tt, gale, inn, hot, deep, a, free){
+      if(h < 1 || a < 0.01) return;
+      var N = LOWPOWER ? 7 : 11, L = [], Q = [], k, u, cx, hw;
+      for(k = 0; k <= N; k++){
+        u = k / N;
+        cx = bx + inn * u * u + (Math.sin(u * 4.4 - tt * 7.1 + sd * 5) * 0.75 + Math.sin(u * 8.3 - tt * 11.3 + sd * 11) * 0.35) * w * Math.pow(u, 1.1) + gale * h * 0.1 * u * u;
+        hw = w * (u < 0.24 ? (free ? u / 0.24 : 0.74 + 0.26 * Math.sin(u / 0.24 * Math.PI / 2)) : Math.pow(1 - (u - 0.24) / 0.76, 0.95)) * (1 + 0.16 * Math.sin(u * 10 - tt * 13 + sd * 3));
+        L.push([cx - hw, by - h * u]); Q.unshift([cx + hw, by - h * u]);
+      }
+      var P = L.concat(Q), g = x.createLinearGradient(0, by, 0, by - h);
+      g.addColorStop(0, 'rgba(' + hot + ',' + (free ? a * 0.5 : 0) + ')'); g.addColorStop(0.1, 'rgba(' + hot + ',' + a + ')'); g.addColorStop(0.5, 'rgba(' + deep + ',' + (a * 0.85) + ')'); g.addColorStop(1, 'rgba(' + deep + ',0)');
+      x.fillStyle = g; x.beginPath(); x.moveTo(P[0][0], P[0][1]);
+      for(k = 1; k < P.length - 1; k++) x.quadraticCurveTo(P[k][0], P[k][1], (P[k][0] + P[k + 1][0]) / 2, (P[k][1] + P[k + 1][1]) / 2);
+      x.lineTo(P[k][0], P[k][1]); x.closePath(); x.fill();
+    }
+    function burst(n){ if(mode() !== 'react' || fireV < 0.02) return; var up = 0.7 + 0.6 * fireV, out = 0.6 + 0.8 * fireV; for(var i = 0; i < n; i++) sparks.push({ x: fx + (Math.random() - 0.5) * 30 * fR * out, y: fy - (20 + 60 * Math.random() * fireTall(fireV)) * fR, vx: (Math.random() - 0.5) * 60 * fR * out, vy: -(80 + Math.random() * 110) * fR * up, l: 1 + Math.random() * 1.5, a: 0 }); }
     function sparksDraw(dt, party, hue, cold, rain){
-      var want = (LOWPOWER ? 4 : 9) * (1 + 2 * lvl) * (1 - 0.6 * rain) * (bloodMoon ? 3 : 1);
-      if(Math.random() < dt * want) burst(1);
-      var max = (LOWPOWER ? 18 : 45) * (bloodMoon ? 2 : 1);
+      var many = fireV * 2 + 10 * Math.pow(Math.max(0, fireV * 2 - 1), 2);
+      var want = (LOWPOWER ? 4 : 9) * (1 + 2 * lvl) * (fireDamp(fireV, rain) * 1.33 - 0.33) * many * dt;
+      burst(Math.floor(want) + (Math.random() < want % 1 ? 1 : 0));
+      var max = Math.round((LOWPOWER ? 18 : 45) * (1 + 3 * Math.max(0, fireV * 2 - 1)));
       if(sparks.length > max) sparks.splice(0, sparks.length - max);
       if(!LOWPOWER && Math.random() < dt * 0.8) smoke.push({ x: fx + (Math.random() - 0.5) * 20 * fR, y: fy - 50 * fR, r: 14 * fR, a: 0 });
       if(smoke.length > 6) smoke.shift();
       for(var s = smoke.length - 1; s >= 0; s--){
         var m = smoke[s]; m.a += dt; m.y -= 22 * R * dt; m.x += Math.sin(t + s) * 6 * R * dt; m.r += 9 * R * dt;
         if(m.a > 6){ smoke.splice(s, 1); continue; }
-        c.fillStyle = 'rgba(150,140,150,' + (0.05 * (1 - m.a / 6) * (1 + rain)) + ')'; c.beginPath(); c.arc(m.x, m.y, m.r, 0, tau); c.fill();
+        var sa = 0.08 * (1 - m.a / 6) * Math.min(1, m.a * 2) * (1 + rain), sg = c.createRadialGradient(m.x, m.y, 0, m.x, m.y, m.r);
+        sg.addColorStop(0, 'rgba(150,140,150,' + sa.toFixed(4) + ')'); sg.addColorStop(1, 'rgba(150,140,150,0)');
+        c.fillStyle = sg; c.beginPath(); c.arc(m.x, m.y, m.r, 0, tau); c.fill();
       }
       c.save(); c.globalCompositeOperation = 'lighter';
       for(var i = sparks.length - 1; i >= 0; i--){
         var p = sparks[i]; p.a += dt * (1 + 2 * rain); if(p.a > p.l){ sparks.splice(i, 1); continue; }
         p.x += (p.vx + Math.sin(t * 3 + i) * 20 * R) * dt; p.y += p.vy * dt; p.vy *= 1 - dt * 0.4;
-        var col = party ? hsl((hue + i * 29) % 360, 100, 65) : bloodMoon ? (i % 3 ? '255,70,70' : '160,120,255') : cold ? '170,160,255' : '255,180,80';
+        var col = party ? hsl((hue + i * 29) % 360, 100, 65) : bloodMoon ? (i % 3 ? '255,70,70' : '160,120,255') : cold ? '170,160,255' : '255,150,60';
         c.fillStyle = 'rgba(' + col + ',' + (0.9 * (1 - p.a / p.l)) + ')'; c.fillRect(p.x, p.y, Math.max(1.5, 2 * R), Math.max(1.5, 2 * R));
       }
       c.restore();
@@ -9774,6 +9867,9 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       flash *= Math.exp(-dt * 7);
       if(bolt){ bolt.a *= Math.exp(-dt * 6); if(bolt.a < 0.05) bolt = null; }
       flick += ((0.82 + Math.random() * 0.3) - flick) * Math.min(1, dt * 12);
+      /* the fire catches or dies down over a second or so */
+      fireV += (fireNow() - fireV) * (md === 'react' ? Math.min(1, dt * 2.2) : 1);
+      if(Math.abs(fireNow() - fireV) < 0.004) fireV = fireNow();
       var st = daStarEl && !daStarEl.hidden && !daStarEl.disabled, starred = st && daStarEl.getAttribute('aria-pressed') === 'true';
       c.setTransform(D, 0, 0, D, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.shadowBlur = 0;
       var fl = [0, '255,95,25'];
@@ -9784,21 +9880,21 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
         c.fillStyle = og; c.fillRect(0, 0, boxW, boxH);
       } else if(md === 'still'){
         /* one frame of the woods, kept until something it shows changes */
-        var key = [boxW, boxH, D, Math.round(rain * 10), cold, bloodMoon, party, party ? Math.round(hue / 30) : 0].join();
+        var key = [boxW, boxH, D, Math.round(rain * 10), fireLvl, cold, bloodMoon, party, party ? Math.round(hue / 30) : 0].join();
         if(key !== stillKey || !stillC){
           stillKey = key; var L = layer(), sx = L[1];
           backdrop(sx, 3, md, party, hue, cold, rain);
-          fire(sx, 3, md, party, hue, cold, rain, 0.4);
+          fire(sx, 3, md, party, hue, cold, rain, 0.4, fireV);
           stillC = L[0];
         }
         c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(stillC, 0, 0); c.setTransform(D, 0, 0, D, 0, 0);
-        fl = [(cold ? 0.5 : 1) * (1 - 0.45 * rain), fireCol(0, party, hue, cold)[1]];
+        fl = [(cold ? 0.5 : 1) * fireDamp(fireV, rain) * fireLit(fireV), fireCol(0, party, hue, cold)[1]];
       } else {
         backdrop(c, t, md, party, hue, cold, rain);
         if(party) crowd(party, hue);
-        fire(c, t, md, party, hue, cold, rain, lvl);
+        fire(c, t, md, party, hue, cold, rain, lvl, fireV);
         sparksDraw(dt, party, hue, cold, rain);
-        fl = [(cold ? 0.5 : 1) * (1 - 0.45 * rain) * flick, fireCol(0, party, hue, cold)[1]];
+        fl = [(cold ? 0.5 : 1) * fireDamp(fireV, rain) * fireLit(fireV) * flick, fireCol(0, party, hue, cold)[1]];
       }
       if(party && md !== 'off') washes(party, hue);
       if(flash > 0.01){ c.fillStyle = 'rgba(200,215,255,' + (flash * 0.35) + ')'; c.fillRect(0, 0, boxW, boxH); }
@@ -12075,7 +12171,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
      lists, so the hidden ones stay hidden, and summon / unlock targets are
      never offered. After cat: the files ls would show. During the password
      crack: the words in the dump on screen. */
-  var tabCmds = ['help', 'tune', 'radio', 'manifesto', 'menu', 'socials', 'chat', 'ls', 'cat', 'whoami', 'rain', 'fx', 'ghostie', 'summon', 'unlock', 'backup', 'restore', 'clear', 'exit'];
+  var tabCmds = ['help', 'tune', 'radio', 'manifesto', 'menu', 'socials', 'chat', 'ls', 'cat', 'whoami', 'rain', 'fire', 'fx', 'ghostie', 'summon', 'unlock', 'backup', 'restore', 'clear', 'exit'];
   var tabArgs = { ghostie: ['fade', 'vanish', 'summon', 'reset'], radio: ['next', 'off'], tune: ['next', 'off'], fx: ['full', 'regular', 'lite', 'cli'], chat: ['off'] }, tabCycle = null, breachWords = null;
   function tabOptions(line){
     if(termTrap) return vault.step === 2 && breachWords && /^\S*$/.test(line) ? { head: '', word: line, list: breachWords } : null;
@@ -12696,7 +12792,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
      share one chunky pixel. the buttons sit over the sprites */
   var campSheet = typeof Image === 'function' ? new Image() : {}, campLow = document.createElement('canvas'), campLx = campLow.getContext ? campLow.getContext('2d') : null, campPx = 2, campBoxes = {};
   campSheet.src = 'camp/camp.png';
-  var campCells = { radio: [[0, 0, 56, 48], [56, 0, 56, 48]], pc: [[112, 0, 56, 56], [168, 0, 56, 56]], arcade: [[224, 0, 36, 72], [260, 0, 36, 72]], fire: [[0, 72, 24, 24], [24, 72, 24, 24], [48, 72, 24, 24], [72, 72, 24, 24]] };
+  var campCells = { radio: [[0, 0, 56, 48], [56, 0, 56, 48]], pc: [[112, 0, 56, 56], [168, 0, 56, 56]], arcade: [[224, 0, 36, 72], [260, 0, 36, 72]], fire: [[0, 72, 24, 24]] };
   /* where each thing's foot stands, as fractions of the low canvas: landscape, then portrait */
   var campFeet = { wide: { fire: [.5, .82], radio: [.24, .87], pc: [.76, .87], arcade: [.63, .66] }, tall: { fire: [.5, .74], radio: [.27, .93], pc: [.73, .93], arcade: [.5, .56] } };
   function campSprite(x, name, f, fx, fy, sc){
@@ -12711,6 +12807,66 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     var k = [b[0] * campPx, b[1] * campPx, b[2] * campPx, b[3] * campPx].join();
     if(campBoxes[name] === k) return; campBoxes[name] = k;
     el.style.left = b[0] * campPx + 'px'; el.style.top = b[1] * campPx + 'px'; el.style.width = b[2] * campPx + 'px'; el.style.height = b[3] * campPx + 'px';
+  }
+  /* the flames: heat let in along the logs climbs a row at a time, spreading
+     and cooling as it goes, and each heat is one flat colour. cold patches climb
+     with it (campCool, a small tile of soft noise) and tear it into tongues. the
+     slower it cools the taller it burns, which is what the level turns */
+  var campFw = 72, campFh = 116, campHeat = new Float32Array(campFw * campFh), campCool = null, campFireN = 0, campFireC = document.createElement('canvas'), campFireX = campFireC.getContext ? campFireC.getContext('2d') : null, campFirePx = null, campFireAt = 0, campFireV = -1, campFireK = '';
+  campFireC.width = campFw; campFireC.height = campFh;
+  var campHot = ['', '#5e1206cc', '#8e1c08', '#c23a0c', '#ea5a14', '#ff7f1f', '#ffa033', '#ffc04e', '#ffdc7e', '#fff0b8', '#fffbe6'], campHotMoon = ['', '#2a1070cc', '#4a1a9c', '#86188c', '#b8144c', '#e01c3c', '#ff3c44', '#ff6a5c', '#ff9c84', '#ffd0c0', '#fff0ee'];
+  function campCoolMake(){
+    var w = campFw, h = 128, out = new Float32Array(w * h), i, y;
+    [[9, 16, 0.65], [4.5, 8, 0.35]].forEach(function(o, n){
+      var rows = h / o[1];
+      for(y = 0; y < h; y++) for(i = 0; i < w; i++){
+        var gx = i / o[0], gy = y / o[1], ix = Math.floor(gx), iy = Math.floor(gy), u = gx - ix, v = gy - iy;
+        u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v);
+        var at = function(p, q){ return campHash(p * 3.1 + (q % rows) * 57.7 + n * 901); };
+        out[y * w + i] += o[2] * ((at(ix, iy) * (1 - u) + at(ix + 1, iy) * u) * (1 - v) + (at(ix, iy + 1) * (1 - u) + at(ix + 1, iy + 1) * u) * v);
+      }
+    });
+    return out;
+  }
+  function campFireStep(f, damp){
+    var w = campFw, mid = (w - 1) / 2, tall = Math.max(4, 46 * fireTall(f) * damp), half = f ? 3 + 8 * Math.sqrt(f * 2) * (0.6 + 0.4 * f) : 0, y, i;
+    campCool = campCool || campCoolMake(); campFireN++;
+    for(i = 0; i < w; i++){
+      var off = Math.abs(i - mid) / (half || 1);
+      campHeat[(campFh - 1) * w + i] = !f || off > 1 ? 0 : 40 * (1 - 0.4 * off * off) * (0.75 + 0.25 * Math.sin(i * 1.7 + campFireN * 0.23) * Math.sin(i * 0.6 - campFireN * 0.17));
+    }
+    for(y = 0; y < campFh - 1; y++){
+      /* the wind: a slow bend that grows with height, never the same on two rows */
+      var up = campFh - 1 - y, bend = (Math.sin(campFireN * 0.05 - up * 0.06) * 0.22 + Math.sin(campFireN * 0.13 - up * 0.15) * 0.16) * Math.min(1, up / 14), cr = ((y + campFireN) % 128) * w;
+      for(i = 0; i < w; i++){
+        var sx = i - bend + (i < mid ? -0.06 : 0.06), l = Math.floor(sx), k = sx - l, o = (y + 1) * w, v = 0;
+        if(l > 0 && l < w - 2) v = 0.12 * campHeat[o + l - 1] + 0.76 * (campHeat[o + l] * (1 - k) + campHeat[o + l + 1] * k) + 0.12 * campHeat[o + l + 2];
+        if(v) v -= 40 / tall * (0.12 + 3.6 * Math.pow(campCool[cr + i], 2));
+        campHeat[y * w + i] = v > 0 ? v : 0;
+      }
+    }
+  }
+  function campFlames(x, fx, fy, f, damp){
+    if(!campFireX) return;
+    var key = [fireLvl, bloodMoon, Math.round(damp * 20)].join(), runs = 0, i;
+    /* the first look, or a held picture (reduced motion) that changed: already burning */
+    if(campFireV < 0 || (reduce && key !== campFireK)){ campFireV = f; runs = campFh + 20; campHeat.fill(0); campFireAt = campT; }
+    else if(!reduce){ campFireV += (f - campFireV) * 0.06; if(Math.abs(f - campFireV) < 0.01) campFireV = f; runs = Math.min(3, Math.floor((campT - campFireAt) * 26)); if(runs) campFireAt = runs === 3 ? campT : campFireAt + runs / 26; }
+    campFireK = key;
+    while(runs-- > 0) campFireStep(campFireV, damp);
+    var pal = (bloodMoon ? campHotMoon : campHot).map(function(c){ return c ? [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16), c.length > 7 ? parseInt(c.slice(7), 16) : 255] : [0, 0, 0, 0]; });
+    campFirePx = campFirePx || campFireX.createImageData(campFw, campFh);
+    for(i = 0; i < campHeat.length; i++){ var q = pal[Math.min(10, Math.floor(campHeat[i] / 3.7))]; for(var b = 0; b < 4; b++) campFirePx.data[i * 4 + b] = q[b]; }
+    campFireX.putImageData(campFirePx, 0, 0);
+    x.drawImage(campFireC, Math.round(fx - campFw / 2), fy - 9 - campFh);
+    /* embers, more and higher as it rages */
+    var n = reduce ? 0 : Math.round(campFireV * 10 + 44 * Math.pow(Math.max(0, campFireV * 2 - 1), 1.5)), up = 26 + 70 * campFireV;
+    for(i = 0; i < n; i++){
+      var ea = (campT * (0.45 + campHash(i) * 0.5) + campHash(i * 4.1)) % 1;
+      x.globalAlpha = 1 - ea; x.fillStyle = bloodMoon ? (i % 3 ? '#ff5a50' : '#a078ff') : i % 3 ? '#ffb45a' : '#ff7a2a';
+      x.fillRect(Math.round(fx + (campHash(i * 2.3) - 0.5) * (14 + 26 * campFireV) * (0.6 + ea) + Math.sin(campT * 2 + i) * 3), Math.round(fy - 16 - ea * up * (0.6 + 0.6 * campHash(i * 7.7))), 1, 1);
+    }
+    x.globalAlpha = 1;
   }
   function campDraw(){
     var W = window.innerWidth, H = window.innerHeight, tall = W < H;
@@ -12737,10 +12893,10 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     var g = x.createLinearGradient(0, hz, 0, h); g.addColorStop(0, '#120c08'); g.addColorStop(1, '#040302');
     x.fillStyle = g; x.fillRect(0, hz + 2, w, h - hz);
     /* firelight on the ground and on whatever stands near it */
-    var ff = feet.fire, fx = Math.round(w * ff[0]), fy = Math.round(h * ff[1]), fl = 0.85 + 0.15 * Math.sin(campT * 9) * Math.sin(campT * 13.7), damp = 1 - 0.4 * k, R = Math.min(w, h) * 0.38;
+    var ff = feet.fire, fx = Math.round(w * ff[0]), fy = Math.round(h * ff[1]), fl = 0.85 + 0.15 * Math.sin(campT * 9) * Math.sin(campT * 13.7), ff0 = fireNow(), damp = fireDamp(ff0, k), lit = fireLit(campFireV < 0 ? ff0 : campFireV) * damp, R = Math.min(w, h) * (0.3 + 0.16 * ff0);
     var lg = x.createRadialGradient(fx, fy - 6, 2, fx, fy - 6, R);
-    if(bloodMoon){ lg.addColorStop(0, 'rgba(230,40,60,' + (0.42 * fl) + ')'); lg.addColorStop(.6, 'rgba(110,50,230,' + (0.12 * fl) + ')'); lg.addColorStop(1, 'rgba(90,30,200,0)'); }
-    else { lg.addColorStop(0, 'rgba(255,140,50,' + (0.34 * fl * damp) + ')'); lg.addColorStop(1, 'rgba(255,90,30,0)'); }
+    if(bloodMoon){ lg.addColorStop(0, 'rgba(230,40,60,' + (0.28 * fl * lit) + ')'); lg.addColorStop(.6, 'rgba(110,50,230,' + (0.08 * fl * lit) + ')'); lg.addColorStop(1, 'rgba(90,30,200,0)'); }
+    else { lg.addColorStop(0, 'rgba(255,140,50,' + (0.34 * fl * lit) + ')'); lg.addColorStop(1, 'rgba(255,90,30,0)'); }
     x.fillStyle = lg; x.fillRect(fx - R, fy - 6 - R, R * 2, R * 2);
     /* the things, back to front, then the fire */
     x.imageSmoothingEnabled = false;
@@ -12748,17 +12904,9 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     campPlace('arcade', campSprite(x, 'arcade', fr, w * feet.arcade[0], h * feet.arcade[1]));
     campPlace('radio', campSprite(x, 'radio', radio.playing ? 1 : 0, w * feet.radio[0], h * feet.radio[1]));
     campPlace('pc', campSprite(x, 'pc', reduce ? 0 : Math.floor(campT * 1.6) % 2, w * feet.pc[0], h * feet.pc[1]));
-    /* under the blood moon the fire rages: taller, redder, an indigo heart */
-    if(bloodMoon){
-      x.save(); if('filter' in x) x.filter = 'hue-rotate(-28deg) saturate(1.9)';
-      campSprite(x, 'fire', reduce ? 0 : Math.floor(campT * 11) % 4, fx, fy, 3);
-      x.restore();
-      x.save(); x.globalCompositeOperation = 'lighter'; x.globalAlpha = 0.35 + 0.15 * Math.sin(campT * 7);
-      var ig = x.createRadialGradient(fx, fy - 10, 1, fx, fy - 10, 14); ig.addColorStop(0, 'rgba(120,80,255,.9)'); ig.addColorStop(1, 'rgba(80,40,220,0)');
-      x.fillStyle = ig; x.fillRect(fx - 14, fy - 24, 28, 28); x.restore();
-      x.fillStyle = 'rgba(255,90,80,.85)';
-      for(var em = 0; em < 10; em++){ var ea = (campT * (0.6 + campHash(em) * 0.5) + campHash(em * 4.1)) % 1; x.fillRect(Math.round(fx + (campHash(em * 2.3) - 0.5) * 20 + Math.sin(campT * 2 + em) * 3), Math.round(fy - 14 - ea * 40), 1, 1); }
-    } else campSprite(x, 'fire', reduce ? 0 : Math.floor(campT * 8) % 4, fx, fy, 2);
+    campSprite(x, 'fire', 0, fx, fy, 2);
+    /* on a phone the arcade stands right behind the fire: a rage stops short of hiding it */
+    campFlames(x, fx, fy, ff0, damp * (tall ? 1 - 0.35 * Math.max(0, ff0 * 2 - 1) : 1));
     /* rain, as heavy as the sky says: one pixel wide streaks */
     var nr = Math.round(k * w * h / (LOWPOWER ? 260 : 150));
     if(nr){
