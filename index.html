@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-E7Lv0Hzdb7G70ri81mayfSMNvOgvlxuZGckBIrPb0/Q=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-zxbuPZ8B+iNBzpbzRWa3SEu37zaBBCIrWXhf9Z3foLc=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -7689,8 +7689,8 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
      lists can never move the clock. (until 2026-12-12 the passes were summed
      from 2024, and every ship that touched a list jumped the station hours
      and replayed what had just aired.) the order is stable: every song and
-     clip sorts by a hash of its own file and the day, so adding or pulling
-     one only adds or removes that one and the rest keep their places.
+     clip has its own place (daWheel), so adding or pulling one only adds or
+     removes that one and the rest keep their places.
      a day is two parts. the NIGHT (its last DA_NIGHT seconds, ending on a
      sign-off) is built from the day number alone, so how every day ends is
      known exactly. the DAY part before it holds back the night before (at
@@ -7703,7 +7703,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   var DA_DAY = 86400, DA_DAY0 = 1765533600, DA_NIGHT = 6 * 3600;
   /* how far back a seam looks: about five hours of songs, four of talk;
      and how long before the night the day part starts keeping clear of it */
-  var DA_SONG_HOLD = 80, DA_TX_HOLD = 100, DA_CLEAR = 4 * 3600, DA_SEAM = 30;
+  var DA_SONG_HOLD = 80, DA_TX_HOLD = 100, DA_CLEAR = 4 * 3600, DA_SEAM = 30, DA_THIN = 40;
   /* rare songs a day, all in the day part: three of Oms's, one of PLAGUE's (rarer still) */
   var DA_RARE_OMS = 0, DA_RARE_PLAGUE = 1; /* Oms's songs are in the rotation now (2026-12-13) */
   var daHashMemo = {};
@@ -7723,6 +7723,28 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     return list.map(function(t){ return [daKey(daHash(daId(t)), sk), t]; })
       .sort(function(x, y){ return x[0] - y[0] || (daId(x[1]) < daId(y[1]) ? -1 : daId(x[1]) > daId(y[1]) ? 1 : 0); })
       .map(function(x){ return x[1]; });
+  }
+  /* the wheel: every song and clip has its own place on a circle, from a hash
+     of its file, and each day starts DA_STEP of the way further round it. a
+     day runs through about one and a half circles, so the same hour lands on
+     another stretch night after night: somebody who listens two hours at the
+     same time every day hears about a week of radio before much comes back.
+     DA_JITTER moves each place a little day by day and DA_DRIFT gives each one
+     its own speed, so the neighbours keep changing. it needs no memory of
+     earlier days, and a song added or pulled moves nothing else. the step also
+     sets how soon something can come back across the turn of the day: half a
+     day with 225 to 400 songs. outside that, daHoldBack keeps five hours clear.
+     from: how many places in to start */
+  var DA_STEP = 0.63, DA_DRIFT = 0.001, DA_JITTER = 0.02;
+  function daWheel(list, d, salt, from){
+    var sk = daHash(salt + ':' + d), one = 4294967296;
+    var o = list.map(function(t){
+      var h = daHash(daId(t)), x = daKey(h, 7) / one + d * (DA_STEP + (daKey(h, 11) / one - 0.5) * DA_DRIFT) + (daKey(h, sk) / one - 0.5) * DA_JITTER;
+      return [x - Math.floor(x), t];
+    }).sort(function(x, y){ return x[0] - y[0] || (daId(x[1]) < daId(y[1]) ? -1 : daId(x[1]) > daId(y[1]) ? 1 : 0); })
+      .map(function(x){ return x[1]; });
+    from = o.length ? from % o.length : 0;
+    return o.slice(from).concat(o.slice(0, from));
   }
   /* what aired just before moves out of the first n places of the new
      deck, to just past them; their places go to the next ones that aren't held */
@@ -7756,14 +7778,14 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     });
     return m;
   })();
-  function daTxDealer(d, salt, recent){
+  function daTxDealer(d, salt, recent, from){
     var deck = [], at = 0, cyc = 0, aired = {}, prev = null, sinceLong = DA_LONG_GAP;
     recent = recent.slice();
     function inOrder(t){ var p = DA_CHAIN_PREV[t.t]; if(p) for(var i = 0; i < p.length; i++) if(!aired[p[i]]) return false; return true; }
     function spaced(t){ return (!prev || t.cat !== prev.cat) && (t.d < DA_LONG || sinceLong >= DA_LONG_GAP); }
     var longest = false;
     function find(test){ var k = -1; for(var j = at; j < deck.length; j++) if(test(deck[j])){ if(!longest) return j; if(k < 0 || deck[j].d > deck[k].d) k = j; } return k; }
-    function fresh(){ deck = daHoldBack(daOrder(RADIO_DA_TX, d, salt + 'tx' + cyc++), recent, DA_TX_HOLD); at = 0; aired = {}; }
+    function fresh(){ deck = daHoldBack(daWheel(RADIO_DA_TX, d, 'tx', from || 0), recent, DA_TX_HOLD); at = 0; aired = {}; }
     /* strict: only to fill the end of a part, where a few seconds of dead
        air beat a clip that's kept clear for what follows */
     function took(t){ aired[t.t] = 1; prev = t; sinceLong = t.d >= DA_LONG ? 0 : sinceLong + 1; recent.push(daId(t)); if(recent.length > DA_TX_HOLD) recent.shift(); return t; }
@@ -7783,27 +7805,29 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       if(j < 0 && avoid && at > 0 && deck.slice(at).every(function(t){ return avoid[daId(t)] || !inOrder(t); })){ fresh(); j = pick(); }
       if(j < 0 && avoid && !strict) j = find(function(t){ return (!(max >= 0) || t.d <= max) && inOrder(t); });
       if(j < 0) return null;
-      var t = deck[j]; deck[j] = deck[at]; deck[at++] = t;
+      var t = deck.splice(j, 1)[0]; deck.splice(at++, 0, t);
       return took(t);
     };
+    /* what could end a part. the last few of a deck are too thin a choice to
+       fit the time that's left, so a nearly empty one makes way for the next */
     next.list = function(avoid){
       if(!RADIO_DA_TX.length) return [];
-      if(at >= deck.length) fresh();
+      if(at >= deck.length - DA_THIN) fresh();
       var held = {}; recent.forEach(function(x){ held[x] = 1; });
       return deck.slice(at).filter(function(t){ return !held[daId(t)] && t !== prev && inOrder(t) && !(avoid && avoid[daId(t)]); });
     };
-    next.take = function(t){ var j = deck.indexOf(t); if(j < at) return null; deck[j] = deck[at]; deck[at++] = t; return took(t); };
+    next.take = function(t){ var j = deck.indexOf(t); if(j < at) return null; deck.splice(j, 1); deck.splice(at++, 0, t); return took(t); };
     return next;
   }
   /* the songs: decks of the whole list, never the same artist twice
      running, the rare picks dropped in at spread-out places. next(avoid,
      avoidA): not a song in avoid nor by avoidA, unless nothing else is left */
-  function daSongDealer(d, salt, recent, lastA, rare, slots){
+  function daSongDealer(d, salt, recent, lastA, rare, slots, from){
     var deck = [], at = 0, cyc = 0, prevA = lastA || null, n = 0;
     recent = recent.slice(); rare = rare.slice();
     var due = rare.map(function(t, r){ return Math.floor((r + daKey(daHash(daId(t)), d) / 4294967296) / rare.length * slots * 0.9); });
     function take(t){ prevA = t.a; n++; recent.push(daId(t)); if(recent.length > DA_SONG_HOLD) recent.shift(); return t; }
-    function fresh(){ deck = daHoldBack(daOrder(RADIO_DA_SONGS, d, salt + 'songs' + cyc++), recent, DA_SONG_HOLD); at = 0; }
+    function fresh(){ deck = daHoldBack(daWheel(RADIO_DA_SONGS, d, 'songs', from || 0), recent, DA_SONG_HOLD); at = 0; }
     /* max: only a song that fits (the end of a part); null when none does */
     var next = function(avoid, avoidA, max){
       var fit = function(t){ return !(max >= 0) || t.d <= max; };
@@ -7813,35 +7837,41 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       if(at >= deck.length) fresh();
       var j = at;
       while(j < deck.length && (!fit(deck[j]) || deck[j].a === prevA || deck[j].a === avoidA || (avoid && avoid[daId(deck[j])]))) j++;
-      /* all that's left of the deck is kept clear (it airs soon anyway): a new deck */
-      if(j >= deck.length && avoid && at > 0 && deck.slice(at).every(function(t){ return avoid[daId(t)]; })){ fresh(); j = at; while(j < deck.length && (!fit(deck[j]) || deck[j].a === prevA || deck[j].a === avoidA || avoid[daId(deck[j])])) j++; }
+      /* all that's left of the deck is kept clear (it airs soon anyway) or by the
+         artist who just played: a new deck */
+      var stuck = function(t){ return t.a === prevA || t.a === avoidA || !!(avoid && avoid[daId(t)]); };
+      if(j >= deck.length && at > 0 && deck.slice(at).every(stuck)){ fresh(); j = at; while(j < deck.length && (!fit(deck[j]) || stuck(deck[j]))) j++; }
       if(j >= deck.length){ j = at; while(j < deck.length && (!fit(deck[j]) || deck[j].a === prevA)) j++; }
       if(j >= deck.length) return null;
-      var t = deck[j]; deck[j] = deck[at]; deck[at++] = t;
+      var t = deck.splice(j, 1)[0]; deck.splice(at++, 0, t);
       return take(t);
     };
     /* the end of a part plans ahead: what could come next, then that one */
     next.list = function(avoid, avoidA){
       if(!RADIO_DA_SONGS.length) return [];
-      if(at >= deck.length) fresh();
+      if(at >= deck.length - DA_THIN) fresh();
       var held = {}; recent.forEach(function(x){ held[x] = 1; });
       return deck.slice(at).filter(function(t){ return !held[daId(t)] && t.a !== prevA && t.a !== avoidA && !(avoid && avoid[daId(t)]); });
     };
-    next.take = function(t){ var j = deck.indexOf(t); if(j < at) return null; deck[j] = deck[at]; deck[at++] = t; return take(t); };
+    next.take = function(t){ var j = deck.indexOf(t); if(j < at) return null; deck.splice(j, 1); deck.splice(at++, 0, t); return take(t); };
     return next;
   }
   /* one part of a day, `len` seconds long. o: held (songs, txs and the
      last artist that aired before it), clear (songs and clips to keep away
      from in its last DA_CLEAR seconds), clearA (an artist to keep away from
      in its last quarter hour: the one that opens what follows), rare, signoff */
+  /* about how many songs (and as many clips) fill `len` seconds */
+  function daSlots(len){
+    var per = 0;
+    RADIO_DA_SONGS.forEach(function(t){ per += t.d; });
+    return Math.floor(len / (RADIO_DA_SONGS.length ? per / RADIO_DA_SONGS.length + 44 : 233));
+  }
   function daPart(d, salt, len, o){
     var signoff = o.signoff || null, rare = o.rare || [];
-    var budget = len - (signoff ? signoff.d : 0), acc = 0, queue = [], songs = [], txs = [], lastS = null, minTx = Infinity, per = 0;
+    var budget = len - (signoff ? signoff.d : 0), acc = 0, queue = [], songs = [], txs = [], lastS = null, minTx = Infinity;
     RADIO_DA_TX.forEach(function(t){ if(t.d < minTx) minTx = t.d; });
     if(!isFinite(minTx)) minTx = 0;
-    RADIO_DA_SONGS.forEach(function(t){ per += t.d; });
-    var slots = Math.floor(len / (RADIO_DA_SONGS.length ? per / RADIO_DA_SONGS.length + 44 : 233));
-    var nextSong = daSongDealer(d, salt, o.songs || [], o.lastA, rare, slots), deal = daTxDealer(d, salt, o.txs || []);
+    var nextSong = daSongDealer(d, salt, o.songs || [], o.lastA, rare, daSlots(len), o.from), deal = daTxDealer(d, salt, o.txs || [], o.from);
     var clear = o.clear || null, clearAt = len - DA_CLEAR;
     function av(){ return clear && acc >= clearAt ? clear : null; }
     function avA(){ return o.clearA && acc >= len - 900 ? o.clearA : null; }
@@ -7892,7 +7922,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   function daNight(d){
     if(daNightCache[d]) return daNightCache[d];
     var signoff = RADIO_DA_SIGNOFF.length ? daOrder(RADIO_DA_SIGNOFF, d, 'signoff')[0] : null;
-    var n = daPart(d, 'n', DA_NIGHT, { signoff: signoff });
+    var n = daPart(d, 'n', DA_NIGHT, { signoff: signoff, from: daSlots(DA_DAY - DA_NIGHT) + 4 });
     daNightCache[d] = n; daNightKeys.push(d);
     if(daNightKeys.length > 4) delete daNightCache[daNightKeys.shift()];
     return n;
