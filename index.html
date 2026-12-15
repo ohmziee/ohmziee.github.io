@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Kp/YqMCrQKnxtyoKw0XAdUbXkM3z+rIyCZTLSNB3UIs=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-BU++ZVdgJanA5MZg67GrfqmbM4NUb4MDMiLlXlA6UPM=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -1095,9 +1095,20 @@ body.focus-da #radio:not(.on) .r-screen.r-da > :not(.da-crt-veil){visibility:hid
 }
 .da-crt-veil.crt-off{animation:crt-off .55s ease-in forwards}
 .da-crt-veil.crt-on{animation:crt-on .45s ease-out forwards}
+/* a cold set's screen waits for the valves, then warms from a dot to a line to a picture */
+@keyframes crt-cold{
+  0%,40%{opacity:1;background:#000}
+  46%{opacity:1;background:radial-gradient(circle at 50% 50%,rgba(220,255,255,.35) 0,#000 1.2%)}
+  62%{opacity:1;background:radial-gradient(circle at 50% 50%,rgba(235,255,255,.95) 0,rgba(150,215,255,.35) 1.6%,#000 5%)}
+  72%{opacity:1;background:linear-gradient(#000 49%,rgba(200,240,255,.75) 49.8%,rgba(200,240,255,.75) 50.2%,#000 51%)}
+  84%{opacity:1;background:linear-gradient(#000 40%,rgba(180,220,255,.4) 48%,rgba(180,220,255,.4) 52%,#000 60%)}
+  92%{opacity:.8;background:#05080a}
+  100%{opacity:0}
+}
+.da-crt-veil.crt-cold{animation:crt-cold 2.6s linear forwards}
 /* a set that came back on without the turn-on effect is never left black */
 #radio.on .da-crt-veil.crt-off{animation:none;opacity:0}
-@media (prefers-reduced-motion:reduce){.da-crt-veil.crt-off,.da-crt-veil.crt-on{animation:none}}
+@media (prefers-reduced-motion:reduce){.da-crt-veil.crt-off,.da-crt-veil.crt-on,.da-crt-veil.crt-cold{animation:none}}
 /* ── party mode ── CSS touches only the vinyl and embers;
    the JS visualizer (bars, wave, grid, stars, particles, lightning)
    handles all the rainbow drawing itself via the daPartyOn flag */
@@ -8584,6 +8595,23 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     var ghBox = { x: 0, y: 0, w: 0, h: 0 };
     var raf = 0, last = 0, since = 1, t = 0;
     var beatWas = 0, warm = 0, lvl = 0, env = 0, eye = 0, wph = 0, sway = 0, beat = 0, hop = 0, tilt = 0, lastBeat = 0, flash = 0, flick = 1;
+    /* the cold start: heat runs 0 to heatTop seconds on power and back down, faster,
+       on power off, so going off is the same show in reverse. the valves strike one
+       by one, the dial lamp flickers before it holds, the magic eye opens last */
+    var heat = 0, heatTop = 3.2, heatWait = 1.25;
+    function tubeHeat(n){
+      var u = heat - 0.08 - n * 0.27; if(u <= 0) return 0;
+      return u < 0.09 ? u / 0.09 * 0.75 : u < 0.2 ? 0.75 - (u - 0.09) / 0.11 * 0.5 : Math.min(1, 0.25 + (u - 0.2) / 0.6 * 0.75);
+    }
+    /* [from, to, how bright]: the lamp's false starts, then it catches */
+    var lampTries = [[1.3, 1.36, 0.3], [1.5, 1.62, 0.5], [1.7, 1.74, 0.2], [1.84, 2.08, 0.72], [2.15, 2.22, 0.45]];
+    function lampHeat(){
+      if(heat >= 2.3) return Math.min(1, 0.7 + (heat - 2.3) / 0.8 * 0.3);
+      for(var i = 0; i < lampTries.length; i++) if(heat >= lampTries[i][0] && heat < lampTries[i][1]) return lampTries[i][2];
+      return heat > 1.3 ? 0.05 : 0;
+    }
+    /* someone talking: talk eases in and out, the fog and the fire answer to it and to env (each syllable) */
+    var talk = 0, talkPg = 0, talkGy = 0, gutter = 0, fogX = 0, fogTile = null, fogBuf = null, treeN = null;
     var fd = null, td = null, vigC = null, treeC = null, setSky = skyKit(), bolt = null, stillC = null, stillKey = '', blinkAt = 3, blinkOn = false;
     var sparks = [], smoke = [], fireV = fireNow();   /* fireV: the fire's level as drawn, easing to the one set */
     var pwrK = document.getElementById('daPowerK'), volK = document.getElementById('daVolK'), ghK = document.getElementById('daGhostK');
@@ -9043,7 +9071,13 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       tallBox = w < 600 && h > w * 1.2;
       if(tallBox){ hz = setY + 98 * R; /* where it sat before the cabinet grew 20 taller */ fR = R * 0.66; fx = w * 0.2; fy = hz + 2 * fR; }
       ghBox.w = w < 600 ? Math.max(72, Math.min(96, (setY + 40 * R - 56) * 0.95)) : Math.max(84, 115 * R); ghBox.h = ghBox.w * 263 / 256;
-      treeC = layerTrees(); stillKey = ''; bolt = null;
+      treeC = layerTrees(0, LOWPOWER ? 3 : 2); treeN = LOWPOWER ? null : layerTrees(2, 3); stillKey = '';
+      if(treeN){
+        /* the near pines' feet melt into the fog */
+        var tn = treeN.getContext('2d'), tf = tn.createLinearGradient(0, hz - 70 * R, 0, hz + 4 * R);
+        tf.addColorStop(0, 'rgba(0,0,0,0)'); tf.addColorStop(1, '#000');
+        tn.globalCompositeOperation = 'destination-out'; tn.fillStyle = tf; tn.fillRect(0, hz - 70 * R, boxW, boxH);
+      } bolt = null;
       vigC = document.createElement('canvas'); vigC.width = cv.width; vigC.height = cv.height;
       var v = vigC.getContext('2d'), r1 = Math.sqrt(cv.width * cv.width + cv.height * cv.height) / 2;
       var vg = v.createRadialGradient(cv.width / 2, cv.height * 0.55, r1 * 0.35, cv.width / 2, cv.height / 2, r1);
@@ -9070,10 +9104,10 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       x.restore();
     }
     /* the woods: three rows of pines, darker as they come closer */
-    function layerTrees(){
+    function layerTrees(from, to){
       var L = layer(), x = L[1];
       var rows = [['#0b0a12', 0.42, 22, 34], ['#07060b', 0.55, 30, 44], ['#030304', 0.75, 46, 60]];
-      for(var r = 0; r < rows.length; r++){
+      for(var r = from; r < to; r++){
         x.fillStyle = rows[r][0];
         var step = rows[r][2] * R, base = hz + r * 10 * R;
         for(var tx = -step; tx < boxW + step; tx += step * (0.7 + hh(tx * 0.01 + r) * 0.6)){
@@ -9198,9 +9232,14 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       if(bolt && bolt.a > 0.05) boltDraw(x);
       if(party > 0) aurora(x, tt, party, hue);
       x.drawImage(treeC, 0, 0, boxW, boxH);
+      var fogK = fogMake(md, party, hue, cold, rain);
       var g = x.createLinearGradient(0, hz, 0, boxH);
       g.addColorStop(0, '#0d0907'); g.addColorStop(1, '#040302');
       x.fillStyle = g; x.fillRect(0, hz, boxW, boxH - hz);
+      /* one sheet behind the near trunks, a thinner one in front, both fading out over the ground */
+      if(fogK) fogDraw(x, hz - fogH() * 0.68, fogK, false);
+      if(treeN) x.drawImage(treeN, 0, 0, boxW, boxH);
+      if(fogK && !LOWPOWER) fogDraw(x, hz - fogH() * 0.5, fogK * 0.55, true);
       /* the stump: a wide flat top, bark falling away below */
       var cx = setX + 320 * R, top = floorY + 2 * R;
       g = x.createLinearGradient(setX + 100 * R, 0, setX + 540 * R, 0);
@@ -9212,6 +9251,62 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       x.strokeStyle = 'rgba(0,0,0,.35)'; x.lineWidth = Math.max(1, R);
       for(var ring = 1; ring < 5; ring++){ x.beginPath(); x.ellipse(cx, top, 222 * R * ring / 5, 15 * R * ring / 5, 0, 0, tau); x.stroke(); }
       if(party > 0) lights(x, tt, party, hue);
+    }
+    /* ground fog, low between the trunks. one soft tile, three sheets of it
+       drifting in a small buffer, tinted there (amber by the fire, the speaker's
+       colour round the set while someone talks), then drawn big over the woods.
+       heavier with the rain. it slows down to listen and swells on each word */
+    function fogH(){ return (tallBox ? 150 : 190) * R * (1 + 0.16 * talk * env); }
+    function fogPaint(){
+      var k = document.createElement('canvas'), x = k.getContext('2d'); k.width = 512; k.height = 128;
+      for(var i = 0; i < 130; i++){
+        var r = 14 + hh(i * 3.7) * 34, px = hh(i * 1.9) * 512, py = 118 - Math.pow(hh(i * 5.3), 1.3) * 88, a = 0.05 + 0.09 * hh(i * 7.1);
+        for(var w = -1; w < 2; w++){
+          var X = px + w * 512; if(X < -r * 2.2 || X > 512 + r * 2.2) continue;
+          x.save(); x.translate(X, py); x.scale(2.1, 0.62);
+          var g = x.createRadialGradient(0, 0, 0, 0, 0, r); g.addColorStop(0, 'rgba(255,255,255,' + a.toFixed(3) + ')'); g.addColorStop(1, 'rgba(255,255,255,0)');
+          x.fillStyle = g; x.beginPath(); x.arc(0, 0, r, 0, tau); x.fill(); x.restore();
+        }
+      }
+      return k;
+    }
+    /* paints this frame's fog, says how thick it is (0: none) */
+    function fogMake(md, party, hue, cold, rain){
+      if(md === 'off') return 0;
+      if(!fogTile) fogTile = fogPaint();
+      if(!fogBuf) fogBuf = document.createElement('canvas');
+      var H = fogH(), q = 1 / 3, w = Math.max(2, Math.ceil(boxW * q)), h = 64;
+      if(fogBuf.width !== w || fogBuf.height !== h){ fogBuf.width = w; fogBuf.height = h; }
+      var x = fogBuf.getContext('2d'), g;
+      x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, w, h);
+      for(var s = 0; s < (LOWPOWER ? 2 : 3); s++){
+        var tw = H * q * (3.4 + s * 1.3), off = (fogX * (s === 1 ? -0.7 : 1 + 0.45 * s) * R * q + s * 97) % tw; if(off > 0) off -= tw;
+        for(; off < w; off += tw) x.drawImage(fogTile, off, s * 5, tw + 1, h);
+      }
+      x.globalCompositeOperation = 'source-atop';
+      x.fillStyle = party ? 'hsl(' + ((hue + 180) % 360) + ',60%,62%)' : bloodMoon ? 'rgb(150,70,92)' : 'rgb(142,152,182)'; x.fillRect(0, 0, w, h);
+      /* the gradients are round on the woods, so they're squashed the way the buffer is */
+      var sy = h / H, pool = function(cx, cy, r, col, a){
+        x.save(); x.scale(q, sy); g = x.createRadialGradient(cx, cy, 0, cx, cy, r);
+        g.addColorStop(0, 'rgba(' + col + ',' + a.toFixed(3) + ')'); g.addColorStop(0.45, 'rgba(' + col + ',' + (a * 0.5).toFixed(3) + ')'); g.addColorStop(1, 'rgba(' + col + ',0)');
+        x.fillStyle = g; x.fillRect(0, 0, boxW, H); x.restore();
+      };
+      pool(fx, H * 0.75, 300 * fR * (0.7 + 0.5 * fireV), (function(c){ return cold || bloodMoon || party ? c[1] : pale(c[1], c[2], 0.45); })(fireCol(0, party, hue, cold)), Math.min(0.9, 0.75 * fireDamp(fireV, rain) * Math.min(1, fireLit(fireV)) * (md === 'react' ? flick : 1)));
+      if(talk > 0.01 && !party){
+        var o = [140, 100, 255], p = [80, 255, 130], y = [255, 214, 70], sc = [0, 1, 2].map(function(i){ return Math.round(o[i] + (p[i] - o[i]) * talkPg + (y[i] - o[i]) * talkGy); }).join();
+        pool(setX + 320 * R, H * 0.7, (260 + 130 * env) * R, sc, talk * (0.3 + 0.6 * env));
+      }
+      /* no edge at the foot: it thins away over the ground */
+      x.globalCompositeOperation = 'destination-in';
+      g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.3, 'rgba(0,0,0,.75)'); g.addColorStop(0.62, '#000'); g.addColorStop(0.8, 'rgba(0,0,0,.5)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+      x.fillStyle = g; x.fillRect(0, 0, w, h);
+      x.globalCompositeOperation = 'source-over';
+      return Math.min(1, (0.34 + 0.42 * rain) * (1 + 0.45 * talk * env));
+    }
+    function fogDraw(x, y, k, flip){
+      x.save(); x.globalAlpha = k; x.imageSmoothingEnabled = true;
+      if(flip){ x.translate(boxW, 0); x.scale(-1, 1); }
+      x.drawImage(fogBuf, 0, y, boxW, fogH()); x.restore();
     }
     function aurora(x, tt, party, hue){
       x.save(); x.globalCompositeOperation = 'lighter'; x.lineCap = 'round';
@@ -9245,7 +9340,10 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     function fire(x, tt, md, party, hue, cold, rain, lvlNow, f){
       var damp = fireDamp(f, rain), react = md === 'react';
       var size = damp * (react ? 0.8 + 0.55 * lvlNow + (party ? 0.35 * beat : 0) : 0.95) * fireTall(f);
-      var light = (cold ? 0.55 : 1) * damp * (react ? flick : 1) * fireLit(f), far = 520 * fR * (0.85 + 0.3 * f);
+      /* a voice: the flames duck and gutter, and each word pulls them toward the set */
+      var hush = react && !party ? talk : 0;
+      size *= 1 - hush * (0.3 - 0.26 * env + 0.3 * gutter);
+      var light = (cold ? 0.55 : 1) * damp * (react ? flick : 1) * fireLit(f) * (1 - hush * (0.18 + 0.3 * gutter)), far = 520 * fR * (0.85 + 0.3 * f);
       var cols = fireCol(0, party, hue, cold);
       x.save(); x.globalCompositeOperation = 'lighter';
       /* the light: over the ground, the stump, the trees nearby */
@@ -9268,7 +9366,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       g = x.createRadialGradient(0, 0, 2 * fR, 0, 0, 40 * fR); g.addColorStop(0, 'rgba(' + cols[0] + ',' + coal + ')'); g.addColorStop(0.4, 'rgba(' + cols[1] + ',' + (coal * 0.7) + ')'); g.addColorStop(1, 'rgba(' + cols[1] + ',0)');
       x.fillStyle = g; x.beginPath(); x.arc(0, 0, 40 * fR, 0, tau); x.fill(); x.restore();
       if(f > 0.005){
-        var tall = 90 * fR * size, broad = Math.min(1.7, 0.45 + 0.55 * Math.sqrt(size) + 0.15 * size), gale = Math.sin(tt * 0.7) * 0.6 + Math.sin(tt * 1.9) * 0.4;
+        var tall = 90 * fR * size, broad = Math.min(1.7, 0.45 + 0.55 * Math.sqrt(size) + 0.15 * size), gale = (Math.sin(tt * 0.7) * 0.6 + Math.sin(tt * 1.9) * 0.4) * (1 - 0.6 * hush) + hush * (1.1 + 3.4 * env) * (fx < setX + 320 * R ? 1 : -1);
         /* the glow in the air around the flames */
         g = x.createRadialGradient(fx, by - tall * 0.4, 2, fx, by - tall * 0.4, tall * 1.25 + 20 * fR);
         g.addColorStop(0, 'rgba(' + cols[1] + ',' + (0.2 * Math.min(1.3, light)) + ')'); g.addColorStop(1, 'rgba(' + cols[1] + ',0)');
@@ -9281,11 +9379,11 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
           var S = flameSkins[sk], n = LOWPOWER ? S[0] - 2 : S[0];
           for(var i = 0; i < n; i++){
             var sd = sk * 17 + i * 3.3, beatN = tt * (S[5] + 0.5 * hh(sd + 1)) + hh(sd) * 9, u = beatN % 1, id = Math.floor(beatN);
-            var off = n > 1 ? (i / (n - 1)) * 2 - 1 : 0, env = Math.pow(Math.sin(Math.PI * u), 0.6);
-            var h = tall * S[1] * (1 - 0.5 * off * off) * (0.62 + 0.5 * hh(sd + id * 7.7)) * (0.45 + 0.6 * env);
+            var off = n > 1 ? (i / (n - 1)) * 2 - 1 : 0, rise = Math.pow(Math.sin(Math.PI * u), 0.6);
+            var h = tall * S[1] * (1 - 0.5 * off * off) * (0.62 + 0.5 * hh(sd + id * 7.7)) * (0.45 + 0.6 * rise);
             var bx = fx + (off * S[3] + (hh(sd * 2 + id * 3.1) - 0.5) * 9) * fR * broad;
             var cc = fireCol(i, party, hue, cold);
-            tongue(x, bx, by + (3 - 5 * Math.abs(off) + 3 * hh(sd + 4)) * fR, h, S[2] * fR * broad, sd, tt, gale, (fx - bx) * 0.55, sk === 2 ? cc[0] : sk ? cc[2] : pale(cc[1], cc[2], 0.2), sk === 2 ? cc[2] : sk ? pale(cc[1], cc[2], 0.45) : cc[1], S[4] * (0.25 + 0.75 * env));
+            tongue(x, bx, by + (3 - 5 * Math.abs(off) + 3 * hh(sd + 4)) * fR, h, S[2] * fR * broad, sd, tt, gale, (fx - bx) * 0.55, sk === 2 ? cc[0] : sk ? cc[2] : pale(cc[1], cc[2], 0.2), sk === 2 ? cc[2] : sk ? pale(cc[1], cc[2], 0.45) : cc[1], S[4] * (0.25 + 0.75 * rise));
           }
         }
         x.globalCompositeOperation = 'lighter';
@@ -9798,7 +9896,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       for(var kt = 0; kt < 28; kt++){ var ka = kt / 28 * tau; c.beginPath(); c.moveTo(eyX + Math.cos(ka) * 12.4, eyY + Math.sin(ka) * 12.4); c.lineTo(eyX + Math.cos(ka) * 14, eyY + Math.sin(ka) * 14); c.stroke(); }
       if(daPartyOn){ if(!LOWPOWER){ c.shadowColor = 'hsl(' + hue + ',100%,60%)'; c.shadowBlur = 10 + 16 * beat; } c.strokeStyle = 'hsl(' + hue + ',100%,' + (58 + 15 * beat) + '%)'; c.lineWidth = 3; c.beginPath(); c.arc(eyX, eyY, 14.5, 0, tau); c.stroke(); c.shadowBlur = 0; }
       c.fillStyle = '#050803'; c.beginPath(); c.arc(eyX, eyY, 11, 0, tau); c.fill();
-      var ew = daFxOn('lights') ? warm : 0, ph = party ? (hue + 150) % 360 : 0;
+      var ew = daFxOn('lights') ? clamp((heat - 2.2) / 0.8, 0, 1) : 0, ph = party ? (hue + 150) % 360 : 0;
       var pc = function(l, a){ return party ? 'hsla(' + ph + ',100%,' + l + '%,' + a + ')' : 'hsla(103,100%,' + l + '%,' + a + ')'; };
       var pa = 0.1 + 0.9 * ew;
       if(!LOWPOWER){ c.shadowColor = pc(60, 1); c.shadowBlur = 16 * ew; }
@@ -9832,7 +9930,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
         var fil = party ? hsl((hue + 30 + side * 60) % 360, 100, 62) : cold ? '150,175,255' : '255,140,40';
         for(var vv = 0; vv < 3; vv++){
           var vx = GX + GW / 2, vy = GY + 32 + vv * 58;
-          var vg = warm * (0.7 + 0.35 * lvl + 0.4 * beat * (vv === 1 ? 1 : 0.7)) * (1 + (hh(Math.floor(t * 9) + vv * 3 + side * 7) - 0.5) * 0.14);
+          var vg = tubeHeat((2 - vv) * 2 + side) * (0.7 + 0.35 * lvl + 0.4 * beat * (vv === 1 ? 1 : 0.7)) * (1 + (hh(Math.floor(t * 9) + vv * 3 + side * 7) - 0.5) * 0.14);
           vg = daFxOn('lights') ? clamp(vg, 0, 1.2) : 0;
           rr(vx - 6, vy - 25, 12, 50, 6); c.fillStyle = 'rgba(255,225,190,.05)'; c.fill(); c.strokeStyle = 'rgba(255,225,190,.2)'; c.lineWidth = 0.8; c.stroke();
           c.fillStyle = 'rgba(190,190,210,' + (0.18 + 0.1 * vg) + ')'; c.beginPath(); c.ellipse(vx, vy - 20, 4, 2.2, 0, 0, tau); c.fill();
@@ -9992,13 +10090,15 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
 
     function frame(dt){
       var on = radio.playing;
-      /* valves: a slow warm-up with a stutter or two, a slower cool-down */
-      if(on){ warm = Math.min(1, warm + dt / 2.4); }
-      else warm *= Math.exp(-dt / 1.6);
-      if(warm < 0.002) warm = 0;
       /* the power button goes in the moment it's pressed (the song may still be
          loading), comes back out a bit slower; the smoke follows the press */
       var pressed = on || (!!radio.want && radio.src === 'da' && !!da.el && !da.el.paused);
+      /* the valves start warming on the press; the lamp waits until something plays */
+      if(reduce) heat = on ? heatTop : 0;
+      else if(on) heat = Math.min(heatTop, heat + dt);
+      else if(pressed && heat < heatWait) heat = Math.min(heatWait, heat + dt);
+      else if(!pressed) heat = Math.max(0, heat - dt * 1.5);
+      warm = clamp((heat - 1.2) / 1.8, 0, 1);
       pwrPop = reduce ? (pressed ? 1 : 0) : pressed ? Math.min(1, pwrPop + dt / 0.12) : Math.max(0, pwrPop - dt / 0.25);
       pwrSmokeStep(dt, pressed, ghTug > 0);
       /* ghostie pushing: the lamp catches a faint, uneven flicker */
@@ -10011,8 +10111,13 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       var md = mode(), cold = radio.src === 'juke';
       var voice = on && radio.src === 'da' && daVizMode() === 'tx', party = daPartyOn && !vfxOff() ? 1 : 0, hue = typeof daDiscoHue === 'number' ? daDiscoHue : 250;
       if(party && !(on && radio.src === 'da') && !reduce && daFxOn('wobble')) hue = (t * 40) % 360;
-      var stutter = on && warm < 0.6 ? (Math.sin(warm * 40) > 0.6 ? 0.55 : 1) : 1;
-      var lamp = warm * stutter * (voice ? 0.85 : 0.72 + 0.4 * lvl) * (1 + (hh(Math.floor(t * 12)) - 0.5) * 0.06 * lvl);
+      /* who's talking, eased so a song handing over never snaps */
+      var tk = 1 - Math.exp(-dt * (voice ? 2.6 : 1.5)), who = voice ? daSpeaker() : '';
+      talk += ((voice && !reduce ? 1 : 0) - talk) * tk; if(talk < 0.004) talk = 0;
+      if(voice){ talkPg += ((who === 'p' ? 1 : 0) - talkPg) * Math.min(1, dt * 5); talkGy += ((who === 'g' ? 1 : 0) - talkGy) * Math.min(1, dt * 5); }
+      gutter = talk && Math.random() < dt * 2.2 ? 0.6 + Math.random() * 0.4 : gutter * Math.exp(-dt * 5);
+      fogX += dt * 9 * (1 - 0.75 * talk);
+      var lamp = lampHeat() * (voice ? 0.85 : 0.72 + 0.4 * lvl) * (1 + (hh(Math.floor(t * 12)) - 0.5) * 0.06 * lvl);
       var rain = md === 'off' ? 0 : typeof intensity === 'number' ? intensity / 100 : 0.5;
       if(md === 'react' && rain >= 0.6 && Math.random() < dt * (0.04 + 0.3 * (rain - 0.6))){ flash = 1; boltMake(); }
       flash *= Math.exp(-dt * 7);
@@ -10073,7 +10178,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     function kick(){ if(raf || !active()) return; last = performance.now(); since = 1; raf = requestAnimationFrame(tick); }
     window.addEventListener('resize', function(){ boxW = 0; kick(); });
     document.addEventListener('visibilitychange', kick);
-    return { kick: kick, place: function(){ boxW = 0; if(active()) fit(); } };
+    return { kick: kick, cold: function(){ return active() && !reduce && heat < 1.4; }, place: function(){ boxW = 0; if(active()) fit(); } };
   })();
 
   /* ── the set's own switches (phase 2) ──
@@ -11091,9 +11196,9 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   var daCrtEl = document.getElementById('daCrt');
   function daCrt(off){
     if(!daCrtEl || !document.body.classList.contains('focus-da')) return;
-    daCrtEl.classList.remove('crt-off', 'crt-on');
+    daCrtEl.classList.remove('crt-off', 'crt-on', 'crt-cold');
     void daCrtEl.offsetWidth;
-    daCrtEl.classList.add(off ? 'crt-off' : 'crt-on');
+    daCrtEl.classList.add(off ? 'crt-off' : daSet && daSet.cold() ? 'crt-cold' : 'crt-on');
   }
   function radioStopBg(){
     if(!radio.bg) return;
