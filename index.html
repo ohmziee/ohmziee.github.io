@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-1DqkRy9AanMimozYFCik7rGCXVscwlhEK69jXtAw8KY=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-BZhDJPG6x1Tv3gR8r0Yp3ZC1ei/kq4PhpltkN5gGXBs=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -333,6 +333,9 @@ main{position:relative;z-index:3}
   display:inline-block;margin-left:.2rem;padding:.15rem .35rem;cursor:pointer;
   font:inherit;letter-spacing:.1em;color:var(--ice);background:none;border:1px solid rgba(74,80,104,.7);
 }
+/* ⤢ on the terminal layout: the radio grows into DEAD AIR, the chat into LIVE CHAT */
+body.focus-da #radioMax,body.focus-chat #radioMax,body.focus-da #chatDock #chatMax,body.focus-chat #chatDock #chatMax{display:none}
+@media (max-width:900px){#radio #radioMax,#chatDock #chatMax{display:none}}
 #chatDock .chat-min:hover,#chatDock .chat-min:focus-visible{border-color:var(--lavender)}
 #chatDock .chat.mini .chat-feed,#chatDock .chat.mini .chat-say{display:none}
 #chatDock .chat.mini .chat-bar{border-bottom:0;cursor:pointer}
@@ -351,8 +354,8 @@ body.chat-off #chatDock .chat-count,body.chat-off #chatDock .live-dot{display:no
 .focus-card .f-back{display:inline-block;margin:0 .25rem 1.6rem;font:inherit;font-size:.7rem;letter-spacing:.14em;color:var(--ice);background:none;
   border:1px solid rgba(42,29,94,.9);padding:.45rem .8rem;cursor:pointer}
 .focus-card .f-back:hover,.focus-card .f-back:focus-visible{border-color:var(--lavender)}
-body.focus-da #rain,body.focus-da #bolt,body.focus-da #flash,body.focus-da #glow,body.focus-da #aura,body.focus-da .scanlines,body.focus-da .vignette,body.focus-da #trail,body.focus-da #static,body.focus-da #sky,
-body.focus-chat #rain,body.focus-chat #bolt,body.focus-chat #flash,body.focus-chat #glow,body.focus-chat #aura,body.focus-chat .scanlines,body.focus-chat .vignette,body.focus-chat #trail,body.focus-chat #static,body.focus-chat #sky,
+body.focus-da #rain,body.focus-da #bolt,body.focus-da #flash,body.focus-da #glow,body.focus-da #aura,body.focus-da .scanlines,body.focus-da .vignette,body.focus-da #static,body.focus-da #sky,
+body.focus-chat #rain,body.focus-chat #bolt,body.focus-chat #flash,body.focus-chat #glow,body.focus-chat #aura,body.focus-chat .scanlines,body.focus-chat .vignette,body.focus-chat #static,body.focus-chat #sky,
 body.focus-da #termPane,body.focus-chat #termPane,body.focus-da #colDrag,body.focus-chat #colDrag,body.focus-da:not(.da-chat) #col > :not(.focus-card):not(#radio),body.focus-da.da-chat #col > :not(.focus-card):not(#radio):not(#chatDock),body.focus-chat #col > :not(.focus-card):not(#chatDock):not(#radio){display:none !important}
 body.focus-da .focus-card,body.focus-chat .focus-card{display:block;max-width:34rem;margin:0 auto;padding:calc(1.6rem + env(safe-area-inset-top,0px)) 1rem 2rem;text-align:center;font-family:var(--font-mono)}
 .focus-card h2{margin:0 0 .5rem;font-size:1.1rem;letter-spacing:.3em;color:#7CFFB2}
@@ -554,6 +557,8 @@ body.focus-chat .focus-card p{font-style:italic;color:#b5823a}
 /* ── cursor trail ──────────────────────────────────── */
 #trail{position:fixed;inset:0;z-index:6;pointer-events:none;mix-blend-mode:screen}
 @media (hover:none){#trail{display:none}}
+/* over the rooms (DATABYTES, the framed pages) and the DEAD AIR / LIVE CHAT pages too */
+body.page-open #trail,body.focus-da #trail,body.focus-chat #trail,#bytes.open ~ #trail,body:has(#bytes.open) #trail{z-index:60}
 
 /* ── lightning flash ───────────────────────────────── */
 /* ── full storm only. below 100 none of this is on. ─── */
@@ -769,6 +774,9 @@ body.bytes-open{overflow:hidden}
 /* title pinned to the centre of the band, out of the flex flow, so the state and buttons never move it */
 #radio .r-title{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:none;font:700 .85rem/1 var(--font-display);letter-spacing:.16em;color:var(--ice)}
 #radio .r-bar .r-dot{order:-2}
+/* room for the ⤢ button beside it */
+@media (min-width:901px){body:not(.focus-da) #radio .r-title{left:calc(50% - 2.4rem)}}
+#radioPanel{scrollbar-width:thin;scrollbar-color:#2A1D5E transparent}
 #radio .r-state{order:-1;margin-right:auto;white-space:nowrap}
 #radio.on .r-state{color:#7CFFB2}
 #radio button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
@@ -1077,6 +1085,8 @@ body.focus-da #radio:not(.on) .r-screen.r-da > :not(.da-crt-veil){visibility:hid
 }
 .da-crt-veil.crt-off{animation:crt-off .55s ease-in forwards}
 .da-crt-veil.crt-on{animation:crt-on .45s ease-out forwards}
+/* a set that came back on without the turn-on effect is never left black */
+#radio.on .da-crt-veil.crt-off{animation:none;opacity:0}
 @media (prefers-reduced-motion:reduce){.da-crt-veil.crt-off,.da-crt-veil.crt-on{animation:none}}
 /* ── party mode ── CSS touches only the vinyl and embers;
    the JS visualizer (bars, wave, grid, stars, particles, lightning)
@@ -1946,7 +1956,7 @@ body.da-full.da-cmd #termPane #termOut{scrollbar-width:thin;scrollbar-color:#2c6
 body.da-full.da-cmd #termPane #termOut .tune{display:none}
 /* VFX off: the DEAD AIR visuals go dark; the glass of the set shows through */
 body.da-full.da-audio #radio.src-da #radioPanel > .r-screen.r-da{display:none}
-body.da-full #radio #radioPanel .r-screen.r-da .da-freq,body.da-full #radio #radioPanel .r-screen.r-da .da-on,body.da-full #radio #radioPanel .r-screen.r-da .da-phase,body.da-full #radio #radioPanel .r-screen.r-da .da-timer,body.da-full #radio #radioPanel .r-screen.r-da .da-crt-veil{display:none}
+body.da-full #radio #radioPanel .r-screen.r-da .da-freq,body.da-full #radio #radioPanel .r-screen.r-da .da-on,body.da-full #radio #radioPanel .r-screen.r-da .da-phase,body.da-full #radio #radioPanel .r-screen.r-da .da-timer{display:none}
 body.da-full #radio .r-screen.r-da::before{display:none}
 body.da-full #radio .r-da .da-vinyl,body.da-full #radio .r-jk .da-vinyl{--vs:calc(var(--sh,160px) * .64);width:var(--vs);height:var(--vs);min-width:var(--vs);min-height:var(--vs);max-width:var(--vs);max-height:var(--vs);flex:0 0 var(--vs)}
 body.da-full #radio .r-da .da-vlabel,body.da-full #radio .r-jk .da-vlabel{width:calc(var(--sh,160px) * .24);height:calc(var(--sh,160px) * .24);font-size:calc(var(--sh,160px) * .036)}
@@ -2273,6 +2283,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       <span class="r-state" id="radioState">OFF</span>
       <span class="r-more-wrap"><button type="button" id="srcMore" aria-expanded="false" aria-haspopup="menu" aria-controls="srcMoreMenu" title="stations" aria-label="stations">&hellip;</button><div class="r-more-menu" id="srcMoreMenu" role="menu" aria-label="station" hidden><button type="button" role="menuitemradio" id="srcDA" aria-checked="true">DEAD AIR</button><button type="button" role="menuitemradio" id="srcJuke" aria-checked="false">JUKEBOX</button><button type="button" role="menuitemradio" id="srcYT" aria-checked="false">YOUTUBE</button></div></span>
       <button type="button" id="radioList" aria-expanded="true" aria-controls="radioTracks" title="track list" aria-label="track list">&#x2261;</button>
+      <button type="button" id="radioMax" title="open the DEAD AIR page" aria-label="open the DEAD AIR page">&#x2922;</button>
       <button type="button" id="radioMini" aria-pressed="false" title="shrink to just the screen" aria-label="shrink the radio">&#x2013;</button>
       <button type="button" id="radioHide" title="tuck away, keep playing" aria-label="hide the radio, keep playing">&#x25BE;</button>
       <button type="button" id="radioClose" title="radio and ambience off" aria-label="radio and ambience off">&#x23FB;</button>
@@ -2337,7 +2348,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
         <span class="chat-title">LIVE CHAT</span>
         <span class="chat-count"><b id="chatCount">6</b> watching</span>
         <span class="chat-new" id="chatNew"></span>
-        <button type="button" class="chat-min" id="chatOffB" aria-pressed="true" title="chat off (on every page, this device)" aria-label="chat off">&#x23FB;</button><button type="button" class="chat-min" id="chatMin" aria-expanded="true" title="minimise chat" aria-label="minimise chat">&#x25BE;</button>
+        <button type="button" class="chat-min" id="chatOffB" aria-pressed="true" title="chat off (on every page, this device)" aria-label="chat off">&#x23FB;</button><button type="button" class="chat-min" id="chatMax" title="open the LIVE CHAT page" aria-label="open the LIVE CHAT page">&#x2922;</button><button type="button" class="chat-min" id="chatMin" aria-expanded="true" title="minimise chat" aria-label="minimise chat">&#x25BE;</button>
       </div>
       <!-- the night terminal's status line, LAST HEARD and dial-up hello: only on LIVE CHAT's own page -->
       <div class="chat-sys" aria-hidden="true"><span>EXiLED BBS</span><span class="nd">NODE 01</span><span class="tp" id="chatTopic"></span><span class="ck" id="chatClock"></span></div>
@@ -4188,17 +4199,23 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     function tsize(){ tc.width = window.innerWidth; tc.height = window.innerHeight; }
     window.addEventListener('resize', tsize); tsize();
     var tcols = ['159,140,255','124,245,255','255,79,216','124,255,178'];
-    document.addEventListener('mousemove', function(e){
-      if(lastX < 0){ lastX = e.clientX; lastY = e.clientY; }
-      var dx = e.clientX - lastX, dy = e.clientY - lastY, sp = Math.hypot(dx, dy);
-      lastX = e.clientX; lastY = e.clientY;
+    function tmove(x, y){
+      if(lastX < 0){ lastX = x; lastY = y; }
+      var dx = x - lastX, dy = y - lastY, sp = Math.hypot(dx, dy);
+      lastX = x; lastY = y;
       if(sp < 2) return;
       var n = Math.min(4, 1 + Math.floor(sp / 12));
       for(var k = 0; k < n; k++){
-        bits.push({ x: e.clientX + (Math.random()-.5)*14, y: e.clientY + (Math.random()-.5)*14,
+        bits.push({ x: x + (Math.random()-.5)*14, y: y + (Math.random()-.5)*14,
                     w: 2 + Math.random()*10, h: 1 + Math.random()*3, c: tcols[Math.floor(Math.random()*tcols.length)], life: 1 });
       }
       if(!tRaf) tRaf = requestAnimationFrame(tdraw);
+    }
+    document.addEventListener('mousemove', function(e){ tmove(e.clientX, e.clientY); });
+    /* the framed pages (wiki, TEKNOA 2D, SOCIALS...) keep their own mouse: follow it in there too */
+    document.getElementById('pageFrame').addEventListener('load', function(){
+      var f = this, d = null; try { d = f.contentDocument; } catch(e){}
+      if(d) d.addEventListener('mousemove', function(e){ var b = f.getBoundingClientRect(); tmove(b.left + e.clientX, b.top + e.clientY); }, { passive: true });
     });
     var tRaf = 0;
     function tdraw(){
@@ -6781,7 +6798,6 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     { t: 'Copper Wire', f: 'jukebox/deadair/copper-wire.mp3', d: 195, a: 'Ren' },
     { t: 'Rain Check', f: 'jukebox/deadair/rain-check.mp3', d: 230, a: 'Ren' },
     { t: 'Quick Draw', f: 'jukebox/deadair/quick-draw.mp3', d: 180, a: 'Ren' },
-    { t: 'City Lights', f: 'jukebox/deadair/city-lights.mp3', d: 200, a: 'Ren' },
     { t: 'Dead Drop', f: 'jukebox/deadair/dead-drop.mp3', d: 210, a: 'Ren' },
     { t: 'Cold Exchange', f: 'jukebox/deadair/cold-exchange.mp3', d: 210, a: 'Ren' },
     { t: 'Satin Groove', f: 'jukebox/deadair/satin-groove.mp3', d: 200, a: 'Ren' },
@@ -8879,6 +8895,9 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       if(daPartyOn && on && !pb && !reduce && beat > 0.4 && beatWas <= 0.4){ hop = 1; tilt = -Math.sign(tilt || 1) * 0.08; burst(6); }
       beatWas = beat;
       if(pb && da.beatAt && da.beatAt !== lastBeat){ lastBeat = da.beatAt; tilt = -Math.sign(tilt || 1) * (0.1 + 0.08 * (da.beat || 0)); hop = 1; burst(10); }
+      /* the VFX menu's switches: PULSE holds the beat still, WOBBLE the tilt */
+      if(!daFxOn('pulse')){ beat = 0; hop = 0; }
+      if(!daFxOn('wobble')) tilt = 0;
       hop *= Math.exp(-dt * 7); tilt *= Math.exp(-dt * 2.5);
     }
 
@@ -9037,7 +9056,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
         g.addColorStop(0, 'hsla(' + ((hue + k * 120) % 360) + ',100%,60%,' + (party * (0.1 + 0.2 * beat)) + ')'); g.addColorStop(1, 'hsla(' + ((hue + k * 120) % 360) + ',100%,60%,0)');
         c.fillStyle = g; c.fillRect(0, 0, boxW, boxH);
       }
-      for(var b = 0; b < 4; b++){
+      if(daFxOn('beams')) for(var b = 0; b < 4; b++){
         var ox = boxW * (b < 2 ? 0.08 : 0.92), ang = Math.PI / 2 + (b < 2 ? -1 : 1) * (0.35 + 0.45 * Math.sin(t * (0.7 + b * 0.13) + b * 1.7 + beat));
         var len = Math.max(boxW, boxH) * 1.3, spread = 0.07 + 0.03 * beat;
         c.fillStyle = 'hsla(' + ((hue + b * 90) % 360) + ',100%,65%,' + (party * (0.07 + 0.12 * beat)) + ')';
@@ -9106,7 +9125,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
        pushed in (off) it sits flush and in shadow; pulled out (pop 1) it rides
        forward on a brass shaft, an amber ring glowing round it as the valves
        warm */
-    var pwrPop = 0, pwrLamp = 0, pwrFlick = 0;
+    var pwrPop = 0, pwrLamp = 0, pwrFlick = 0, lampDip = 1;
     /* POWER (Oms 2026-12-12): a clear glass plunger in a knurled brass collar,
        an amber jewel pilot lamp to its left. pushed in (on) the dome sinks a
        touch and green smoke billows up inside the glass, curls and keeps
@@ -9129,8 +9148,8 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
         }
       }
       if(on){
-        var filling = S.dens < 1, cap = LOWPOWER ? 18 : 60;
-        S.acc += (filling ? 30 : 7) * (LOWPOWER ? 0.5 : 1) * dt;
+        var filling = S.dens < 1, cap = LOWPOWER ? 22 : 80;
+        S.acc += (filling ? 36 : 13) * (LOWPOWER ? 0.5 : 1) * dt;
         while(S.acc >= 1){
           S.acc--;
           if(S.p.length >= cap) continue;
@@ -9164,7 +9183,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       lg.addColorStop(1, 'rgba(50,170,90,' + (0.07 * d * d * d) + ')');
       c.fillStyle = lg; c.fillRect(-Rg, -Rg, Rg * 2, Rg * 2);
       for(var i = 0; i < S.p.length; i++){
-        var q = S.p[i], k = q.age / q.life, a = Math.sin(Math.PI * Math.min(1, k)) * (0.1 + 0.16 * q.s * q.s), r = (q.r0 + q.grow * q.age) * Rg;
+        var q = S.p[i], k = q.age / q.life, a = Math.sin(Math.PI * Math.min(1, k)) * (0.13 + 0.2 * q.s * q.s), r = (q.r0 + q.grow * q.age) * Rg;
         c.save(); c.translate(q.x * Rg, q.y * Rg); c.rotate(q.rot); c.scale(q.el, 1);
         var g = c.createRadialGradient(0, 0, 0, 0, 0, r);
         g.addColorStop(0, 'rgba(150,255,175,' + a + ')'); g.addColorStop(0.35, 'rgba(80,220,120,' + (a * 0.55) + ')'); g.addColorStop(0.7, 'rgba(50,170,90,' + (a * 0.18) + ')'); g.addColorStop(1, 'rgba(40,150,80,0)');
@@ -9417,7 +9436,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       flipDraw(flipsF, flipFreq(p > 0.004 ? 87 + p * 22 : 0), 232, '.', cl);
       flipDraw(flipsT, flipTime(), 408, ':', cl);
       daRavens(ink, 'rgba(255,214,140,' + (0.12 + 0.75 * Math.min(1, cl)) + ')');
-      if(party) p = clamp(p + Math.sin(t * 28) * 0.012 * beat, 0, 1);
+      if(party && daFxOn('wobble')) p = clamp(p + Math.sin(t * 28) * 0.012 * beat, 0, 1);
       var na = dialA0 + clamp(p, 0, 1) * (dialA1 - dialA0);
       c.strokeStyle = party ? 'hsl(' + hue + ',100%,55%)' : '#c4160a'; c.lineWidth = 2; c.lineCap = 'round';
       c.beginPath(); c.moveTo(320, pivY); c.lineTo(320 + Math.cos(na) * 110, pivY + Math.sin(na) * 110); c.stroke();
@@ -9539,7 +9558,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       /* ghostie pushing (gpush: down by 35%, held to 50%, up by 70% of each .9 s) */
       var ghK = ghTug ? ((performance.now() - ghTugAt) % 900) / 900 : 0, ghDip = !ghTug || reduce ? 0 : ghK < 0.35 ? ghK / 0.35 : ghK < 0.5 ? 1 : ghK < 0.7 ? 1 - (ghK - 0.5) / 0.2 : 0;
       powerButton(196, knobY, Math.max(pwrPop, ghDip * 0.45), 0);
-      pilotLamp(DA_LAMP_X, knobY - 22, 3.4, Math.max(pwrLamp * (0.6 + 0.4 * warm), pwrFlick));
+      pilotLamp(DA_LAMP_X, knobY - 22, 3.4, Math.max(pwrLamp * lampDip * (0.6 + 0.4 * warm), pwrFlick));
       var vol = (+rVol.value || 0) / 100;
       knob(444, knobY, 17, -Math.PI / 2 - 2.36 + vol * 4.71);
       /* the AMBIENCE knob: five stops */
@@ -9641,7 +9660,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       if(!img || !img.complete || !img.naturalWidth) return;
       var bob = reduce ? 0 : Math.sin(t * 1.3) * 6 * R;
       var x = ghBox.x + ghBox.w / 2, y = ghBox.y + ghBox.h / 2 + bob, rot = reduce ? 0 : Math.sin(t * 0.045) * 0.06, s = 1;
-      if(party){ y -= hop * 26 * R; rot = tilt; x += Math.sin(t * 3) * 8 * R * (0.5 + beat); s = 1 + 0.06 * beat; }
+      if(party){ y -= hop * 26 * R; rot = tilt; if(daFxOn('wobble')) x += Math.sin(t * 3) * 8 * R * (0.5 + beat); s = 1 + 0.06 * beat; }
       c.save(); c.translate(x, y); c.rotate(rot); c.scale(s, s);
       c.globalAlpha = (0.55 + 0.35 * Math.max(warm, 0.3)) * ghFade;
       if(!LOWPOWER){ c.shadowColor = party ? 'hsl(' + ((hue + 280) % 360) + ',100%,65%)' : 'rgba(200,230,255,.55)'; c.shadowBlur = (party ? 18 + 30 * beat : 14) * R; }
@@ -9663,11 +9682,13 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       /* ghostie pushing: the lamp catches a faint, uneven flicker */
       pwrFlick = !pressed && ghTug && !reduce ? (Math.random() < 0.2 ? 0.08 + Math.random() * 0.22 : pwrFlick * 0.85) : 0;
       /* the pilot lamp glows up slowly and dies away slower, like a filament */
-      pwrLamp = reduce ? (pressed ? 1 : 0) : pressed ? Math.min(1, pwrLamp + dt / 1.1) : Math.max(0, pwrLamp - dt / 1.6);
+      pwrLamp = reduce ? (pressed ? 1 : 0) : pressed ? Math.min(1, pwrLamp + dt / 2.6) : Math.max(0, pwrLamp - dt / 2.4);
+      /* on the way up it catches: short uneven dips until the filament holds */
+      lampDip = reduce || !pressed || pwrLamp > 0.75 ? 1 : Math.random() < dt * 7 ? 0.2 + Math.random() * 0.4 : Math.min(1, lampDip + dt * 5);
       listen(dt, on);
       var md = mode(), cold = radio.src === 'juke';
       var voice = on && radio.src === 'da' && daVizMode() === 'tx', party = daPartyOn && !vfxOff() ? 1 : 0, hue = typeof daDiscoHue === 'number' ? daDiscoHue : 250;
-      if(party && !(on && radio.src === 'da') && !reduce) hue = (t * 40) % 360;
+      if(party && !(on && radio.src === 'da') && !reduce && daFxOn('wobble')) hue = (t * 40) % 360;
       var stutter = on && warm < 0.6 ? (Math.sin(warm * 40) > 0.6 ? 0.55 : 1) : 1;
       var lamp = warm * stutter * (voice ? 0.85 : 0.72 + 0.4 * lvl) * (1 + (hh(Math.floor(t * 12)) - 0.5) * 0.06 * lvl);
       var rain = md === 'off' ? 0 : typeof intensity === 'number' ? intensity / 100 : 0.5;
@@ -11431,6 +11452,16 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     if(bc.contains('da-wiki')){ pageOpen('wiki/' + (wkSlug ? wkSlug + '.html' : 'index.html'), true); return; }
     if(bc.contains('da-bytes')){ bytesOpen(true); return; }
     if(go) go.click();
+  });
+  /* the first press on the page starts the radio, its panel grows and the chat
+     bar slides down mid-click: the press stays with the button it began on */
+  ['chatMin', 'chatMax', 'chatOffB'].forEach(function(id){
+    var b = document.getElementById(id);
+    if(b && b.addEventListener) b.addEventListener('pointerdown', function(e){ if(e.pointerType === 'mouse' && b.setPointerCapture) try { b.setPointerCapture(e.pointerId); } catch(x){} });
+  });
+  [['radioMax', 'da'], ['chatMax', 'chat']].forEach(function(m){
+    var b = document.getElementById(m[0]); if(!b || !b.addEventListener) return;
+    b.addEventListener('click', function(e){ e.stopPropagation(); var go = document.querySelector('#doors [data-focus="' + m[1] + '"]'); if(go) go.click(); });
   });
   if(daTermPane) daTermPane.addEventListener('click', function(e){
     if(!document.body.classList.contains('da-cmd') || !daTermIn) return;

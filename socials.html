@@ -34,6 +34,19 @@ h1{font-family:var(--font-display);font-weight:700;font-size:clamp(1.6rem,4vw,2.
 .node .name small{display:block;font-family:var(--font-mono);font-weight:400;font-size:.74rem;letter-spacing:.06em;color:var(--rain);margin-top:.15rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .node .state{font-size:.72rem;letter-spacing:.14em;color:var(--lavender)}
 @media (max-width:420px){.node .state{display:none}.node{grid-template-columns:.9rem 1fr;gap:.6rem}}
+/* big screens: the rooms fill the page instead of sitting in its top half */
+@media (min-width:900px) and (min-height:640px){
+  body{display:flex;padding:clamp(2rem,4vw,4.5rem)}
+  main{flex:1;max-width:none;min-height:calc(100vh - 2 * clamp(2rem,4vw,4.5rem));display:flex;flex-direction:column}
+  h1{font-size:clamp(2.2rem,3vw,4rem)}
+  .lede{font-size:clamp(.95rem,1.1vw,1.4rem);margin-bottom:clamp(1.8rem,3vh,3rem)}
+  .nodes{flex:1;grid-auto-rows:1fr;gap:clamp(.8rem,1.2vw,1.6rem)}
+  .nodes li{display:grid}
+  .node{padding:1rem clamp(1.4rem,2.2vw,3rem);gap:clamp(1rem,1.6vw,2rem)}
+  .node .name{font-size:clamp(1.3rem,1.7vw,2.4rem)}
+  .node .name small{font-size:clamp(.82rem,.95vw,1.25rem)}
+  .node .state{font-size:clamp(.76rem,.85vw,1.1rem)}
+}
 @media (prefers-reduced-motion:reduce){.node::after{display:none}}
 footer{margin-top:2.4rem;font-size:.7rem;letter-spacing:.16em;color:var(--rain)}
 </style>
