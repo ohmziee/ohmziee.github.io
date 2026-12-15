@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-5FMXER3NJQtjSF2Q2woi4Aayewml4wpiTNam5ZqIzSQ=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FNBth4wOYx8p6XV9pDI0tVcg8QW5NXD1/9pq7x9i2Xw=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -817,6 +817,13 @@ body.bytes-open{overflow:hidden}
 #radio .r-star:hover,#radio .r-star:focus-visible{border-color:var(--lavender);color:var(--ice)}
 #radio .r-star[aria-pressed=true]{color:#FFE97C;border-color:#FFE97C;text-shadow:0 0 10px rgba(255,233,124,.6)}
 #radio.mini .r-star{display:none}
+/* a credit the signal won't give up: scrambled lines stamped over each other,
+   each in a colour that drifts (daBy) */
+.nul{position:relative;display:inline-block;width:4.6em;height:1.15em;overflow:hidden;vertical-align:text-bottom;white-space:pre;letter-spacing:.04em;text-transform:none}
+.nul s{opacity:0;text-decoration:none}
+.nul i{position:absolute;left:0;top:0;font-style:normal;line-height:1.15;mix-blend-mode:screen}
+.nul i::before{content:attr(data-g)}
+.nul i:first-of-type{left:.5em;opacity:.4}
 #radio .j-by{display:block;font-size:.6rem;letter-spacing:.06em;color:var(--rain);opacity:.85}
 #radio .r-ctl{display:flex;align-items:center;gap:.4rem;padding:.5rem .75rem .7rem}
 #radio .r-ctl button{padding:.45rem .6rem;border:1px solid var(--violet);color:var(--ice);font-size:.8rem;letter-spacing:.12em}
@@ -7065,6 +7072,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     });
     return out;
   })();
+  var nulText = '▓░▒█', nulGlyphs = '▓▒░█▚▞#/\\<>¿%¦', nulT = 0;
   var juke = { el: null, idx: 0, started: false, one: false, picks: [], errs: 0, pickBtns: [], rows: [], heard: {} };
   var jList = document.getElementById('jukeTracks'), jNote = document.getElementById('jukeNote'), jOne = document.getElementById('jukeOne');
   var srcDA = document.getElementById('srcDA'), srcJ = document.getElementById('srcJuke'), srcY = document.getElementById('srcYT');
@@ -7194,10 +7202,40 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     if(!juke.started) return jukeGo(juke.idx, true);
     var p = jukeAudio().play(); if(p && p.catch) p.catch(function(){});
   }
+  /* the artist under a title. his own songs never show a readable name: the
+     credit is a .nul, whose text is always nulText (so code that reads it back
+     gets the same thing every time) and whose look is drawn in attributes */
+  function nulDraw(n){
+    var l = n.getElementsByTagName('i'), hue = performance.now() / 22 + (Math.random() < .12 ? 120 : 0);
+    for(var k = 1; k < l.length; k++){
+      var g = ''; for(var j = 0; j < 5; j++) g += nulGlyphs[Math.floor(Math.random() * nulGlyphs.length)];
+      l[k].setAttribute('data-g', g);
+      l[k].style.cssText = 'left:' + (Math.random() * .5).toFixed(2) + 'em;top:' + (Math.random() * .3 - .15).toFixed(2) + 'em;opacity:' + (.4 + Math.random() * .35).toFixed(2) + ';color:hsl(' + Math.round((hue + k * 120) % 360) + ',95%,66%)';
+    }
+  }
+  function nulTick(){
+    var nulEls = document.querySelectorAll('.nul');
+    if(!nulEls.length){ clearInterval(nulT); nulT = 0; return; }
+    if(document.hidden) return;
+    [].filter.call(nulEls, function(n){ var r = n.getBoundingClientRect(); return r.width && r.bottom > 0 && r.top < window.innerHeight; }).forEach(nulDraw);
+  }
+  function daBy(el, who, pre){
+    pre = who ? pre || '' : '';
+    if(who !== 'øms' && who !== nulText){ el.textContent = who ? pre + who : ''; return; }
+    if(el.querySelector && el.querySelector('.nul') && el.textContent === pre + nulText) return;
+    el.textContent = pre;
+    var n = document.createElement('span'), s = document.createElement('s'); n.className = 'nul';
+    n.setAttribute('role', 'img'); n.setAttribute('aria-label', 'unknown artist');
+    s.textContent = nulText; n.appendChild(s);
+    for(var k = 0; k < 4; k++) n.appendChild(document.createElement('i'));
+    n.childNodes[1].setAttribute('data-g', 'null');
+    el.appendChild(n); nulDraw(n);
+    if(!nulT && !(window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches)) nulT = setInterval(nulTick, 170);
+  }
   function jukeShow(){
     if(radio.src !== 'juke') return;
     rNow.textContent = juke.started ? RADIO_JUKE[juke.idx].t : jukeOpenCount() ? 'dead air // press tune in' : 'locked // tune in to DEAD AIR';
-    rBy.textContent = juke.started && RADIO_JUKE[juke.idx].a ? 'by ' + RADIO_JUKE[juke.idx].a : '';
+    daBy(rBy, juke.started ? RADIO_JUKE[juke.idx].a : '', 'by ');
     radioPaint();
     ghostVibe(radio.playing, radio.playing && RADIO_JUKE[juke.idx].t);
   }
@@ -7240,7 +7278,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
         return;
       }
       s.textContent = t.t; d.textContent = jukeTime(t.d); p.textContent = '☆';
-      if(t.a){ var by = document.createElement('small'); by.className = 'j-by'; by.textContent = t.a; s.appendChild(by); }
+      if(t.a){ var by = document.createElement('small'); by.className = 'j-by'; daBy(by, t.a); s.appendChild(by); }
       b.appendChild(s); b.appendChild(d);
       b.addEventListener('click', function(){ if(radio.src !== 'juke'){ radioSource('juke'); radioStopBg(); } jukeGo(i, true); });
       p.addEventListener('click', function(){ jukePick(t.f); });
@@ -7406,7 +7444,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     var rk = document.createElement('i'); rk.className = 'ch-rk'; rk.textContent = r.rank;
     var nm = document.createElement('span'); nm.className = 'ch-nm';
     var b = document.createElement('b'); b.textContent = t ? t.t : 'signal lost';
-    var a = document.createElement('small'); a.textContent = t ? (t.a || 'unknown') : 'off the air';
+    var a = document.createElement('small'); daBy(a, t ? (t.a || 'unknown') : 'off the air');
     nm.appendChild(b); nm.appendChild(a);
     var mv = document.createElement('span'); mv.className = 'ch-mv';
     var up = document.createElement('em'), wk = document.createElement('small');
@@ -8530,10 +8568,11 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
        ghost, green and purple ripples spread from it, and the moon ghost takes her face
        (G2), and keeps it while she is gone (#ghostie.gone) */
     var moonLand = -1, ghEl = document.getElementById('ghostie'), DA_GH_G = '124,255,178', DA_GH_P = '185,140,255';
+    var daDialK = 1.109;   /* how much bigger the dial is drawn than its own numbers, from (320, 241) */
     window.daMoonSpot = function(){
       if(!active() || !boxW) return null;
       var b = cv.getBoundingClientRect();
-      return { x: b.left + setX + DA_MOON_GHOST.x * R, y: b.top + setY + 113 * R, w: 43 * R };
+      return { x: b.left + setX + (320 + (DA_MOON_GHOST.x - 320) * daDialK) * R, y: b.top + setY + (241 - 128 * daDialK) * R, w: 43 * daDialK * R };
     };
     window.daMoonLand = function(){ moonLand = reduce ? -1 : t; kick(); };
     /* how much of her face the moon ghost wears, 0..1 */
@@ -8999,11 +9038,11 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
          face is 190..450 x rowT..273. the LED strip under it spans the bezel's outside */
       var rh = Math.max(32, 26 * R); rowB = 276; rowT = rowB - rh / R;
       rPanel.style.setProperty('--rh', rh.toFixed(1) + 'px'); rPanel.style.setProperty('--ry', (setY + rowB * R - rh).toFixed(1) + 'px');
-      rPanel.style.setProperty('--lx', (setX + 190 * R).toFixed(1) + 'px'); rPanel.style.setProperty('--lw', (260 * R).toFixed(1) + 'px');
-      rPanel.style.setProperty('--bx', (setX + 186.5 * R).toFixed(1) + 'px'); rPanel.style.setProperty('--bw', (267 * R).toFixed(1) + 'px');
+      rPanel.style.setProperty('--lx', (setX + 175.5 * R).toFixed(1) + 'px'); rPanel.style.setProperty('--lw', (289 * R).toFixed(1) + 'px');
+      rPanel.style.setProperty('--bx', (setX + 172 * R).toFixed(1) + 'px'); rPanel.style.setProperty('--bw', (296 * R).toFixed(1) + 'px');
       rPanel.style.setProperty('--ly', (setY + 281.5 * R).toFixed(1) + 'px'); rPanel.style.setProperty('--lh', Math.max(12, 11 * R).toFixed(1) + 'px');
       daReadFit();
-      daPlateFit(260 * R);
+      daPlateFit(289 * R);
       at(pwrK, 196, knobY, 40); at(volK, 444, knobY, 40); at(ambK, DA_AMB_X, knobY, 34); at(backK, DA_TONE_X, knobY, 30, 30);
       /* ★ MENU LIST | eye | CHAT CMD VFX (Oms 2026-12-12) */
       if(daStarEl && daStarEl.parentNode === document.getElementById('daKnobs')) at(daStarEl, 195, 305, 38, 16, 22);
@@ -9516,7 +9555,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     /* the brass bezel round the sign + readout row (rowT..rowB in set units), screws in its corners */
     var rowT = 248, rowB = 274;
     function rowBezel(party, hue){
-      var x = 190, w = 260, y = rowT, h = rowB - rowT;
+      var x = 175.5, w = 289, y = rowT, h = rowB - rowT;
       var bz = c.createLinearGradient(x, y - 4, x + w, y + h + 4);
       bz.addColorStop(0, '#8a6a2c'); bz.addColorStop(0.35, '#e0bd78'); bz.addColorStop(0.6, '#7a5a24'); bz.addColorStop(1, '#4a3414');
       rr(x - 3.5, y - 3.5, w + 7, h + 7, 5); c.fillStyle = party ? 'hsl(' + ((hue + 40) % 360) + ',70%,45%)' : bz; c.fill();
@@ -9616,6 +9655,9 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
         }
       }
       /* the dial: dark brown glass cold, amber when the lamp is lit */
+      /* the dial is drawn 10.9% bigger than its own numbers, from its baseline
+         up, so it shares its edges with the LIVE row, the buttons and the screen */
+      c.save(); c.translate(320, 241); c.scale(daDialK, daDialK); c.translate(-320, -241);
       winPath(); c.fillStyle = '#1e0d03'; c.fill();
       var dg = c.createRadialGradient(320, 240, 10, 320, 240, 150);
       dg.addColorStop(0, 'rgba(255,226,150,' + (0.95 * Math.min(1, cl)) + ')');
@@ -9675,9 +9717,10 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       moonFx();
       winPath(); c.strokeStyle = '#6e4f1f'; c.lineWidth = 7; c.stroke(); c.strokeStyle = party ? 'hsl(' + ((hue + 40) % 360) + ',80%,62%)' : '#c9a25a'; c.lineWidth = 3; c.stroke();
       if(!party){ hairArc(320, 235, 131.2, 0.6, 0.6); hairArc(320, 235, 128.6, 0.5, 0.35); }
-      /* the crown: a plain brass finial */
-      c.fillStyle = '#1a1007'; c.beginPath(); c.arc(320, 92, 8, 0, tau); c.fill(); c.strokeStyle = '#8a6a2c'; c.lineWidth = 2; c.stroke();
-      c.fillStyle = 'rgba(255,220,160,.25)'; c.beginPath(); c.arc(318, 90, 2, 0, tau); c.fill();
+      c.restore();
+      /* the crown: a plain brass finial, up in the wood so the dial's eye stays clear */
+      c.fillStyle = '#1a1007'; c.beginPath(); c.arc(320, 80.5, 6, 0, tau); c.fill(); c.strokeStyle = '#8a6a2c'; c.lineWidth = 2; c.stroke();
+      c.fillStyle = 'rgba(255,220,160,.25)'; c.beginPath(); c.arc(318.5, 79, 1.5, 0, tau); c.fill();
       /* the magic eye: a tuning-eye tube. the green phosphor fan (brightest at
          the rim) closes its shadow wedge as the signal comes in; a black target
          cap sits in the middle and the glass dome catches the light. it is
@@ -9860,7 +9903,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       } else { title = rNow.textContent || ''; by = (rBy.textContent || '').replace(/^by\s+/i, ''); }
       var key = title + '|' + by;
       if(key === rdLast) return;
-      rdLast = key; rdB.textContent = by;
+      rdLast = key; daBy(rdB, by);
       if(title !== rdTitle){ rdTitle = title; daReadFit(); }
     }
 
@@ -10914,7 +10957,8 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   function dmSync(){
     if(!dmBar || !dmNow) return;
     var t = document.getElementById('radioNow'), by = document.getElementById('radioBy');
-    dmNow.textContent = ((t && t.textContent) || '') + (by && by.textContent ? '  ' + by.textContent : '');
+    var dmA = ((by && by.textContent) || '').replace(/^by /, ''), dmP = ((t && t.textContent) || '') + (dmA ? '  by ' : '');
+    if(dmA) daBy(dmNow, dmA, dmP); else dmNow.textContent = dmP;
     if(dmVol && rVol && document.activeElement !== dmVol) dmVol.value = rVol.value;
     if(dmPower && dmPower.setAttribute) dmPower.setAttribute('aria-pressed', String(!!radio.playing));
   }
@@ -10997,7 +11041,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     if(!daOnEl) return;
     var b = daOnEl.firstChild, sm = daOnEl.lastChild;
     if(b.classList) b.classList.remove('rolling');
-    if(item && item.type === 'song'){ b.textContent = item.item.t; sm.textContent = item.item.a ? 'by ' + item.item.a : ''; }
+    if(item && item.type === 'song'){ b.textContent = item.item.t; daBy(sm, item.item.a, 'by '); }
     /* a voice clip: the page heading and the screen's corner already say DEAD AIR */
     else if(item){ b.textContent = 'ON THE MIC'; sm.textContent = ''; }
     else { b.textContent = ''; sm.textContent = ''; }
@@ -11029,7 +11073,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       var song = item.type === 'song';
       navigator.mediaSession.metadata = new MediaMetadata({
         title: song ? item.item.t : 'on the mic',
-        artist: song ? (item.item.a || 'DEAD AIR') : 'DEAD AIR',
+        artist: song ? (item.item.a === 'øms' ? nulText : item.item.a || 'DEAD AIR') : 'DEAD AIR',
         album: 'EXiLED RADIO · DEAD AIR',
         artwork: [{ src: 'img/icon-180.png', sizes: '180x180', type: 'image/png' }]
       });
@@ -11042,7 +11086,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     daTagStop();
     var item = da.queue[da.idx];
     if(!item){ if(timer) timer.textContent = ''; radioPaint(); return; }
-    if(item.type === 'song'){ rNow.textContent = item.item.t; rBy.textContent = item.item.a ? 'by ' + item.item.a : ''; }
+    if(item.type === 'song'){ rNow.textContent = item.item.t; daBy(rBy, item.item.a, 'by '); }
     else { rNow.textContent = 'ON THE MIC'; rBy.textContent = ''; if(timer) timer.textContent = ''; }
     var phase = 'DEAD AIR';
     daPhaseEl.textContent = phase;
@@ -12508,7 +12552,8 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     if(homeTune){
       if(on){
         homeTune.className = 'tune np'; homeTune.removeAttribute('tabindex'); homeTune.setAttribute('role', 'status');
-        homeTune.innerHTML = '♪ ' + stationName() + ' // now: <b>' + esc(title) + '</b>' + (by ? ' — ' + esc(by) : '');
+        homeTune.innerHTML = '♪ ' + stationName() + ' // now: <b>' + esc(title) + '</b>' + (by ? ' — <span class="np-by"></span>' : '');
+        if(by) daBy(homeTune.querySelector('.np-by'), by);
       } else {
         homeTune.className = 'tune'; homeTune.setAttribute('tabindex', '0'); homeTune.setAttribute('role', 'button');
         homeTune.textContent = '[ TUNE IN TO DEAD AIR ]';
