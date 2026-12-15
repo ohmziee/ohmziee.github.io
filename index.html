@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-BU++ZVdgJanA5MZg67GrfqmbM4NUb4MDMiLlXlA6UPM=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Q4d7wUP+tDMfCPlckBKa5nzt9QBwDM6i82EDZFw5BJQ=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -1910,6 +1910,10 @@ body.focus-da.da-cab #radio #radioPanel:has(> .da-vfx:not([hidden])) > .r-scene{
 #radio .da-vfx .dv-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:.35rem}
 #radio .da-vfx .dv-head .dg-h{margin:0}
 #radio .da-vfx .dv-list{display:grid;grid-template-columns:1fr 1fr;gap:.18rem}
+/* seven switches in three rows: two, three, two */
+#radio .da-vfx .dv-main{grid-template-columns:repeat(6,1fr)}
+#radio .da-vfx .dv-main button{grid-column:span 3}
+#radio .da-vfx .dv-main button:nth-child(n+3):nth-child(-n+5){grid-column:span 2;white-space:nowrap;letter-spacing:.02em;padding-left:.35rem;padding-right:.35rem}
 #radio .da-vfx .dv-sub{display:block;margin:.3rem 0 .2rem;font-weight:700;letter-spacing:.24em;font-size:.62rem;color:#ffd58a}
 #radio .da-vfx .dv-sub small{font-weight:400;letter-spacing:.1em;color:#8a6a2c}
 #radio .da-vfx button[aria-pressed]{display:flex;justify-content:space-between;align-items:center;gap:.35rem;padding:.28rem .45rem;font:700 .54rem/1.15 var(--font-mono);letter-spacing:.06em;text-align:left;color:#8a6a2c;background:#140b05;border:1px solid #4a3414;border-radius:4px;cursor:pointer}
@@ -2318,7 +2322,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     <div class="r-screen r-scene" id="daScene"><canvas id="daSceneCv" aria-hidden="true"></canvas><button type="button" id="daGhostK" aria-haspopup="true" aria-expanded="false" aria-label="ghostie: where to?" title="ghostie"></button><div class="da-knobs" id="daKnobs"><button type="button" class="dk-power" id="daPowerK" aria-pressed="false" aria-label="tune in to DEAD AIR" title="tune in">&#x23FB;</button><span class="knob dk-vol" id="daVolK" aria-label="volume" title="volume: drag, scroll or use the arrow keys"></span></div><div class="da-set-ctl" id="daSetCtl"><span class="dk-band" id="daAmbK" aria-label="ambience" title="ambience: off, night, dusk, custom, default (click, scroll or use the arrow keys)"></span><button type="button" class="dk-back" id="daBackK" aria-label="backdrop: reactive" title="backdrop: reactive, still or off"></button><button type="button" class="dk-list" id="daBrowseB" aria-expanded="false" aria-controls="daBrowse" title="the haunted top 5" aria-label="top 5">LIST</button><button type="button" class="dk-list dk-cmd" id="daCmdB" aria-pressed="false" title="the terminal, in the screen" aria-label="terminal">CMD</button><button type="button" class="dk-list dk-menu" id="daMenuK" aria-haspopup="true" aria-expanded="false" aria-controls="doors" title="where to?" aria-label="menu">MENU</button><button type="button" class="dk-list dk-help" id="daHelpB" aria-expanded="false" aria-controls="daGuide" title="what everything does" aria-label="guide">?</button></div></div>
     <div class="r-screen r-jk" id="daJkScr" aria-hidden="true"><div class="da-vinyl"><span class="da-vlabel">JUKE<br>BOX</span></div></div>
     <div class="da-guide" id="daGuide" role="region" aria-label="what everything does" hidden><b class="dg-h">THE SET</b><dl><dt>POWER</dt><dd>tune in / switch off</dd><dt>TONE</dt><dd>off, static, bass boosted</dd><dt>AMBIENCE</dt><dd>off, night, dusk, custom (your own mix), default</dd><dt>VOLUME</dt><dd>drag, scroll or arrow keys</dd><dt>&#9733;</dt><dd>star the song that is playing</dd><dt>MENU</dt><dd>jukebox, ambience, episodes, this help and every other room</dd><dt>LIST</dt><dd>the top 5, a new chart every Monday</dd><dt>EYE</dt><dd>the green eye: party mode</dd><dt>CHAT</dt><dd>the live chat</dd><dt>CMD</dt><dd>the terminal, right here</dd><dt>VFX</dt><dd>the effects menu</dd></dl><button type="button" class="dg-x" id="dgClose">CLOSE</button></div>
-<div class="da-guide da-vfx" id="daVfx" role="region" aria-label="effects" hidden><div class="dv-head"><b class="dg-h">VFX</b><span class="dv-hb"><button type="button" data-layout="mini" aria-pressed="false" title="fold the set into one slim bar">MINI BAR</button><button type="button" data-layout="cab" aria-pressed="false" title="the compact valve cabinet instead of the woods set">CABINET</button><button type="button" id="dvAll" aria-pressed="true" title="every effect on / off">ON</button></span></div><div class="dv-list"><button type="button" data-vfx="viz" aria-pressed="true">SCREEN VISUALIZER</button><button type="button" data-vfx="embers" aria-pressed="true">EMBERS + TRANSITIONS</button><button type="button" data-vfx="back" aria-pressed="true">BACKDROP</button><button type="button" data-vfx="rain" aria-pressed="true">RAIN</button><button type="button" data-vfx="lights" aria-pressed="true">SET LIGHTS</button><button type="button" data-vfx="vinyl" aria-pressed="true">VINYL</button></div><b class="dv-sub">VISUALIZER STYLE <small>(songs)</small></b><div class="dv-styles"><button type="button" data-vstyle="mirror" aria-pressed="true">MIRROR</button><button type="button" data-vstyle="radial" aria-pressed="false">RADIAL</button><button type="button" data-vstyle="bars" aria-pressed="false">BARS</button><button type="button" data-vstyle="scope" aria-pressed="false">SCOPE</button><button type="button" data-vstyle="stars" aria-pressed="false">STARS</button></div><b class="dv-sub">PARTY <small>(the eye)</small></b><div class="dv-list"><button type="button" data-vfx="pulse" aria-pressed="true">BEAT PULSE</button><button type="button" data-vfx="beams" aria-pressed="true">BEAMS + CONFETTI</button><button type="button" data-vfx="strobe" aria-pressed="true">STROBE</button><button type="button" data-vfx="wobble" aria-pressed="true">WOBBLE + RAINBOW</button></div><div class="dv-foot"><button type="button" class="dg-x" id="dvReset">RESTORE DEFAULTS</button><button type="button" class="dg-x" id="dvClose">CLOSE</button></div></div>
+<div class="da-guide da-vfx" id="daVfx" role="region" aria-label="effects" hidden><div class="dv-head"><b class="dg-h">VFX</b><span class="dv-hb"><button type="button" data-layout="mini" aria-pressed="false" title="fold the set into one slim bar">MINI BAR</button><button type="button" data-layout="cab" aria-pressed="false" title="the compact valve cabinet instead of the woods set">CABINET</button><button type="button" id="dvAll" aria-pressed="true" title="every effect on / off">ON</button></span></div><div class="dv-list dv-main"><button type="button" data-vfx="viz" aria-pressed="true">SCREEN VISUALIZER</button><button type="button" data-vfx="embers" aria-pressed="true">EMBERS + TRANSITIONS</button><button type="button" data-vfx="back" aria-pressed="true">BACKDROP</button><button type="button" data-vfx="rain" aria-pressed="true">RAIN</button><button type="button" data-vfx="lights" aria-pressed="true">SET LIGHTS</button><button type="button" data-vfx="vinyl" aria-pressed="true">VINYL</button><button type="button" data-vfx="haunt" aria-pressed="true" title="rare: eyes in the trees, figures, glitches">HAUNT</button></div><b class="dv-sub">VISUALIZER STYLE <small>(songs)</small></b><div class="dv-styles"><button type="button" data-vstyle="mirror" aria-pressed="true">MIRROR</button><button type="button" data-vstyle="radial" aria-pressed="false">RADIAL</button><button type="button" data-vstyle="bars" aria-pressed="false">BARS</button><button type="button" data-vstyle="scope" aria-pressed="false">SCOPE</button><button type="button" data-vstyle="stars" aria-pressed="false">STARS</button></div><b class="dv-sub">PARTY <small>(the eye)</small></b><div class="dv-list"><button type="button" data-vfx="pulse" aria-pressed="true">BEAT PULSE</button><button type="button" data-vfx="beams" aria-pressed="true">BEAMS + CONFETTI</button><button type="button" data-vfx="strobe" aria-pressed="true">STROBE</button><button type="button" data-vfx="wobble" aria-pressed="true">WOBBLE + RAINBOW</button></div><div class="dv-foot"><button type="button" class="dg-x" id="dvReset">RESTORE DEFAULTS</button><button type="button" class="dg-x" id="dvClose">CLOSE</button></div></div>
     <div class="da-browse" id="daBrowse" role="region" aria-label="browse" hidden><div class="db-tabs" role="tablist" aria-label="browse"><b class="db-title" id="dbTitle" aria-live="polite">EPISODES</b><button type="button" role="tab" data-tab="top" class="db-star" aria-selected="false" aria-label="most starred">&#9733;</button><button type="button" role="tab" data-tab="eps" aria-selected="true">EPISODES</button><button type="button" role="tab" data-tab="juke" aria-selected="false">JUKEBOX</button><button type="button" role="tab" data-tab="amb" aria-selected="false" aria-label="ambience">AMBIENCE</button><button type="button" class="db-morebtn" id="dbMoreB" aria-haspopup="true" aria-expanded="false" aria-controls="dbMore" aria-label="more: youtube, help" title="more">&hellip;</button><button type="button" class="db-x" id="dbClose" title="close" aria-label="close browse">&times;</button></div><div class="db-more" id="dbMore" hidden><button type="button" role="tab" data-tab="yt" aria-selected="false">YOUTUBE</button><button type="button" role="tab" data-tab="dev" aria-selected="false" aria-label="dev">DEV</button><button type="button" class="db-help" id="dbHelp" title="what everything does">HELP</button></div><div class="db-pane" data-pane="eps" role="tabpanel"></div><div class="db-pane" data-pane="top" role="tabpanel" hidden></div><div class="db-pane" data-pane="juke" role="tabpanel" hidden><button type="button" class="db-back" id="dbJukeBack">&#9664; BACK TO DEAD AIR</button></div><div class="db-pane" data-pane="yt" role="tabpanel" hidden><button type="button" class="db-tune" id="dbYtTune">TUNE IN TO YOUTUBE</button><p class="db-note" id="dbYtNote">the playlist loads when you tune in</p></div><div class="db-pane" data-pane="amb" role="tabpanel" hidden></div><div class="db-pane" data-pane="dev" role="tabpanel" hidden><div class="db-dev"><p class="dv-row"><button type="button" class="db-tune" id="devCamp" aria-pressed="false" title="land at the campfire (CAMPFIRE.md, in progress)">CAMPFIRE HOME: OFF</button></p><p class="dv-row"><b id="devTuned">&ndash;</b><span>TUNED IN</span></p><p class="dv-row"><b id="devSite">&ndash;</b><span>ON SITE</span></p><p class="db-note" id="devNote">counting&hellip;</p></div></div><div class="db-pane wk" data-pane="wiki" role="tabpanel" hidden><div class="wk-find" id="wkFind"><input type="search" id="wkQ" maxlength="60" placeholder="search the vault" aria-label="search the wiki" autocomplete="off" spellcheck="false"></div><div class="wk-list" id="wkList"></div><div class="wk-read" id="wkRead" hidden><button type="button" class="wk-back" id="wkBack">&#9666; VAULT</button><div class="wk-doc" id="wkDoc" aria-live="polite"></div></div></div><div class="db-pane wk by" data-pane="bytes" role="tabpanel" hidden><div class="wk-find" id="byFind"><input type="search" id="byQ" maxlength="60" placeholder="search the archive" aria-label="search databytes" autocomplete="off" spellcheck="false"></div><div class="wk-list" id="byList"></div><div class="wk-read" id="byRead" hidden><button type="button" class="wk-back" id="byBack">&#9666; ARCHIVE</button><div class="wk-doc by-doc" id="byDoc" aria-live="polite"></div></div></div><div class="db-foot"><button type="button" class="db-pg" data-pg="-1" aria-label="previous page">&lsaquo;</button><span class="db-sp" aria-hidden="true"></span><button type="button" class="db-pg" data-pg="1" aria-label="next page">&rsaquo;</button></div></div>
     <button type="button" class="da-exit da-menu" id="daMenu" aria-haspopup="true" aria-expanded="false" aria-controls="doors">MENU<span aria-hidden="true"> &#x25BE;</span></button>
     <div class="da-vfd" id="daVfd" aria-hidden="true"></div>
@@ -6225,6 +6229,13 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       ambSave(); ambCustomMark(); ambTick(); ambPlan();
       tprint('fire set to ' + fireLvl + (fireLvl >= 100 ? '  // A RAGE. stand back.' : fireLvl >= 75 ? '  // roaring' : fireLvl ? '' : '  // out. only the coals.'), 'ok');
     },
+    /* the owner's: shows one of the set's rare haunts now. for anyone else there is no such command */
+    haunt: function(a){
+      if(!daOwnerKey()) return tprint('haunt: command not found. type help.', 'err');
+      var k = (a || '').toLowerCase().trim();
+      if(daSet && daSet.haunt && daSet.haunt(k)) return tprint(k === 'row' ? 'haunt: open a LIST tab' : 'haunt: ' + k, 'ok');
+      tprint('haunt: eyes, figure, needle, lamp, read or row (HAUNT on, DEAD AIR open)', 'err');
+    },
     ghostie: function(a){
       var k = (a || '').toLowerCase();
       if(k === 'summon' || k === 'back' || k === 'full' || k === 'solid'){
@@ -8610,8 +8621,120 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       for(var i = 0; i < lampTries.length; i++) if(heat >= lampTries[i][0] && heat < lampTries[i][1]) return lampTries[i][2];
       return heat > 1.3 ? 0.05 : 0;
     }
+    /* HAUNT (its own VFX switch): eyes open in the trees every few minutes; about
+       once an hour a figure stands between the trunks, the set glitches, or a row
+       in the LIST reads wrong for a moment. by chance, never on a schedule. none of
+       it under reduced motion, in a party, or in anything a visitor typed */
+    var hauntWords = ['LISTEN', 'HELLO?', 'STAY', 'BEHIND YOU', 'NOT ALONE', "WHO'S THERE", "DON'T LOOK", 'TOO LATE', 'STILL HERE', 'IT HEARS YOU'];
+    var peepers = [], figure = null, glitch = null, rowDue = 0, hauntAge = 0, hauntPtr = null;
+    function hauntStatic(n){ var s = ''; while(s.length < n) s += nulGlyphs.charAt(Math.floor(Math.random() * nulGlyphs.length)); return s; }
+    function hauntSay(n){ return Math.random() < 0.5 ? hauntStatic(n) : hauntWords[Math.floor(Math.random() * hauntWords.length)]; }
+    /* a spot in the woods beside the set, clear of the fire and the dark ends of the page */
+    function hauntSpot(clear){
+      for(var i = 0; i < 24; i++){
+        var x = boxW * (0.05 + Math.random() * 0.9);
+        if(Math.abs(x - fx) < (tallBox ? 70 : 150) * fR) continue;
+        if(!tallBox && Math.abs(x - setX - 320 * R) < 195 * R) continue;
+        if(peepers.some(function(p){ return Math.abs(p.x - x) < clear; })) continue;
+        return x;
+      }
+      return null;
+    }
+    function hauntEyes(){
+      var n = 1 + Math.floor(Math.random() * (tallBox ? 2 : 3));
+      for(var i = 0; i < n; i++){
+        var x = hauntSpot(40 * R); if(x === null) return;
+        peepers.push({ x: x, y: hz - (tallBox ? 34 + Math.random() * 62 : 34 + Math.random() * 120) * R, s: (0.75 + Math.random() * 0.5) * Math.max(0.9, R), a: -i * (0.4 + Math.random()), life: 6 + Math.random() * 7, open: 0, blink: 1.5 + Math.random() * 2, tilt: (Math.random() - 0.5) * 0.2 });
+      }
+    }
+    /* on a wide page it stands in the gap right of the set: behind the near pines nobody would see it */
+    function hauntFigure(){ var gap = setX + 520 * R, x = !tallBox && gap < boxW - 30 * R ? gap + Math.random() * Math.max(0, Math.min(130 * R, boxW - 30 * R - gap)) : hauntSpot(0); if(x !== null) figure = { x: x, a: 0, life: 4 + Math.random() * 3, k: 0, lean: Math.random() < 0.5 ? -1 : 1 }; }
+    function hauntGlitch(kind){ glitch = { kind: kind || ['needle', 'lamp', 'read'][Math.floor(Math.random() * 3)], a: 0, life: 0.7 + Math.random() * 0.5, said: false }; }
+    /* one row of the open list, static or a word for a blink. names and titles only */
+    function hauntRow(){
+      var br = document.getElementById('daBrowse'); if(!br || br.hidden || !br.querySelectorAll) return false;
+      var gr = br.getBoundingClientRect(), rows = [].filter.call(br.querySelectorAll('li b, li small, li span, li button, .wk-e'), function(e){
+        if(e.children.length || !/[a-z]{3}/i.test(e.textContent)) return false;
+        var r = e.getBoundingClientRect(); return r.width > 20 && r.top >= gr.top && r.bottom <= gr.bottom;
+      });
+      if(!rows.length) return false;
+      var el = rows[Math.floor(Math.random() * rows.length)], was = el.textContent, now = hauntSay(Math.min(22, was.length));
+
+      el.textContent = now; el.setAttribute('data-haunt', '');
+      setTimeout(function(){ if(el.textContent === now) el.textContent = hauntStatic(Math.min(22, was.length)); now = el.textContent; }, 170);
+      setTimeout(function(){ if(el.textContent === now) el.textContent = was; el.removeAttribute('data-haunt'); }, 260);
+      return true;
+    }
+    function hauntStep(dt, on, md, party){
+      if(reduce || party || vfxOff() || !daFxOn('haunt')){ peepers.length = 0; figure = null; rowDue = 0; if(glitch){ glitch = null; daReadFit(); } return; }
+      hauntAge += dt;
+      var woods = md === 'react', lit = on && heat >= heatTop, br = document.getElementById('daBrowse'), list = br && !br.hidden;
+      /* the first minute is always quiet */
+      if(hauntAge > 60){
+        if(woods && !peepers.length && Math.random() < dt / 200) hauntEyes();
+        if(!figure && !glitch && Math.random() < dt / 3600){
+          var can = (woods ? ['figure'] : []).concat(lit ? ['glitch'] : [], list ? ['row'] : []), k = can[Math.floor(Math.random() * can.length)];
+          if(k === 'figure') hauntFigure(); else if(k === 'glitch') hauntGlitch(); else if(k === 'row') rowDue = 0.01;
+        }
+      }
+      if(rowDue && list){ rowDue += dt; if(rowDue > 1.2 && hauntRow()) rowDue = 0; }
+      if(!woods){ peepers.length = 0; figure = null; }
+      var near = function(x, y, r){ return hauntPtr && Math.abs(hauntPtr.x - x) < r && Math.abs(hauntPtr.y - y) < r; };
+      for(var i = peepers.length - 1; i >= 0; i--){
+        var p = peepers[i]; p.a += dt;
+        if(near(p.x, p.y, 90)) p.life = Math.min(p.life, p.a);
+        var gone = p.a >= p.life; p.blink -= dt; if(p.blink < -0.13) p.blink = 1.2 + Math.random() * 3.5;
+        p.open += ((p.a < 0 || gone || p.blink < 0 ? 0 : 1) - p.open) * Math.min(1, dt * (gone || p.blink < 0 ? 30 : 5));
+        if(gone && p.open < 0.04) peepers.splice(i, 1);
+      }
+      if(figure){
+        figure.a += dt;
+        if(near(figure.x, hz - 45 * (tallBox ? fR : R), 110)) figure = null; /* look straight at it and it was never there */
+        else { figure.k += ((figure.a < figure.life ? 1 : 0) - figure.k) * Math.min(1, dt * 1.6); if(figure.a > figure.life && figure.k < 0.03) figure = null; }
+      }
+      if(glitch){
+        glitch.a += dt;
+        if(!on || glitch.a > glitch.life){ glitch = null; daReadFit(); }
+        else if(glitch.kind === 'read' && rdT){ rdT.classList.remove('run'); if(!glitch.word) glitch.word = hauntSay(14); rdT.textContent = glitch.a < 0.14 || glitch.a > glitch.life - 0.12 ? hauntStatic(14) : glitch.word; }
+      }
+      /* a tap is a glance, not a stare */
+      if(hauntPtr && hauntPtr.till && performance.now() > hauntPtr.till) hauntPtr = null;
+    }
+    function hauntLook(e){ if(!active()) return; var r = cv.getBoundingClientRect(); hauntPtr = { x: e.clientX - r.left, y: e.clientY - r.top, till: e.pointerType === 'mouse' ? 0 : performance.now() + 700 }; }
+    document.addEventListener('pointermove', hauntLook, { passive: true });
+    document.addEventListener('pointerdown', hauntLook, { passive: true });
+    function figureDraw(x){
+      var s = tallBox ? fR * 1.05 : R, f = figure, base = hz + 8 * s, h = 112 * s;
+      x.save(); x.translate(f.x, base); x.rotate(f.lean * 0.018); x.globalAlpha = 0.94 * f.k;
+      var g = x.createLinearGradient(0, -h, 0, 0); g.addColorStop(0, '#020203'); g.addColorStop(0.72, 'rgba(2,2,3,.92)'); g.addColorStop(1, 'rgba(2,2,3,0)');
+      x.fillStyle = g;
+      /* a tall, thin, narrow-shouldered shape, arms too long, the head a little to one side */
+      x.beginPath(); x.moveTo(-2.4 * s, -h * 0.86); x.lineTo(-2.8 * s, -h * 0.79); x.quadraticCurveTo(-11 * s, -h * 0.77, -12 * s, -h * 0.66); x.lineTo(-14 * s, -h * 0.3); x.lineTo(-11.5 * s, -h * 0.3); x.lineTo(-9 * s, -h * 0.6); x.lineTo(-9 * s, 0);
+      x.lineTo(9 * s, 0); x.lineTo(9 * s, -h * 0.6); x.lineTo(11.5 * s, -h * 0.27); x.lineTo(14 * s, -h * 0.27); x.lineTo(12 * s, -h * 0.66); x.quadraticCurveTo(11 * s, -h * 0.77, 2.8 * s, -h * 0.79); x.lineTo(2.4 * s, -h * 0.86); x.closePath(); x.fill();
+      x.save(); x.translate(f.lean * 0.8 * s, -h * 0.91); x.rotate(f.lean * 0.2 * Math.min(1, f.a / 3)); x.beginPath(); x.ellipse(0, 0, 5 * s, 7.4 * s, 0, 0, tau); x.fill(); x.restore();
+      x.restore();
+    }
+    function peepersDraw(x){
+      x.save();
+      peepers.forEach(function(p){
+        if(p.open < 0.03) return;
+        var col = bloodMoon ? '255,70,60' : '255,214,130', dx = 0, dy = 0;
+        if(hauntPtr){ var l = Math.hypot(hauntPtr.x - p.x, hauntPtr.y - p.y) || 1; dx = (hauntPtr.x - p.x) / l; dy = (hauntPtr.y - p.y) / l; }
+        x.save(); x.translate(p.x, p.y); x.rotate(p.tilt); x.scale(p.s, p.s);
+        for(var e = -1; e < 2; e += 2){
+          x.save(); x.translate(e * 5.2, 0); x.rotate(e * 0.16);
+          var g = x.createRadialGradient(0, 0, 0, 0, 0, 9); g.addColorStop(0, 'rgba(' + col + ',' + (0.3 * p.open).toFixed(3) + ')'); g.addColorStop(1, 'rgba(' + col + ',0)'); x.fillStyle = g; x.fillRect(-9, -9, 18, 18);
+          x.beginPath(); x.moveTo(-3.6, 0); x.quadraticCurveTo(0, -3.4 * p.open, 3.6, 0); x.quadraticCurveTo(0, 2.6 * p.open, -3.6, 0); x.closePath();
+          x.fillStyle = 'rgba(' + col + ',.92)'; x.fill(); x.clip();
+          x.fillStyle = '#080503'; x.beginPath(); x.ellipse(dx * 1.3, dy * 0.8, 0.75, 2.6, 0, 0, tau); x.fill();
+          x.restore();
+        }
+        x.restore();
+      });
+      x.restore();
+    }
     /* someone talking: talk eases in and out, the fog and the fire answer to it and to env (each syllable) */
-    var talk = 0, talkPg = 0, talkGy = 0, gutter = 0, fogX = 0, fogTile = null, fogBuf = null, treeN = null;
+    var talk = 0, talkPg = 0, talkGy = 0, gutter = 0, fogX = 0, fogTile = null, fogPat = null, fogBuf = null, treeN = null;
     var fd = null, td = null, vigC = null, treeC = null, setSky = skyKit(), bolt = null, stillC = null, stillKey = '', blinkAt = 3, blinkOn = false;
     var sparks = [], smoke = [], fireV = fireNow();   /* fireV: the fire's level as drawn, easing to the one set */
     var pwrK = document.getElementById('daPowerK'), volK = document.getElementById('daVolK'), ghK = document.getElementById('daGhostK');
@@ -9238,6 +9361,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       x.fillStyle = g; x.fillRect(0, hz, boxW, boxH - hz);
       /* one sheet behind the near trunks, a thinner one in front, both fading out over the ground */
       if(fogK) fogDraw(x, hz - fogH() * 0.68, fogK, false);
+      if(md === 'react'){ if(figure) figureDraw(x); if(peepers.length) peepersDraw(x); }
       if(treeN) x.drawImage(treeN, 0, 0, boxW, boxH);
       if(fogK && !LOWPOWER) fogDraw(x, hz - fogH() * 0.5, fogK * 0.55, true);
       /* the stump: a wide flat top, bark falling away below */
@@ -9281,7 +9405,8 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, w, h);
       for(var s = 0; s < (LOWPOWER ? 2 : 3); s++){
         var tw = H * q * (3.4 + s * 1.3), off = (fogX * (s === 1 ? -0.7 : 1 + 0.45 * s) * R * q + s * 97) % tw; if(off > 0) off -= tw;
-        for(; off < w; off += tw) x.drawImage(fogTile, off, s * 5, tw + 1, h);
+        /* a repeating fill, not tiles side by side: those showed a seam */
+        x.save(); x.translate(off, s * 5); x.scale(tw / 512, h / 128); x.fillStyle = fogPat || (fogPat = x.createPattern(fogTile, 'repeat-x')); x.fillRect(0, 0, (w - off) * 512 / tw, 128); x.restore();
       }
       x.globalCompositeOperation = 'source-atop';
       x.fillStyle = party ? 'hsl(' + ((hue + 180) % 360) + ',60%,62%)' : bloodMoon ? 'rgb(150,70,92)' : 'rgb(142,152,182)'; x.fillRect(0, 0, w, h);
@@ -9852,7 +9977,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       if(needleSurge){ needleP = Math.min(1, needleP + ndt * 2.6 * (0.35 + (1 - needleP))); if(needleP >= 0.995){ needleP = 1; needleSurge = false; } }
       else if(reduce) needleP = pGoal;
       else { var dp = (pGoal - needleP) * (1 - Math.exp(-ndt * 1.4)), cap = 0.22 * ndt; needleP += clamp(dp, -cap, cap); if(Math.abs(pGoal - needleP) < 0.0005) needleP = pGoal; }
-      var p = needleP;
+      var p = glitch && glitch.kind === 'needle' ? (Math.random() < 0.25 ? needleP * Math.random() : 0) : needleP;
       /* the flip counters: FRQ (000.0 at zero) bottom left, the song's time left bottom right */
       flipDraw(flipsF, flipFreq(p > 0.004 ? 87 + p * 22 : 0), 232, '.', cl);
       flipDraw(flipsT, flipTime(), 408, ':', cl);
@@ -10118,6 +10243,8 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       gutter = talk && Math.random() < dt * 2.2 ? 0.6 + Math.random() * 0.4 : gutter * Math.exp(-dt * 5);
       fogX += dt * 9 * (1 - 0.75 * talk);
       var lamp = lampHeat() * (voice ? 0.85 : 0.72 + 0.4 * lvl) * (1 + (hh(Math.floor(t * 12)) - 0.5) * 0.06 * lvl);
+      hauntStep(dt, on, md, party);
+      if(glitch && glitch.kind === 'lamp') lamp *= glitch.a < glitch.life * 0.75 ? 0.02 : Math.random() < 0.5 ? 0.15 : 0.8;
       var rain = md === 'off' ? 0 : typeof intensity === 'number' ? intensity / 100 : 0.5;
       if(md === 'react' && rain >= 0.6 && Math.random() < dt * (0.04 + 0.3 * (rain - 0.6))){ flash = 1; boltMake(); }
       flash *= Math.exp(-dt * 7);
@@ -10178,7 +10305,14 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     function kick(){ if(raf || !active()) return; last = performance.now(); since = 1; raf = requestAnimationFrame(tick); }
     window.addEventListener('resize', function(){ boxW = 0; kick(); });
     document.addEventListener('visibilitychange', kick);
-    return { kick: kick, cold: function(){ return active() && !reduce && heat < 1.4; }, place: function(){ boxW = 0; if(active()) fit(); } };
+    /* shows one now, for checking it (the owner's haunt command) */
+    function haunt(k){
+      if(reduce || !daFxOn('haunt')) return false;
+      if(k === 'eyes') hauntEyes(); else if(k === 'figure') hauntFigure(); else if(k === 'row') rowDue = 0.01;
+      else if(k === 'needle' || k === 'lamp' || k === 'read') hauntGlitch(k); else return false;
+      return true;
+    }
+    return { kick: kick, haunt: haunt, cold: function(){ return active() && !reduce && heat < 1.4; }, place: function(){ boxW = 0; if(active()) fit(); } };
   })();
 
   /* ── the set's own switches (phase 2) ──
@@ -11073,7 +11207,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
      effect has its own switch (body.vfx-no<key> while off). all of it is
      remembered per browser as exiled.daVfx; RESTORE DEFAULTS puts it back */
   var daAudioBtn = document.getElementById('daAudio');
-  var DA_VFX_KEYS = ['viz', 'embers', 'back', 'rain', 'lights', 'vinyl', 'pulse', 'beams', 'strobe', 'wobble'];
+  var DA_VFX_KEYS = ['viz', 'embers', 'back', 'rain', 'lights', 'vinyl', 'haunt', 'pulse', 'beams', 'strobe', 'wobble'];
   var DA_VIZ_STYLES = ['mirror', 'radial', 'bars', 'scope', 'stars'], daVizStyle = 'mirror';
   var daVfxEl = document.getElementById('daVfx'), dvAllB = document.getElementById('dvAll');
   function daFxOn(k){ return !document.body.classList.contains('vfx-no' + k); }
@@ -11198,7 +11332,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     if(!daCrtEl || !document.body.classList.contains('focus-da')) return;
     daCrtEl.classList.remove('crt-off', 'crt-on', 'crt-cold');
     void daCrtEl.offsetWidth;
-    daCrtEl.classList.add(off ? 'crt-off' : daSet && daSet.cold() ? 'crt-cold' : 'crt-on');
+    daCrtEl.classList.add(off ? 'crt-off' : daSet && daSet.cold && daSet.cold() ? 'crt-cold' : 'crt-on');
   }
   function radioStopBg(){
     if(!radio.bg) return;
