@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8lia2TkhbufCw5U8QE08gLChIE3MVKwdd9+PnDC3Vi8=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ebOht+hHitd9uHjBTvZj5PsV5n9DjPoT87pFnpdAlQo=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -1231,12 +1231,13 @@ body.focus-da #radio .j-tracks{max-height:min(55dvh,32rem)}
 #radio .da-eps li small{color:#ffd58a;letter-spacing:.08em}
 #radio #daTop{margin-top:.5rem}
 /* the haunted TOP 5: rank, song over artist, movement over weeks */
-#radio #daTop li.ch{display:grid;grid-template-columns:2rem minmax(0,1fr) auto;align-items:center;gap:.7rem;padding:.55rem 0}
+#radio #daTop li.ch{display:grid;grid-template-columns:2rem minmax(0,1fr) auto auto;align-items:center;gap:.7rem;padding:.55rem 0}
 #radio #daTop li.ch .ch-rk{font:700 1.35rem/1 var(--font-display);font-style:normal;color:#ffd58a;text-align:center;margin:0;text-shadow:0 0 10px rgba(255,190,90,.35)}
 #radio #daTop li.ch .ch-nm{display:flex;flex-direction:column;min-width:0;gap:.15rem}
 #radio #daTop li.ch .ch-nm b{font-weight:700;letter-spacing:.08em;color:#f2e2bd;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #radio #daTop li.ch .ch-nm small{color:#a8885a;letter-spacing:.12em;font-size:.6rem;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#radio #daTop li.ch .ch-mv{display:flex;flex-direction:column;align-items:flex-end;gap:.2rem}
+#radio #daTop li.ch .ch-st{font-weight:700;font-size:.68rem;letter-spacing:.06em;color:#ffd58a;white-space:nowrap;text-align:right}
+#radio #daTop li.ch .ch-mv{display:flex;flex-direction:column;align-items:flex-end;gap:.2rem;min-width:2.9rem}
 #radio #daTop li.ch .ch-mv em{font-style:normal;font-weight:700;font-size:.62rem;letter-spacing:.1em}
 #radio #daTop li.ch .ch-mv em.up{color:#7CFFB2}#radio #daTop li.ch .ch-mv em.dn{color:#ff6b85}#radio #daTop li.ch .ch-mv em.eq{color:#8a6d3b}
 #radio #daTop li.ch .ch-mv em.new{color:#1a1108;background:#ffd58a;padding:.12rem .3rem;border-radius:2px}
@@ -1244,7 +1245,8 @@ body.focus-da #radio .j-tracks{max-height:min(55dvh,32rem)}
 #radio #daTop li.ch:first-child .ch-rk{font-size:1.7rem}
 #radio #daTop li.ch.lost{opacity:.6}
 /* on the set the five rows share the glass: each a fifth of what's under the strip, type scaled to the screen */
-body.da-full #radio .db-pane #daTop li.ch{box-sizing:border-box;height:max(1.45rem, calc((var(--sh,200px) - 3.6rem) / 5));padding:0;gap:.5rem;grid-template-columns:calc(var(--sh,200px) * .12) minmax(0,1fr) auto}
+body.da-full #radio .db-pane #daTop li.ch{box-sizing:border-box;height:max(1.45rem, calc((var(--sh,200px) - 3.6rem) / 5));padding:0;gap:.5rem;grid-template-columns:calc(var(--sh,200px) * .12) minmax(0,1fr) auto auto}
+body.da-full #radio .db-pane #daTop li.ch .ch-st{font-size:clamp(.54rem, calc(var(--sh,200px) * .046), .74rem)}
 body.da-full #radio .db-pane #daTop li.ch .ch-rk{font-size:clamp(.85rem, calc(var(--sh,200px) * .085), 1.35rem)}
 body.da-full #radio .db-pane #daTop li.ch:first-child .ch-rk{font-size:clamp(1rem, calc(var(--sh,200px) * .105), 1.7rem)}
 body.da-full #radio .db-pane #daTop li.ch .ch-nm{gap:0}
@@ -2114,12 +2116,31 @@ body.da-full.da-cmd #daMax,body.da-full.da-chat:not(.chat-off) #daMax,body.da-fu
 @media (hover:hover){body.da-full #daMax:hover{color:#ffd58a;border-color:#ffd58a;box-shadow:0 0 8px rgba(255,190,90,.35)}}
 #daMax:focus-visible{outline:1px solid #ffd58a;outline-offset:1px}
 body.da-full.da-wiki #daMax,body.da-full.da-bytes #daMax{left:calc(var(--da-sx,0px) + var(--da-sw,0px) - 4.2rem)}
-body.da-full.da-cmd #termPane #term{padding-right:1.9rem}
+/* ✕ on every screen: the corner is its spot, ⤢ stands beside it. LIST has its
+   own in the strip; CMD and CHAT share #daX; MENU, HELP and VFX carry theirs */
+#daX,#doorsX{display:none}
+body.da-full.da-cmd #daX,body.da-full.da-chat:not(.chat-off) #daX,#doors.inset #doorsX,#radio .da-guide .scr-x{display:flex;align-items:center;justify-content:center;
+  width:1.6rem;height:1.3rem;margin:0;padding:0;border:1px solid #8a6a2c;border-radius:3px;background:linear-gradient(#2a1c0f,#140b05);color:#e0bd78;font:700 .95rem/1 var(--font-mono);letter-spacing:0;
+  box-shadow:0 1px 0 #0a0603,inset 0 1px 0 rgba(255,220,150,.12);cursor:pointer;-webkit-tap-highlight-color:transparent}
+body.da-full.da-cmd #daX,body.da-full.da-chat:not(.chat-off) #daX{position:fixed;z-index:25;left:calc(var(--da-sx,0px) + var(--da-sw,0px) - 1.9rem);top:calc(var(--da-sy,0px) + .35rem)}
+body.da-full.da-cmd #daMax,body.da-full.da-chat:not(.chat-off) #daMax{left:calc(var(--da-sx,0px) + var(--da-sw,0px) - 3.5rem)}
+/* a bigger target than it looks, for thumbs */
+#daX::after{content:'';position:absolute;inset:-.35rem -.3rem -.6rem -.1rem}
+@media (hover:hover){body.da-full #daX:hover,#doors.inset #doorsX:hover,#radio .da-guide .scr-x:hover{color:#ffd58a;border-color:#ffd58a}}
+#daX:focus-visible,#doorsX:focus-visible,#radio .da-guide .scr-x:focus-visible{color:#ffd58a;border-color:#ffd58a;outline:1px solid #ffd58a;outline-offset:1px}
+/* MENU has no height to spare for a strip: the door in the corner makes room */
+#doors.inset #doorsX{position:absolute;right:.45rem;top:.45rem;height:1.55rem}
+#doors.inset:not(.more) .door-s-amb,#doors.inset.more .nodes{margin-right:1.8rem}
+#radio .da-guide .dg-top{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:1;margin-bottom:.4rem}
+#radio .da-guide .dg-top .dg-h{margin:0}
+#radio .da-guide .scr-x{flex:0 0 auto;margin-right:calc(var(--sw,240px) * -.04)}
+/* CMD: the output starts under the two keys and keeps its full width */
+body.da-full.da-cmd #termPane #term{padding-top:1.9rem}
 body.da-full.da-chat:not(.chat-off) #chatDock:not(#x):not(#y){display:block;position:fixed;left:var(--da-sx,0);top:var(--da-sy,0);width:var(--da-sw,0);height:var(--da-sh,0);right:auto;bottom:auto;margin:0;z-index:24;animation:none}
 body.da-full.da-chat #chatDock:not(#x):not(#y) .chat{height:100%;margin:0;padding:0;border:0;border-radius:6px;background:none;box-shadow:none}
 body.da-full.da-chat #chatDock:not(#x):not(#y) .chat-inner{height:100%;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"bar" "feed" "say";border-radius:6px;box-shadow:inset 0 0 40px rgba(0,0,0,.9)}
 body.da-full.da-chat #chatDock:not(#x):not(#y) .chat-sys,body.da-full.da-chat #chatDock:not(#x):not(#y) .chat-who,body.da-full.da-chat #chatDock:not(#x):not(#y) .chat-dial{display:none}
-body.da-full.da-chat #chatDock:not(#x):not(#y) .chat-bar{padding:.4rem 2.1rem .3rem .7rem;font-size:.62rem}
+body.da-full.da-chat #chatDock:not(#x):not(#y) .chat-bar{padding:.4rem 3.8rem .3rem .7rem;font-size:.62rem}
 body.da-full.da-chat #chatDock:not(#x):not(#y) .chat-feed{height:auto;min-height:0;padding:.45rem .7rem;font-size:.72rem}
 body.da-full.da-chat #chatDock:not(#x):not(#y) .chat-say{padding:.35rem .5rem .45rem;gap:.3rem}
 /* the form is one row in the screen: badge, colour, name, message, send */
@@ -2328,8 +2349,8 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     <div class="r-screen r-da" aria-hidden="true"><div class="da-embers" id="daEmbers"></div><canvas class="da-wave" id="daWave"></canvas><canvas class="da-line" id="daLine"></canvas><span class="da-freq">FRQ 000.0</span><span class="da-on" id="daOn"><b></b><small></small></span><div class="da-vinyl"><span class="da-vlabel">DEAD<br>AIR</span></div><span class="da-phase" id="daPhase"></span><span class="da-timer" id="daTimer"></span><div class="da-crt-veil" id="daCrt"></div></div>
     <div class="r-screen r-scene" id="daScene"><canvas id="daSceneCv" aria-hidden="true"></canvas><button type="button" id="daGhostK" aria-haspopup="true" aria-expanded="false" aria-label="ghostie: where to?" title="ghostie"></button><div class="da-knobs" id="daKnobs"><button type="button" class="dk-power" id="daPowerK" aria-pressed="false" aria-label="tune in to DEAD AIR" title="tune in">&#x23FB;</button><span class="knob dk-vol" id="daVolK" aria-label="volume" title="volume: drag, scroll or use the arrow keys"></span></div><div class="da-set-ctl" id="daSetCtl"><span class="dk-band" id="daAmbK" aria-label="ambience" title="ambience: off, night, dusk, custom, default (click, scroll or use the arrow keys)"></span><button type="button" class="dk-back" id="daBackK" aria-label="backdrop: reactive" title="backdrop: reactive, still or off"></button><button type="button" class="dk-list" id="daBrowseB" aria-expanded="false" aria-controls="daBrowse" title="the haunted top 5" aria-label="top 5">LIST</button><button type="button" class="dk-list dk-cmd" id="daCmdB" aria-pressed="false" title="the terminal, in the screen" aria-label="terminal">CMD</button><button type="button" class="dk-list dk-menu" id="daMenuK" aria-haspopup="true" aria-expanded="false" aria-controls="doors" title="where to?" aria-label="menu">MENU</button><button type="button" class="dk-list dk-help" id="daHelpB" aria-expanded="false" aria-controls="daGuide" title="what everything does" aria-label="guide">?</button></div></div>
     <div class="r-screen r-jk" id="daJkScr" aria-hidden="true"><div class="da-vinyl"><span class="da-vlabel">JUKE<br>BOX</span></div></div>
-    <div class="da-guide" id="daGuide" role="region" aria-label="what everything does" hidden><b class="dg-h">THE SET</b><dl><dt>POWER</dt><dd>tune in / switch off</dd><dt>TONE</dt><dd>off, static, bass boosted</dd><dt>AMBIENCE</dt><dd>off, night, dusk, custom (your own mix), default</dd><dt>VOLUME</dt><dd>drag, scroll or arrow keys</dd><dt>&#9733;</dt><dd>star the song that is playing</dd><dt>MENU</dt><dd>jukebox, ambience, episodes, this help and every other room</dd><dt>LIST</dt><dd>the top 5, a new chart every Monday</dd><dt>EYE</dt><dd>the green eye: party mode</dd><dt>CHAT</dt><dd>the live chat</dd><dt>CMD</dt><dd>the terminal, right here</dd><dt>VFX</dt><dd>the effects menu</dd></dl><button type="button" class="dg-x" id="dgClose">CLOSE</button></div>
-<div class="da-guide da-vfx" id="daVfx" role="region" aria-label="effects" hidden><div class="dv-head"><b class="dg-h">VFX</b><span class="dv-hb"><button type="button" data-layout="mini" aria-pressed="false" title="fold the set into one slim bar">MINI BAR</button><button type="button" data-layout="cab" aria-pressed="false" title="the compact valve cabinet instead of the woods set">CABINET</button><button type="button" id="dvAll" aria-pressed="true" title="every effect on / off">ON</button></span></div><div class="dv-list dv-main"><button type="button" data-vfx="viz" aria-pressed="true">SCREEN VISUALIZER</button><button type="button" data-vfx="embers" aria-pressed="true">EMBERS + TRANSITIONS</button><button type="button" data-vfx="back" aria-pressed="true">BACKDROP</button><button type="button" data-vfx="rain" aria-pressed="true">RAIN</button><button type="button" data-vfx="lights" aria-pressed="true">SET LIGHTS</button><button type="button" data-vfx="vinyl" aria-pressed="true">VINYL</button><button type="button" data-vfx="haunt" aria-pressed="true" title="rare: eyes in the trees, figures, glitches">HAUNT</button></div><b class="dv-sub">VISUALIZER STYLE <small>(songs)</small></b><div class="dv-styles"><button type="button" data-vstyle="mirror" aria-pressed="true">MIRROR</button><button type="button" data-vstyle="radial" aria-pressed="false">RADIAL</button><button type="button" data-vstyle="bars" aria-pressed="false">BARS</button><button type="button" data-vstyle="scope" aria-pressed="false">SCOPE</button><button type="button" data-vstyle="stars" aria-pressed="false">STARS</button></div><b class="dv-sub">PARTY <small>(the eye)</small></b><div class="dv-list"><button type="button" data-vfx="pulse" aria-pressed="true">BEAT PULSE</button><button type="button" data-vfx="beams" aria-pressed="true">BEAMS + CONFETTI</button><button type="button" data-vfx="strobe" aria-pressed="true">STROBE</button><button type="button" data-vfx="wobble" aria-pressed="true">WOBBLE + RAINBOW</button></div><div class="dv-foot"><button type="button" class="dg-x" id="dvReset">RESTORE DEFAULTS</button><button type="button" class="dg-x" id="dvClose">CLOSE</button></div></div>
+    <div class="da-guide" id="daGuide" role="region" aria-label="what everything does" hidden><div class="dg-top"><b class="dg-h">THE SET</b><button type="button" class="scr-x" id="dgClose" aria-label="close the guide" title="close">&times;</button></div><dl><dt>POWER</dt><dd>tune in / switch off</dd><dt>TONE</dt><dd>off, static, bass boosted</dd><dt>AMBIENCE</dt><dd>off, night, dusk, custom (your own mix), default</dd><dt>VOLUME</dt><dd>drag, scroll or arrow keys</dd><dt>&#9733;</dt><dd>star the song that is playing</dd><dt>MENU</dt><dd>jukebox, ambience, episodes, this help and every other room</dd><dt>LIST</dt><dd>the top 5, a new chart every Monday</dd><dt>EYE</dt><dd>the green eye: party mode</dd><dt>CHAT</dt><dd>the live chat</dd><dt>CMD</dt><dd>the terminal, right here</dd><dt>VFX</dt><dd>the effects menu</dd></dl></div>
+<div class="da-guide da-vfx" id="daVfx" role="region" aria-label="effects" hidden><div class="dv-head"><b class="dg-h">VFX</b><span class="dv-hb"><button type="button" data-layout="mini" aria-pressed="false" title="fold the set into one slim bar">MINI BAR</button><button type="button" data-layout="cab" aria-pressed="false" title="the compact valve cabinet instead of the woods set">CABINET</button><button type="button" id="dvAll" aria-pressed="true" title="every effect on / off">ON</button><button type="button" class="scr-x" id="dvClose" aria-label="close effects" title="close">&times;</button></span></div><div class="dv-list dv-main"><button type="button" data-vfx="viz" aria-pressed="true">SCREEN VISUALIZER</button><button type="button" data-vfx="embers" aria-pressed="true">EMBERS + TRANSITIONS</button><button type="button" data-vfx="back" aria-pressed="true">BACKDROP</button><button type="button" data-vfx="rain" aria-pressed="true">RAIN</button><button type="button" data-vfx="lights" aria-pressed="true">SET LIGHTS</button><button type="button" data-vfx="vinyl" aria-pressed="true">VINYL</button><button type="button" data-vfx="haunt" aria-pressed="true" title="rare: eyes in the trees, figures, glitches">HAUNT</button></div><b class="dv-sub">VISUALIZER STYLE <small>(songs)</small></b><div class="dv-styles"><button type="button" data-vstyle="mirror" aria-pressed="true">MIRROR</button><button type="button" data-vstyle="radial" aria-pressed="false">RADIAL</button><button type="button" data-vstyle="bars" aria-pressed="false">BARS</button><button type="button" data-vstyle="scope" aria-pressed="false">SCOPE</button><button type="button" data-vstyle="stars" aria-pressed="false">STARS</button></div><b class="dv-sub">PARTY <small>(the eye)</small></b><div class="dv-list"><button type="button" data-vfx="pulse" aria-pressed="true">BEAT PULSE</button><button type="button" data-vfx="beams" aria-pressed="true">BEAMS + CONFETTI</button><button type="button" data-vfx="strobe" aria-pressed="true">STROBE</button><button type="button" data-vfx="wobble" aria-pressed="true">WOBBLE + RAINBOW</button></div><div class="dv-foot"><button type="button" class="dg-x" id="dvReset">RESTORE DEFAULTS</button></div></div>
     <div class="da-browse" id="daBrowse" role="region" aria-label="browse" hidden><div class="db-tabs" role="tablist" aria-label="browse"><b class="db-title" id="dbTitle" aria-live="polite">EPISODES</b><button type="button" role="tab" data-tab="top" class="db-star" aria-selected="false" aria-label="most starred">&#9733;</button><button type="button" role="tab" data-tab="eps" aria-selected="true">EPISODES</button><button type="button" role="tab" data-tab="juke" aria-selected="false">JUKEBOX</button><button type="button" role="tab" data-tab="amb" aria-selected="false" aria-label="ambience">AMBIENCE</button><button type="button" class="db-morebtn" id="dbMoreB" aria-haspopup="true" aria-expanded="false" aria-controls="dbMore" aria-label="more: youtube, help" title="more">&hellip;</button><button type="button" class="db-x" id="dbClose" title="close" aria-label="close browse">&times;</button></div><div class="db-more" id="dbMore" hidden><button type="button" role="tab" data-tab="yt" aria-selected="false">YOUTUBE</button><button type="button" role="tab" data-tab="dev" aria-selected="false" aria-label="dev">DEV</button><button type="button" class="db-help" id="dbHelp" title="what everything does">HELP</button></div><div class="db-pane" data-pane="eps" role="tabpanel"></div><div class="db-pane" data-pane="top" role="tabpanel" hidden></div><div class="db-pane" data-pane="juke" role="tabpanel" hidden><button type="button" class="db-back" id="dbJukeBack">&#9664; BACK TO DEAD AIR</button></div><div class="db-pane" data-pane="yt" role="tabpanel" hidden><button type="button" class="db-tune" id="dbYtTune">TUNE IN TO YOUTUBE</button><p class="db-note" id="dbYtNote">the playlist loads when you tune in</p></div><div class="db-pane" data-pane="amb" role="tabpanel" hidden></div><div class="db-pane" data-pane="dev" role="tabpanel" hidden><div class="db-dev"><p class="dv-row"><button type="button" class="db-tune" id="devCamp" aria-pressed="false" title="land at the campfire (CAMPFIRE.md, in progress)">CAMPFIRE HOME: OFF</button></p><p class="dv-row"><b id="devTuned">&ndash;</b><span>TUNED IN</span></p><p class="dv-row"><b id="devSite">&ndash;</b><span>ON SITE</span></p><p class="db-note" id="devNote">counting&hellip;</p></div></div><div class="db-pane wk" data-pane="wiki" role="tabpanel" hidden><div class="wk-find" id="wkFind"><input type="search" id="wkQ" maxlength="60" placeholder="search the vault" aria-label="search the wiki" autocomplete="off" spellcheck="false"></div><div class="wk-list" id="wkList"></div><div class="wk-read" id="wkRead" hidden><button type="button" class="wk-back" id="wkBack">&#9666; VAULT</button><div class="wk-doc" id="wkDoc" aria-live="polite"></div></div></div><div class="db-pane wk by" data-pane="bytes" role="tabpanel" hidden><div class="wk-find" id="byFind"><input type="search" id="byQ" maxlength="60" placeholder="search the archive" aria-label="search databytes" autocomplete="off" spellcheck="false"></div><div class="wk-list" id="byList"></div><div class="wk-read" id="byRead" hidden><button type="button" class="wk-back" id="byBack">&#9666; ARCHIVE</button><div class="wk-doc by-doc" id="byDoc" aria-live="polite"></div></div></div><div class="db-foot"><button type="button" class="db-pg" data-pg="-1" aria-label="previous page">&lsaquo;</button><span class="db-sp" aria-hidden="true"></span><button type="button" class="db-pg" data-pg="1" aria-label="next page">&rsaquo;</button></div></div>
     <button type="button" class="da-exit da-menu" id="daMenu" aria-haspopup="true" aria-expanded="false" aria-controls="doors">MENU<span aria-hidden="true"> &#x25BE;</span></button>
     <div class="da-vfd" id="daVfd" aria-hidden="true"></div>
@@ -2462,8 +2483,10 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
      real links in the page, so screen readers, no-script visitors and
      search engines see every door. -->
 <button type="button" id="daMax" aria-label="open the full page" title="open the full page">&#x2922;</button>
+<button type="button" id="daX" aria-label="close" title="close">&times;</button>
 <nav id="doors" aria-label="doors" hidden>
   <p class="d-say" id="doorsSay">where to?</p>
+  <button type="button" class="d-x" id="doorsX" aria-label="close the menu" title="close">&times;</button>
   <ul class="nodes">
     <li class="door-camp door-sub" hidden>
       <a class="node live" href="/" id="campDoor">
@@ -6388,6 +6411,8 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     sudo: function(){ tprint('sudo: you are not on the list. nobody is.', 'err'); },
     clear: function(){ tOut.innerHTML = ''; termHome(true); },
     exit: function(){
+      /* on the DEAD AIR set's CMD screen, exit hands the glass back to the visualizer */
+      if(document.body.classList.contains('da-cmd')){ tIn.blur(); daCmdOpen(false); return; }
       /* with the campfire home on, exit steps out of the screen (and out of CLI) to the fire */
       if(campDev()){ tprint('you step away from the screen.', 'dim'); setTimeout(function(){ if(fxMode === 'cli') fxSet('regular'); campOpen(); }, 350); return; }
       tprint(pick(['there is no exit. you\'re already outside.', 'exit where? this is the outside.', 'nobody leaves. some people just stop typing.']), 'dim');
@@ -7543,9 +7568,12 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       up.className = lr == null ? 'new' : lr > r.rank ? 'up' : lr < r.rank ? 'dn' : 'eq';
       up.textContent = lr == null ? 'NEW' : lr > r.rank ? '▲' + (lr - r.rank) : lr < r.rank ? '▼' + (r.rank - lr) : '–';
       wk.textContent = 'WKS ' + (r.weeks || 1);
-    } else { up.className = 'eq'; up.textContent = '★ ' + r.stars; }
-    mv.appendChild(up); if(chart) mv.appendChild(wk);
-    li.appendChild(rk); li.appendChild(nm); li.appendChild(mv);
+      mv.appendChild(up); mv.appendChild(wk);
+    }
+    /* every star it has right now; the chart's own count is from Monday */
+    var st = document.createElement('span'), n = r.total == null ? r.stars : r.total; st.className = 'ch-st';
+    st.textContent = '★ ' + n; st.title = n + (n === 1 ? ' star' : ' stars');
+    li.appendChild(rk); li.appendChild(nm); li.appendChild(st); li.appendChild(mv);
     if(!t) li.classList.add('lost');
     return li;
   }
@@ -7565,7 +7593,17 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     fetch(LIVE.url + '/rest/v1/song_chart_board?select=week,rank,song,stars,last_rank,weeks&order=rank.asc', h)
       .then(function(r){ return r.ok ? r.json() : null; }, function(){ return null; })
       .then(function(rows){
-        if(rows && rows.length) return daTopPaint(rows, true);
+        if(rows && rows.length){
+          daTopPaint(rows, true);
+          var ids = rows.map(function(x){ return '"' + x.song + '"'; }).join(',');
+          return fetch(LIVE.url + '/rest/v1/song_star_counts?select=song,stars&song=in.(' + encodeURIComponent(ids) + ')', h)
+            .then(function(r){ return r.ok ? r.json() : []; }, function(){ return []; }).then(function(x){
+              if(!x || !x.length) return;
+              var by = {}; x.forEach(function(c){ by[c.song] = c.stars; });
+              rows.forEach(function(r){ if(by[r.song] != null) r.total = by[r.song]; });
+              daTopPaint(rows, true);
+            });
+        }
         return fetch(LIVE.url + '/rest/v1/song_star_counts?select=song,stars&order=stars.desc,song.asc&limit=5', h)
           .then(function(r){ return r.ok ? r.json() : []; }).then(function(x){ daTopPaint(x, false); });
       }).catch(function(){ daTopAt = 0; });
@@ -8749,8 +8787,8 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       });
       x.restore();
     }
-    /* someone talking: talk eases in and out, the fog and the fire answer to it and to env (each syllable) */
-    var talk = 0, talkPg = 0, talkGy = 0, gutter = 0, fogX = 0, fogTile = null, fogPat = null, fogBuf = null, treeN = null;
+    /* blaze: the level the fire moves to. the music, or a steady one while someone talks (Oms: no reactions to voices) */
+    var blaze = 0.3, fogX = 0, fogTile = null, fogPat = null, fogBuf = null, treeN = null;
     var fd = null, td = null, vigC = null, treeC = null, setSky = skyKit(), bolt = null, stillC = null, stillKey = '', blinkAt = 3, blinkOn = false;
     var sparks = [], smoke = [], fireV = fireNow();   /* fireV: the fire's level as drawn, easing to the one set */
     var pwrK = document.getElementById('daPowerK'), volK = document.getElementById('daVolK'), ghK = document.getElementById('daGhostK');
@@ -9393,10 +9431,9 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       if(party > 0) lights(x, tt, party, hue);
     }
     /* ground fog, low between the trunks. one soft tile, three sheets of it
-       drifting in a small buffer, tinted there (amber by the fire, the speaker's
-       colour round the set while someone talks), then drawn big over the woods.
-       heavier with the rain. it slows down to listen and swells on each word */
-    function fogH(){ return (tallBox ? 150 : 190) * R * (1 + 0.16 * talk * env); }
+       drifting in a small buffer, tinted there (amber by the fire), then drawn
+       big over the woods. heavier with the rain */
+    function fogH(){ return (tallBox ? 150 : 190) * R; }
     function fogPaint(){
       var k = document.createElement('canvas'), x = k.getContext('2d'); k.width = 512; k.height = 128;
       for(var i = 0; i < 130; i++){
@@ -9433,16 +9470,12 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
         x.fillStyle = g; x.fillRect(0, 0, boxW, H); x.restore();
       };
       pool(fx, H * 0.75, 300 * fR * (0.7 + 0.5 * fireV), (function(c){ return cold || bloodMoon || party ? c[1] : pale(c[1], c[2], 0.45); })(fireCol(0, party, hue, cold)), Math.min(0.9, 0.75 * fireDamp(fireV, rain) * Math.min(1, fireLit(fireV)) * (md === 'react' ? flick : 1)));
-      if(talk > 0.01 && !party){
-        var o = [140, 100, 255], p = [80, 255, 130], y = [255, 214, 70], sc = [0, 1, 2].map(function(i){ return Math.round(o[i] + (p[i] - o[i]) * talkPg + (y[i] - o[i]) * talkGy); }).join();
-        pool(setX + 320 * R, H * 0.7, (260 + 130 * env) * R, sc, talk * (0.3 + 0.6 * env));
-      }
       /* no edge at the foot: it thins away over the ground */
       x.globalCompositeOperation = 'destination-in';
       g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.3, 'rgba(0,0,0,.75)'); g.addColorStop(0.62, '#000'); g.addColorStop(0.8, 'rgba(0,0,0,.5)'); g.addColorStop(1, 'rgba(0,0,0,0)');
       x.fillStyle = g; x.fillRect(0, 0, w, h);
       x.globalCompositeOperation = 'source-over';
-      return Math.min(1, (0.34 + 0.42 * rain) * (1 + 0.45 * talk * env));
+      return Math.min(1, 0.34 + 0.42 * rain);
     }
     function fogDraw(x, y, k, flip){
       x.save(); x.globalAlpha = k; x.imageSmoothingEnabled = true;
@@ -9481,10 +9514,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     function fire(x, tt, md, party, hue, cold, rain, lvlNow, f){
       var damp = fireDamp(f, rain), react = md === 'react';
       var size = damp * (react ? 0.8 + 0.55 * lvlNow + (party ? 0.35 * beat : 0) : 0.95) * fireTall(f);
-      /* a voice: the flames duck and gutter, and each word pulls them toward the set */
-      var hush = react && !party ? talk : 0;
-      size *= 1 - hush * (0.3 - 0.26 * env + 0.3 * gutter);
-      var light = (cold ? 0.55 : 1) * damp * (react ? flick : 1) * fireLit(f) * (1 - hush * (0.18 + 0.3 * gutter)), far = 520 * fR * (0.85 + 0.3 * f);
+      var light = (cold ? 0.55 : 1) * damp * (react ? flick : 1) * fireLit(f), far = 520 * fR * (0.85 + 0.3 * f);
       var cols = fireCol(0, party, hue, cold);
       x.save(); x.globalCompositeOperation = 'lighter';
       /* the light: over the ground, the stump, the trees nearby */
@@ -9507,7 +9537,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       g = x.createRadialGradient(0, 0, 2 * fR, 0, 0, 40 * fR); g.addColorStop(0, 'rgba(' + cols[0] + ',' + coal + ')'); g.addColorStop(0.4, 'rgba(' + cols[1] + ',' + (coal * 0.7) + ')'); g.addColorStop(1, 'rgba(' + cols[1] + ',0)');
       x.fillStyle = g; x.beginPath(); x.arc(0, 0, 40 * fR, 0, tau); x.fill(); x.restore();
       if(f > 0.005){
-        var tall = 90 * fR * size, broad = Math.min(1.7, 0.45 + 0.55 * Math.sqrt(size) + 0.15 * size), gale = (Math.sin(tt * 0.7) * 0.6 + Math.sin(tt * 1.9) * 0.4) * (1 - 0.6 * hush) + hush * (1.1 + 3.4 * env) * (fx < setX + 320 * R ? 1 : -1);
+        var tall = 90 * fR * size, broad = Math.min(1.7, 0.45 + 0.55 * Math.sqrt(size) + 0.15 * size), gale = Math.sin(tt * 0.7) * 0.6 + Math.sin(tt * 1.9) * 0.4;
         /* the glow in the air around the flames */
         g = x.createRadialGradient(fx, by - tall * 0.4, 2, fx, by - tall * 0.4, tall * 1.25 + 20 * fR);
         g.addColorStop(0, 'rgba(' + cols[1] + ',' + (0.2 * Math.min(1.3, light)) + ')'); g.addColorStop(1, 'rgba(' + cols[1] + ',0)');
@@ -9562,7 +9592,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     function burst(n){ if(mode() !== 'react' || fireV < 0.02) return; var up = 0.7 + 0.6 * fireV, out = 0.6 + 0.8 * fireV; for(var i = 0; i < n; i++) sparks.push({ x: fx + (Math.random() - 0.5) * 30 * fR * out, y: fy - (20 + 60 * Math.random() * fireTall(fireV)) * fR, vx: (Math.random() - 0.5) * 60 * fR * out, vy: -(80 + Math.random() * 110) * fR * up, l: 1 + Math.random() * 1.5, a: 0 }); }
     function sparksDraw(dt, party, hue, cold, rain){
       var many = fireV * 2 + 10 * Math.pow(Math.max(0, fireV * 2 - 1), 2);
-      var want = (LOWPOWER ? 4 : 9) * (1 + 2 * lvl) * (fireDamp(fireV, rain) * 1.33 - 0.33) * many * dt;
+      var want = (LOWPOWER ? 4 : 9) * (1 + 2 * blaze) * (fireDamp(fireV, rain) * 1.33 - 0.33) * many * dt;
       burst(Math.floor(want) + (Math.random() < want % 1 ? 1 : 0));
       var max = Math.round((LOWPOWER ? 18 : 45) * (1 + 3 * Math.max(0, fireV * 2 - 1)));
       if(sparks.length > max) sparks.splice(0, sparks.length - max);
@@ -10266,12 +10296,8 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       var md = mode(), cold = radio.src === 'juke';
       var voice = on && radio.src === 'da' && daVizMode() === 'tx', party = daPartyOn && !vfxOff() ? 1 : 0, hue = typeof daDiscoHue === 'number' ? daDiscoHue : 250;
       if(party && !(on && radio.src === 'da') && !reduce && daFxOn('wobble')) hue = (t * 40) % 360;
-      /* who's talking, eased so a song handing over never snaps */
-      var tk = 1 - Math.exp(-dt * (voice ? 2.6 : 1.5)), who = voice ? daSpeaker() : '';
-      talk += ((voice && !reduce ? 1 : 0) - talk) * tk; if(talk < 0.004) talk = 0;
-      if(voice){ talkPg += ((who === 'p' ? 1 : 0) - talkPg) * Math.min(1, dt * 5); talkGy += ((who === 'g' ? 1 : 0) - talkGy) * Math.min(1, dt * 5); }
-      gutter = talk && Math.random() < dt * 2.2 ? 0.6 + Math.random() * 0.4 : gutter * Math.exp(-dt * 5);
-      fogX += dt * 9 * (1 - 0.75 * talk);
+      blaze = voice ? blaze + (0.3 - blaze) * Math.min(1, dt * 2.5) : blaze + (lvl - blaze) * Math.min(1, dt * 14);
+      fogX += dt * 9;
       var lamp = lampHeat() * (voice ? 0.85 : 0.72 + 0.4 * lvl) * (1 + (hh(Math.floor(t * 12)) - 0.5) * 0.06 * lvl);
       hauntStep(dt, on, md, party);
       if(glitch && glitch.kind === 'lamp') lamp *= glitch.a < glitch.life * 0.75 ? 0.02 : Math.random() < 0.5 ? 0.15 : 0.8;
@@ -10305,7 +10331,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       } else {
         backdrop(c, t, md, party, hue, cold, rain);
         if(party) crowd(party, hue);
-        fire(c, t, md, party, hue, cold, rain, lvl, fireV);
+        fire(c, t, md, party, hue, cold, rain, blaze, fireV);
         sparksDraw(dt, party, hue, cold, rain);
         fl = [(cold ? 0.5 : 1) * fireDamp(fireV, rain) * fireLit(fireV) * flick, fireCol(0, party, hue, cold)[1]];
       }
@@ -12023,6 +12049,16 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     var dr = document.getElementById('doors');
     if(keep !== 'menu' && dr && !dr.hidden && dr.classList.contains('inset') && typeof doorsShut === 'function') doorsShut(true);
   }
+  /* Esc and the ✕ on CMD and CHAT: whatever is on the glass goes, the visualizer is back */
+  function daScreenEsc(){
+    var bc = document.body.classList, br = document.getElementById('daBrowse');
+    if(!bc.contains('focus-da')) return false;
+    var b = br && !br.hidden ? dbBtn : bc.contains('da-full') && bc.contains('da-cmd') ? daCmdB : bc.contains('da-full') && bc.contains('da-chat') ? daChatB
+      : daGuideEl && !daGuideEl.hidden ? document.getElementById('daMenuK') : daVfxEl && !daVfxEl.hidden ? daAudioBtn : null;
+    if(!b) return false;
+    daScreenFree(); b.focus();
+    return true;
+  }
   /* CMD: the real terminal in the screen. desktops get the cursor at once;
      on a touch screen a tap on the screen raises the keyboard */
   function daCmdOpen(on){
@@ -12049,6 +12085,8 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     if(bc.contains('da-bytes')){ bytesOpen(true); return; }
     if(go) go.click();
   });
+  var daXB = document.getElementById('daX');
+  if(daXB && daXB.addEventListener) daXB.addEventListener('click', function(e){ var k = !e.detail; daScreenEsc(); if(!k && document.activeElement && document.activeElement.blur) document.activeElement.blur(); });
   /* the first press on the page starts the radio, its panel grows and the chat
      bar slides down mid-click: the press stays with the button it began on */
   ['chatMin', 'chatMax', 'chatOffB'].forEach(function(id){
@@ -12482,6 +12520,8 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     if(document.activeElement === tIn) return;     /* the shell's own Escape, below */
     if(bytesIsOpen()) bytesShut(false);
     else if(pageIsOpen()) pageClose();
+    /* dropping a game or the vault is one Escape, leaving the CMD screen is the next */
+    else if(!e.shellKept) daScreenEsc();
   });
   /* databytes.html opened on its own hops here as /#databytes: open it and
      put the real address back */
@@ -12636,7 +12676,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     if(e.key !== 'Shift') tabCycle = null;
     if(e.key === 'Enter'){ run(tIn.value); tIn.value = ''; }
     /* Escape drops whatever the shell is in the middle of (the vault, a game), then lets go of the cursor */
-    if(e.key === 'Escape'){ if(vault.step) vaultReset('the connection dropped. the vault forgets you.'); else if(termTrap) playStop(); tIn.blur(); }
+    if(e.key === 'Escape'){ if(vault.step || termTrap) e.shellKept = true; if(vault.step) vaultReset('the connection dropped. the vault forgets you.'); else if(termTrap) playStop(); tIn.blur(); }
     if((e.key === 'ArrowUp' || e.key === 'ArrowDown') && !termTrap){
       if(e.preventDefault) e.preventDefault();
       recall(e.key === 'ArrowUp' ? -1 : 1);
@@ -12789,6 +12829,8 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     return true;
   };
   menuBtns.forEach(function(b){ b.addEventListener('click', function(){ if(menuAt !== b && doorsIsOpen()) doorsShut(true); menuAt = b; doorsToggle('menu'); }); });
+  var doorsXB = document.getElementById('doorsX');
+  if(doorsXB && doorsXB.addEventListener) doorsXB.addEventListener('click', function(e){ if(e.detail) doorsXB.blur(); doorsShut(); });
   document.getElementById('skipMenu').addEventListener('click', function(e){ e.preventDefault(); doorsOpen('skip', true); });
   document.addEventListener('pointerdown', function(e){
     if(!doorsIsOpen()) return;
