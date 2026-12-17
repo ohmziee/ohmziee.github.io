@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ebOht+hHitd9uHjBTvZj5PsV5n9DjPoT87pFnpdAlQo=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-fh+sSM6g8k62p+eueWjT6Y79sb5zjL5KMB3g1XHE0jk=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -3422,6 +3422,77 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   /* the light it throws: nothing but the coals at 0, 1 at 50, half as much again at 100 */
   function fireLit(f){ return f <= 0.5 ? 0.08 + 1.84 * f : 1 + (f - 0.5) * 1.1; }
 
+  /* ── the weather, by command ── a number is how much, a word is which look:
+     fire blue 80, rain gold, lightning red. each command changes one thing.
+     the looks are kept in exiled.wx, and default goes back. lightning has no
+     amount of its own (heavy rain brings it) and wears the rain's look until it
+     is given one. at rain 100 both are every colour at once. wxLive: switched
+     on per browser while it is being built; off, nothing here changes anything */
+  var WX_LOOKS = {   /* rain and bolts, then the fire: heart, edge, the colour between */
+    red: ['255,84,84', '255,196,160', '226,20,20', '255,74,44'],
+    blue: ['92,160,255', '222,243,255', '26,88,255', '84,172,255'],
+    green: ['104,255,158', '232,255,200', '18,186,62', '112,240,92'],
+    violet: ['206,124,255', '244,222,255', '132,34,255', '194,108,255'],
+    gold: ['255,208,96', '255,252,222', '226,142,8', '255,212,74'],
+    multicolor: null,
+    black: ['255,60,40', '9,7,11', '255,34,16', '20,9,12']
+  };
+  var WX_WORDS = { fire: ['default', 'red', 'blue', 'green', 'violet', 'gold', 'multicolor', 'black'] };
+  WX_WORDS.rain = WX_WORDS.lightning = WX_WORDS.fire.slice(0, 7);
+  var wx = { fire: 'default', rain: 'default', lightning: 'default' }, wxLive = !!daOwnerKey();
+  if(wxLive) try {
+    var wxSaved = JSON.parse(localStorage.getItem('exiled.wx') || '{}') || {};
+    Object.keys(WX_WORDS).forEach(function(k){ if(WX_WORDS[k].indexOf(wxSaved[k]) > 0) wx[k] = wxSaved[k]; });
+  } catch(e){}
+  function wxHue(h, l){ h = ((h % 360) + 360) % 360; var f = function(n){ var k = (n + h / 30) % 12, a = Math.min(l, 1 - l); return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))); }; return f(0) + ',' + f(8) + ',' + f(4); }
+  /* the fire's three colours (heart, edge, between) for its k-th tongue, or null for its own */
+  function wxFire(k){
+    var q = WX_LOOKS[wx.fire];
+    if(!wxLive || wx.fire === 'default') return null;
+    if(q) return [q[1], q[2], q[3]];
+    var h = (reduce ? 0 : Date.now() * .03 % 360) + k * 52;
+    return [wxHue(h + 20, .84), wxHue(h, .52), wxHue(h + 12, .64)];
+  }
+  /* the colours the rain falls in, and the bolts strike in, or null for their own */
+  function wxTint(look){
+    if(!wxLive) return null;
+    if(intensity >= 100 || look === 'multicolor') return RAIN_RGB;
+    return look === 'default' ? null : [WX_LOOKS[look][0]];
+  }
+  function wxRain(){ return wxTint(wx.rain); }
+  function wxBolts(){ return wxTint(wx.lightning === 'default' ? wx.rain : wx.lightning); }
+  function wxSet(k, look){
+    wx[k] = look;
+    try { localStorage.setItem('exiled.wx', JSON.stringify(wx)); } catch(e){}
+    if(k === 'rain') build();
+    if(typeof daSet !== 'undefined' && daSet) daSet.kick();
+  }
+  /* reads a weather line. the look is set here; a number is handed back for the
+     command itself to use, null when there is nothing left to do */
+  function wxTake(k, a){
+    if(!wxLive) return a;
+    var words = String(a || '').toLowerCase().split(/\s+/).filter(Boolean), n = null, look = null, bad = null, deep = k !== 'lightning';
+    words.forEach(function(w){
+      if(w !== '' && !isNaN(+w)) n = w;
+      else if(w === 'off' || w === 'reset') look = 'default';
+      else if(WX_WORDS[k].indexOf(w) >= 0) look = w;
+      else bad = bad || w;
+    });
+    if(bad){ tprint(k + ': no look called ' + esc(bad) + '\n  ' + WX_WORDS[k].join('  '), 'err'); return null; }
+    if(!words.length){
+      tprint(k + (deep ? '  ' + (k === 'fire' ? fireLvl : intensity) : '') + '  ' + wx[k] + '\n  ' + (deep ? k + ' 0-100   how much\n  ' : '') + k + ' LOOK' + (deep ? '    ' : '   ') + WX_WORDS[k].join(', ') + (deep ? '\n  both      ' + k + ' blue 80' : '\n  the rain decides how much: 75 and up'), 'dim');
+      return null;
+    }
+    if(look){
+      wxSet(k, look);
+      tprint(k + ': ' + look + (k === 'fire' || n !== null ? '' : intensity >= 100 ? '  // at rain 100 it is every colour anyway' : k === 'lightning' && intensity < 75 ? '  // it comes with rain 75 and up' : ''), 'ok');
+      /* one answers, so the new colour is seen at once */
+      if(k === 'lightning' && intensity >= 75){ if(daSet && daSet.bolt) daSet.bolt(); strike(); }
+    }
+    if(n !== null && !deep){ tprint('lightning takes no number. the rain decides: 75 and up.', 'err'); return null; }
+    return n;
+  }
+
   /* keep: the blood moon's own drizzle, not saved and not ending it */
   function setRain(v, keep){
     var was = intensity;
@@ -3449,13 +3520,14 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     var maxed = intensity >= 100;
     if(maxed){ n = Math.floor(n * (LOWPOWER ? 1.18 : 1.45)); sp *= 1.25; }
     if(document.body) document.body.classList.toggle('stormmax', maxed);
+    var tint = wxRain();
     for(var k = 0; k < n; k++){
       /* five shades, so the draw loop can stroke all drops of a shade as one path */
       var o = Math.round((.07 + Math.random()*.22) * 20) / 20;
       /* at full storm every drop picks its own colour. precomputed, so the
          draw loop never builds a string per drop per frame. */
-      var rgb = bloodMoon ? moonRgb[Math.floor(Math.random()*moonRgb.length)] : intensity >= 100 ? RAIN_RGB[Math.floor(Math.random()*RAIN_RGB.length)] : '159,140,255';
-      if(bloodMoon) o = Math.min(.45, o + .12);
+      var rgb = tint ? tint[Math.floor(Math.random()*tint.length)] : bloodMoon ? moonRgb[Math.floor(Math.random()*moonRgb.length)] : intensity >= 100 ? RAIN_RGB[Math.floor(Math.random()*RAIN_RGB.length)] : '159,140,255';
+      if(bloodMoon || tint && intensity < 100) o = Math.min(.45, o + .12);
       drops.push({ x: Math.random()*W, y: Math.random()*H, l: (8 + Math.random()*18) * sp,
                    s: (6 + Math.random()*9) * sp, o: o, c: 'rgba(' + rgb + ',' + o + ')' });
     }
@@ -3787,7 +3859,8 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     setTimeout(function(){ glowEl.style.opacity = 0; }, 150);
   }
   function pickCol(heavy){
-    var c = heavy ? STORM_COLS : ['#DCE3FF','#9F8CFF'];
+    var c = heavy ? STORM_COLS : ['#DCE3FF','#9F8CFF'], tint = wxBolts();
+    if(tint && !heavy) return 'rgb(' + tint[Math.floor(Math.random()*tint.length)] + ')';
     return c[Math.floor(Math.random()*c.length)];
   }
   function strike(){
@@ -6239,6 +6312,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
         : esc(me) + '. you gave the chat a name. it remembers you.');
     },
     rain: function(a){
+      a = wxTake('rain', a); if(a === null) return;
       if(!a || isNaN(+a)) return tprint('rain: give a number 0-100', 'err');
       /* the blood moon is a change to the rain too, so the knob goes CUSTOM;
          CUSTOM keeps the rain from before it (the moon's drizzle is never saved) */
@@ -6251,6 +6325,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       tprint('rain set to ' + intensity + (intensity >= 100 ? '  // FULL STORM. something is awake in it.' : intensity >= 75 ? '  // lightning' : intensity ? '' : '  // silence'), 'ok');
     },
     fire: function(a){
+      a = wxTake('fire', a); if(a === null) return;
       if(!a || isNaN(+a)) return tprint('fire: give a number 0-100', 'err');
       if(bloodMoon){ moonRage = false; try{ localStorage.setItem('exiled.moonFire', 'set'); }catch(e){} }
       setFire(a);
@@ -6258,6 +6333,10 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       if(fireLvl) amb.layer.fire.on = true;
       ambSave(); ambCustomMark(); ambTick(); ambPlan();
       tprint('fire set to ' + fireLvl + (fireLvl >= 100 ? '  // A RAGE. stand back.' : fireLvl >= 75 ? '  // roaring' : fireLvl ? '' : '  // out. only the coals.'), 'ok');
+    },
+    lightning: function(a){
+      if(!wxLive) return tprint('lightning: command not found. type help.', 'err');
+      wxTake('lightning', a);
     },
     /* the owner's: shows one of the set's rare haunts now. for anyone else there is no such command */
     haunt: function(a){
@@ -8788,7 +8867,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       x.restore();
     }
     /* blaze: the level the fire moves to. the music, or a steady one while someone talks (Oms: no reactions to voices) */
-    var blaze = 0.3, fogX = 0, fogTile = null, fogPat = null, fogBuf = null, treeN = null;
+    var blaze = 0.3, flashC = '200,215,255', fogX = 0, fogTile = null, fogPat = null, fogBuf = null, treeN = null;
     var fd = null, td = null, vigC = null, treeC = null, setSky = skyKit(), bolt = null, stillC = null, stillKey = '', blinkAt = 3, blinkOn = false;
     var sparks = [], smoke = [], fireV = fireNow();   /* fireV: the fire's level as drawn, easing to the one set */
     var pwrK = document.getElementById('daPowerK'), volK = document.getElementById('daVolK'), ghK = document.getElementById('daGhostK');
@@ -9269,12 +9348,13 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       var x0 = boxW * (0.12 + Math.random() * 0.76), pts = [[x0, 0]], y = 0, xx = x0, forks = [];
       while(y < hz){ y += hz * (0.05 + Math.random() * 0.07); xx += (Math.random() - 0.5) * boxW * 0.07; pts.push([xx, Math.min(y, hz)]); if(Math.random() < 0.3 && pts.length > 2) forks.push(pts.length - 1); }
       var br = forks.map(function(n){ var p = pts[n], q = [[p[0], p[1]]], bx = p[0], by = p[1], dir = Math.random() < 0.5 ? -1 : 1; for(var m = 0; m < 3; m++){ by += hz * 0.06; bx += dir * boxW * (0.02 + Math.random() * 0.04); q.push([bx, Math.min(by, hz)]); } return q; });
-      bolt = { pts: [pts].concat(br), a: 1 };
+      var tint = wxBolts();
+      bolt = { pts: [pts].concat(br), a: 1, c: tint && tint[Math.floor(Math.random() * tint.length)] }; flashC = bolt.c || '200,215,255';
     }
     function boltDraw(x){
       x.save(); x.lineJoin = 'round'; x.lineCap = 'round';
       for(var pass = 0; pass < 2; pass++){
-        x.strokeStyle = pass ? 'rgba(240,244,255,' + bolt.a + ')' : 'rgba(170,150,255,' + (bolt.a * 0.35) + ')';
+        x.strokeStyle = pass ? 'rgba(' + (bolt.c ? pale(bolt.c, '255,255,255', 0.55) : '240,244,255') + ',' + bolt.a + ')' : 'rgba(' + (bolt.c || '170,150,255') + ',' + (bolt.a * (bolt.c ? 0.5 : 0.35)) + ')';
         x.lineWidth = (pass ? 1.4 : 6) * Math.max(0.8, R);
         bolt.pts.forEach(function(p, n){ x.globalAlpha = n ? 0.6 : 1; x.beginPath(); x.moveTo(p[0][0], p[0][1]); for(var k = 1; k < p.length; k++) x.lineTo(p[k][0], p[k][1]); x.stroke(); });
       }
@@ -9394,6 +9474,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     /* fire colours (heart, edge, the gold between): warm, cold ghost fire on the jukebox, rainbow at a party */
     function fireCol(k, party, hue, cold){
       if(party) return [hsl((hue + k * 40) % 360, 100, 72), hsl((hue + k * 40 + 30) % 360, 100, 55), hsl((hue + k * 40 + 15) % 360, 100, 62)];
+      var look = wxFire(k); if(look) return look;
       if(bloodMoon) return k % 2 ? ['190,150,255', '78,40,220', '124,70,255'] : ['255,170,150', '214,18,40', '255,60,66'];
       if(cold) return ['205,215,255', '120,80,255', '150,140,255'];
       return ['255,232,170', '255,95,25', '255,178,48'];
@@ -9469,7 +9550,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
         g.addColorStop(0, 'rgba(' + col + ',' + a.toFixed(3) + ')'); g.addColorStop(0.45, 'rgba(' + col + ',' + (a * 0.5).toFixed(3) + ')'); g.addColorStop(1, 'rgba(' + col + ',0)');
         x.fillStyle = g; x.fillRect(0, 0, boxW, H); x.restore();
       };
-      pool(fx, H * 0.75, 300 * fR * (0.7 + 0.5 * fireV), (function(c){ return cold || bloodMoon || party ? c[1] : pale(c[1], c[2], 0.45); })(fireCol(0, party, hue, cold)), Math.min(0.9, 0.75 * fireDamp(fireV, rain) * Math.min(1, fireLit(fireV)) * (md === 'react' ? flick : 1)));
+      pool(fx, H * 0.75, 300 * fR * (0.7 + 0.5 * fireV), (function(c){ return cold || bloodMoon || party || wxFire(0) ? c[1] : pale(c[1], c[2], 0.45); })(fireCol(0, party, hue, cold)), Math.min(0.9, 0.75 * fireDamp(fireV, rain) * Math.min(1, fireLit(fireV)) * (md === 'react' ? flick : 1)));
       /* no edge at the foot: it thins away over the ground */
       x.globalCompositeOperation = 'destination-in';
       g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.3, 'rgba(0,0,0,.75)'); g.addColorStop(0.62, '#000'); g.addColorStop(0.8, 'rgba(0,0,0,.5)'); g.addColorStop(1, 'rgba(0,0,0,0)');
@@ -9545,16 +9626,18 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
         /* three skins, each inside the last: deep outside, hot middle, pale heart.
            every tongue is born at the logs, licks up, thins and goes, then
            starts again somewhere else */
+        var ink = wxLive && wx.fire === 'black' && !party;
         for(var sk = 0; sk < flameSkins.length; sk++){
           x.globalCompositeOperation = sk ? 'source-over' : 'lighter';   /* the outside glows; the inside is painted, so it stays gold and never bleaches */
-          var S = flameSkins[sk], n = LOWPOWER ? S[0] - 2 : S[0];
+          /* black fire: the same tongues again inside their own glow, painted dark, so only the rims burn */
+          var S = ink && sk ? inkSkins[sk - 1] : flameSkins[sk], n = LOWPOWER ? S[0] - 2 : S[0];
           for(var i = 0; i < n; i++){
-            var sd = sk * 17 + i * 3.3, beatN = tt * (S[5] + 0.5 * hh(sd + 1)) + hh(sd) * 9, u = beatN % 1, id = Math.floor(beatN);
+            var sd = (ink && sk < 2 ? 0 : sk * 17) + i * 3.3, beatN = tt * (S[5] + 0.5 * hh(sd + 1)) + hh(sd) * 9, u = beatN % 1, id = Math.floor(beatN);
             var off = n > 1 ? (i / (n - 1)) * 2 - 1 : 0, rise = Math.pow(Math.sin(Math.PI * u), 0.6);
             var h = tall * S[1] * (1 - 0.5 * off * off) * (0.62 + 0.5 * hh(sd + id * 7.7)) * (0.45 + 0.6 * rise);
             var bx = fx + (off * S[3] + (hh(sd * 2 + id * 3.1) - 0.5) * 9) * fR * broad;
             var cc = fireCol(i, party, hue, cold);
-            tongue(x, bx, by + (3 - 5 * Math.abs(off) + 3 * hh(sd + 4)) * fR, h, S[2] * fR * broad, sd, tt, gale, (fx - bx) * 0.55, sk === 2 ? cc[0] : sk ? cc[2] : pale(cc[1], cc[2], 0.2), sk === 2 ? cc[2] : sk ? pale(cc[1], cc[2], 0.45) : cc[1], S[4] * (0.25 + 0.75 * rise));
+            tongue(x, bx, by + (3 - 5 * Math.abs(off) + 3 * hh(sd + 4)) * fR, h, S[2] * fR * broad, sd, tt, gale, (fx - bx) * 0.55, sk === 2 ? cc[0] : sk ? cc[2] : pale(cc[1], cc[2], 0.2), sk === 2 ? cc[2] : sk ? pale(cc[1], cc[2], 0.45) : cc[1], (ink ? sk ? 1 : 0.95 : S[4]) * (0.25 + 0.75 * rise));
           }
         }
         x.globalCompositeOperation = 'lighter';
@@ -9570,6 +9653,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     }
     /* how many, height, width, spread, strength, how often each is born again */
     var flameSkins = [[8, 1.12, 15, 28, 0.5, 0.95], [6, 0.76, 11, 19, 0.7, 1.2], [4, 0.46, 8, 10, 0.85, 1.5]];
+    var inkSkins = [[8, 1.0, 10.5, 28, 1, 0.95], [6, 0.7, 10, 18, 1, 1.2]];
     function pale(a, b, k){ a = a.split(','); b = b.split(','); return [0, 1, 2].map(function(i){ return Math.round(+a[i] + (+b[i] - +a[i]) * k); }).join(); }
     /* one tongue of flame: a bulge low down, a thin tip, and waves that climb
        it, so it licks rather than sways. inn: how far the tip leans home to the
@@ -9609,7 +9693,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       for(var i = sparks.length - 1; i >= 0; i--){
         var p = sparks[i]; p.a += dt * (1 + 2 * rain); if(p.a > p.l){ sparks.splice(i, 1); continue; }
         p.x += (p.vx + Math.sin(t * 3 + i) * 20 * R) * dt; p.y += p.vy * dt; p.vy *= 1 - dt * 0.4;
-        var col = party ? hsl((hue + i * 29) % 360, 100, 65) : bloodMoon ? (i % 3 ? '255,70,70' : '160,120,255') : cold ? '170,160,255' : '255,150,60';
+        var emb = party ? null : wxFire(i), col = party ? hsl((hue + i * 29) % 360, 100, 65) : emb ? wx.fire === 'black' ? emb[1] : emb[2] : bloodMoon ? (i % 3 ? '255,70,70' : '160,120,255') : cold ? '170,160,255' : '255,150,60';
         c.fillStyle = 'rgba(' + col + ',' + (0.9 * (1 - p.a / p.l)) + ')'; c.fillRect(p.x, p.y, Math.max(1.5, 2 * R), Math.max(1.5, 2 * R));
       }
       c.restore();
@@ -9634,9 +9718,9 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       c.lineWidth = Math.max(0.7, R * 0.8);
       var len = (14 + 14 * rain) * Math.max(0.8, R), sp = boxH + len * 2, slant = (3 + 7 * rain) * R;
       /* under the blood moon the drizzle shimmers: three hues, sliding */
-      var shades = bloodMoon ? 3 : 1;
+      var tint = wxRain(), shades = tint ? tint.length : bloodMoon ? 3 : 1;
       for(var q = 0; q < shades; q++){
-        c.strokeStyle = bloodMoon ? 'hsla(' + (262 + 40 * Math.sin(t * 0.6 + q * 2.1)).toFixed(0) + ',90%,72%,.55)' : 'rgba(170,190,230,' + (0.16 + 0.22 * rain).toFixed(3) + ')';
+        c.strokeStyle = tint ? 'rgba(' + tint[q] + ',' + (0.5 + 0.25 * rain).toFixed(3) + ')' : bloodMoon ? 'hsla(' + (262 + 40 * Math.sin(t * 0.6 + q * 2.1)).toFixed(0) + ',90%,72%,.55)' : 'rgba(170,190,230,' + (0.16 + 0.22 * rain).toFixed(3) + ')';
         c.beginPath();
         for(var j = q; j < n; j += shades){
           var sx = hh(j * 1.3) * (boxW + 60) - 30, fall = (hh(j * 2.9) + tt * (0.9 + hh(j) * 0.5) * (1 + 0.6 * rain)) % 1, sy = fall * sp - len;
@@ -10319,7 +10403,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
         c.fillStyle = og; c.fillRect(0, 0, boxW, boxH);
       } else if(md === 'still'){
         /* one frame of the woods, kept until something it shows changes */
-        var key = [boxW, boxH, D, Math.round(rain * 10), fireNow(), cold, bloodMoon, party, party ? Math.round(hue / 30) : 0].join();
+        var key = [boxW, boxH, D, Math.round(rain * 10), fireNow(), cold, bloodMoon, party, party ? Math.round(hue / 30) : 0, wx.fire].join();
         if(key !== stillKey || !stillC){
           stillKey = key; var L = layer(), sx = L[1];
           backdrop(sx, 3, md, party, hue, cold, rain);
@@ -10336,7 +10420,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
         fl = [(cold ? 0.5 : 1) * fireDamp(fireV, rain) * fireLit(fireV) * flick, fireCol(0, party, hue, cold)[1]];
       }
       if(party && md !== 'off') washes(party, hue);
-      if(flash > 0.01){ c.fillStyle = 'rgba(200,215,255,' + (flash * 0.35) + ')'; c.fillRect(0, 0, boxW, boxH); }
+      if(flash > 0.01){ c.fillStyle = 'rgba(' + flashC + ',' + (flash * 0.35) + ')'; c.fillRect(0, 0, boxW, boxH); }
       var bx = 0, by = 0, bs = 1;
       if(party){ by = -beat * 7; bs = 1 + 0.035 * beat; }
       c.setTransform(D * R * bs, 0, 0, D * R * bs, D * (setX + 320 * R * (1 - bs) + bx), D * (setY + 602 * R * (1 - bs) + by * R));
@@ -10368,7 +10452,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       else if(k === 'needle' || k === 'lamp' || k === 'read') hauntGlitch(k); else return false;
       return true;
     }
-    return { kick: kick, haunt: haunt, cold: function(){ return active() && !reduce && heat < 1.4; }, place: function(){ boxW = 0; if(active()) fit(); } };
+    return { kick: kick, haunt: haunt, bolt: function(){ if(active() && !reduce){ flash = 1; boltMake(); } }, cold: function(){ return active() && !reduce && heat < 1.4; }, place: function(){ boxW = 0; if(active()) fit(); } };
   })();
 
   /* ── the set's own switches (phase 2) ──
@@ -12635,6 +12719,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
      crack: the words in the dump on screen. */
   var tabCmds = ['help', 'tune', 'radio', 'manifesto', 'menu', 'socials', 'chat', 'ls', 'cat', 'whoami', 'rain', 'fire', 'fx', 'ghostie', 'summon', 'unlock', 'backup', 'restore', 'clear', 'exit'];
   var tabArgs = { ghostie: ['fade', 'vanish', 'summon', 'reset'], radio: ['next', 'off'], tune: ['next', 'off'], fx: ['full', 'regular', 'lite', 'cli'], chat: ['off'] }, tabCycle = null, breachWords = null;
+  if(wxLive) Object.keys(WX_WORDS).forEach(function(k){ tabArgs[k] = WX_WORDS[k]; if(tabCmds.indexOf(k) < 0) tabCmds.push(k); });
   function tabOptions(line){
     if(termTrap) return vault.step === 2 && breachWords && /^\S*$/.test(line) ? { head: '', word: line, list: breachWords } : null;
     var m = /^(\s*)(\S*)$/.exec(line);
@@ -13311,9 +13396,20 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       }
     }
   }
+  /* eleven steps of heat out of a look's three colours. black fire is turned
+     inside out: the thin cool edge glows and the heart is dark */
+  function campRamp(c){
+    var v = c.map(function(q){ return q.split(',').map(Number); }), h = v[0], e = v[1], m = v[2], out = [[0, 0, 0, 0]];
+    var mixTo = function(a, b, u){ return a.map(function(n, i){ return Math.round(n + (b[i] - n) * u); }); }, dark = e.map(function(n){ return n * .36; });
+    for(var i = 1; i < 11; i++){
+      var u = (i - 1) / 9, q = wx.fire === 'black' ? (i < 4 ? mixTo(dark, e, (i - 1) / 2) : i < 6 ? mixTo(e, m, (i - 3) / 2.4) : h) : u < .45 ? mixTo(dark, e, u / .45) : u < .75 ? mixTo(e, m, (u - .45) / .3) : mixTo(m, h, (u - .75) / .25);
+      out.push(q.concat(i === 1 ? 204 : 255));
+    }
+    return out;
+  }
   function campFlames(x, fx, fy, f, damp){
     if(!campFireX) return;
-    var key = [fireNow(), bloodMoon, Math.round(damp * 20)].join(), runs = 0, i;
+    var key = [fireNow(), bloodMoon, Math.round(damp * 20), wx.fire].join(), runs = 0, i;
     /* the first look, or a held picture (reduced motion) that changed: already burning */
     if(campFireV < 0 || (reduce && key !== campFireK)){ campFireV = f; runs = campFh + 20; campHeat.fill(0); campFireAt = campT; }
     else if(!reduce){ campFireV += (f - campFireV) * 0.06; if(Math.abs(f - campFireV) < 0.01) campFireV = f; runs = Math.min(3, Math.floor((campT - campFireAt) * 26)); if(runs) campFireAt = runs === 3 ? campT : campFireAt + runs / 26; }
@@ -13321,14 +13417,17 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     while(runs-- > 0) campFireStep(campFireV, damp);
     var pal = (bloodMoon ? campHotMoon : campHot).map(function(c){ return c ? [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16), c.length > 7 ? parseInt(c.slice(7), 16) : 255] : [0, 0, 0, 0]; });
     campFirePx = campFirePx || campFireX.createImageData(campFw, campFh);
-    for(i = 0; i < campHeat.length; i++){ var q = pal[Math.min(10, Math.floor(campHeat[i] / 3.7))]; for(var b = 0; b < 4; b++) campFirePx.data[i * 4 + b] = q[b]; }
+    /* a look: its own ramp, and a rainbow runs across the fire in bands */
+    var look = wxFire(0), ramps = look ? [0, 1, 2, 3, 4, 5].map(function(b){ return campRamp(wxFire(b * 1.1)); }) : null;
+    for(i = 0; i < campHeat.length; i++){ var q = (ramps ? ramps[Math.max(0, Math.min(5, Math.floor(((i % campFw) / campFw - .26) / .48 * 6)))] : pal)[Math.min(10, Math.floor(campHeat[i] / 3.7))]; for(var b = 0; b < 4; b++) campFirePx.data[i * 4 + b] = q[b]; }
     campFireX.putImageData(campFirePx, 0, 0);
     x.drawImage(campFireC, Math.round(fx - campFw / 2), fy - 9 - campFh);
     /* embers, more and higher as it rages */
     var n = reduce ? 0 : Math.round(campFireV * 10 + 44 * Math.pow(Math.max(0, campFireV * 2 - 1), 1.5)), up = 26 + 70 * campFireV;
     for(i = 0; i < n; i++){
       var ea = (campT * (0.45 + campHash(i) * 0.5) + campHash(i * 4.1)) % 1;
-      x.globalAlpha = 1 - ea; x.fillStyle = bloodMoon ? (i % 3 ? '#ff5a50' : '#a078ff') : i % 3 ? '#ffb45a' : '#ff7a2a';
+      var emb = look && wxFire(i);
+      x.globalAlpha = 1 - ea; x.fillStyle = emb ? 'rgb(' + (wx.fire === 'black' ? emb[1] : emb[2]) + ')' : bloodMoon ? (i % 3 ? '#ff5a50' : '#a078ff') : i % 3 ? '#ffb45a' : '#ff7a2a';
       x.fillRect(Math.round(fx + (campHash(i * 2.3) - 0.5) * (14 + 26 * campFireV) * (0.6 + ea) + Math.sin(campT * 2 + i) * 3), Math.round(fy - 16 - ea * up * (0.6 + 0.6 * campHash(i * 7.7))), 1, 1);
     }
     x.globalAlpha = 1;
@@ -13360,7 +13459,9 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     /* firelight on the ground and on whatever stands near it */
     var ff = feet.fire, fx = Math.round(w * ff[0]), fy = Math.round(h * ff[1]), fl = 0.85 + 0.15 * Math.sin(campT * 9) * Math.sin(campT * 13.7), ff0 = fireNow(), damp = fireDamp(ff0, k), lit = fireLit(campFireV < 0 ? ff0 : campFireV) * damp, R = Math.min(w, h) * (0.3 + 0.16 * ff0);
     var lg = x.createRadialGradient(fx, fy - 6, 2, fx, fy - 6, R);
-    if(bloodMoon){ lg.addColorStop(0, 'rgba(230,40,60,' + (0.28 * fl * lit) + ')'); lg.addColorStop(.6, 'rgba(110,50,230,' + (0.08 * fl * lit) + ')'); lg.addColorStop(1, 'rgba(90,30,200,0)'); }
+    var glow = wxFire(0);
+    if(glow){ lg.addColorStop(0, 'rgba(' + glow[1] + ',' + (0.32 * fl * lit) + ')'); lg.addColorStop(1, 'rgba(' + glow[1] + ',0)'); }
+    else if(bloodMoon){ lg.addColorStop(0, 'rgba(230,40,60,' + (0.28 * fl * lit) + ')'); lg.addColorStop(.6, 'rgba(110,50,230,' + (0.08 * fl * lit) + ')'); lg.addColorStop(1, 'rgba(90,30,200,0)'); }
     else { lg.addColorStop(0, 'rgba(255,140,50,' + (0.34 * fl * lit) + ')'); lg.addColorStop(1, 'rgba(255,90,30,0)'); }
     x.fillStyle = lg; x.fillRect(fx - R, fy - 6 - R, R * 2, R * 2);
     /* the things, back to front, then the fire */
@@ -13377,7 +13478,8 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     if(nr){
       x.fillStyle = bloodMoon ? 'hsla(' + (262 + 40 * Math.sin(campT * 0.6)).toFixed(0) + ',90%,72%,.6)' : 'rgba(170,190,230,' + (0.18 + 0.25 * k).toFixed(3) + ')';
       var len = Math.round(3 + 4 * k), sp = h + len * 2;
-      for(i = 0; i < nr; i++){ var rx = Math.round(campHash(i * 1.3) * (w + 20) - 10), ry = Math.round(((campHash(i * 2.9) + campT * (0.9 + campHash(i) * 0.5) * (1 + 0.6 * k)) % 1) * sp - len); for(var s2 = 0; s2 < len; s2++) x.fillRect(rx - Math.floor(s2 * (0.3 + 0.4 * k)), ry + s2, 1, 1); }
+      var tint = wxRain();
+      for(i = 0; i < nr; i++){ if(tint && i % Math.ceil(nr / tint.length) === 0) x.fillStyle = 'rgba(' + tint[Math.floor(i / Math.ceil(nr / tint.length))] + ',' + (0.36 + 0.22 * k).toFixed(3) + ')'; var rx = Math.round(campHash(i * 1.3) * (w + 20) - 10), ry = Math.round(((campHash(i * 2.9) + campT * (0.9 + campHash(i) * 0.5) * (1 + 0.6 * k)) % 1) * sp - len); for(var s2 = 0; s2 < len; s2++) x.fillRect(rx - Math.floor(s2 * (0.3 + 0.4 * k)), ry + s2, 1, 1); }
     }
     var out = campX; out.setTransform(1, 0, 0, 1, 0, 0); out.imageSmoothingEnabled = false;
     out.drawImage(campLow, 0, 0, w, h, 0, 0, w * campPx, h * campPx);
