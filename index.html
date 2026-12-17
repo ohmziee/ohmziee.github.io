@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-fh+sSM6g8k62p+eueWjT6Y79sb5zjL5KMB3g1XHE0jk=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-+a1ueyc9dKbYNsxlrNCms2db5yQ+/qMZ1GwcYG5F3/Q=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -3439,10 +3439,11 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   };
   var WX_WORDS = { fire: ['default', 'red', 'blue', 'green', 'violet', 'gold', 'multicolor', 'black'] };
   WX_WORDS.rain = WX_WORDS.lightning = WX_WORDS.fire.slice(0, 7);
-  var wx = { fire: 'default', rain: 'default', lightning: 'default' }, wxLive = !!daOwnerKey();
+  var wx = { fire: 'default', rain: 'default', lightning: 'default', fog: null }, wxLive = !!daOwnerKey();
   if(wxLive) try {
     var wxSaved = JSON.parse(localStorage.getItem('exiled.wx') || '{}') || {};
     Object.keys(WX_WORDS).forEach(function(k){ if(WX_WORDS[k].indexOf(wxSaved[k]) > 0) wx[k] = wxSaved[k]; });
+    if(typeof wxSaved.fog === 'number' && wxSaved.fog >= 0 && wxSaved.fog <= 100) wx.fog = wxSaved.fog;
   } catch(e){}
   function wxHue(h, l){ h = ((h % 360) + 360) % 360; var f = function(n){ var k = (n + h / 30) % 12, a = Math.min(l, 1 - l); return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))); }; return f(0) + ',' + f(8) + ',' + f(4); }
   /* the fire's three colours (heart, edge, between) for its k-th tongue, or null for its own */
@@ -3491,6 +3492,121 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     }
     if(n !== null && !deep){ tprint('lightning takes no number. the rain decides: 75 and up.', 'err'); return null; }
     return n;
+  }
+
+  /* ── fog ── fog N, 0 to 100, on every scene. until a number is given it
+     follows the rain, and fog default hands it back. no colour of its own: it
+     takes the light around it (the fire, the moon, the storm). low numbers lie
+     on the ground, high ones climb until the trees are gone. at 100 a face
+     half forms in it now and then, and comes apart again */
+  var wxFogTex = null;
+  function fogAt(){ return wx.fog === null ? Math.round(14 + .4 * Math.max(0, intensity)) : wx.fog; }
+  /* one tile of wisps: layered noise, bent by itself, wrapping both ways */
+  function wxFogTile(){
+    if(wxFogTex) return wxFogTex;
+    var W = 384, H = 192, k = document.createElement('canvas'), x = k.getContext('2d'), tab = [], i, px, py;
+    k.width = W; k.height = H;
+    for(i = 0; i < 4096; i++) tab.push(Math.random());
+    var n = function(u, v, p, q, s){
+      var a = Math.floor(u), b = Math.floor(v), fu = u - a, fv = v - b; fu = fu * fu * (3 - 2 * fu); fv = fv * fv * (3 - 2 * fv);
+      var g = function(c, d){ return tab[(((c % p) + p) % p * 57 + ((d % q) + q) % q * 131 + s * 977) & 4095]; };
+      var l = g(a, b) + (g(a, b + 1) - g(a, b)) * fv, r = g(a + 1, b) + (g(a + 1, b + 1) - g(a + 1, b)) * fv;
+      return l + (r - l) * fu;
+    };
+    var id = x.createImageData(W, H), d = id.data;
+    for(py = 0; py < H; py++) for(px = 0; px < W; px++){
+      var u = px / W, v = py / H, w1 = n(u * 4, v * 4, 4, 4, 1) - .5, w2 = n(u * 5, v * 5, 5, 5, 2) - .5;
+      var a = u + w1 * .22, b = v + w2 * .3;
+      var f = n(a * 4, b * 4, 4, 4, 3) * .46 + n(a * 8, b * 9, 8, 9, 4) * .27 + n(a * 16, b * 20, 16, 20, 5) * .16 + n(a * 32, b * 44, 32, 44, 6) * .11;
+      f = Math.max(0, Math.min(1, (f - .3) / .42)); f = f * f * (3 - 2 * f);
+      var o = (py * W + px) * 4; d[o] = d[o + 1] = d[o + 2] = 255; d[o + 3] = f * 235;
+    }
+    x.putImageData(id, 0, 0);
+    return wxFogTex = k;
+  }
+  var wxFogFace = 0;   /* bumped to call one up at once */
+  function fogKit(){
+    var b = document.createElement('canvas'), x = b.getContext ? b.getContext('2d') : null, pat = null, lv = -1, at = 0, face = null, next = 0, called = 0, fc = null, fw = null;
+    function faceMake(t, o){
+      var r = Math.random, sc = (o.face || .3) * (.8 + r() * .5), side = o.keep ? (r() < .5 ? o.keep[0] * (.58 + r() * .25) : o.keep[1] + (1 - o.keep[1]) * (.2 + r() * .22)) : .1 + r() * .8;
+      face = { t: t, d: 7500 + r() * 4000, x: side, y: o.faceY ? o.faceY + r() * .05 : .32 + r() * .3, s: sc, eye: .13 + r() * .08, gap: .2 + r() * .06, tilt: (r() - .5) * .5, droop: r() * .5 - .1, mw: .09 + r() * .12, mh: .13 + r() * .16, ph: r() * 9 };
+      fc = fc || document.createElement('canvas'); fc.width = 96; fc.height = 128;
+      var f = fc.getContext('2d'), soft = function(cx, cy, rx, ry, rot, a){
+        f.save(); f.translate(cx, cy); f.rotate(rot); f.scale(rx, ry);
+        var g = f.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, 'rgba(255,255,255,' + a + ')'); g.addColorStop(.55, 'rgba(255,255,255,' + a * .82 + ')'); g.addColorStop(1, 'rgba(255,255,255,0)');
+        f.fillStyle = g; f.beginPath(); f.arc(0, 0, 1, 0, 6.283); f.fill(); f.restore();
+      };
+      soft(48, 52, 40, 48, 0, 1); soft(48, 84, 27, 40, 0, .9);           /* skull, long jaw */
+      f.globalCompositeOperation = 'destination-out';
+      soft(48 - 96 * face.gap, 50, 96 * face.eye, 96 * face.eye * 1.15, face.droop, 1); soft(48 + 96 * face.gap, 50, 96 * face.eye * .92, 96 * face.eye * 1.2, -face.droop, 1);
+      soft(48, 69, 5, 9, 0, .7);
+      soft(48, 94, 96 * face.mw, 96 * face.mh, 0, 1);
+      /* tatters, and one side of it never arrives */
+      f.globalAlpha = .62; f.drawImage(wxFogTile(), r() * 200, r() * 60, 150, 110, 0, 0, 96, 128);
+      f.globalAlpha = 1; var half = f.createLinearGradient(r() < .5 ? 0 : 96, 10 + r() * 50, 48, 64); half.addColorStop(0, 'rgba(0,0,0,.9)'); half.addColorStop(1, 'rgba(0,0,0,0)'); f.fillStyle = half; f.fillRect(0, 0, 96, 128);
+      f.globalAlpha = 1; f.globalCompositeOperation = 'source-over';
+    }
+    function faceDraw(bw, bh, t, hard){
+      var u = (t - face.t) / face.d; if(u >= 1 || u < 0){ face = null; return; }
+      var a = Math.pow(Math.sin(Math.PI * Math.pow(u, .85)), 1.4), s = bh * face.s * (.9 + .35 * u), w = s * .75, cx = bw * face.x + Math.sin(t * .0003 + face.ph) * s * .12, cy = bh * (face.y - .07 * u), tear = 2.5 + 20 * Math.pow(u, 4), rows = 64;
+      /* the fog around it thins, so there is something to see it against */
+      x.save(); x.globalCompositeOperation = 'destination-out'; x.translate(cx, cy); x.scale(w * .95, s * .85);
+      var g = x.createRadialGradient(0, 0, .2, 0, 0, 1); g.addColorStop(0, 'rgba(0,0,0,' + Math.min(1, .7 * a * hard).toFixed(3) + ')'); g.addColorStop(1, 'rgba(0,0,0,0)');
+      x.fillStyle = g; x.fillRect(-1, -1, 2, 2); x.restore();
+      /* bent row by row on a canvas of its own, then laid down in one piece */
+      fw = fw || document.createElement('canvas'); fw.width = 128; fw.height = 128;
+      var f = fw.getContext('2d');
+      for(var r = 0; r < rows; r++) f.drawImage(fc, 0, r * 2, 96, 2, 16 + Math.sin(r * .19 + t * .0016 + face.ph) * tear + Math.sin(r * .47 - t * .0011) * tear * .4, r * 2, 96, 2);
+      x.save(); x.translate(cx, cy); x.rotate(face.tilt); x.globalAlpha = Math.min(1, a * .8 * hard); x.drawImage(fw, -w * .667, -s / 2, w * 1.333, s); x.restore();
+    }
+    /* paints the bank for this moment. o.y: where the ground starts (0 to 1),
+       o.lights: [x, y, radius, 'r,g,b', strength] each 0 to 1 of the scene.
+       hands back how strongly to lay it down, 0 for none */
+    function make(w, h, t, o){
+      var go = fogAt() / 100;
+      if(!x) return 0;
+      if(lv < 0 || reduce) lv = go; else lv += (go - lv) * Math.min(1, Math.max(0, Math.min(400, t - at)) / 1100);
+      at = t; if(Math.abs(lv - go) < .004) lv = go;
+      if(lv < .005) return 0;
+      var q = Math.min(1, (LOWPOWER ? 200 : 300) / w), bw = Math.max(2, Math.ceil(w * q)), bh = Math.max(2, Math.ceil(h * q)), s, g;
+      if(b.width !== bw || b.height !== bh){ b.width = bw; b.height = bh; pat = null; }
+      x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.clearRect(0, 0, bw, bh);
+      pat = pat || x.createPattern(wxFogTile(), 'repeat');
+      var deep = Math.max(0, lv - .5) * 2, unit = Math.max(bw * .9, bh * 1.3);
+      if(deep){ x.fillStyle = 'rgba(255,255,255,' + (.42 * deep).toFixed(3) + ')'; x.fillRect(0, 0, bw, bh); }
+      for(s = 0; s < (LOWPOWER ? 2 : 3); s++){
+        var sx = unit * (1.5 - s * .38) / 384, sy = sx * (.62 + .2 * s), dir = s === 1 ? -1 : 1;
+        x.save(); x.scale(sx, sy); x.translate(((t * .0035 * dir * (1 + s * .5)) % 384) + s * 131, (s * 67 + Math.sin(t * .00005 + s) * 14)); x.fillStyle = pat; x.globalAlpha = [.8, .6, .5][s];
+        x.fillRect(-900, -500, 900 + bw / sx + 900, 500 + bh / sy + 500); x.restore();
+      }
+      if(go >= 1 && !reduce){
+        if(called !== wxFogFace){ called = wxFogFace; if(t - at < 3000) faceMake(t, o); }
+        if(!face && !next) next = t + 5000 + Math.random() * 9000;
+        if(!face && (t > next || next - t > 1e5)){ faceMake(t, o); next = t + face.d + 14000 + Math.random() * 30000; }
+      } else { next = 0; called = wxFogFace; }
+      if(face) faceDraw(bw, bh, t, o.hard || 1);
+      /* how high it stands: thin over the ground at the foot, gone at the top */
+      var y = o.y, reach = .1 + 1.05 * Math.pow(lv, 1.15), top = y - reach;
+      g = x.createLinearGradient(0, 0, 0, bh);
+      var stop = function(p, a){ if(p >= 0 && p <= 1) g.addColorStop(p, 'rgba(0,0,0,' + a.toFixed(3) + ')'); };
+      var up = function(p){ return p >= y ? 1 : Math.max(0, Math.min(1, (p - top) / (reach * .8))); };
+      stop(0, up(0) * up(0)); for(s = 1; s < 8; s++) stop(y * s / 8, Math.pow(up(y * s / 8), 1.5)); stop(y, 1); stop(Math.min(1, y + .1), .4 + .55 * lv); stop(1, y >= 1 ? 1 : .08 + .8 * lv * lv);
+      x.globalCompositeOperation = 'destination-in'; x.fillStyle = g; x.fillRect(0, 0, bw, bh);
+      /* the light it stands in */
+      x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgb(' + (o.base || '126,128,150') + ')'; x.fillRect(0, 0, bw, bh);
+      (o.lights || []).forEach(function(l){
+        if(l[4] < .01) return; var lx = l[0] * bw, ly = l[1] * bh, r = l[2] * Math.max(bw, bh) * (1 + .25 * deep), m = Math.min(1, l[4]);
+        var c = x.createRadialGradient(lx, ly, 0, lx, ly, r); c.addColorStop(0, 'rgba(' + l[3] + ',' + m.toFixed(3) + ')'); c.addColorStop(.4, 'rgba(' + l[3] + ',' + (m * .45).toFixed(3) + ')'); c.addColorStop(1, 'rgba(' + l[3] + ',0)');
+        x.fillStyle = c; x.fillRect(0, 0, bw, bh);
+      });
+      x.globalCompositeOperation = 'source-over';
+      return Math.min(1, .34 + .62 * Math.pow(lv, .7));
+    }
+    function lay(c, w, h, a, flip, dy){
+      if(a <= 0) return;
+      c.save(); c.globalAlpha *= Math.min(1, a); c.imageSmoothingEnabled = true; if(flip){ c.translate(w, 0); c.scale(-1, 1); } c.drawImage(b, 0, 0, w, h * (1 + (dy || 0))); c.restore();
+    }
+    return { make: make, lay: lay, face: function(){ return !!face; } };
   }
 
   /* keep: the blood moon's own drizzle, not saved and not ending it */
@@ -3759,7 +3875,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     }
     return { draw: draw };
   }
-  var pageSky = skyKit();
+  var pageSky = skyKit(), pageFog = wxLive ? fogKit() : null;
   function skyBuild(){
     if(!skx) return;
     sky.width = Math.round(window.innerWidth * skyDpr); sky.height = Math.round(window.innerHeight * skyDpr);
@@ -3767,6 +3883,11 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   function skyDraw(t){
     skx.clearRect(0, 0, sky.width, sky.height);
     pageSky.draw(skx, sky.width, sky.height, sky.height, intensity / 100, t, { dpr: skyDpr, sunX: .86, sunY: .16 });
+    if(wxLive){
+      var fk = pageFog.make(sky.width, sky.height, t, { y: 1, face: .42, base: bloodMoon ? '150,78,128' : '158,160,196', lights: [[.8, .1, .6, bloodMoon ? '214,40,70' : intensity < 12 ? '255,160,90' : '120,200,190', .4]] });
+      /* words sit on it here: never so thick that they are hard to read */
+      pageFog.lay(skx, sky.width, sky.height, fk * .95);
+    }
   }
   if(skx){
     skyBuild();
@@ -6338,6 +6459,18 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       if(!wxLive) return tprint('lightning: command not found. type help.', 'err');
       wxTake('lightning', a);
     },
+    fog: function(a){
+      if(!wxLive) return tprint('fog: command not found. type help.', 'err');
+      var w = String(a || '').toLowerCase().trim();
+      if(!w) return tprint('fog  ' + fogAt() + (wx.fog === null ? '  following the rain' : '') + '\n  fog 0-100     how much\n  fog default   let it follow the rain', 'dim');
+      if(w === 'default' || w === 'reset'){ wxSet('fog', null); return tprint('fog: follows the rain again', 'ok'); }
+      if(w === 'off') w = '0';
+      /* for checking them: a face now */
+      if(w === 'face' && wx.fog === 100){ wxFogFace++; return tprint('fog: look into it', 'ok'); }
+      if(isNaN(+w)) return tprint('fog: give a number 0-100, or default', 'err');
+      wxSet('fog', Math.max(0, Math.min(100, Math.round(+w))));
+      tprint('fog set to ' + wx.fog + (wx.fog >= 100 ? '  // it is looking back.' : wx.fog >= 75 ? '  // the trees are gone' : wx.fog ? '' : '  // clear'), 'ok');
+    },
     /* the owner's: shows one of the set's rare haunts now. for anyone else there is no such command */
     haunt: function(a){
       if(!daOwnerKey()) return tprint('haunt: command not found. type help.', 'err');
@@ -8868,7 +9001,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     }
     /* blaze: the level the fire moves to. the music, or a steady one while someone talks (Oms: no reactions to voices) */
     var blaze = 0.3, flashC = '200,215,255', fogX = 0, fogTile = null, fogPat = null, fogBuf = null, treeN = null;
-    var fd = null, td = null, vigC = null, treeC = null, setSky = skyKit(), bolt = null, stillC = null, stillKey = '', blinkAt = 3, blinkOn = false;
+    var fd = null, td = null, vigC = null, treeC = null, setSky = skyKit(), setFog = wxLive ? fogKit() : null, bolt = null, stillC = null, stillKey = '', blinkAt = 3, blinkOn = false;
     var sparks = [], smoke = [], fireV = fireNow();   /* fireV: the fire's level as drawn, easing to the one set */
     var pwrK = document.getElementById('daPowerK'), volK = document.getElementById('daVolK'), ghK = document.getElementById('daGhostK');
     var ambK = document.getElementById('daAmbK'), backK = document.getElementById('daBackK'), listB = document.getElementById('daBrowseB'), partyB = document.getElementById('daParty'), vfxB = document.getElementById('daAudio'), chatB = document.getElementById('daChat'), cmdB = document.getElementById('daCmdB'), daMenuK = document.getElementById('daMenuK');
@@ -9490,15 +9623,24 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       if(bolt && bolt.a > 0.05) boltDraw(x);
       if(party > 0) aurora(x, tt, party, hue);
       x.drawImage(treeC, 0, 0, boxW, boxH);
-      var fogK = fogMake(md, party, hue, cold, rain);
+      var newFog = setFog && md !== 'off', fogK = newFog ? 0 : fogMake(md, party, hue, cold, rain), fk = 0;
+      if(newFog){
+        var fc = fireCol(0, party, hue, cold), fcol = cold || bloodMoon || party || wxFire(0) ? fc[1] : pale(fc[1], fc[2], 0.45), lit = fireDamp(fireV, rain) * Math.min(1, fireLit(fireV)) * (md === 'react' ? flick : 1);
+        var ls = [[0.78, 0.15, 0.45, bloodMoon ? '214,40,70' : '150,170,205', 0.3], [fx / boxW, (fy - 20 * fR) / boxH, 420 * fR * (0.7 + 0.5 * fireV) / Math.max(boxW, boxH), fcol, 0.95 * lit]];
+        if(party) ls.push([0.8, 0.5, 0.5, hsl((hue + 140) % 360, 90, 55), 0.5]);
+        if(flash > 0.02) ls.push([bolt ? bolt.pts[0][0][0] / boxW : 0.5, 0.1, 0.8, flashC, flash * 0.8]);
+        fk = setFog.make(boxW, boxH, reduce || md !== 'react' ? 3000 : tt * 1000, { y: hz / boxH, face: tallBox ? 0.15 : 0.42, faceY: tallBox ? 0.13 : 0, hard: 1.4, keep: tallBox ? null : [setX / boxW, (setX + 640 * R) / boxW], base: bloodMoon ? '104,52,90' : '112,114,138', lights: ls });
+      }
       var g = x.createLinearGradient(0, hz, 0, boxH);
       g.addColorStop(0, '#0d0907'); g.addColorStop(1, '#040302');
       x.fillStyle = g; x.fillRect(0, hz, boxW, boxH - hz);
       /* one sheet behind the near trunks, a thinner one in front, both fading out over the ground */
       if(fogK) fogDraw(x, hz - fogH() * 0.68, fogK, false);
+      if(fk) setFog.lay(x, boxW, boxH, fk);
       if(md === 'react'){ if(figure) figureDraw(x); if(peepers.length) peepersDraw(x); }
       if(treeN) x.drawImage(treeN, 0, 0, boxW, boxH);
       if(fogK && !LOWPOWER) fogDraw(x, hz - fogH() * 0.5, fogK * 0.55, true);
+      if(fk) setFog.lay(x, boxW, boxH, fk * 0.5 * (0.4 + 0.6 * fogAt() / 100), false, 0.05);
       /* the stump: a wide flat top, bark falling away below */
       var cx = setX + 320 * R, top = floorY + 2 * R;
       g = x.createLinearGradient(setX + 100 * R, 0, setX + 540 * R, 0);
@@ -9610,6 +9752,12 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       x.beginPath(); x.moveTo(fx - 42 * fR, fy + 2 * fR); x.lineTo(fx + 30 * fR, fy - 10 * fR); x.moveTo(fx + 42 * fR, fy + 2 * fR); x.lineTo(fx - 30 * fR, fy - 10 * fR); x.stroke();
       x.strokeStyle = 'rgba(' + cols[1] + ',' + (0.5 * light) + ')'; x.lineWidth = 3 * fR;
       x.beginPath(); x.moveTo(fx - 20 * fR, fy - 2 * fR); x.lineTo(fx + 18 * fR, fy - 8 * fR); x.stroke();
+      /* in fog, the air right behind the flames goes dark, or they wash out to yellow */
+      if(setFog && f > 0.005){
+        var veil = Math.min(0.7, fogAt() / 80), vh = 95 * fR * size, vc = cols[1].split(',').map(function(n){ return Math.round(n * 0.2); }).join();
+        x.save(); x.translate(fx, fy - vh * 0.42); x.scale(0.75, 1); g = x.createRadialGradient(0, 0, vh * 0.2, 0, 0, vh); g.addColorStop(0, 'rgba(' + vc + ',' + veil.toFixed(3) + ')'); g.addColorStop(0.5, 'rgba(' + vc + ',' + (veil * 0.4).toFixed(3) + ')'); g.addColorStop(1, 'rgba(' + vc + ',0)');
+        x.fillStyle = g; x.fillRect(-vh, -vh, vh * 2, vh * 2); x.restore();
+      }
       /* the flames: tongues that lick up, taller on loud parts */
       x.save(); x.globalCompositeOperation = 'lighter';
       /* the bed of coals under them, the last thing to go out */
@@ -10403,7 +10551,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
         c.fillStyle = og; c.fillRect(0, 0, boxW, boxH);
       } else if(md === 'still'){
         /* one frame of the woods, kept until something it shows changes */
-        var key = [boxW, boxH, D, Math.round(rain * 10), fireNow(), cold, bloodMoon, party, party ? Math.round(hue / 30) : 0, wx.fire].join();
+        var key = [boxW, boxH, D, Math.round(rain * 10), fireNow(), cold, bloodMoon, party, party ? Math.round(hue / 30) : 0, wx.fire, setFog ? fogAt() : 0].join();
         if(key !== stillKey || !stillC){
           stillKey = key; var L = layer(), sx = L[1];
           backdrop(sx, 3, md, party, hue, cold, rain);
@@ -12720,6 +12868,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   var tabCmds = ['help', 'tune', 'radio', 'manifesto', 'menu', 'socials', 'chat', 'ls', 'cat', 'whoami', 'rain', 'fire', 'fx', 'ghostie', 'summon', 'unlock', 'backup', 'restore', 'clear', 'exit'];
   var tabArgs = { ghostie: ['fade', 'vanish', 'summon', 'reset'], radio: ['next', 'off'], tune: ['next', 'off'], fx: ['full', 'regular', 'lite', 'cli'], chat: ['off'] }, tabCycle = null, breachWords = null;
   if(wxLive) Object.keys(WX_WORDS).forEach(function(k){ tabArgs[k] = WX_WORDS[k]; if(tabCmds.indexOf(k) < 0) tabCmds.push(k); });
+  if(wxLive){ tabCmds.push('fog'); tabArgs.fog = ['default']; }
   function tabOptions(line){
     if(termTrap) return vault.step === 2 && breachWords && /^\S*$/.test(line) ? { head: '', word: line, list: breachWords } : null;
     var m = /^(\s*)(\S*)$/.exec(line);
@@ -13282,7 +13431,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
      arcade is TEKNOA 2D. phase 1: dashed placeholder blocks, behind the DEV
      tab's CAMPFIRE HOME switch (exiled.campDev); the live home is unchanged. */
   var campEl = document.getElementById('camp'), campCv = document.getElementById('campCv'), campX = campCv && campCv.getContext ? campCv.getContext('2d') : null;
-  var campRadioEl = document.getElementById('campRadio'), campSky = skyKit(), campRaf = 0, campLast = 0, campT = 0, campDpr = 1;
+  var campRadioEl = document.getElementById('campRadio'), campSky = skyKit(), campFog = wxLive ? fogKit() : null, campRaf = 0, campLast = 0, campT = 0, campDpr = 1;
   function campIsOpen(){ return !!campEl && !campEl.hidden; }
   /* the camera. reduced motion and LITE get a quick fade instead of the move */
   var campBusy = false, campObj = { radio: 'campRadio', pc: 'campPc', arcade: 'campArcade' };
@@ -13464,6 +13613,11 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     else if(bloodMoon){ lg.addColorStop(0, 'rgba(230,40,60,' + (0.28 * fl * lit) + ')'); lg.addColorStop(.6, 'rgba(110,50,230,' + (0.08 * fl * lit) + ')'); lg.addColorStop(1, 'rgba(90,30,200,0)'); }
     else { lg.addColorStop(0, 'rgba(255,140,50,' + (0.34 * fl * lit) + ')'); lg.addColorStop(1, 'rgba(255,90,30,0)'); }
     x.fillStyle = lg; x.fillRect(fx - R, fy - 6 - R, R * 2, R * 2);
+    var cfk = 0;
+    if(campFog){
+      cfk = campFog.make(w, h, campT * 1000, { y: hz / h + .04, face: tall ? .2 : .36, base: bloodMoon ? '104,52,90' : '104,106,134', lights: [[.78, .12, .5, bloodMoon ? '214,40,70' : '150,170,205', .3], [fx / w, (fy - 10) / h, R * 1.25 / Math.max(w, h), glow ? glow[1] : bloodMoon ? '214,18,40' : '255,134,52', .9 * fl * Math.min(1, lit)]] });
+      campFog.lay(x, w, h, cfk);
+    }
     /* the things, back to front, then the fire */
     x.imageSmoothingEnabled = false;
     var fr = reduce ? 0 : Math.floor(campT * 3) % 2;
@@ -13473,6 +13627,8 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     campSprite(x, 'fire', 0, fx, fy, 2);
     /* on a phone the arcade stands right behind the fire: a rage stops short of hiding it */
     campFlames(x, fx, fy, ff0, damp * (tall ? 1 - 0.35 * Math.max(0, ff0 * 2 - 1) : 1));
+    /* a thin sheet in front of everything, only when it is thick */
+    if(cfk) campFog.lay(x, w, h, cfk * .55 * Math.max(0, fogAt() / 100 - .3), false, .12);
     /* rain, as heavy as the sky says: one pixel wide streaks */
     var nr = Math.round(k * w * h / (LOWPOWER ? 260 : 150));
     if(nr){
