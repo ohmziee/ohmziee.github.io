@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-55krYTlmxWoQpbmVQE8+QpBmrBpGcfU2UEbYmr6dMxA=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-YWt+iTdJAUDwQGr6k5eJOrNnmM7ic/E5v5o7xWZJXhk=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -2763,8 +2763,8 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     tear(); gh.classList.add('glitch');
     setTimeout(function(){ gh.classList.remove('glitch'); }, 800);
     locked = true;
-    heroCopy.innerHTML = 'it heard the name &nbsp;//&nbsp; but not over this weather';
-    speak('louder. make it storm.', 3200);
+    heroCopy.innerHTML = wxLive ? 'it heard the name &nbsp;//&nbsp; but the sky isn\u2019t ready' : 'it heard the name &nbsp;//&nbsp; but not over this weather';
+    speak(wxLive ? 'more. rain, fire, fog, the lights. all of it, all the way up.' : 'louder. make it storm.', wxLive ? 4200 : 3200);
     setTimeout(function(){ heroCopy.innerHTML = origCopy; locked = false; }, 5400);
   }
   var glyphSet = '▓░▒█#@%&?!~^*=+<>/\\|{}[]';
@@ -2804,7 +2804,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     typed = (typed + e.key.toLowerCase()).slice(-6);
     if(typed === 'exiled'){
       typed = '';
-      if(!mindscapeOpen && intensity < 100){ unlockDenied(); return; }
+      if(!mindscapeOpen && !wxPeak()){ unlockDenied(); return; }
       burst(600, function(){
         tear(); setTimeout(tear, 200); setTimeout(tear, 350);
         locked = true; heroCopy.innerHTML = 'you said the name. &nbsp;//&nbsp; the mindscape is listening now.';
@@ -3409,7 +3409,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   function setFire(v){
     fireLvl = Math.max(0, Math.min(100, +v));
     try{ localStorage.setItem('exiled.fire', fireLvl); }catch(e){}
-    ambTick();
+    ambTick(); wxPeakTell();
     if(typeof daSet !== 'undefined' && daSet) daSet.kick();
   }
   /* the level as it burns, 0..1: a blood moon makes a lit fire rage as it
@@ -3447,6 +3447,16 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     if(/^[a-z]+$/.test(wxSaved.moon || '')) wx.moon = wxSaved.moon;
     ['aurora', 'nebula'].forEach(function(k){ var g = wxSaved[k]; if(g && /^([a-z]+|h\d{1,3})$/.test(g.l) && g.n >= 0 && g.n <= 100) wx[k] = { l: g.l, n: +g.n }; });
   } catch(e){}
+  /* the sky at its height, when the sealed door listens: full rain, and once
+     there are commands for the rest, full fire, fog and aurora with it */
+  function wxPeak(){ return intensity >= 100 && (!wxLive || (fireLvl >= 100 && wx.fog === 100 && !!wx.aurora && wx.aurora.n === 100)); }
+  function wxMeter(){ return 'rain ' + intensity + '  fire ' + fireLvl + '  fog ' + fogAt() + '  aurora ' + (wx.aurora ? wx.aurora.n : 0); }
+  var wxWas = false;
+  function wxPeakTell(){
+    if(!wxLive) return;
+    var p = wxPeak(); if(p && !wxWas && !mindscapeOpen) setTimeout(function(){ if(wxPeak()) speak('that\u2019s all of it. the whole sky is listening. say the name.', 3800); }, 1600);
+    wxWas = p;
+  }
   function wxHue(h, l){ h = ((h % 360) + 360) % 360; var f = function(n){ var k = (n + h / 30) % 12, a = Math.min(l, 1 - l); return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))); }; return f(0) + ',' + f(8) + ',' + f(4); }
   /* the fire's three colours (heart, edge, between) for its k-th tongue, or null for its own */
   function wxFire(k){
@@ -3467,6 +3477,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   function wxSet(k, look){
     wx[k] = look;
     try { localStorage.setItem('exiled.wx', JSON.stringify(wx)); } catch(e){}
+    wxPeakTell();
     if(k === 'rain') build();
     if(typeof daSet !== 'undefined' && daSet) daSet.kick();
   }
@@ -3623,8 +3634,9 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     if(reduce && skx) skyDraw(0);
     if(intensity >= 100 && was < 100){
       setTimeout(stormEvent, 400);
-      if(!mindscapeOpen) setTimeout(function(){ speak('the storm is loud enough now. say the name.', 3400); }, 1600);
+      if(!mindscapeOpen && !wxLive) setTimeout(function(){ speak('the storm is loud enough now. say the name.', 3400); }, 1600);
     }
+    wxPeakTell();
   }
 
   var RAIN_RGB = ['159,140,255','124,245,255','255,79,216','124,255,178','220,227,255','255,233,124'];
@@ -6768,7 +6780,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   function prompt(){ return (mindscapeOpen ? 'root@mindscape' : whoAmI() + '@exiled') + ':~$'; }
 
   var CMDS = {
-    help: function(){ tprint('commands:\n  help       this\n  tune       DEAD AIR. same as radio\n  radio      tune in  //  radio next, radio off\n  manifesto  the notice, in full\n  menu       the doors, as links\n  socials    where the signal leaks out\n  chat       listen in on the chat\n  ls         list files\n  cat FILE   read a file\n  whoami     identify\n  rain N     set rain 0-100 (75+ lightning, 100 storm)\n  fire N     set the campfire 0-100 (0 out, 100 a rage)\n  fx MODE    full, regular, lite or cli\n  ghostie    she answers  //  ghostie fade, vanish, summon, reset\n  summon X   ...\n  unlock     ...\n  backup     keep a copy of what you earned\n  restore    bring a copy back\n  clear      wipe\n  exit       leave', 'dim'); },
+    help: function(){ tprint('commands:\n  help       this\n  tune       DEAD AIR. same as radio\n  radio      tune in  //  radio next, radio off\n  manifesto  the notice, in full\n  menu       the doors, as links\n  socials    where the signal leaks out\n  chat       listen in on the chat\n  ls         list files\n  cat FILE   read a file\n  whoami     identify\n' + (wxLive ? '  rain N     0-100 (75+ lightning, 100 storm)  //  rain blue, rain gold 60\n  fire N     0-100 (0 out, 100 a rage)  //  fire violet, fire black 80\n  lightning  LOOK. the rain decides how much\n  fog N      0-100  //  fog default follows the rain\n  moon       lists them  //  moon 7, moon saturn\n  aurora N   0-100  //  aurora ice, aurora hue 200\n             any of these alone shows its looks\n' : '  rain N     set rain 0-100 (75+ lightning, 100 storm)\n  fire N     set the campfire 0-100 (0 out, 100 a rage)\n') + '  fx MODE    full, regular, lite or cli\n  ghostie    she answers  //  ghostie fade, vanish, summon, reset\n  summon X   ...\n  unlock     ...\n  backup     keep a copy of what you earned\n  restore    bring a copy back\n  clear      wipe\n  exit       leave', 'dim'); },
     ls: function(a){ var all = /^-\w*a/.test(a || ''); tprint(Object.keys(FILES).filter(function(f){ return f[0] !== '.' || mindscapeOpen || all; }).map(function(f){ return (FILES[f].locked && !mindscapeOpen ? '<span class="err">-r--------</span>  ' : '<span class="ok">-rw-r--r--</span>  ') + f; }).join('\n')); },
     cat: function(a){
       if(!a) return tprint('cat: what file?', 'err');
@@ -6882,9 +6894,10 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
          page never holds the word, and the key it yields is what proves the
          mindscape's badge to the chat */
       return sealOpen('mindscape', k).then(function(key){
+        if(wxLive && !wxPeak()) return tprint('unlock: the name is right.\nthe sky is not. it listens when all of it is at its height.\n  ' + wxMeter(), 'err');
         if(intensity < 100) return tprint('unlock: the name is right.\nthe signal is buried under too little weather.\nit only listens at full storm.  // try: rain 100', 'err');
         var was = mindscapeOpen;
-        if(!was){ mindscapeOpen = true; unredact(); tPrompt.textContent = prompt(); tprint('STORM PEAK. MINDSCAPE UNSEALED. access logged.', 'ok'); }
+        if(!was){ mindscapeOpen = true; unredact(); tPrompt.textContent = prompt(); tprint((wxLive ? 'SKY PEAK' : 'STORM PEAK') + '. MINDSCAPE UNSEALED. access logged.', 'ok'); }
         else tprint('already open. it remembers you.', 'ok');
         return sealKeep('mindscape', key).then(function(){ tprint('badge unlocked: 😈  // wear it in LIVE CHAT: the box by your name', 'ok'); });
       }, function(e){
