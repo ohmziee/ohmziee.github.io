@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-a8zbAI9MJM9vHIIMq4lq57+eae/tBSa7b2aH5uGZ2PA=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-55krYTlmxWoQpbmVQE8+QpBmrBpGcfU2UEbYmr6dMxA=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -3439,12 +3439,13 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   };
   var WX_WORDS = { fire: ['default', 'red', 'blue', 'green', 'violet', 'gold', 'multicolor', 'black'] };
   WX_WORDS.rain = WX_WORDS.lightning = WX_WORDS.fire.slice(0, 7);
-  var wx = { fire: 'default', rain: 'default', lightning: 'default', fog: null, moon: null }, wxLive = !!daOwnerKey();
+  var wx = { fire: 'default', rain: 'default', lightning: 'default', fog: null, moon: null, aurora: null, nebula: null }, wxLive = !!daOwnerKey();
   if(wxLive) try {
     var wxSaved = JSON.parse(localStorage.getItem('exiled.wx') || '{}') || {};
     Object.keys(WX_WORDS).forEach(function(k){ if(WX_WORDS[k].indexOf(wxSaved[k]) > 0) wx[k] = wxSaved[k]; });
     if(typeof wxSaved.fog === 'number' && wxSaved.fog >= 0 && wxSaved.fog <= 100) wx.fog = wxSaved.fog;
     if(/^[a-z]+$/.test(wxSaved.moon || '')) wx.moon = wxSaved.moon;
+    ['aurora', 'nebula'].forEach(function(k){ var g = wxSaved[k]; if(g && /^([a-z]+|h\d{1,3})$/.test(g.l) && g.n >= 0 && g.n <= 100) wx[k] = { l: g.l, n: +g.n }; });
   } catch(e){}
   function wxHue(h, l){ h = ((h % 360) + 360) % 360; var f = function(n){ var k = (n + h / 30) % 12, a = Math.min(l, 1 - l); return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))); }; return f(0) + ',' + f(8) + ',' + f(4); }
   /* the fire's three colours (heart, edge, between) for its k-th tongue, or null for its own */
@@ -3564,6 +3565,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
        o.lights: [x, y, radius, 'r,g,b', strength] each 0 to 1 of the scene.
        hands back how strongly to lay it down, 0 for none */
     function make(w, h, t, o){
+      var al = wxAurLight(); if(al && o.lights) o.lights.push([.45, .02, .85, al[0], al[1]]);
       var go = fogAt() / 100;
       if(!x) return 0;
       if(lv < 0 || reduce) lv = go; else lv += (go - lv) * Math.min(1, Math.max(0, Math.min(400, t - at)) / 1100);
@@ -3959,11 +3961,82 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     } else { x.globalAlpha = e; x.drawImage(/mars|jupiter|earth|teknoa/.test(kind) ? wxOrb(kind) : wxRock(kind), mx - r, my - r, r * 2, r * 2); }
     x.restore();
   }
+
+  /* ── aurora and nebula, by command ── a number is how bright, a word is which.
+     the aurora follows the rain until it is given one; its colour can be any hue
+     (aurora hue 200). the nebula is only there when it is asked for */
+  var wxGlows = { aurora: ['emerald', 'crimson', 'ice', 'sunset', 'spectrum'], nebula: ['violet', 'teal', 'red'] };
+  function wxGlow(k){ return wxLive && wx[k] && wx[k].n >= 0 ? wx[k] : null; }
+  /* a curtain's colour: b of 3 bands, i of 5 places along it */
+  function wxAurHue(l, b, i, t){
+    if(l === 'crimson') return [352 + b * 9 - i * 4, 94, 52];
+    if(l === 'ice') return [186 + b * 13 + i * 3, 82, 70];
+    if(l === 'sunset') return [[318, 12, 40][b] + i * 5, 96, 58];
+    if(l === 'spectrum') return [(i * 70 + b * 110 + t * .012) % 360, 95, 60];
+    if(l.charAt(0) === 'h') return [+l.slice(1) + b * 11 + i * 3 - 14, 92, 58];
+    return b === 2 ? [292 + i * 5, 78, 56] : [140 + b * 14 + i * 5, 92, 54];   /* emerald, with its violet hem */
+  }
+  /* what it throws on the fog: colour and strength */
+  function wxAurLight(){ var g = wxGlow('aurora'); if(!g || !g.n) return null; var h = wxAurHue(g.l, 0, 2, Date.now() % 1e7); return [wxHue(h[0], .55), .5 * g.n / 100]; }
+  /* the nebula: folded noise, dark lanes through it, a few hot stars inside. painted once a look */
+  var wxNebs = {};
+  function wxNeb(l){
+    if(wxNebs[l]) return wxNebs[l];
+    var W = LOWPOWER ? 360 : 640, H = Math.round(W * .56), c = wxNebs[l] = document.createElement('canvas'), g, x, y, i, k, m, b; c.width = W; c.height = H; g = c.getContext('2d');
+    var im = g.createImageData(W, H), d = im.data, raw = new Float32Array(W * H), two = new Float32Array(W * H), h = function(a, b){ var v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); }, sd = { violet: 3, teal: 21, red: 47 }[l];
+    var ramp = { violet: [[0, 22, 8, 64], [.35, 78, 28, 170], [.72, 206, 50, 200], [1, 255, 150, 226]], teal: [[0, 4, 40, 66], [.3, 14, 132, 152], [.72, 40, 190, 180], [1, 190, 250, 214]], red: [[0, 34, 3, 8], [.35, 128, 12, 22], [.72, 222, 40, 32], [1, 255, 150, 104]] }[l], other = { violet: [58, 92, 255], teal: [255, 170, 62], red: [92, 6, 30] }[l];
+    for(y = 0; y < H; y++) for(x = 0; x < W; x++){
+      var u = x / W * 3.4, v = y / W * 3.4, a = wxFbm(u + sd, v, 3, 4), f; b = wxFbm(u, v + sd, 8, 4); f = wxFbm(u * 1.15 + a * 2.6 + sd, v * 1.15 + b * 2.6, 5, 6);
+      var lane = wxClamp(1 - Math.abs(wxFbm(u * 1.5 + b * 1.8, v * 1.5 + a * 1.8 + sd, 11, 5) - .48) * 9);
+      /* a long diagonal band, as the thick of it would lie */
+      k = x / W; m = y / H; var band = Math.exp(-Math.pow((m - .4 + (k - .5) * .3 + (a - .47) * .7) / .42, 2));
+      raw[y * W + x] = (f - .14) * (.66 + .34 * band) * (1 - .42 * lane); two[y * W + x] = b;
+    }
+    /* the thin half of it is empty sky and the thickest hundredth its heart, whatever the noise gave */
+    var some = []; for(i = 0; i < raw.length; i += 97) some.push(raw[i]); some.sort(function(p, q){ return p - q; });
+    var lo = some[Math.floor(some.length * .16)], hi = some[Math.floor(some.length * .985)];
+    for(y = 0; y < H; y++) for(x = 0; x < W; x++){
+      var e = wxClamp((raw[y * W + x] - lo) / (hi - lo)), o = (y * W + x) * 4; k = x / W; m = y / H; b = two[y * W + x];
+      var q = wxBlend(wxRamp(ramp, e), other, wxClamp((b - (l === 'teal' ? .4 : .43)) * (l === 'teal' ? 6 : 4)) * (l === 'teal' ? .85 : .35 + .5 * (1 - e)));
+      d[o] = q[0]; d[o + 1] = q[1]; d[o + 2] = q[2]; d[o + 3] = 225 * Math.pow(e, 1.25) * wxClamp((1 - m) / .22) * wxClamp(Math.min(k, 1 - k) / .04 + .25);
+    }
+    g.putImageData(im, 0, 0); g.globalCompositeOperation = 'lighter';
+    for(i = 0; i < 120; i++){
+      var sx = h(i, sd) * W, sy = h(i, sd + 1) * H * .9, big = Math.pow(h(i, sd + 2), 9), r = .7 + big * 7, st = g.createRadialGradient(sx, sy, 0, sx, sy, r);
+      st.addColorStop(0, 'rgba(255,250,255,' + (.35 + .6 * h(i, sd + 3)).toFixed(2) + ')'); st.addColorStop(.25, 'rgba(255,240,255,.22)'); st.addColorStop(1, 'rgba(255,240,255,0)'); g.fillStyle = st; g.fillRect(sx - r, sy - r, r * 2, r * 2);
+    }
+    return c;
+  }
+  function wxNebDraw(x, w, hz, t, l, n){
+    var c = wxNeb(l), s = Math.max(w / c.width, hz / c.height) * 1.12, cw = c.width * s, ch = c.height * s, op = x.globalCompositeOperation;
+    var dx = (cw - w) * (.5 + (reduce ? 0 : .45 * Math.sin(t * .000021))), dy = (ch - hz) * (.5 + (reduce ? 0 : .45 * Math.sin(t * .000017 + 1)));
+    x.save(); x.beginPath(); x.rect(0, 0, w, hz + 2); x.clip(); x.imageSmoothingEnabled = true; x.globalCompositeOperation = 'lighter';
+    /* past the middle it burns: the same cloud again on top of itself */
+    var a = n * 1.7 * (reduce ? 1 : 1 + .05 * Math.sin(t * .0004)); x.globalAlpha = Math.min(1, a); x.drawImage(c, -dx, -dy, cw, ch);
+    if(a > 1){ x.globalAlpha = a - 1; x.drawImage(c, -dx, -dy, cw, ch); }
+    x.globalCompositeOperation = op; x.restore();
+  }
+  /* reads an aurora or nebula line: look, how bright, or hue and a number */
+  function wxGlowTake(k, a){
+    var ws = String(a || '').toLowerCase().split(/\s+/).filter(Boolean), was = wx[k], l = was ? was.l : wxGlows[k][0], n = null, names = wxGlows[k].join(', '), i;
+    if(!ws.length) return tprint(k + '  ' + (was ? was.n + '  ' + (was.l.charAt(0) === 'h' ? 'hue ' + was.l.slice(1) : was.l) : k === 'aurora' ? 'following the rain' : 'none') + '\n  ' + k + ' 0-100     how bright\n  ' + k + ' LOOK      ' + names + (k === 'aurora' ? '\n  aurora hue 200   any colour, 0 to 360' : '') + '\n  ' + k + ' default', 'dim');
+    if(ws.length === 1 && /^(default|off|reset)$/.test(ws[0])){ wxSet(k, null); return tprint(k === 'aurora' ? 'aurora: follows the rain again' : 'nebula: gone', 'ok'); }
+    for(i = 0; i < ws.length; i++){
+      if(k === 'aurora' && ws[i] === 'hue'){ var h = +ws[++i]; if(ws[i] === undefined || isNaN(h)) return tprint('aurora: hue takes a number, 0 to 360', 'err'); l = 'h' + ((Math.round(h) % 360 + 360) % 360); }
+      else if(wxGlows[k].indexOf(ws[i]) >= 0) l = ws[i];
+      else if(!isNaN(+ws[i])) n = Math.max(0, Math.min(100, Math.round(+ws[i])));
+      else return tprint(k + ': no look called ' + esc(ws[i]) + '\n  ' + names, 'err');
+    }
+    /* a look alone: bright enough to be seen */
+    if(n === null) n = was && was.n ? was.n : 60;
+    wxSet(k, { l: l, n: n });
+    tprint(k + ': ' + (l.charAt(0) === 'h' ? 'hue ' + l.slice(1) : l) + ' ' + n + (n >= 100 ? (k === 'aurora' ? '  // the whole sky is moving' : '  // deep. deeper than it should be.') : n ? '' : '  // dark'), 'ok');
+  }
   function skyKit(){
     var stars = [], rays = [], clouds = [], aurC = document.createElement('canvas'), aurX = aurC.getContext ? aurC.getContext('2d') : null;
     var cloudC = document.createElement('canvas'), cloudX = cloudC.getContext ? cloudC.getContext('2d') : null, size = '';
     /* the blood moon eases in and out over a couple of seconds, per sky */
-    var mK = null, mE = 0, bmE = 0, bmT = 0, dark0 = [[8, 3, 22], [34, 10, 58], [96, 22, 60]], blood0 = [[16, 6, 42], [72, 20, 112], [206, 42, 84]];
+    var aurE = -1, aurL = '', nebE = 0, nebL = '', mK = null, mE = 0, bmE = 0, bmT = 0, dark0 = [[8, 3, 22], [34, 10, 58], [96, 22, 60]], blood0 = [[16, 6, 42], [72, 20, 112], [206, 42, 84]];
     function mix(a, b, u){ return [0, 1, 2].map(function(i){ return Math.round(a[i] + (b[i] - a[i]) * u); }); }
     function rgb(c){ return 'rgb(' + c.join(',') + ')'; }
     var night0 = [[3, 2, 8], [10, 8, 18], [23, 15, 16]], storm0 = [[9, 8, 13], [20, 17, 27], [34, 26, 34]], dusk0 = [[38, 22, 62], [122, 52, 78], [255, 138, 60]];
@@ -3982,7 +4055,30 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       clouds = [];
       for(i = 0; i < (LOWPOWER ? 12 : 18); i++) clouds.push({ x: Math.random(), y: Math.pow(Math.random(), 1.4) * .8, r: .1 + Math.random() * .16, sp: .4 + Math.random() * .8, d: .35 + Math.random() * .65 });
     }
-    function aurora(x, w, hz, t, aur, col, oy){
+    /* by command it can be very bright, where stacked ribbons would show their
+       steps: each curtain is hung a column of light at a time, soft at the top,
+       long and faint at the foot, every column its own length */
+    var hangC = null, hangF = null;
+    function hang(aw, ah, b, t, g){
+      if(!hangC){
+        hangC = document.createElement('canvas'); hangF = document.createElement('canvas'); hangF.width = 4; hangF.height = 96;
+        var f = hangF.getContext('2d'), fg = f.createLinearGradient(0, 0, 0, 96); [[0, 0], [.05, .3], [.13, .9], [.2, 1], [.36, .62], [.6, .24], [.82, .07], [1, 0]].forEach(function(s){ fg.addColorStop(s[0], 'rgba(255,255,255,' + s[1] + ')'); }); f.fillStyle = fg; f.fillRect(0, 0, 4, 96);
+      }
+      if(hangC.width !== aw || hangC.height !== ah){ hangC.width = aw; hangC.height = ah; }
+      var c = hangC.getContext('2d'), n = rays.length, st = LOWPOWER ? 2 : 1, s1 = t * .0011 * (b % 2 ? -1 : 1), s2 = t * .0004;
+      c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; c.clearRect(0, 0, aw, ah);
+      var ray = function(p){ p = ((p % n) + n) % n; var i = Math.floor(p), u = p - i; return rays[i] + (rays[(i + 1) % n] - rays[i]) * u; };
+      for(var X = 0; X < aw; X += st){
+        var q = X / aw, fine = ray(X * .8 + s1 + b * 90), slow = ray(X * .12 - s2 + b * 40);
+        var top = ah * (.1 + b * .1) + Math.sin(q * 7 + t * .00035 * (1 + b * .4) + b) * ah * .05 + Math.sin(q * 17 + t * .0006) * ah * .018 - (fine - .5) * ah * .06;
+        var len = ah * (.36 + .2 * Math.sin(q * 9 + t * .0005 + b * 2)) * (.6 + .9 * slow) * (.75 + .5 * fine);
+        c.globalAlpha = Math.max(0, Math.min(1, (.12 + 1.15 * Math.pow(fine, 1.4)) * (.45 + .9 * slow)));
+        c.drawImage(hangF, 0, 0, 4, 96, X, top, st, len);
+      }
+      c.globalAlpha = 1; c.globalCompositeOperation = 'source-in'; c.fillStyle = g; c.fillRect(0, 0, aw, ah);
+      aurX.globalAlpha = .62; aurX.drawImage(hangC, 0, 0);
+    }
+    function aurora(x, w, hz, t, aur, col, oy, look){
       var aw = aurC.width, ah = aurC.height, i, b, X;
       aurX.clearRect(0, 0, aw, ah);
       aurX.globalCompositeOperation = 'lighter';
@@ -3991,9 +4087,11 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
         var g = aurX.createLinearGradient(0, 0, aw, 0);
         for(i = 0; i <= 4; i++){
           var hue = 150 + b * 18 + i * 6 + col * ((i * 70 + b * 110 + t * .012) % 360);
-          g.addColorStop(i / 4, 'hsla(' + hue.toFixed(0) + ',85%,' + (55 + col * 8) + '%,1)');
+          var pq = look ? wxAurHue(look, b, i, t) : [hue, 85, 55 + col * 8];
+          g.addColorStop(i / 4, 'hsla(' + ((pq[0] % 360 + 360) % 360).toFixed(0) + ',' + pq[1] + '%,' + pq[2] + '%,1)');
         }
         var step = Math.max(2, Math.round(aw / 90));
+        if(look){ hang(aw, ah, b, t, g); continue; }
         for(var layer = 0; layer < 6; layer++){
           aurX.beginPath();
           for(X = 0; X <= aw + step; X += step){
@@ -4015,7 +4113,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
          so it hangs like an aurora instead of lying flat like a ribbon */
       aurX.globalCompositeOperation = 'destination-out';
       var drift = Math.floor(t * .002);
-      for(X = 0; X < aw; X++){
+      if(!look) for(X = 0; X < aw; X++){
         aurX.globalAlpha = Math.max(0, (rays[(X + drift) % rays.length] || 0) - .45) * 1.3;
         aurX.fillRect(X, 0, 1, ah);
       }
@@ -4051,10 +4149,14 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       if(reduce || !bmT || t <= bmT){ mK = mOf; mE = mOf ? 1 : 0; }
       else if(mK !== mOf){ mE -= mdt; if(mE <= 0 || !mK){ mE = 0; mK = mOf; } }
       else if(mK) mE = Math.min(1, mE + mdt);
+      /* the lights by command: they swell and fade, and a new colour comes up out of the dark */
+      var ag = wxGlow('aurora'), ng = wxGlow('nebula'), snap = reduce || !bmT || t <= bmT, step = Math.min(1, mdt * 1.1);
+      if(ag){ if(aurE < 0 || ag.l !== aurL){ aurL = ag.l; if(aurE < 0 || !snap) aurE = 0; } aurE = snap ? ag.n / 100 : aurE + (ag.n / 100 - aurE) * step; } else aurE = -1;
+      var nn = ng ? ng.n / 100 : 0; if(ng && ng.l !== nebL){ nebL = ng.l; nebE = 0; } nebE = snap ? nn : nebE + (nn - nebE) * step; if(nebE < .004 && !nn) nebE = 0;
       var bmGo = bloodMoon || want === 'blood' ? 1 : 0;
       if(reduce || !bmT || t <= bmT) bmE = bmGo; else bmE += (bmGo - bmE) * Math.min(1, Math.max(0, Math.min(500, t - bmT)) / 1600);
       bmT = t; if(Math.abs(bmE - bmGo) < .002) bmE = bmGo;
-      var day = want || mK ? 0 : (1 - skyEase(0, .12, k)) * (1 - bmE), storm = skyEase(.45, 1, k), aur = skyEase(.15, .5, k), col = skyEase(.55, 1, k), dpr = o.dpr || 1, i;
+      var day = want || mK ? 0 : (1 - skyEase(0, .12, k)) * (1 - bmE) * (1 - Math.min(1, Math.max(0, aurE, nebE) * 4)), storm = skyEase(.45, 1, k), aur = skyEase(.15, .5, k), col = skyEase(.55, 1, k), dpr = o.dpr || 1, i;
       if(o.bg){
         var night = night0.map(function(c, j){ return mix(c, storm0[j], storm); }), sky = night.map(function(c, j){ var q = mix(mix(c, dusk0[j], day), blood0[j], bmE); return !mK ? q : mK === 'eclipse' ? mix(q, dark0[j], mE * .9) : mix(q, wxMoonOf[mK][1].split(',').map(Number), mE * [.02, .06, .13][j]); });
         var g = x.createLinearGradient(0, 0, 0, hz);
@@ -4086,6 +4188,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
         x.fillStyle = sg; x.fillRect(sx - sr * 6, sy - sr * 6, sr * 12, sr * 12);
         x.fillStyle = 'rgba(255,214,150,' + day + ')'; x.beginPath(); x.arc(sx, sy, sr, 0, 6.283); x.fill();
       }
+      if(nebE > .004 && nebL) wxNebDraw(x, w, hz, t, nebL, nebE * (1 - .45 * storm));
       var starA = (1 - day) * (1 - .85 * storm);
       if(starA > .01) for(i = 0; i < stars.length; i++){
         var st = stars[i], tw = .6 + .4 * Math.sin(t * .001 * st.sp + st.ph), r = st.r * dpr, a = st.a * tw * starA;
@@ -4116,8 +4219,10 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
           x.fillStyle = cg; x.beginPath(); x.arc(0, 0, mr, 0, 6.283); x.fill(); x.restore();
         });
       }
-      if(aur > .01 && aurX) aurora(x, w, hz, t, aur * (.72 + col * .03) * (1 - .3 * storm) * (o.aurBoost || 1), col, o.aurY || 0);
+      if(aurE < 0 && aur > .01 && aurX) aurora(x, w, hz, t, aur * (.72 + col * .03) * (1 - .3 * storm) * (o.aurBoost || 1), col, o.aurY || 0);
       if(storm > .01 && cloudX) cloudsDraw(x, w, hz, t, storm);
+      /* asked for by name it shines through the clouds */
+      if(aurE > .01 && aurX){ var op9 = x.globalCompositeOperation; x.globalCompositeOperation = 'lighter'; aurora(x, w, hz, t, aurE * 2.6 * (o.aurBoost ? Math.sqrt(o.aurBoost) : 1), 0, o.aurY || 0, aurL); x.globalCompositeOperation = op9; }
     }
     return { draw: draw };
   }
@@ -6706,6 +6811,8 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       if(!wxLive) return tprint('lightning: command not found. type help.', 'err');
       wxTake('lightning', a);
     },
+    aurora: function(a){ if(!wxLive) return tprint('aurora: command not found. type help.', 'err'); wxGlowTake('aurora', a); },
+    nebula: function(a){ if(!wxLive) return tprint('nebula: command not found. type help.', 'err'); wxGlowTake('nebula', a); },
     moon: function(a){
       if(!wxLive) return tprint('moon: command not found. type help.', 'err');
       var w = String(a || '').toLowerCase().trim(), cur = bloodMoon ? 'blood' : wx.moon;
@@ -10808,7 +10915,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
         c.fillStyle = og; c.fillRect(0, 0, boxW, boxH);
       } else if(md === 'still'){
         /* one frame of the woods, kept until something it shows changes */
-        var key = [boxW, boxH, D, Math.round(rain * 10), fireNow(), cold, bloodMoon, party, party ? Math.round(hue / 30) : 0, wx.fire, wx.moon, setFog ? fogAt() : 0].join();
+        var key = [boxW, boxH, D, Math.round(rain * 10), fireNow(), cold, bloodMoon, party, party ? Math.round(hue / 30) : 0, wx.fire, wx.moon, JSON.stringify([wx.aurora, wx.nebula]), setFog ? fogAt() : 0].join();
         if(key !== stillKey || !stillC){
           stillKey = key; var L = layer(), sx = L[1];
           backdrop(sx, 3, md, party, hue, cold, rain);
@@ -13125,7 +13232,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   var tabCmds = ['help', 'tune', 'radio', 'manifesto', 'menu', 'socials', 'chat', 'ls', 'cat', 'whoami', 'rain', 'fire', 'fx', 'ghostie', 'summon', 'unlock', 'backup', 'restore', 'clear', 'exit'];
   var tabArgs = { ghostie: ['fade', 'vanish', 'summon', 'reset'], radio: ['next', 'off'], tune: ['next', 'off'], fx: ['full', 'regular', 'lite', 'cli'], chat: ['off'] }, tabCycle = null, breachWords = null;
   if(wxLive) Object.keys(WX_WORDS).forEach(function(k){ tabArgs[k] = WX_WORDS[k]; if(tabCmds.indexOf(k) < 0) tabCmds.push(k); });
-  if(wxLive){ tabCmds.push('fog', 'moon'); tabArgs.fog = ['default']; tabArgs.moon = wxMoons.concat('default'); }
+  if(wxLive){ tabCmds.push('fog', 'moon', 'aurora'); tabArgs.aurora = wxGlows.aurora.concat('hue', 'default'); tabArgs.fog = ['default']; tabArgs.moon = wxMoons.concat('default'); }
   function tabOptions(line){
     if(termTrap) return vault.step === 2 && breachWords && /^\S*$/.test(line) ? { head: '', word: line, list: breachWords } : null;
     var m = /^(\s*)(\S*)$/.exec(line);
