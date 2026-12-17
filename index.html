@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-+a1ueyc9dKbYNsxlrNCms2db5yQ+/qMZ1GwcYG5F3/Q=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-a8zbAI9MJM9vHIIMq4lq57+eae/tBSa7b2aH5uGZ2PA=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -3439,11 +3439,12 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   };
   var WX_WORDS = { fire: ['default', 'red', 'blue', 'green', 'violet', 'gold', 'multicolor', 'black'] };
   WX_WORDS.rain = WX_WORDS.lightning = WX_WORDS.fire.slice(0, 7);
-  var wx = { fire: 'default', rain: 'default', lightning: 'default', fog: null }, wxLive = !!daOwnerKey();
+  var wx = { fire: 'default', rain: 'default', lightning: 'default', fog: null, moon: null }, wxLive = !!daOwnerKey();
   if(wxLive) try {
     var wxSaved = JSON.parse(localStorage.getItem('exiled.wx') || '{}') || {};
     Object.keys(WX_WORDS).forEach(function(k){ if(WX_WORDS[k].indexOf(wxSaved[k]) > 0) wx[k] = wxSaved[k]; });
     if(typeof wxSaved.fog === 'number' && wxSaved.fog >= 0 && wxSaved.fog <= 100) wx.fog = wxSaved.fog;
+    if(/^[a-z]+$/.test(wxSaved.moon || '')) wx.moon = wxSaved.moon;
   } catch(e){}
   function wxHue(h, l){ h = ((h % 360) + 360) % 360; var f = function(n){ var k = (n + h / 30) % 12, a = Math.min(l, 1 - l); return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))); }; return f(0) + ',' + f(8) + ',' + f(4); }
   /* the fire's three colours (heart, edge, between) for its k-th tongue, or null for its own */
@@ -3694,7 +3695,13 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
      earth's shadow across its lower right */
   var moonFace = null;
   function moonTex(){
-    if(moonFace) return moonFace;
+    return moonFace || (moonFace = moonPaint(function(alb, nx, ny, nz, umb, d, p){
+      var limb = .38 + .62 * Math.pow(nz, .55), li = Math.max(0, alb) * limb * (.5 + .95 * umb);
+      d[p] = Math.min(255, 22 + 300 * li); d[p + 1] = Math.min(255, 3 + 118 * li * li * (.3 + umb * .9)); d[p + 2] = Math.min(255, 16 + 74 * li * li + 22 * (1 - umb));
+    }, 0));
+  }
+  /* the rock itself: col turns how bright it is, where, into a colour; sd: another rock */
+  function moonPaint(col, sd){
     var n = LOWPOWER ? 260 : 400, cv = document.createElement('canvas'); cv.width = cv.height = n;
     var g = cv.getContext('2d'), im = g.createImageData(n, n), d = im.data, i, px, py;
     var rnd = function(a, b, c){ var h = Math.imul(a, 374761393) ^ Math.imul(b, 668265263) ^ Math.imul(c, 2147483647); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
@@ -3707,26 +3714,256 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     };
     var layers = function(a, b, c, o){ var s = 0, am = .5; for(var z = 0; z < o; z++){ s += am * noise(a, b, c); a *= 2.03; b *= 2.03; c *= 2.03; am *= .5; } return s; };
     var craters = [];
-    for(i = 0; i < 46; i++){ var ca = rnd(i, 3, 9) * 6.283, cb = Math.acos(1 - rnd(i, 5, 7)), big = rnd(i, 1, 4); craters.push([Math.sin(cb) * Math.cos(ca), Math.sin(cb) * Math.sin(ca), Math.cos(cb), .025 + .075 * big * big]); }
+    for(i = 0; i < 46; i++){ var ca = rnd(i + sd, 3, 9) * 6.283, cb = Math.acos(1 - rnd(i + sd, 5, 7)), big = rnd(i, 1, 4); craters.push([Math.sin(cb) * Math.cos(ca), Math.sin(cb) * Math.sin(ca), Math.cos(cb), .025 + .075 * big * big]); }
     for(py = 0; py < n; py++) for(px = 0; px < n; px++){
       var nx = (px + .5) / n * 2 - 1, ny = (py + .5) / n * 2 - 1, r2 = nx * nx + ny * ny; if(r2 > 1) continue;
-      var nz = Math.sqrt(1 - r2), sea = layers(nx * 1.7 + 5, ny * 1.7 + 9, nz * 1.7 + 2, 5), fine = layers(nx * 7 + 1, ny * 7, nz * 7 + 3, 4);
+      var nz = Math.sqrt(1 - r2), sea = layers(nx * 1.7 + 5 + sd, ny * 1.7 + 9, nz * 1.7 + 2, 5), fine = layers(nx * 7 + 1, ny * 7, nz * 7 + 3, 4);
       var alb = .62 + (fine - .47) * .34 - .3 * Math.max(0, Math.min(1, (sea - .46) * 4.5));
       for(i = 0; i < craters.length; i++){
         var cr = craters[i], dot = nx * cr[0] + ny * cr[1] + nz * cr[2]; if(dot < .98) continue;
         var dt = Math.acos(Math.min(1, dot)) / cr[3];
         if(dt < 1.5) alb += dt < .82 ? -.03 : dt < 1.05 ? .045 * (1 - Math.abs(dt - .93) / .13) : .02 * (1.5 - dt);
       }
-      var limb = .38 + .62 * Math.pow(nz, .55), umb = Math.max(0, Math.min(1, .62 - (nx * .55 + ny * .62) * .62)), li = Math.max(0, alb) * limb * (.5 + .95 * umb), p = (py * n + px) * 4;
-      d[p] = Math.min(255, 22 + 300 * li); d[p + 1] = Math.min(255, 3 + 118 * li * li * (.3 + umb * .9)); d[p + 2] = Math.min(255, 16 + 74 * li * li + 22 * (1 - umb)); d[p + 3] = 255 * Math.min(1, (1 - Math.sqrt(r2)) * n / 2);
+      var p = (py * n + px) * 4; col(alb, nx, ny, nz, Math.max(0, Math.min(1, .62 - (nx * .55 + ny * .62) * .62)), d, p); d[p + 3] = 255 * Math.min(1, (1 - Math.sqrt(r2)) * n / 2);
     }
-    g.putImageData(im, 0, 0); return (moonFace = cv);
+    g.putImageData(im, 0, 0); return cv;
+  }
+
+  /* ── the moons, by command ── moon 1 to 12, or by name. the plain ones are the
+     same rock in another light; the planets are whole worlds, painted once as a
+     map (seamless noise, or a coastline) and then turned, very slowly. each:
+     its size next to the blood moon's, and the light it throws */
+  var wxMoons = ['regular', 'red', 'blue', 'violet', 'twin', 'mars', 'saturn', 'jupiter', 'earth', 'teknoa', 'eclipse', 'blood'];
+  var wxMoonOf = { regular: [.5, '206,216,246'], red: [.56, '255,86,66'], blue: [.56, '96,160,255'], violet: [.56, '178,108,255'], twin: [.54, '176,204,255'], mars: [.74, '255,122,72'], saturn: [.56, '244,206,140'], jupiter: [.9, '240,186,140'], earth: [.84, '110,176,255'], teknoa: [.98, '64,190,255'], eclipse: [.6, '255,70,86'], blood: [1, '214,40,70'] };
+  function wxMoon(){ return wxLive && !bloodMoon && wxMoonOf[wx.moon] ? wx.moon : null; }
+  function wxMoonRgb(){ var k = wxMoon(); return bloodMoon ? '214,40,70' : k ? wxMoonOf[k][1] : '150,170,205'; }
+  function wxRnd(a, b, c){ var h = Math.imul(a, 374761393) ^ Math.imul(b, 668265263) ^ Math.imul(c, 2147483647); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
+  function wxNs(a, b, c){
+    var i = Math.floor(a), j = Math.floor(b), k = Math.floor(c), u = a - i, v = b - j, q = c - k; u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v); q = q * q * (3 - 2 * q);
+    var l = function(p, s, w){ return p + (s - p) * w; };
+    return l(l(l(wxRnd(i, j, k), wxRnd(i + 1, j, k), u), l(wxRnd(i, j + 1, k), wxRnd(i + 1, j + 1, k), u), v), l(l(wxRnd(i, j, k + 1), wxRnd(i + 1, j, k + 1), u), l(wxRnd(i, j + 1, k + 1), wxRnd(i + 1, j + 1, k + 1), u), v), q);
+  }
+  function wxFbm(a, b, c, o){ var s = 0, am = .5; for(var z = 0; z < o; z++){ s += am * wxNs(a, b, c); a *= 2.03; b *= 2.03; c *= 2.03; am *= .5; } return s; }
+  function wxRamp(stops, v){   /* stops: [at, r, g, b] in order */
+    for(var i = 1; i < stops.length; i++) if(v <= stops[i][0] || i === stops.length - 1){ var a = stops[i - 1], b = stops[i], u = Math.max(0, Math.min(1, (v - a[0]) / (b[0] - a[0]))); return [a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u, a[3] + (b[3] - a[3]) * u]; }
+  }
+  function wxClamp(v){ return v < 0 ? 0 : v > 1 ? 1 : v; }
+  function wxBlend(c, to, u){ return [c[0] + (to[0] - c[0]) * u, c[1] + (to[1] - c[1]) * u, c[2] + (to[2] - c[2]) * u]; }
+  /* the coast of Terranova and its towns, off the world map (x y, 1912 by 914) */
+  var wxTerra = '957 9 1008 29 1006 46 1023 58 1023 87 1058 106 1036 110 1043 132 1072 149 1092 118 1132 151 1116 164 1135 204 1122 233 1124 273 1114 296 1119 315 1108 324 1114 354 1097 356 1098 371 1077 381 1088 415 1080 429 1105 450 1142 436 1150 442 1134 477 1138 495 1115 518 1127 562 1109 580 1096 567 1089 573 1105 595 1126 600 1129 621 1115 632 1122 646 1138 637 1148 647 1110 712 1102 774 1109 790 1095 809 1115 822 1141 819 1147 828 1126 834 1118 862 1097 852 1110 877 1107 897 1068 902 1052 890 1043 904 1015 873 1000 884 989 878 989 864 1004 849 982 832 968 811 985 780 989 790 1000 788 981 764 1002 760 993 738 999 728 1040 765 1053 759 1062 727 1075 737 1084 730 1082 720 1066 711 1071 677 1046 676 1033 662 1029 704 978 726 944 666 957 618 938 636 921 628 904 636 894 623 873 626 860 613 854 594 864 568 832 551 822 530 806 527 784 501 777 463 760 454 792 446 806 409 791 368 765 360 747 302 776 283 754 256 754 232 745 221 761 221 782 203 779 188 764 177 788 152 768 112 784 102 802 111 817 103 823 80 854 71 842 33 876 27 893 40 917 23 928 35 945 35';
+  var wxTowns = [[1030, 729, 24], [992, 720, 17], [1001, 727, 16], [999, 218, 15], [962, 753, 12], [928, 653, 4], [758, 221, 3.4], [914, 23, 3.1], [1140, 438, 2.5], [936, 636, 1.6], [994, 583, 1.5], [863, 355, 1.4], [987, 682, 1.2], [770, 455, .5], [954, 469, .3]];
+  var wxRoads = [[7, 3], [3, 6], [3, 11], [6, 11], [11, 13], [11, 14], [14, 10], [14, 8], [10, 9], [9, 5], [5, 12], [12, 1], [1, 2], [2, 0], [0, 4], [10, 12], [8, 10], [13, 5]];
+  function wxTerraAt(x, y){ var la = 66 - (y - 8) / 896 * 108; return [(x - 948) / 896 * 108 / Math.max(.5, Math.cos(la * .01745)), la]; }
+  /* the old world's coasts, roughly: lon lat */
+  var wxLands = ['-168 66 -156 71 -128 70 -110 68 -95 69 -82 68 -94 60 -92 57 -82 55 -80 51 -77 57 -77 62 -65 59 -56 53 -66 50 -60 46 -70 43 -76 35 -81 31 -80 25 -84 30 -90 30 -97 27 -97 21 -94 18 -90 21 -87 21 -88 16 -83 14 -82 9 -78 9 -83 8 -92 14 -105 20 -110 24 -114 31 -110 23 -117 33 -124 40 -124 48 -134 58 -148 60 -160 55 -158 59 -165 62', '-78 8 -72 12 -62 10 -52 5 -44 -2 -35 -6 -39 -14 -41 -22 -48 -26 -54 -34 -62 -39 -65 -45 -69 -52 -74 -50 -73 -38 -71 -20 -76 -14 -81 -5 -79 1', '-17 21 -10 30 -5 36 10 37 11 33 20 31 32 31 37 21 43 12 51 12 47 4 40 -4 40 -15 35 -21 33 -27 27 -34 18 -34 12 -18 13 -9 9 -1 8 4 -8 4 -17 14', '-9 37 -9 43 -2 43 -4 48 2 50 8 54 10 57 5 59 6 62 14 67 25 71 40 67 44 66 54 68 70 70 80 73 104 77 114 74 140 73 160 70 180 68 178 63 163 60 162 56 156 51 156 60 142 59 136 54 141 49 132 43 129 37 126 35 125 39 118 39 122 31 119 25 108 21 109 12 105 9 100 13 104 2 98 9 94 17 88 22 80 15 78 8 73 18 67 25 57 26 50 30 56 24 59 22 52 16 43 13 35 28 36 36 27 37 27 40 41 41 33 46 28 43 23 37 19 41 13 45 18 40 16 38 8 44 3 42 -1 37', '114 -22 122 -18 130 -12 136 -12 137 -16 141 -12 146 -19 153 -26 150 -37 144 -38 138 -35 131 -32 118 -35 115 -33', '-45 60 -22 70 -20 80 -35 83 -60 81 -68 77 -54 70', '-180 -90 -180 -78 -150 -76 -100 -73 -62 -65 -60 -75 -30 -76 0 -70 50 -67 100 -66 140 -67 170 -72 180 -78 180 -90', '-5 50 1 51 -2 56 -5 58 -5 54', '131 31 136 34 141 36 142 43 145 44 140 42 137 37 131 34', '44 -25 48 -25 50 -15 44 -17', '95 5 106 -6 103 -2 98 3', '109 1 117 7 118 1 115 -4 110 -3', '131 -1 141 -3 150 -10 138 -8', '-84 22 -74 20 -77 21', '173 -35 178 -38 172 -43 167 -46 172 -41', '-24 65 -14 65 -18 63'];
+  var wxSeas = ['28 42 41 41 39 46 31 46', '48 46 54 46 53 37 50 37'];
+  function wxWorld(kind){
+    var W = LOWPOWER ? 512 : 768, H = W / 2, px = new Uint8ClampedArray(W * H * 4), night = null, cloud = null, x, y, mask = null, shelf = null;
+    function sheet(){ var c = document.createElement('canvas'); c.width = W; c.height = H; return c; }
+    function at(p){ return [(p[0] + 180) / 360 * W, (90 - p[1]) / 180 * H]; }
+    if(kind === 'earth' || kind === 'teknoa'){
+      var cv = sheet(), g = cv.getContext('2d');
+      var poly = function(pts){ g.beginPath(); pts.forEach(function(p, n){ p = at(p); if(n) g.lineTo(p[0], p[1]); else g.moveTo(p[0], p[1]); }); g.closePath(); g.fill(); };
+      var pairs = function(s, f){ var n = s.split(' ').map(Number), o = []; for(var q = 0; q < n.length; q += 2) o.push(f ? f(n[q], n[q + 1]) : [n[q], n[q + 1]]); return o; };
+      g.fillStyle = '#fff';
+      if(kind === 'earth'){
+        wxLands.forEach(function(s){ poly(pairs(s)); });
+        g.globalCompositeOperation = 'destination-out'; wxSeas.forEach(function(s){ poly(pairs(s)); }); g.globalCompositeOperation = 'source-over';
+      } else {
+        poly(pairs(wxTerra, wxTerraAt));
+        /* the other two, small and unnamed, on the far side */
+        [[138, 22, 15, 3], [-118, -24, 13, 8]].forEach(function(c){
+          var o = [];
+          for(var q = 0; q < 46; q++){ var a = q / 46 * 6.283, r = c[2] * (.55 + .9 * wxFbm(Math.cos(a) * 1.6 + c[3], Math.sin(a) * 1.6, c[3], 4)); o.push([c[0] + Math.cos(a) * r * 1.35, c[1] + Math.sin(a) * r]); }
+          poly(o);
+        });
+      }
+      mask = g.getImageData(0, 0, W, H).data;
+      /* the shallow water round the coasts: the same shapes, blurred by shrinking */
+      var sm = document.createElement('canvas'); sm.width = Math.round(W / 12); sm.height = Math.round(H / 12); sm.getContext('2d').drawImage(cv, 0, 0, sm.width, sm.height);
+      var bl = sheet(), bx = bl.getContext('2d'); bx.imageSmoothingEnabled = true; bx.drawImage(sm, 0, 0, W, H); shelf = bx.getImageData(0, 0, W, H).data;
+      cloud = new Uint8ClampedArray(W * H);
+      var nc = sheet(), nx = nc.getContext('2d'); nx.fillStyle = '#000'; nx.fillRect(0, 0, W, H);
+      if(kind === 'teknoa'){
+        /* lines of light between the towns, and the towns */
+        nx.globalCompositeOperation = 'lighter'; nx.lineCap = 'round';
+        wxRoads.forEach(function(r, n){
+          var a = wxTowns[r[0]], b = wxTowns[r[1]], m = at(wxTerraAt((a[0] + b[0]) / 2 + (wxRnd(n, 1, 2) - .5) * 60, (a[1] + b[1]) / 2 + (wxRnd(n, 4, 2) - .5) * 40));
+          a = at(wxTerraAt(a[0], a[1])); b = at(wxTerraAt(b[0], b[1]));
+          [[W / 190, .16], [W / 640, .85]].forEach(function(s){ nx.strokeStyle = 'rgba(60,220,255,' + s[1] + ')'; nx.lineWidth = s[0]; nx.beginPath(); nx.moveTo(a[0], a[1]); nx.quadraticCurveTo(m[0], m[1], b[0], b[1]); nx.stroke(); });
+          for(var q = 0; q < 7; q++){
+            var u = wxRnd(n, q, 9), v = 1 - u, dx = v * v * a[0] + 2 * v * u * m[0] + u * u * b[0] + (wxRnd(n, q, 5) - .5) * W / 70, dy = v * v * a[1] + 2 * v * u * m[1] + u * u * b[1] + (wxRnd(n, q, 6) - .5) * W / 70;
+            nx.fillStyle = 'rgba(255,214,150,' + (.3 + .5 * wxRnd(n, q, 7)).toFixed(2) + ')'; nx.fillRect(dx, dy, W / 600, W / 600);
+          }
+        });
+        wxTowns.forEach(function(c){
+          var p = at(wxTerraAt(c[0], c[1])), r = W / 768 * (2.6 + 1.5 * Math.sqrt(c[2])), gg = nx.createRadialGradient(p[0], p[1], 0, p[0], p[1], r);
+          gg.addColorStop(0, 'rgba(255,246,224,1)'); gg.addColorStop(.3, 'rgba(255,196,120,.75)'); gg.addColorStop(1, 'rgba(80,200,255,0)'); nx.fillStyle = gg; nx.fillRect(p[0] - r, p[1] - r, r * 2, r * 2);
+        });
+      }
+      night = nx.getImageData(0, 0, W, H).data;
+    }
+    for(y = 0; y < H; y++){
+      var la = (y + .5) / H * Math.PI - Math.PI / 2, Y = Math.sin(la), cy = Math.cos(la), deg = -la * 57.2958;
+      for(x = 0; x < W; x++){
+        var lo = x / W * 6.28318, X = cy * Math.cos(lo), Z = cy * Math.sin(lo), lon = lo * 57.2958 - 180, c, sea = 0, o = (y * W + x) * 4, f;
+        if(kind === 'mars'){
+          f = wxFbm(X * 2.2 + 4, Y * 2.2 + 1, Z * 2.2 + 7, 5); var fine = wxFbm(X * 9, Y * 9 + 3, Z * 9, 4) - .47;
+          c = wxRamp([[.28, 92, 40, 28], [.42, 150, 68, 38], [.52, 206, 108, 58], [.66, 236, 152, 92]], f + fine * .3);
+          c = wxBlend(c, [246, 240, 236], wxClamp((Math.abs(deg) - (deg > 0 ? 74 : 79) + fine * 26) / 4));
+          /* the long canyon, just under the equator */
+          var cn = Math.abs(deg + 9 + 5 * Math.sin(lo * 3) + fine * 18), cl = wxClamp(1 - Math.abs(lo - 4.7) / .75);
+          if(cn < 3.2 && cl > 0) c = wxBlend(c, [40, 16, 12], .5 * (1 - cn / 3.2) * Math.min(1, cl * 2.5));
+        } else if(kind === 'jupiter' || kind === 'saturn'){
+          var jp = kind === 'jupiter', tur = wxFbm(X * 3, Y * 14, Z * 3, 4) - .47, ed = (wxFbm(X * 7 + 2, Y * 26, Z * 7, 3) - .44) * (jp ? 11 : 3);
+          var d2 = deg + ed + tur * (jp ? 9 : 2), band = .5 + .5 * Math.sin(d2 * (jp ? .3 : .22) + Math.sin(d2 * .11) * 1.7), thin = wxNs(9, d2 * (jp ? .55 : .8), 4);
+          c = jp ? wxRamp([[0, 138, 78, 50], [.3, 190, 126, 84], [.55, 228, 190, 146], [.8, 244, 226, 198], [1, 236, 206, 170]], band * .8 + thin * .25)
+                 : wxRamp([[0, 176, 136, 84], [.4, 216, 180, 120], [.75, 240, 214, 160], [1, 250, 234, 196]], band * .6 + thin * .45);
+          c = wxBlend(c, [96, 88, 92], wxClamp((Math.abs(deg) - 52) / 34) * (jp ? .5 : .35));
+          if(jp){   /* the red spot */
+            var dx2 = (lo - 4.35) * 57.3 / 15, dy2 = (deg + 22) / 7.5, rr = Math.sqrt(dx2 * dx2 + dy2 * dy2) + tur * .5;
+            if(rr < 1.35){ var sw = .5 + .5 * Math.sin(rr * 9 + Math.atan2(dy2, dx2) * 2); c = wxBlend(c, rr > 1.02 ? [246, 226, 200] : [206 + 22 * sw, 86 + 34 * sw, 52 + 22 * sw], wxClamp((1.35 - rr) / .3)); }
+          }
+        } else {
+          /* a coast bent by noise, so it isn't drawn with a ruler */
+          var ea = kind === 'earth', w1 = wxFbm(X * 9, Y * 9, Z * 9 + 5, 3) - .44, w2 = wxFbm(X * 9 + 7, Y * 9, Z * 9, 3) - .44, be = ea ? W / 60 : W / 130;
+          var sx = ((Math.round(x + w1 * be) % W) + W) % W, sy = Math.max(0, Math.min(H - 1, Math.round(y + w2 * be))), land = mask[(sy * W + sx) * 4 + 3] / 255, sh = shelf[o + 3] / 255;
+          f = wxFbm(X * 6 + 2, Y * 6, Z * 6 + 1, 5); var ro = wxFbm(X * 20, Y * 20 + 2, Z * 20, 3) - .44, L2;
+          c = wxBlend(ea ? [10, 36, 92] : [6, 28, 104], ea ? [24, 92, 140] : [14, 118, 176], Math.min(1, sh * 1.5) * .8); c[1] += f * 14; c[2] += f * 22;
+          if(land > .01){
+            if(ea){
+              var al = Math.abs(deg + ro * 14), dry = wxClamp(1 - Math.abs(al - 24) / 11) * wxClamp((f - .36) * 5) * ((lon > -20 && lon < 80) || deg < -15 ? 1.25 : .6);
+              L2 = wxBlend(wxRamp([[0, 30, 88, 38], [18, 52, 104, 44], [35, 92, 118, 62], [52, 58, 94, 56], [62, 92, 108, 88], [68, 206, 216, 224], [90, 244, 248, 252]], al), [206, 170, 112], Math.min(1, dry));
+              if(lon < -18 && lon > -70 && deg > 59) L2 = [238, 244, 250];
+            } else if(Math.abs(lon) > 60){
+              /* the far lands: bare and green */
+              L2 = wxRamp([[.25, 34, 74, 52], [.45, 66, 100, 66], [.6, 122, 112, 92]], f + ro * .4);
+            } else {
+              /* Terranova, north to south: snow, forest, mountains, desert, beaches */
+              var north = (66 - deg) / 108 + ro * .11;
+              L2 = wxRamp([[0, 240, 246, 252], [.13, 226, 236, 244], [.19, 92, 122, 100], [.26, 30, 92, 54], [.42, 40, 104, 52], [.47, 104, 98, 92], [.55, 128, 116, 108], [.6, 196, 148, 88], [.76, 222, 176, 104], [.84, 226, 196, 132], [.9, 120, 168, 92], [1, 236, 218, 164]], north);
+              L2 = wxBlend(L2, [232, 236, 242], wxClamp(1 - Math.abs(north - .51) / .06) * wxClamp((ro - .07) * 14) * .85);
+            }
+            var rl = .82 + (f - .47) * .7 + ro * .9; c = wxBlend(c, [L2[0] * rl, L2[1] * rl, L2[2] * rl], land);
+          }
+          sea = 255 * (1 - land);
+          if(ea){
+            var ice = deg > 0 ? wxClamp((deg - 76 + ro * 20) / 5) : 0; c = wxBlend(c, [236, 242, 248], ice); sea *= 1 - ice;
+            var lit = land * wxClamp((wxFbm(X * 16 + 3, Y * 16, Z * 16, 3) - .5) * 9) * (Math.abs(deg) < 62 ? 1 : 0) * (ro > -.08 ? 1 : .2); night[o] = 255 * lit; night[o + 1] = 190 * lit; night[o + 2] = 104 * lit;
+          }
+          cloud[y * W + x] = 225 * Math.pow(wxClamp((wxFbm(X * 3 + w1 * 2.4, Y * 6.5 + w2 * 2.4, Z * 3 + 3, 5) - (ea ? .47 : .5)) * 4.2), 1.2);
+        }
+        px[o] = c[0]; px[o + 1] = c[1]; px[o + 2] = c[2]; px[o + 3] = sea;
+      }
+    }
+    return { W: W, H: H, px: px, night: night, cloud: cloud };
+  }
+  var wxOrbs = {};
+  /* a world as it stands at this moment: turned, lit from one side */
+  function wxOrb(kind){
+    var t;
+    var q = wxOrbs[kind];
+    if(!q){
+      /* tilt, the longitude that faces us first, the air's colour and how much of it */
+      var sp = { mars: [.42, 4.4, '255,150,100', .5], jupiter: [.08, 4.2, '255,210,170', .25], saturn: [-.34, 1, '255,226,170', .25], earth: [.4, 2.2, '110,180,255', 1], teknoa: [.16, 2.92, '70,200,255', 1.15] }[kind], n = LOWPOWER ? 220 : 320;
+      q = wxOrbs[kind] = { w: wxWorld(kind), sp: sp, n: n, t: -1e9, cv: document.createElement('canvas') }; q.cv.width = q.cv.height = n;
+      q.g = q.cv.getContext('2d'); q.im = q.g.createImageData(n, n); q.row = new Uint16Array(n * n); q.lon = new Float32Array(n * n); q.li = new Float32Array(n * n); q.rim = new Float32Array(n * n); q.sh = new Float32Array(n * n); q.al = new Uint8Array(n * n);
+      var ca = Math.cos(sp[0]), sa = Math.sin(sp[0]), lx = -.62, ly = -.34, lz = .7; if(q.w.night){ lx = -.78; ly = -.3; lz = .55; }
+      for(var y = 0; y < n; y++) for(var x = 0; x < n; x++){
+        var nx = (x + .5) / n * 2 - 1, ny = (y + .5) / n * 2 - 1, r2 = nx * nx + ny * ny, o = y * n + x; if(r2 >= 1) continue;
+        var nz = Math.sqrt(1 - r2), ux = nx * ca + ny * sa, uy = -nx * sa + ny * ca, d = nx * lx + ny * ly + nz * lz;
+        q.row[o] = Math.min(q.w.H - 1, Math.floor((Math.asin(Math.max(-1, Math.min(1, uy))) / Math.PI + .5) * q.w.H)); q.lon[o] = Math.atan2(ux, nz) / 6.28318 * q.w.W;
+        q.li[o] = Math.pow(wxClamp((d + .12) / .95), .8); q.rim[o] = Math.pow(1 - nz, 2.6); q.sh[o] = Math.pow(Math.max(0, nx * lx * .55 + ny * ly * .55 + nz * .84), 46);
+        q.al[o] = 255 * Math.min(1, (1 - Math.sqrt(r2)) * n / 2);
+      }
+    }
+    /* its own clock: every sky shows the same side, and a new pick starts with its best one */
+    t = Date.now(); if(!q.t0) q.t0 = t;
+    if(t - q.t < (LOWPOWER ? 700 : 240) || reduce && q.t > 0) return q.cv;
+    q.t = t;
+    var W = q.w.W, P = q.w.px, N = q.w.night, C = q.w.cloud, D = q.im.data, turn = reduce ? 0 : -(t - q.t0) / 720000, rot = (q.sp[1] / 6.28318 + turn) * W, crot = rot + turn * .25 * W, air = q.sp[2].split(',').map(Number), ak = q.sp[3], len = q.n * q.n;
+    for(var i = 0; i < len; i++){
+      var e = i * 4; if(!q.al[i]){ D[e + 3] = 0; continue; }
+      var ro = q.row[i] * W, u = q.lon[i] + rot; u -= Math.floor(u / W) * W;
+      var i0 = Math.floor(u), fr = u - i0, a = (ro + i0 % W) * 4, b = (ro + (i0 + 1) % W) * 4, L = q.li[i], cl = 0;
+      var R = P[a] + (P[b] - P[a]) * fr, G = P[a + 1] + (P[b + 1] - P[a + 1]) * fr, B = P[a + 2] + (P[b + 2] - P[a + 2]) * fr;
+      if(C){
+        var v = q.lon[i] + crot; v -= Math.floor(v / W) * W; var v0 = Math.floor(v); cl = (C[ro + v0 % W] + (C[ro + (v0 + 1) % W] - C[ro + v0 % W]) * (v - v0)) / 255;
+        var s = q.sh[i] * P[a + 3] / 255 * 150; R += s; G += s; B += s; R += (238 - R) * cl; G += (242 - G) * cl; B += (250 - B) * cl;
+      }
+      var l2 = .025 + 1.12 * L, am = q.rim[i] * ak * (.12 + L) * 1.1; R = R * l2 + air[0] * am; G = G * l2 + air[1] * am; B = B * l2 + air[2] * am;
+      if(N){ var nk = (kind === 'teknoa' ? .34 : 0) + 1.25 * (1 - Math.min(1, L * 1.6)) * (1 - cl * .6); R += (N[a] + (N[b] - N[a]) * fr) * nk; G += (N[a + 1] + (N[b + 1] - N[a + 1]) * fr) * nk; B += (N[a + 2] + (N[b + 2] - N[a + 2]) * fr) * nk; }
+      D[e] = R; D[e + 1] = G; D[e + 2] = B; D[e + 3] = q.al[i];
+    }
+    q.g.putImageData(q.im, 0, 0);
+    return q.cv;
+  }
+  /* saturn's rings from above, squashed when they are drawn */
+  var wxRingC = null;
+  function wxRing(){
+    if(wxRingC) return wxRingC;
+    var n = 520, c = wxRingC = document.createElement('canvas'), g; c.width = c.height = n; g = c.getContext('2d');
+    for(var r = 1.22; r < 2.3; r += .008){
+      var a = r < 1.5 ? .22 + .3 * (r - 1.22) / .28 : r < 1.94 ? .82 : r < 2.02 ? .04 : r < 2.22 ? .6 : .6 * (2.3 - r) / .08;
+      a *= .72 + .45 * wxNs(r * 34, 2, 5); var k = wxNs(r * 15, 8, 1);
+      g.strokeStyle = 'rgba(' + Math.round(206 + 44 * k) + ',' + Math.round(176 + 46 * k) + ',' + Math.round(128 + 52 * k) + ',' + Math.min(1, a).toFixed(3) + ')'; g.lineWidth = .0095 * n / 4.6; g.beginPath(); g.arc(n / 2, n / 2, r * n / 4.6, 0, 6.283); g.stroke();
+    }
+    return c;
+  }
+  /* the plain moons: the blood moon's rock in their own light */
+  var wxRocks = {};
+  function wxRock(kind){
+    if(wxRocks[kind]) return wxRocks[kind];
+    var c = { regular: [236, 238, 250], red: [255, 104, 82], blue: [112, 172, 255], violet: [190, 124, 255], twin: [196, 216, 255], twin2: [255, 190, 206] }[kind], base = [10, 9, 18];
+    return wxRocks[kind] = moonPaint(function(alb, nx, ny, nz, umb, d, p){
+      var l = wxClamp((nx * -.5 + ny * -.36 + nz * .79 + .1) / 1.05), li = Math.max(0, alb) * Math.pow(l, .75) * (kind === 'regular' || kind === 'twin2' ? 1.58 : 1.72), hot = Math.max(0, li - .78) * .9;
+      for(var j = 0; j < 3; j++) d[p + j] = Math.min(255, c[j] * li * (.82 + .18 * li) + 255 * hot * .4 + base[j]);
+    }, kind === 'twin2' ? 31 : kind === 'twin' ? 12 : 0);
+  }
+  /* one moon, its middle and radius, at strength e */
+  function wxMoonDraw(x, kind, mx, my, r, t, e){
+    var rgb = wxMoonOf[kind][1], op = x.globalCompositeOperation, i;
+    x.save(); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+    var halo = function(cx, cy, r0, r1, a){ var g = x.createRadialGradient(cx, cy, r0 * .9, cx, cy, r1); g.addColorStop(0, 'rgba(' + rgb + ',' + (a * e).toFixed(3) + ')'); g.addColorStop(.25, 'rgba(' + rgb + ',' + (a * .36 * e).toFixed(3) + ')'); g.addColorStop(1, 'rgba(' + rgb + ',0)'); x.fillStyle = g; x.fillRect(cx - r1, cy - r1, r1 * 2, r1 * 2); };
+    if(kind === 'eclipse'){
+      /* a black disc, a crown of rays that slowly breathes, one bright bead */
+      x.globalCompositeOperation = 'lighter';
+      var br = reduce ? 0 : Math.sin(t * .00055), gl = x.createRadialGradient(mx, my, r * .96, mx, my, r * 4.4);
+      gl.addColorStop(0, 'rgba(255,70,60,' + ((.56 + .1 * br) * e).toFixed(3) + ')'); gl.addColorStop(.08, 'rgba(230,40,70,' + (.34 * e).toFixed(3) + ')'); gl.addColorStop(.35, 'rgba(150,30,130,' + (.13 * e).toFixed(3) + ')'); gl.addColorStop(1, 'rgba(80,20,130,0)');
+      x.fillStyle = gl; x.fillRect(mx - r * 4.4, my - r * 4.4, r * 8.8, r * 8.8);
+      for(i = 0; i < 54; i++){
+        var ra = i / 54 * 6.283 + Math.sin(i * 12.9) * .06, rl = r * (1.35 + .95 * Math.abs(Math.sin(i * 78.2)) * (1 + .14 * br) + (reduce ? 0 : .12 * Math.sin(t * .0007 + i))), wd = .035 + .03 * Math.abs(Math.sin(i * 3.7));
+        var rg = x.createRadialGradient(mx, my, r * .98, mx, my, rl); rg.addColorStop(0, 'rgba(255,110,90,' + (.3 * e).toFixed(3) + ')'); rg.addColorStop(1, 'rgba(170,30,110,0)');
+        x.fillStyle = rg; x.beginPath(); x.moveTo(mx + Math.cos(ra - wd) * r * .98, my + Math.sin(ra - wd) * r * .98); x.lineTo(mx + Math.cos(ra) * rl, my + Math.sin(ra) * rl); x.lineTo(mx + Math.cos(ra + wd) * r * .98, my + Math.sin(ra + wd) * r * .98); x.fill();
+      }
+      x.globalCompositeOperation = op;
+      x.fillStyle = 'rgba(9,2,13,' + e + ')'; x.beginPath(); x.arc(mx, my, r, 0, 6.283); x.fill();
+      x.strokeStyle = 'rgba(255,120,96,' + (.85 * e).toFixed(3) + ')'; x.lineWidth = Math.max(.8, r * .035); x.beginPath(); x.arc(mx, my, r, 0, 6.283); x.stroke();
+      x.globalCompositeOperation = 'lighter'; var bx = mx + Math.cos(-2.1) * r, by = my + Math.sin(-2.1) * r, bg = x.createRadialGradient(bx, by, 0, bx, by, r * .62);
+      bg.addColorStop(0, 'rgba(255,250,240,' + e + ')'); bg.addColorStop(.12, 'rgba(255,226,200,' + (.9 * e).toFixed(3) + ')'); bg.addColorStop(.35, 'rgba(255,120,110,' + (.3 * e).toFixed(3) + ')'); bg.addColorStop(1, 'rgba(255,80,90,0)'); x.fillStyle = bg; x.fillRect(bx - r, by - r, r * 2, r * 2);
+      x.globalCompositeOperation = op; x.lineCap = 'round'; x.strokeStyle = 'rgba(255,232,210,' + (.9 * e).toFixed(3) + ')'; x.lineWidth = Math.max(1, r * .055); x.beginPath(); x.arc(mx, my, r, -2.42, -1.78); x.stroke();
+      x.restore(); return;
+    }
+    halo(mx, my, r, r * 3.4, .3);
+    if(kind === 'twin'){
+      var sx = mx - r * 1.75, sy = my + r * .95, s2 = r * .52;
+      rgb = '255,176,200'; halo(sx, sy, s2, s2 * 3.2, .26); x.globalAlpha = e;
+      x.drawImage(wxRock('twin'), mx - r, my - r, r * 2, r * 2); x.drawImage(wxRock('twin2'), sx - s2, sy - s2, s2 * 2, s2 * 2);
+    } else if(kind === 'saturn'){
+      x.globalAlpha = e;
+      var ring = wxRing(), R = r * 2.3, half = function(up){ x.save(); x.translate(mx, my); x.rotate(-.34); x.beginPath(); x.rect(-R * 1.1, up ? -R : 0, R * 2.2, R); x.clip(); x.scale(1, .27); x.drawImage(ring, -R, -R, R * 2, R * 2); x.restore(); };
+      half(true); x.drawImage(wxOrb('saturn'), mx - r, my - r * .94, r * 2, r * 1.88);
+      /* the ring's shadow on the cloud tops, then the near half of it */
+      x.save(); x.beginPath(); x.arc(mx, my, r * .95, 0, 6.283); x.clip(); x.translate(mx, my); x.rotate(-.34); x.strokeStyle = 'rgba(40,22,8,.5)'; x.lineWidth = r * .09; x.beginPath(); x.ellipse(0, -r * .1, r * 1.5, r * .34, 0, 0, Math.PI); x.stroke(); x.restore();
+      half(false);
+    } else { x.globalAlpha = e; x.drawImage(/mars|jupiter|earth|teknoa/.test(kind) ? wxOrb(kind) : wxRock(kind), mx - r, my - r, r * 2, r * 2); }
+    x.restore();
   }
   function skyKit(){
     var stars = [], rays = [], clouds = [], aurC = document.createElement('canvas'), aurX = aurC.getContext ? aurC.getContext('2d') : null;
     var cloudC = document.createElement('canvas'), cloudX = cloudC.getContext ? cloudC.getContext('2d') : null, size = '';
     /* the blood moon eases in and out over a couple of seconds, per sky */
-    var bmE = 0, bmT = 0, blood0 = [[16, 6, 42], [72, 20, 112], [206, 42, 84]];
+    var mK = null, mE = 0, bmE = 0, bmT = 0, dark0 = [[8, 3, 22], [34, 10, 58], [96, 22, 60]], blood0 = [[16, 6, 42], [72, 20, 112], [206, 42, 84]];
     function mix(a, b, u){ return [0, 1, 2].map(function(i){ return Math.round(a[i] + (b[i] - a[i]) * u); }); }
     function rgb(c){ return 'rgb(' + c.join(',') + ')'; }
     var night0 = [[3, 2, 8], [10, 8, 18], [23, 15, 16]], storm0 = [[9, 8, 13], [20, 17, 27], [34, 26, 34]], dusk0 = [[38, 22, 62], [122, 52, 78], [255, 138, 60]];
@@ -3809,12 +4046,17 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     function draw(x, w, h, hz, k, t, o){
       o = o || {};
       build(w, h, hz);
-      var bmGo = bloodMoon ? 1 : 0;
+      /* a moon by command: the old one goes, then the new one comes */
+      var want = wxMoon(), mOf = wxMoonOf[want] && want !== 'blood' ? want : null, mdt = Math.max(0, Math.min(500, t - bmT)) / 900;
+      if(reduce || !bmT || t <= bmT){ mK = mOf; mE = mOf ? 1 : 0; }
+      else if(mK !== mOf){ mE -= mdt; if(mE <= 0 || !mK){ mE = 0; mK = mOf; } }
+      else if(mK) mE = Math.min(1, mE + mdt);
+      var bmGo = bloodMoon || want === 'blood' ? 1 : 0;
       if(reduce || !bmT || t <= bmT) bmE = bmGo; else bmE += (bmGo - bmE) * Math.min(1, Math.max(0, Math.min(500, t - bmT)) / 1600);
       bmT = t; if(Math.abs(bmE - bmGo) < .002) bmE = bmGo;
-      var day = (1 - skyEase(0, .12, k)) * (1 - bmE), storm = skyEase(.45, 1, k), aur = skyEase(.15, .5, k), col = skyEase(.55, 1, k), dpr = o.dpr || 1, i;
+      var day = want || mK ? 0 : (1 - skyEase(0, .12, k)) * (1 - bmE), storm = skyEase(.45, 1, k), aur = skyEase(.15, .5, k), col = skyEase(.55, 1, k), dpr = o.dpr || 1, i;
       if(o.bg){
-        var night = night0.map(function(c, j){ return mix(c, storm0[j], storm); }), sky = night.map(function(c, j){ return mix(mix(c, dusk0[j], day), blood0[j], bmE); });
+        var night = night0.map(function(c, j){ return mix(c, storm0[j], storm); }), sky = night.map(function(c, j){ var q = mix(mix(c, dusk0[j], day), blood0[j], bmE); return !mK ? q : mK === 'eclipse' ? mix(q, dark0[j], mE * .9) : mix(q, wxMoonOf[mK][1].split(',').map(Number), mE * [.02, .06, .13][j]); });
         var g = x.createLinearGradient(0, 0, 0, hz);
         g.addColorStop(0, rgb(sky[0])); g.addColorStop(.65, rgb(sky[1])); g.addColorStop(1, rgb(sky[2]));
         x.fillStyle = g; x.fillRect(0, 0, w, hz + 2);
@@ -3853,8 +4095,12 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
         if(st.big){ x.globalAlpha = .25; x.fillRect(st.x * w - r * 1.5, st.y * hz - r * 1.5, r * 3, r * 3); x.globalAlpha = 1; }
       }
       if(o.moon){
-        var ma = (1 - day) * (1 - skyEase(.3, .6, k)) * (1 - bmE);
+        var ma = want || mK ? 0 : (1 - day) * (1 - skyEase(.3, .6, k)) * (1 - bmE);
         if(ma > .01){ x.fillStyle = 'rgba(230,232,250,' + (.6 * ma) + ')'; x.beginPath(); x.arc(w * .78, hz * .2, Math.max(10, Math.min(w, hz) * .035), 0, 6.283); x.fill(); }
+      }
+      if(mK && mE > .01){
+        var mS = wxMoonOf[mK][0], mB = Math.min(w, hz) * (o.moonR || .1625), mr2 = mB * mS, wide = mK === 'saturn' ? 2.35 : mK === 'twin' ? 1.2 : 1.12;
+        wxMoonDraw(x, mK, Math.min(w * (o.moonX || (o.sunX || .72) + .07), w - mr2 * wide), hz * (o.moonY || .34) - (o.moonY ? 0 : (1 - mS) * mB * .5), mr2, t, mE);
       }
       /* the blood moon itself: huge and low, sunk behind the trees */
       if(bmE > .01){
@@ -3884,7 +4130,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     skx.clearRect(0, 0, sky.width, sky.height);
     pageSky.draw(skx, sky.width, sky.height, sky.height, intensity / 100, t, { dpr: skyDpr, sunX: .86, sunY: .16 });
     if(wxLive){
-      var fk = pageFog.make(sky.width, sky.height, t, { y: 1, face: .42, base: bloodMoon ? '150,78,128' : '158,160,196', lights: [[.8, .1, .6, bloodMoon ? '214,40,70' : intensity < 12 ? '255,160,90' : '120,200,190', .4]] });
+      var fk = pageFog.make(sky.width, sky.height, t, { y: 1, face: .42, base: bloodMoon ? '150,78,128' : '158,160,196', lights: [[.8, .1, .6, bloodMoon || wx.moon ? wxMoonRgb() : intensity < 12 ? '255,160,90' : '120,200,190', .4]] });
       /* words sit on it here: never so thick that they are hard to read */
       pageFog.lay(skx, sky.width, sky.height, fk * .95);
     }
@@ -6437,6 +6683,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       if(!a || isNaN(+a)) return tprint('rain: give a number 0-100', 'err');
       /* the blood moon is a change to the rain too, so the knob goes CUSTOM;
          CUSTOM keeps the rain from before it (the moon's drizzle is never saved) */
+      if(+a === -1 && wxLive) return tprint('rain: give a number 0-100. the moon has its own command now: moon', 'err');
       if(+a === -1){
         var r0 = intensity; bloodMoonRise(); ambCustomMark();
         ambCustom.rain = r0; try { localStorage.setItem('exiled.ambCustom', JSON.stringify(ambCustom)); } catch(e){}
@@ -6458,6 +6705,16 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     lightning: function(a){
       if(!wxLive) return tprint('lightning: command not found. type help.', 'err');
       wxTake('lightning', a);
+    },
+    moon: function(a){
+      if(!wxLive) return tprint('moon: command not found. type help.', 'err');
+      var w = String(a || '').toLowerCase().trim(), cur = bloodMoon ? 'blood' : wx.moon;
+      if(!w) return tprint('moon  ' + (cur || 'default') + '\n' + wxMoons.map(function(m, i){ return (i < 9 ? '   ' : '  ') + (i + 1) + (m === cur ? ' * ' : '   ') + m; }).join('\n') + '\n  moon NAME or NUMBER  //  moon default', 'dim');
+      var k = w === 'default' || w === 'off' || w === 'reset' ? null : wxMoons.indexOf(w) >= 0 ? w : /^\d+$/.test(w) ? wxMoons[+w - 1] : undefined;
+      if(k === undefined) return tprint('moon: no such moon. 1 to ' + wxMoons.length + ', or a name:\n  ' + wxMoons.join('  '), 'err');
+      if(bloodMoon) setRain(Math.max(0, intensity));
+      wxSet('moon', k); if(wxOrbs[k]) wxOrbs[k].t0 = 0;
+      tprint('moon: ' + (k || 'default'), 'ok');
     },
     fog: function(a){
       if(!wxLive) return tprint('fog: command not found. type help.', 'err');
@@ -9626,7 +9883,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       var newFog = setFog && md !== 'off', fogK = newFog ? 0 : fogMake(md, party, hue, cold, rain), fk = 0;
       if(newFog){
         var fc = fireCol(0, party, hue, cold), fcol = cold || bloodMoon || party || wxFire(0) ? fc[1] : pale(fc[1], fc[2], 0.45), lit = fireDamp(fireV, rain) * Math.min(1, fireLit(fireV)) * (md === 'react' ? flick : 1);
-        var ls = [[0.78, 0.15, 0.45, bloodMoon ? '214,40,70' : '150,170,205', 0.3], [fx / boxW, (fy - 20 * fR) / boxH, 420 * fR * (0.7 + 0.5 * fireV) / Math.max(boxW, boxH), fcol, 0.95 * lit]];
+        var ls = [[0.78, 0.15, 0.45, wxMoonRgb(), wx.moon ? 0.5 : 0.3], [fx / boxW, (fy - 20 * fR) / boxH, 420 * fR * (0.7 + 0.5 * fireV) / Math.max(boxW, boxH), fcol, 0.95 * lit]];
         if(party) ls.push([0.8, 0.5, 0.5, hsl((hue + 140) % 360, 90, 55), 0.5]);
         if(flash > 0.02) ls.push([bolt ? bolt.pts[0][0][0] / boxW : 0.5, 0.1, 0.8, flashC, flash * 0.8]);
         fk = setFog.make(boxW, boxH, reduce || md !== 'react' ? 3000 : tt * 1000, { y: hz / boxH, face: tallBox ? 0.15 : 0.42, faceY: tallBox ? 0.13 : 0, hard: 1.4, keep: tallBox ? null : [setX / boxW, (setX + 640 * R) / boxW], base: bloodMoon ? '104,52,90' : '112,114,138', lights: ls });
@@ -10551,7 +10808,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
         c.fillStyle = og; c.fillRect(0, 0, boxW, boxH);
       } else if(md === 'still'){
         /* one frame of the woods, kept until something it shows changes */
-        var key = [boxW, boxH, D, Math.round(rain * 10), fireNow(), cold, bloodMoon, party, party ? Math.round(hue / 30) : 0, wx.fire, setFog ? fogAt() : 0].join();
+        var key = [boxW, boxH, D, Math.round(rain * 10), fireNow(), cold, bloodMoon, party, party ? Math.round(hue / 30) : 0, wx.fire, wx.moon, setFog ? fogAt() : 0].join();
         if(key !== stillKey || !stillC){
           stillKey = key; var L = layer(), sx = L[1];
           backdrop(sx, 3, md, party, hue, cold, rain);
@@ -12868,7 +13125,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   var tabCmds = ['help', 'tune', 'radio', 'manifesto', 'menu', 'socials', 'chat', 'ls', 'cat', 'whoami', 'rain', 'fire', 'fx', 'ghostie', 'summon', 'unlock', 'backup', 'restore', 'clear', 'exit'];
   var tabArgs = { ghostie: ['fade', 'vanish', 'summon', 'reset'], radio: ['next', 'off'], tune: ['next', 'off'], fx: ['full', 'regular', 'lite', 'cli'], chat: ['off'] }, tabCycle = null, breachWords = null;
   if(wxLive) Object.keys(WX_WORDS).forEach(function(k){ tabArgs[k] = WX_WORDS[k]; if(tabCmds.indexOf(k) < 0) tabCmds.push(k); });
-  if(wxLive){ tabCmds.push('fog'); tabArgs.fog = ['default']; }
+  if(wxLive){ tabCmds.push('fog', 'moon'); tabArgs.fog = ['default']; tabArgs.moon = wxMoons.concat('default'); }
   function tabOptions(line){
     if(termTrap) return vault.step === 2 && breachWords && /^\S*$/.test(line) ? { head: '', word: line, list: breachWords } : null;
     var m = /^(\s*)(\S*)$/.exec(line);
@@ -13615,7 +13872,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     x.fillStyle = lg; x.fillRect(fx - R, fy - 6 - R, R * 2, R * 2);
     var cfk = 0;
     if(campFog){
-      cfk = campFog.make(w, h, campT * 1000, { y: hz / h + .04, face: tall ? .2 : .36, base: bloodMoon ? '104,52,90' : '104,106,134', lights: [[.78, .12, .5, bloodMoon ? '214,40,70' : '150,170,205', .3], [fx / w, (fy - 10) / h, R * 1.25 / Math.max(w, h), glow ? glow[1] : bloodMoon ? '214,18,40' : '255,134,52', .9 * fl * Math.min(1, lit)]] });
+      cfk = campFog.make(w, h, campT * 1000, { y: hz / h + .04, face: tall ? .2 : .36, base: bloodMoon ? '104,52,90' : '104,106,134', lights: [[.78, .12, .5, wxMoonRgb(), wx.moon ? .5 : .3], [fx / w, (fy - 10) / h, R * 1.25 / Math.max(w, h), glow ? glow[1] : bloodMoon ? '214,18,40' : '255,134,52', .9 * fl * Math.min(1, lit)]] });
       campFog.lay(x, w, h, cfk);
     }
     /* the things, back to front, then the fire */
