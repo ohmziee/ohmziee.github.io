@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-YWt+iTdJAUDwQGr6k5eJOrNnmM7ic/E5v5o7xWZJXhk=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-i+7lnJq4YQKGVSL9WpOSNytNASEQ/z6IV/s1Vjp2wtk=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -1385,7 +1385,7 @@ body.stormmax #radioPanel,body.stormmax #radioTab{border-color:var(--storm-accen
   z-index:4;width:clamp(64px,9vw,110px);
   transition:opacity 1.2s ease 1.6s,left 3.8s cubic-bezier(.45,.05,.3,1),top 3.8s cubic-bezier(.45,.05,.3,1),bottom .6s cubic-bezier(.45,.05,.3,1);
   cursor:pointer;user-select:none;-webkit-user-select:none;
-  filter:drop-shadow(0 0 14px rgba(159,140,255,.45));
+  filter:drop-shadow(0 0 14px var(--gh-glow,rgba(159,140,255,.45)));
   animation:bob 4.2s ease-in-out infinite;
   opacity:0;
 }
@@ -1453,7 +1453,7 @@ body.stormmax #radioPanel,body.stormmax #radioTab{border-color:var(--storm-accen
   border-radius:50% 50% 50% 50%/62% 62% 38% 38%;background:#7CF5FF;box-shadow:0 0 6px #7CF5FF;animation:tearfall 1.7s ease-in forwards}
 @keyframes tearfall{0%{opacity:0;transform:translateY(0) scale(.5)}18%{opacity:1}100%{opacity:0;transform:translateY(48px) scale(1)}}
 @media (prefers-reduced-motion:reduce){#ghostie.vibing.weepy .frame{animation:none}#ghostie .tear{display:none}}
-@keyframes gjit{50%{filter:drop-shadow(0 0 14px rgba(159,140,255,.45)) hue-rotate(120deg);transform:translate(-4px,-6px)}}
+@keyframes gjit{50%{filter:drop-shadow(0 0 14px var(--gh-glow,rgba(159,140,255,.45))) hue-rotate(120deg);transform:translate(-4px,-6px)}}
 @media (prefers-reduced-motion:reduce){#ghostie{opacity:1;animation:none}}
 
 #clock{color:var(--lavender);display:inline-block;min-width:8ch;text-align:left}
@@ -1629,7 +1629,8 @@ body #bytes .b-main{max-width:960px}
    slowly through the spectrum, oil on water. the outline is an SVG filter
    (ghOutline), the turning a registered angle so it can animate */
 @property --gh-hue{syntax:'<angle>';inherits:true;initial-value:0deg}
-#ghostie.fade{filter:drop-shadow(0 0 10px rgba(159,140,255,.32));animation:bob 4.2s ease-in-out infinite,ghhue 7s linear infinite}
+#ghostie.mine .phones{overflow:visible}
+#ghostie.fade{filter:drop-shadow(0 0 10px var(--gh-glow,rgba(159,140,255,.32)));animation:bob 4.2s ease-in-out infinite,ghhue 7s linear infinite}
 #ghostie.fade .frame img{filter:url(#ghOutline) hue-rotate(var(--gh-hue))}
 #ghostie.fade .phones{opacity:.4}
 @keyframes ghhue{to{--gh-hue:360deg}}
@@ -1637,6 +1638,48 @@ body #bytes .b-main{max-width:960px}
 #ghostie.summon{transition:opacity .5s ease,scale .55s cubic-bezier(.2,.9,.3,1.3),filter .5s ease,left 3.8s cubic-bezier(.45,.05,.3,1),top 3.8s cubic-bezier(.45,.05,.3,1)}
 @media (prefers-reduced-motion:reduce){#ghostie.fade{animation:none}}
 
+/* the visitor's ghost, dressed by hand: opened from the doors or the terminal */
+#gvBox{position:fixed;z-index:47;left:50%;top:50%;width:min(34rem,calc(100vw - 1.2rem));max-height:calc(100dvh - 1.6rem);box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;
+  background:rgba(11,13,26,.975);border:1px solid var(--violet);box-shadow:0 0 54px -10px var(--gv-glow,rgba(159,140,255,.55));padding:.8rem .9rem .75rem;
+  transform:translate(-50%,-48%) scale(.98);opacity:0;transition:opacity .18s ease,transform .18s ease;font-family:var(--font-mono);color:var(--ice)}
+#gvBox.on{opacity:1;transform:translate(-50%,-50%)}
+#gvBox button{font:inherit;cursor:pointer;-webkit-appearance:none;appearance:none}
+#gvBox :focus-visible{outline:2px solid var(--ice);outline-offset:2px}
+#gvBox .gv-top{display:grid;grid-template-columns:8.2rem minmax(0,1fr);gap:.9rem;align-items:center}
+#gvBox .gv-me{position:relative;width:100%;aspect-ratio:256/263;filter:drop-shadow(0 0 16px var(--gv-glow));animation:bob 4.2s ease-in-out infinite}
+#gvBox .gv-me img,#gvBox .gv-me svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#gvBox label,#gvBox .gv-h{display:block;font-size:.62rem;letter-spacing:.16em;color:var(--lavender);margin:0 0 .3rem}
+#gvBox .gv-name{display:flex;gap:.35rem}
+#gvBox .gv-name input{flex:1 1 auto;min-width:0;font:inherit;font-size:1rem;color:var(--ice);background:rgba(5,6,11,.9);border:1px solid var(--violet);padding:.42rem .5rem;border-radius:0}
+#gvBox .gv-b{font-size:.66rem;letter-spacing:.12em;color:var(--lavender);background:none;border:1px solid var(--violet);padding:.5rem .6rem;min-height:2.3rem}
+#gvBox .gv-b:hover{border-color:var(--lavender);color:var(--ice)}
+#gvBox .gv-note{font-size:.66rem;line-height:1.45;min-height:1.95em;margin:.4rem 0 0;color:var(--lavender)}
+#gvBox .gv-note.ok{color:#7CFFB2}#gvBox .gv-note.err{color:#FF8FA8}
+#gvBox .gv-row{margin-top:.6rem}
+#gvBox .gv-set{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:.28rem}
+#gvBox .gv-set.six{grid-template-columns:repeat(6,minmax(0,1fr))}
+#gvBox .gv-set button{padding:.12rem;background:rgba(42,29,94,.28);border:1px solid rgba(42,29,94,.95);aspect-ratio:1;display:grid;place-items:center;min-width:0}
+#gvBox .gv-set.six button{aspect-ratio:1.28}
+#gvBox .gv-set button:hover{border-color:var(--lavender)}
+#gvBox .gv-set button[aria-checked=true]{border-color:#7CFFB2;background:rgba(124,255,178,.13);box-shadow:inset 0 0 0 1px #7CFFB2}
+#gvBox .gv-set img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
+#gvBox .gv-hues{display:grid;grid-template-columns:1fr 1fr;gap:.9rem;margin-top:.7rem}
+#gvBox input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:1.7rem;margin:0;background:none;cursor:pointer}
+#gvBox input[type=range]::-webkit-slider-runnable-track{height:.6rem;border-radius:.3rem;background:var(--gv-track)}
+#gvBox input[type=range]::-moz-range-track{height:.6rem;border-radius:.3rem;background:var(--gv-track)}
+#gvBox input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:1.35rem;height:1.35rem;margin-top:-.375rem;border-radius:50%;border:3px solid #fff;background:var(--gv-dot);box-shadow:0 0 8px rgba(0,0,0,.6)}
+#gvBox input[type=range]::-moz-range-thumb{width:1.05rem;height:1.05rem;border-radius:50%;border:3px solid #fff;background:var(--gv-dot)}
+#gvBox .gv-end{display:flex;gap:.4rem;margin-top:.75rem;padding-top:.65rem;border-top:1px dashed rgba(42,29,94,.9)}
+#gvBox .gv-end .gv-b{flex:1 1 0}
+#gvBox .gv-end .go{color:#05060b;background:#7CFFB2;border-color:#7CFFB2;font-weight:700}
+@media (max-width:760px){
+  #gvBox{left:.6rem;right:.6rem;top:auto;bottom:calc(.6rem + env(safe-area-inset-bottom));width:auto;transform:translateY(10px);padding:.7rem}
+  #gvBox.on{transform:none}
+  #gvBox .gv-top{grid-template-columns:6.4rem minmax(0,1fr);gap:.7rem}
+  #gvBox .gv-set{grid-template-columns:repeat(5,minmax(0,1fr))}
+  #gvBox .gv-set button{aspect-ratio:1.45}
+}
+@media (prefers-reduced-motion:reduce){#gvBox,#gvBox .gv-me{animation:none;transition:none}}
 /* the doors: her speech bubble */
 #doors{position:fixed;left:0;top:0;z-index:46;width:min(21rem,calc(100vw - 1.2rem));max-height:min(82vh,34rem);overflow-y:auto;overscroll-behavior:contain;
   background:rgba(11,13,26,.97);border:1px solid var(--violet);box-shadow:0 0 44px -10px rgba(159,140,255,.55);padding:.7rem .7rem .6rem;
@@ -2816,10 +2859,264 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     }
   });
 
+  /* ── the visitors' ghosts: the art ──
+     one drawing, put together from a look: { e: eyes, m: markings, p: headphones
+     (an index into each list), b: body hue, g: glow hue, mood }. A wisp, not a
+     sheet: a curled tip, two stub arms and one tail, so nobody takes it for
+     Ghostie. 256 x 263, the size of Ghostie's frames, so it can stand in for them.
+     ghostArt(look, 'idle' | 'closed' | 'talk', sad) and ghostCans(look) return svg */
+  var GV_EYES = ['drops', 'cat', 'hearts', 'stars', 'pixels', 'spirals', 'buttons', 'rings', 'visor'];
+  var GV_MARKS = ['none', 'blush', 'freckles', 'stitches', 'circuit', 'stripes', 'bolt', 'stardust', 'barcode'];
+  var GV_CANS = ['classic', 'cat ears', 'horns', 'antennae', 'foam', 'halo'];
+  var GV_MOODS = ['shy', 'sarcastic', 'sleepy', 'glitchy', 'kawaii'];
+  var GV_BODY = 'M166 9C158 25 172 31 187 45C213 69 225 101 221 138C217 178 193 197 172 211C155 222 153 236 170 250C139 262 105 248 97 224C92 209 60 197 43 168C25 137 30 91 56 60C84 27 137 35 166 9Z';
+  function gvCol(h, s, l, a){ return 'hsl' + (a == null ? '(' : 'a(') + Math.round(((h % 360) + 360) % 360) + ',' + s + '%,' + l + '%' + (a == null ? ')' : ',' + a + ')'); }
+  function gvStar(x, y, r, n, k){
+    var p = ''; for(var i = 0; i < n * 2; i++){ var a = -Math.PI / 2 + i * Math.PI / n, q = i % 2 ? r * k : r; p += (i ? 'L' : 'M') + (x + Math.cos(a) * q).toFixed(1) + ' ' + (y + Math.sin(a) * q).toFixed(1); }
+    return p + 'Z';
+  }
+  function gvHeart(x, y, r){ return 'M' + x + ' ' + (y + r) + 'C' + (x - r * 1.9) + ' ' + (y - r * .1) + ' ' + (x - r * .9) + ' ' + (y - r * 1.35) + ' ' + x + ' ' + (y - r * .4) + 'C' + (x + r * .9) + ' ' + (y - r * 1.35) + ' ' + (x + r * 1.9) + ' ' + (y - r * .1) + ' ' + x + ' ' + (y + r) + 'Z'; }
+  function gvEyes(L, shut, ink, hot, cool){
+    var lx = 88, rx = 164, y = 112, k = GV_EYES[L.e] || 'drops', sleepy = L.mood === 'sleepy';
+    var line = 'fill="none" stroke="' + ink + '" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"';
+    function two(f){ return f(lx, 1) + f(rx, -1); }
+    if(shut){
+      if(k === 'visor') return '<rect x="60" y="' + (y - 4) + '" width="132" height="9" rx="4.5" fill="' + ink + '"/><rect x="108" y="' + (y - 2) + '" width="36" height="5" rx="2.5" fill="' + hot + '"/>';
+      if(k === 'pixels') return two(function(x){ return '<path d="M' + (x - 21) + ' ' + y + 'h14v7h14v-7h14v7h-7v7h-28v-7h-7z" fill="' + ink + '"/>'; });
+      if(k === 'hearts' || k === 'stars') return two(function(x, s){ return '<path d="M' + (x - 13 * s) + ' ' + (y - 13) + 'L' + (x + 12 * s) + ' ' + y + 'L' + (x - 13 * s) + ' ' + (y + 13) + '" ' + line + '/>'; });
+      if(k === 'buttons') return two(function(x){ return '<path d="M' + (x - 18) + ' ' + y + 'h36M' + (x - 9) + ' ' + (y - 6) + 'v12M' + (x + 9) + ' ' + (y - 6) + 'v12" ' + line.replace('"7"', '"5"') + '/>'; });
+      return two(function(x){ return '<path d="M' + (x - 20) + ' ' + (y - 3) + 'Q' + x + ' ' + (y + 19) + ' ' + (x + 20) + ' ' + (y - 3) + '" ' + line + '/>'; });
+    }
+    var out = '';
+    if(k === 'drops') out = two(function(x){ return '<ellipse cx="' + x + '" cy="' + y + '" rx="18" ry="27" fill="' + ink + '"/><path d="M' + (x - 14) + ' ' + (y + 10) + 'Q' + x + ' ' + (y + 34) + ' ' + (x + 14) + ' ' + (y + 10) + 'Q' + x + ' ' + (y + 20) + ' ' + (x - 14) + ' ' + (y + 10) + 'Z" fill="' + hot + '"/><circle cx="' + (x + 5) + '" cy="' + (y - 11) + '" r="7" fill="#fff"/><circle cx="' + (x - 7) + '" cy="' + (y + 1) + '" r="3.2" fill="#fff" opacity=".8"/>'; });
+    if(k === 'cat') out = two(function(x, s){ return '<path d="M' + (x - 25 * s) + ' ' + (y - 14) + 'Q' + (x + 4 * s) + ' ' + (y - 32) + ' ' + (x + 24 * s) + ' ' + (y + 8) + 'Q' + (x - 2 * s) + ' ' + (y + 31) + ' ' + (x - 25 * s) + ' ' + (y - 14) + 'Z" fill="' + hot + '" stroke="' + ink + '" stroke-width="6" stroke-linejoin="round"/><ellipse cx="' + (x + s) + '" cy="' + (y - 1) + '" rx="5.5" ry="16" fill="' + ink + '"/><circle cx="' + (x + 7) + '" cy="' + (y - 8) + '" r="4" fill="#fff"/>'; });
+    if(k === 'hearts') out = two(function(x){ return '<path d="' + gvHeart(x, y + 2, 25) + '" fill="' + hot + '" stroke="' + ink + '" stroke-width="6" stroke-linejoin="round"/><circle cx="' + (x - 10) + '" cy="' + (y - 8) + '" r="5" fill="#fff"/>'; });
+    if(k === 'stars') out = two(function(x){ return '<circle cx="' + x + '" cy="' + y + '" r="25" fill="' + ink + '"/><path d="' + gvStar(x, y, 20, 4, .34) + '" fill="' + hot + '"/><circle cx="' + (x + 13) + '" cy="' + (y - 13) + '" r="3.4" fill="#fff"/>'; });
+    if(k === 'pixels') out = two(function(x){ return '<path d="M' + (x - 14) + ' ' + (y - 24) + 'h28v7h7v34h-7v7h-28v-7h-7v-34h7z" fill="' + ink + '"/><path d="M' + (x - 14) + ' ' + (y - 17) + 'h14v14h-14z" fill="#fff"/><path d="M' + x + ' ' + (y + 3) + 'h14v14h-14z" fill="' + hot + '"/>'; });
+    if(k === 'spirals') out = two(function(x, s){ return '<circle cx="' + x + '" cy="' + y + '" r="25" fill="#fff" stroke="' + ink + '" stroke-width="5"/><path d="M' + x + ' ' + y + 'c' + (5 * s) + ' -6 ' + (12 * s) + ' 1 ' + (7 * s) + ' 8c' + (-6 * s) + ' 8 ' + (-20 * s) + ' 3 ' + (-20 * s) + ' -8c0 -13 ' + (15 * s) + ' -19 ' + (26 * s) + ' -11" fill="none" stroke="' + ink + '" stroke-width="5.5" stroke-linecap="round"/>'; });
+    if(k === 'buttons') out = two(function(x){ return '<circle cx="' + x + '" cy="' + y + '" r="24" fill="' + hot + '" stroke="' + ink + '" stroke-width="6"/><circle cx="' + x + '" cy="' + y + '" r="15" fill="none" stroke="' + ink + '" stroke-width="2" opacity=".45"/><path d="M' + (x - 7) + ' ' + (y - 7) + 'l14 14M' + (x + 7) + ' ' + (y - 7) + 'l-14 14" fill="none" stroke="' + ink + '" stroke-width="5.5" stroke-linecap="round"/>'; });
+    if(k === 'rings') out = two(function(x){ return '<circle cx="' + x + '" cy="' + y + '" r="26" fill="' + ink + '"/><circle cx="' + x + '" cy="' + y + '" r="17" fill="none" stroke="' + hot + '" stroke-width="5"/><circle cx="' + x + '" cy="' + y + '" r="6.5" fill="' + cool + '"/>'; });
+    if(k === 'visor') out = '<rect x="54" y="' + (y - 21) + '" width="144" height="42" rx="21" fill="' + ink + '"/><rect x="66" y="' + (y - 5) + '" width="120" height="10" rx="5" fill="' + hot + '" opacity=".3"/><rect x="92" y="' + (y - 8) + '" width="46" height="16" rx="8" fill="' + hot + '"/><path d="M72 ' + (y - 12) + 'q10 -4 24 -4" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none" opacity=".75"/>';
+    /* sleepy: the lids hang over the top of whatever eyes it has */
+    if(sleepy && k !== 'visor') out += two(function(x){ return '<path d="M' + (x - 30) + ' ' + (y - 6) + 'A30 29 0 0 1 ' + (x + 30) + ' ' + (y - 6) + 'Z" fill="' + gvCol(L.b + 8, 56, 70) + '"/><path d="M' + (x - 29) + ' ' + (y - 6) + 'H' + (x + 29) + '" ' + line + '/>'; });
+    return out;
+  }
+  function gvMouth(L, talk, sad, ink, hot){
+    var m = L.mood, y = 152, st = 'fill="none" stroke="' + ink + '" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"', d;
+    if(talk){
+      if(m === 'glitchy') return '<path d="M108 146h12v-6h14v6h12v12h-8v8h-22v-8h-8z" fill="' + ink + '"/><path d="M116 158h20v6h-20z" fill="' + hot + '"/>';
+      if(m === 'sarcastic') return sad ? '<path d="M108 164Q128 138 148 160Q128 156 108 164Z" fill="' + ink + '" stroke="' + ink + '" stroke-width="5" stroke-linejoin="round"/>' : '<path d="M106 150Q130 152 150 140Q146 170 124 167Q110 164 106 150Z" fill="' + ink + '" stroke="' + ink + '" stroke-width="5" stroke-linejoin="round"/><path d="M136 148l9 -4l-3 11z" fill="#fff"/>';
+      var rx = m === 'shy' ? 8 : m === 'sleepy' ? 11 : 16, ry = m === 'shy' ? 7 : m === 'sleepy' ? 14 : 13;
+      return '<ellipse cx="126" cy="' + (y + 3) + '" rx="' + rx + '" ry="' + ry + '" fill="' + ink + '"/><ellipse cx="126" cy="' + (y + 3 + ry * .5) + '" rx="' + (rx * .6) + '" ry="' + (ry * .38) + '" fill="' + hot + '"/>';
+    }
+    if(m === 'glitchy') d = sad ? 'M102 160h10v-7h9v7h10v-7h9v7h10' : 'M102 149h10v7h9v-7h10v7h9v-7h10';
+    else if(m === 'sarcastic') d = sad ? 'M108 160Q128 146 146 158' : 'M106 155Q132 161 149 142M144 139l9 4';
+    else if(m === 'sleepy') return '<ellipse cx="126" cy="' + y + '" rx="6.5" ry="' + (sad ? 5 : 7.5) + '" fill="' + ink + '"/>';
+    else if(m === 'kawaii') d = sad ? 'M106 160Q116 147 126 157Q136 147 146 160' : 'M104 147Q115 163 126 149Q137 163 148 147';
+    else d = sad ? 'M115 158Q126 148 137 158' : 'M114 152q6 -5 12 0t12 0';
+    return '<path d="' + d + '" ' + st + '/>';
+  }
+  function gvMarks(L, ink, hot, cool){
+    var k = GV_MARKS[L.m], s = 'fill="none" stroke="' + hot + '" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"';
+    if(k === 'blush') return '<ellipse cx="62" cy="149" rx="15" ry="9" fill="' + hot + '" opacity=".75"/><ellipse cx="190" cy="149" rx="15" ry="9" fill="' + hot + '" opacity=".75"/>';
+    if(k === 'freckles') return [[55, 145], [68, 152], [58, 160], [186, 152], [199, 145], [196, 160]].map(function(p){ return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="4.4" fill="' + hot + '"/>'; }).join('');
+    if(k === 'stitches') return '<path d="M180 145L204 168M180 159l11 -10M190 169l11 -10" fill="none" stroke="' + ink + '" stroke-width="5" stroke-linecap="round"/>';
+    if(k === 'circuit') return '<path d="M48 150h16l11 13v16M204 150h-14l-9 11v12M128 46v15l12 10" ' + s.replace('"5"', '"4"') + '/><circle cx="75" cy="184" r="5.5" fill="' + cool + '"/><circle cx="181" cy="178" r="5.5" fill="' + cool + '"/><circle cx="143" cy="74" r="5.5" fill="' + cool + '"/>';
+    if(k === 'stripes') return '<path d="M44 143l24 4M47 156l21 3M208 143l-24 4M205 156l-21 3" ' + s.replace('"5"', '"6.5"') + '/>';
+    if(k === 'bolt') return '<path d="M197 136l-15 20h11l-6 18l23 -24h-12l8 -14z" fill="' + hot + '" stroke="' + ink + '" stroke-width="3.5" stroke-linejoin="round"/>';
+    if(k === 'stardust') return '<path d="' + gvStar(62, 153, 12, 4, .3) + gvStar(191, 151, 12, 4, .3) + gvStar(77, 170, 7, 4, .3) + gvStar(112, 55, 9, 4, .3) + gvStar(177, 170, 7, 4, .3) + '" fill="' + hot + '"/>';
+    if(k === 'barcode') return '<path d="M180 143v22M187 143v22M192 143v22M200 143v22" fill="none" stroke="' + ink + '" stroke-width="3.6"/><path d="M196 143v22" stroke="' + hot + '" stroke-width="2.4"/>';
+    return '';
+  }
+  function ghostArt(L, f, sad){
+    var ink = gvCol(L.b + 10, 45, 13), hot = gvCol(L.g, 92, 60), cool = gvCol(L.g + 55, 95, 66);
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="256" height="263" viewBox="0 0 256 263">' +
+      '<defs><linearGradient id="r" x1="0" y1=".1" x2="1" y2=".9"><stop offset="0" stop-color="' + gvCol(L.g, 95, 66) + '"/><stop offset="1" stop-color="' + gvCol(L.g + 55, 90, 62) + '"/></linearGradient>' +
+      '<linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + gvCol(L.b, 72, 88) + '"/><stop offset=".55" stop-color="' + gvCol(L.b, 64, 79) + '"/><stop offset="1" stop-color="' + gvCol(L.b + 18, 62, 66) + '"/></linearGradient>' +
+      '<clipPath id="c"><path d="' + GV_BODY + '"/></clipPath></defs>' +
+      '<g fill="url(#b)" stroke="url(#r)" stroke-width="15" stroke-linejoin="round"><path d="M44 158C26 152 12 160 13 172C14 184 34 187 54 182Z"/><path d="M212 158C230 152 244 160 243 172C242 184 222 187 202 182Z"/><path d="' + GV_BODY + '"/></g>' +
+      '<path d="M44 158C26 152 12 160 13 172C14 184 34 187 54 182ZM212 158C230 152 244 160 243 172C242 184 222 187 202 182Z" fill="' + gvCol(L.b, 60, 76) + '"/>' +
+      '<path d="' + GV_BODY + '" fill="url(#b)"/>' +
+      '<g clip-path="url(#c)"><path d="M166 9C158 25 172 31 187 45C213 69 225 101 221 138C217 178 193 197 172 211C155 222 153 236 170 250L132 262C120 226 150 210 172 190C204 160 208 96 178 62C160 44 150 34 166 9Z" fill="' + gvCol(L.b + 22, 52, 58) + '" opacity=".5"/></g>' +
+      '<path d="M62 84Q72 62 92 54" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" opacity=".85"/><circle cx="55" cy="101" r="5" fill="#fff" opacity=".8"/>' +
+      gvMarks(L, ink, hot, cool) + gvEyes(L, f === 'closed', ink, hot, cool) + gvMouth(L, f === 'talk', sad, ink, hot) + '</svg>';
+  }
+  /* headphones, over the top of it: on while something plays */
+  function ghostCans(L){
+    var k = GV_CANS[L.p] || 'classic', hot = gvCol(L.g, 92, 64), cool = gvCol(L.g + 55, 95, 68), dk = gvCol(L.g + 20, 45, 16), md = gvCol(L.g + 20, 48, 28), o = '';
+    var band = 'M33 112C28 8 224 8 221 112';
+    function cup(x, w, h, r){ return '<rect x="' + (x - w / 2) + '" y="' + (112 - h / 2) + '" width="' + w + '" height="' + h + '" rx="' + r + '" fill="' + md + '" stroke="' + hot + '" stroke-width="4.5"/>'; }
+    o += '<path d="' + band + '" fill="none" stroke="' + dk + '" stroke-width="17" stroke-linecap="round"/>';
+    if(k === 'cat ears') o += [[74, -1], [180, 1]].map(function(p){ return '<path d="M' + (p[0] - 21) + ' ' + (44 - p[1] * 7) + 'L' + (p[0] + p[1] * 12) + ' 3L' + (p[0] + 21) + ' ' + (44 + p[1] * 7) + 'Z" fill="' + md + '" stroke="' + hot + '" stroke-width="5" stroke-linejoin="round"/><path d="M' + (p[0] - 8) + ' 36L' + (p[0] + p[1] * 8) + ' 17L' + (p[0] + 10) + ' 37Z" fill="' + cool + '"/>'; }).join('');
+    if(k === 'horns') o += '<path d="M62 46C40 40 32 22 38 4C48 22 66 22 82 34ZM192 46C214 40 222 22 216 4C206 22 188 22 172 34Z" fill="' + hot + '" stroke="' + dk + '" stroke-width="4" stroke-linejoin="round"/>';
+    if(k === 'antennae') o += '<path d="M78 38L60 10M176 38L194 10" stroke="' + dk + '" stroke-width="7" stroke-linecap="round"/><path d="M78 38L60 10M176 38L194 10" stroke="' + hot + '" stroke-width="3" stroke-linecap="round"/><circle cx="58" cy="10" r="8.5" fill="' + cool + '"/><circle cx="196" cy="10" r="8.5" fill="' + cool + '"/>';
+    o += '<path d="' + band + '" fill="none" stroke="' + hot + '" stroke-width="' + (k === 'foam' ? 4 : 6) + '" stroke-linecap="round"/>';
+    if(k === 'halo') o += '<path d="' + band + '" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="2 13"/>' + [31, 223].map(function(x){ return '<circle cx="' + x + '" cy="112" r="27" fill="' + dk + '" stroke="' + hot + '" stroke-width="5"/><circle cx="' + x + '" cy="112" r="16" fill="none" stroke="' + cool + '" stroke-width="5"/><circle cx="' + x + '" cy="112" r="5" fill="#fff"/>'; }).join('');
+    else if(k === 'foam') o += [31, 223].map(function(x){ return '<circle cx="' + x + '" cy="114" r="26" fill="' + cool + '" stroke="' + dk + '" stroke-width="4"/><circle cx="' + x + '" cy="114" r="11" fill="' + dk + '"/>' + [0, 1, 2, 3, 4, 5].map(function(i){ return '<circle cx="' + (x + Math.cos(i * 1.047) * 18).toFixed(1) + '" cy="' + (114 + Math.sin(i * 1.047) * 18).toFixed(1) + '" r="1.8" fill="' + dk + '" opacity=".6"/>'; }).join(''); }).join('');
+    else o += cup(29, 40, 62, 16) + cup(225, 40, 62, 16) + '<circle cx="29" cy="112" r="6" fill="' + cool + '"/><circle cx="225" cy="112" r="6" fill="' + cool + '"/>';
+    return o;
+  }
+
+  /* ── rolling one ──
+     every browser gets its own ghost, rolled once and kept (exiled.myGhost):
+     look, mood and name. the name is its own, not the chat's: two words, or a
+     word and a number. ghost-name keeps names unique (exiled.ghostId is this
+     browser's claim to one); until it answers, the name is only worn here */
+  var GV_ADJ = 'static null hollow pale lost soft broken velvet neon cold silent faded drowned analog cathode orphan stray wired buried flicker lunar sleepless rusted paper quiet borrowed'.split(' ');
+  var GV_NOUN = 'moth wren echo signal packet pixel socket daemon cursor relic lantern cipher byte thread kernel modem antenna buffer sector wisp crow circuit murmur comet ember reel'.split(' ');
+  var mine = null, ghGuest = false, ghStay = false;
+  function gvInt(v, n){ return typeof v === 'number' && v >= 0 && v < n ? Math.floor(v) : Math.floor(Math.random() * n); }
+  function ghostRollName(){ return Math.random() < .55 ? pick(GV_ADJ) + '_' + pick(GV_NOUN) : pick(GV_NOUN) + '-' + (Math.random() < .12 ? '404' : String(Math.floor(Math.random() * 998) + 1)); }
+  function ghostRoll(from){
+    var o = from && typeof from === 'object' ? from : {}, b = gvInt(o.b, 360);
+    return { e: gvInt(o.e, GV_EYES.length), m: gvInt(o.m, GV_MARKS.length), p: gvInt(o.p, GV_CANS.length), b: b,
+      g: typeof o.g === 'number' ? gvInt(o.g, 360) : (b + 100 + Math.floor(Math.random() * 160)) % 360,   /* a glow that stands off the body */
+      mood: GV_MOODS.indexOf(o.mood) < 0 ? pick(GV_MOODS) : o.mood,
+      name: /^[a-z0-9]+([._-][a-z0-9]+){0,3}$/i.test(o.name || '') && o.name.length < 19 ? o.name : ghostRollName(), kept: o.kept === 1 ? 1 : 0 };
+  }
+  function ghostSave(){ try{ localStorage.setItem('exiled.myGhost', JSON.stringify(mine)); }catch(e){} }
+  var gvNew = false; try{ gvNew = !localStorage.getItem('exiled.myGhost'); }catch(e){}
+  if(daOwnerKey()){ try{ mine = ghostRoll(JSON.parse(localStorage.getItem('exiled.myGhost') || 'null')); }catch(e){ mine = ghostRoll(); } ghostSave(); }
+  /* the name on the ghost out there right now */
+  function ghName(){ return mine && !ghGuest ? mine.name : 'ghostie'; }
+  function ghostId(){
+    var id = ''; try{ id = localStorage.getItem('exiled.ghostId') || ''; }catch(e){}
+    if(!/^[0-9a-f]{32}$/.test(id) && window.crypto && crypto.getRandomValues){
+      id = Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(16)), function(x){ return (x < 16 ? '0' : '') + x.toString(16); }).join('');
+      try{ localStorage.setItem('exiled.ghostId', id); }catch(e){}
+    }
+    return id;
+  }
+  /* asks for the first free name in the list. resolves to { ok, name, reason } */
+  function ghostClaim(names){
+    var down = { ok: false, reason: 'down' };
+    if(typeof LIVE === 'undefined' || !LIVE.url || !window.fetch) return Promise.resolve(down);
+    return fetch(LIVE.url + '/functions/v1/ghost-name', { method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: LIVE.anon, Authorization: 'Bearer ' + LIVE.anon },
+      body: JSON.stringify({ gid: ghostId(), names: names, owner: daOwnerKey() || undefined })
+    }).then(function(r){ return r.json(); }).then(function(d){ return d && typeof d === 'object' ? d : down; }, function(){ return down; });
+  }
+  /* a fresh roll's name, made its own. taken: the next name rolled */
+  function ghostKeepName(){
+    if(!mine || mine.kept) return Promise.resolve(false);
+    var was = mine.name;
+    return ghostClaim([was, ghostRollName(), ghostRollName(), ghostRollName(), ghostRollName(), ghostRollName()]).then(function(d){
+      if(!d.ok || !d.name || mine.name !== was) return false;
+      mine.name = d.name; mine.kept = 1; ghostSave(); ghostTag(); return true;
+    });
+  }
+
+  /* what each mood says, and when. a moment with nothing here falls back to
+     the old lines */
+  var GV_SAYS = {
+    shy: {
+      hello: ['oh. um. hi. i think i live here now.', 'hi. sorry. was this spot taken?'],
+      mutter: ['is it ok if i float here?', 'i practiced saying hi. hi.', 'you can keep typing. i like the sound.', '...never mind. it was nothing.', 'i counted your tabs. sorry.', 'you came back. good. i mean, hi.', "i'm not staring. i don't have eyelids.", 'it is nice when it is just us.'],
+      storm: ['can i stand closer?', 'that one was loud. that one was loud.', "i'm ok. i'm ok. are you ok?"],
+      fade: ['oh good. less of me.', 'this is my favourite amount of visible.'],
+      solid: ['oh. everyone can see me now.', 'all of me. ok. breathe.'],
+      vanish: ["ok. i'll be in the menu. quietly.", 'i was going to hide anyway.'],
+      back: ['you wanted me? specifically?', 'hi again. i fixed my face.'],
+      drag: ['oh! warn me next time.', 'your hand is warm.', 'here? here is good.'],
+      tug: ['could you press it? please?', 'i pushed. it did not notice me.', "i'm not very heavy. sorry."], tugOn: ['thank you. that was brave.', 'oh. you did it so easily.'],
+      doors: ['which one? no rush.', 'i can wait while you pick.', 'um. where to?'],
+      music: ['is this on for me?', 'i know this one. i think.', "i'm humming. can you hear it? don't."], sad: ['this one is about me, i think.', "i'm not crying. i'm leaking."],
+      home: ['my corner. it missed me.'], look: ["don't laugh.", 'is it too much?'], sit: ['the fire does not ask questions.', 'it is warm on one side.']
+    },
+    sarcastic: {
+      hello: ["great. a roommate.", "so you're what i'm haunting. ok."],
+      mutter: ['no, take your time. i only have forever.', 'you type like someone is watching. someone is.', 'love what you have not done with the place.', "i'd help, but i'm incorporeal. so sad.", 'ten out of ten. would haunt again.', 'boo. there. contract fulfilled.', 'i had plans tonight. i did not.', 'blink twice if you forgot why you opened this.'],
+      storm: ['oh good. ambience.', 'subtle. very subtle weather.', 'who is paying for all this lightning.'],
+      fade: ["finally, i'm being seen through.", 'half the ghost, all the opinions.'],
+      solid: ['back in full. hold the applause.', "you're welcome."],
+      vanish: ["fine. i'll haunt the menu.", "don't all cry at once."],
+      back: ['miss me? rhetorical.', 'that took you long enough.'],
+      drag: ['oh sure. furniture. that is me.', 'put me down like you mean it.', 'a forklift licence, i assume?'],
+      tug: ['i push. it ignores me. relatable.', 'you have hands. use one.', "i'd do it, but physics."], tugOn: ['wow. a whole finger.', 'see? teamwork. mostly me.'],
+      doors: ['pick one. they are all haunted.', 'where to, captain?', 'doors. you know how they work.'],
+      music: ['finally. taste.', 'i would dance, but then you would know.', 'louder. the neighbours are dead too.'], sad: ['something in my eye. a song, probably.', 'who queued my feelings.'],
+      home: ['back to the corner. where i thrive.'], look: ['go on. improve perfection.', 'careful. this is load bearing.'], sit: ['ah. nature. burning.', 'cosy. do not tell anyone.']
+    },
+    sleepy: {
+      hello: ['mm. hi. is it late or early?', 'oh. you are here. i was asleep. am asleep.'],
+      mutter: ['five more minutes. or years.', 'wake me if it gets interesting.', 'i dreamed i had feet.', 'zz. what. i was listening.', 'is it tomorrow yet?', 'the rain is doing my job for me.', 'you should sleep. one of us should.', "shh. the cursor's blinking. so peaceful."],
+      storm: ['who turned the sky on.', 'too loud. five more minutes.', 'mm. the weather is yelling.'],
+      fade: ['half asleep. half here.', 'dimmer. yes. better.'],
+      solid: ["ugh. fine. i'm up.", 'awake. mostly.'],
+      vanish: ['oh thank you. nap.', 'i will be in the menu. under it. asleep.'],
+      back: ['mm? was i gone?', 'i had the best nap in there.'],
+      drag: ['mm. carry me. yes.', 'are we home?', 'this is the best bus.'],
+      tug: ['it will not go down. i tried lying on it.', 'press it. i need a lullaby.', 'i pushed. i got tired. you go.'], tugOn: ['mm. there. goodnight.', 'perfect. wake me never.'],
+      doors: ['somewhere with pillows?', 'mm. where to.', 'pick one. i will follow slowly.'],
+      music: ['oh. this is a blanket.', 'i am not asleep. i am listening lying down.', 'turn me over at the end of the side.'], sad: ['i am only yawning. sadly.', 'this one gets into the dreams.'],
+      home: ['my corner. my bed. same thing.'], look: ['do it while i nap.', 'just not too bright.'], sit: ['so warm. do not let me roll in.', 'wake me when it is embers.']
+    },
+    glitchy: {
+      hello: ['h-hello. hello. hello. ok, it stopped.', 'user found. user is you. hi.'],
+      mutter: ['i was here before i got here.', 'err 404: thought not fo', 'is the left side of me on the left?', 'i heard that tomorrow.', 'one of my pixels is homesick.', 'do not refresh. i just got comfortable.', 'rebooting feelings... 33%', 'you blinked. i saw four of you.'],
+      storm: ['the sky has my bug.', 'too much signal. too m ch sign l.', 'lightning! ow. hello. lightning! ow.'],
+      fade: ['opacity: rude.', 'half loaded. looks fine from here.'],
+      solid: ['all packets accounted for. most.', 'rendered. do not touch the edges.'],
+      vanish: ['moving myself to /menu', 'g-g-gone.'],
+      back: ['restored from backup. hi.', 'did i come back right way round?'],
+      drag: ['new coordinates. who dis.', 'you moved me but not my sha dow.', 'x changed. y? exactly.'],
+      tug: ['input rejected. input rejected. you try.', 'my click has no click in it.', 'press it. i only go through it.'], tugOn: ['signal! signal. sign al.', 'it works on your machine.'],
+      doors: ['select a door. any d or.', 'where to? where was i?', 'all exits are entrances. where to?'],
+      music: ['this song is in my checksum.', 'i have this stuck on loop on loop on', 'frequency accepted.'], sad: ['error: it is raining inside.', 'this one corrupts me. leave it on.'],
+      home: ['returned to default position.'], look: ['editing live in production. nice.', 'if i crash, i was always crashed.'], sit: ['fire: not found. warmth: found.', 'it crackles like i do.']
+    },
+    kawaii: {
+      hello: ['hiii!! i get to be YOURS? ^^', 'omg hi!! i already love it here'],
+      mutter: ['you are doing so good today ^^', 'i named your cursor. it is pip.', 'sparkle check! ...passed!', 'boo! (affectionate)', 'drink some water for me ok? i cannot', 'if i had pockets you would be in them', 'look! a raindrop! look! another!', 'you + me = haunted bffs'],
+      storm: ['eep!! hold my stubby arm!', 'the sky is throwing confetti. loudly.', 'big boom!! tiny ghost!!'],
+      fade: ['now i am a secret ^^', 'peekaboo mode!'],
+      solid: ['ta-daaa!! all of me!', 'fully huggable again!'],
+      vanish: ['bye byeee! i will be in the menu ^^', 'poof! come find me!'],
+      back: ['you called!! you CALLED!!', 'i missed your whole face!'],
+      drag: ['wheeee!!', 'again! again!', 'ooh, new view! i love it!'],
+      tug: ['hup! hup! ...it did not move.', 'boop it for me? pretty please?', 'my arms are very small ok'], tugOn: ['yaaay!! music time!', 'you are so STRONG'],
+      doors: ['ooh ooh where are we going??', 'adventure!! pick pick pick!', 'every door is a good door ^^'],
+      music: ['this is our song now. i decided.', 'bop bop bop bop', 'eee turn it uuup!'], sad: ['my heart has the hiccups', 'group hug. you, me, this song.'],
+      home: ['back to my cozy corner ^^'], look: ['makeover!! MAKEOVER!!', 'ooh do the sparkly one!'], sit: ['marshmallows? we have none. still.', 'toasty!! my tail is so warm ^^']
+    }
+  };
+  /* the lines for a moment: the mood's own, or what was said before */
+  function gvSay(key, was){ var m = mine && !ghGuest && GV_SAYS[mine.mood]; return (m && m[key]) || was; }
   /* ── ghostie ── */
   var gh = document.getElementById('ghostie'), say = document.getElementById('say');
   var gf = { idle: gh.querySelector('.f-idle'), closed: gh.querySelector('.f-closed'), talk: gh.querySelector('.f-talk') };
   function gframe(k){ for(var f in gf) gf[f].classList.toggle('show', f === k); }
+  /* the visitor's ghost wears the same element as Ghostie, so the doors, the
+     drag, fade and vanish, the moon and the POWER nudge are all its own. sad:
+     the mouth turned down. ghGuest: Ghostie is standing in for a moment */
+  var phonesEl = gh.querySelector('.phones'), phonesWas = phonesEl ? phonesEl.innerHTML : '';
+  function ghostTag(){
+    var n = ghName(); gh.title = n; gh.setAttribute('aria-label', n + ': the doors');
+    var k = document.getElementById('daGhostK'); if(k){ k.title = n; k.setAttribute('aria-label', n + ': where to?'); }
+  }
+  function ghostDress(sad){
+    var m = mine && !ghGuest;
+    for(var f in gf){
+      if(!gf[f]) continue;
+      gf[f].cv = null;
+      gf[f].onload = m ? ghostInk : null;
+      gf[f].src = m ? 'data:image/svg+xml,' + encodeURIComponent(ghostArt(mine, f, sad)) : 'img/ghostie-' + f + (sad ? '-sad' : '') + '.webp';
+    }
+    if(phonesEl) phonesEl.innerHTML = m ? ghostCans(mine) : phonesWas;
+    if(m) gh.style.setProperty('--gh-glow', gvCol(mine.g, 95, 66, .5)); else gh.style.removeProperty('--gh-glow');
+    gh.classList.toggle('mine', !!m);
+    if(mine) ghostTag();
+  }
+  /* the set paints its ghost every frame: from a ready picture, not by drawing the svg again */
+  function ghostInk(){
+    var k = document.createElement('canvas'); k.width = 384; k.height = 395;
+    try{ k.getContext('2d').drawImage(this, 0, 0, 384, 395); this.cv = k; }catch(e){}
+  }
+  if(mine){
+    ghostDress(false); setTimeout(ghostKeepName, 5000);
+    /* the first time they meet */
+    if(gvNew) setTimeout(function hi(){ if(poofed || gMode !== 'full') return; if(talking || document.hidden) return setTimeout(hi, 3000); speak(pick(gvSay('hello', [''])), 4200); }, 9000);
+  }
   var talking = false;
   function blink(){
     if(!talking){ gframe('closed'); setTimeout(function(){ if(!talking) gframe('idle'); }, 110 + Math.random()*70); }
@@ -2836,6 +3133,111 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     talking = true; say.textContent = text; say.classList.add('on');
     var flaps = 0; flapIv = setInterval(function(){ gframe(flaps++ % 2 ? 'idle' : 'talk'); }, 130);
     setTimeout(function(){ if(id !== sayId) return; clearInterval(flapIv); gframe('idle'); talking = false; say.classList.remove('on'); }, ms || 2600);
+  }
+  /* ── dressing it ──
+     the customizer: eyes, markings, headphones, two hues and the name. what is
+     picked is worn and saved at once; undo goes back to how it came in */
+  var gvBox = null, gvWas = null, gvBack = null, gvThumbT = 0;
+  var GV_PARTS = [['e', 'EYES', GV_EYES, '34 62 184 112'], ['m', 'MARKINGS', GV_MARKS, '24 34 208 160'], ['p', 'HEADPHONES', GV_CANS, '-6 -8 268 200']];
+  function gvSvgUrl(s){ return 'data:image/svg+xml,' + encodeURIComponent(s); }
+  function gvThumb(part, i){
+    var L = {}, k; for(k in mine) L[k] = mine[k];
+    L[part[0]] = i; if(part[0] === 'e' && L.mood === 'sleepy') L.mood = 'shy';        /* the lids would hide the choice */
+    var s = ghostArt(L, 'idle').replace(/width="256" height="263" viewBox="[^"]+"/, 'width="256" height="200" viewBox="' + part[3] + '"');
+    return gvSvgUrl(part[0] === 'p' ? s.replace('</svg>', ghostCans(L) + '</svg>') : s);
+  }
+  function gvThumbs(){
+    GV_PARTS.forEach(function(part){
+      [].forEach.call(gvBox.querySelectorAll('[data-part="' + part[0] + '"]'), function(b, i){ b.firstChild.src = gvThumb(part, i); });
+    });
+  }
+  function gvPaint(thumbs){
+    gvBox.querySelector('.gv-me img').src = gvSvgUrl(ghostArt(mine, 'idle'));
+    gvBox.querySelector('.gv-me svg').innerHTML = ghostCans(mine);
+    gvBox.style.setProperty('--gv-glow', gvCol(mine.g, 95, 66, .5));
+    GV_PARTS.forEach(function(part){
+      [].forEach.call(gvBox.querySelectorAll('[data-part="' + part[0] + '"]'), function(b, i){ var on = mine[part[0]] === i; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; });
+    });
+    ['b', 'g'].forEach(function(k){ var r = document.getElementById('gvHue-' + k); if(+r.value !== mine[k]) r.value = mine[k]; r.style.setProperty('--gv-dot', k === 'b' ? gvCol(mine.b, 64, 79) : gvCol(mine.g, 95, 62)); });
+    if(thumbs){ clearTimeout(gvThumbT); gvThumbT = setTimeout(gvThumbs, thumbs === true ? 0 : thumbs); }
+  }
+  function gvWear(thumbs){ ghostSave(); ghostDress(vibe.sad); gvPaint(thumbs); }
+  function gvNote(t, cls){ var n = gvBox && gvBox.querySelector('.gv-note'); if(n){ n.textContent = t; n.className = 'gv-note' + (cls ? ' ' + cls : ''); } }
+  var gvWhy = { taken: 'somebody already haunts under that one.', name: '2 to 18 letters and numbers, with a single . _ or - between. not every word is allowed.', slow: 'enough names for one day. try tomorrow.', closed: 'no signal. it keeps its old name for now.', down: 'no signal. it keeps its old name for now.' };
+  /* a new name, held before it is worn. says how it went */
+  function ghostRename(raw){
+    var n = String(raw || '').trim().replace(/\s+/g, '_');
+    if(n === mine.name && mine.kept) return Promise.resolve({ ok: true, name: n, same: true });
+    if(!/^[a-z0-9]+([._-][a-z0-9]+){0,3}$/i.test(n) || n.length < 2 || n.length > 18 || !/[a-z]/i.test(n)) return Promise.resolve({ ok: false, reason: 'name' });
+    return ghostClaim([n]).then(function(d){
+      if(d.ok && d.name){ mine.name = d.name; mine.kept = 1; ghostSave(); ghostTag(); }
+      return d;
+    });
+  }
+  function ghostReroll(){ var r = ghostRoll(); ['e', 'm', 'p', 'b', 'g'].forEach(function(k){ mine[k] = r[k]; }); }
+  function gvMake(){
+    var d = document.createElement('div'), tr = []; d.id = 'gvBox'; d.hidden = true;
+    d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'your ghost');
+    for(var h = 0; h <= 360; h += 30) tr.push(h);
+    function track(s, l){ return 'linear-gradient(90deg,' + tr.map(function(x){ return 'hsl(' + x + ' ' + s + '% ' + l + '%)'; }).join(',') + ')'; }
+    d.innerHTML = '<div class="gv-top"><div class="gv-me" aria-hidden="true"><img alt=""><svg viewBox="0 0 256 263"></svg></div><div>' +
+      '<label for="gvName">NAME</label><div class="gv-name"><input id="gvName" maxlength="18" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><button type="button" class="gv-b" data-gv="keep">KEEP</button></div>' +
+      '<p class="gv-note" role="status"></p><button type="button" class="gv-b" data-gv="name">ANOTHER NAME</button></div></div>' +
+      GV_PARTS.map(function(p){ return '<div class="gv-row"><span class="gv-h" id="gvH-' + p[0] + '">' + p[1] + '</span><div class="gv-set' + (p[2].length < 7 ? ' six' : '') + '" role="radiogroup" aria-labelledby="gvH-' + p[0] + '">' +
+        p[2].map(function(n, i){ return '<button type="button" role="radio" data-part="' + p[0] + '" data-i="' + i + '" aria-label="' + n + '" title="' + n + '"><img alt=""></button>'; }).join('') + '</div></div>'; }).join('') +
+      '<div class="gv-hues"><div><label for="gvHue-b">BODY</label><input type="range" id="gvHue-b" min="0" max="359" style="--gv-track:' + track(64, 79) + '"></div><div><label for="gvHue-g">GLOW</label><input type="range" id="gvHue-g" min="0" max="359" style="--gv-track:' + track(95, 62) + '"></div></div>' +
+      '<div class="gv-end"><button type="button" class="gv-b" data-gv="roll">ROLL A LOOK</button><button type="button" class="gv-b" data-gv="undo">UNDO</button><button type="button" class="gv-b go" data-gv="done">DONE</button></div>';
+    document.body.appendChild(d); gvBox = d;
+    var nameIn = document.getElementById('gvName');
+    function keep(){
+      gvNote('asking...');
+      ghostRename(nameIn.value).then(function(r){
+        if(r.ok){ nameIn.value = mine.name; gvNote(r.same ? 'that is already its name.' : mine.name + '. nobody else has it.', 'ok'); }
+        else gvNote(gvWhy[r.reason] || gvWhy.down, 'err');
+      });
+    }
+    d.addEventListener('click', function(e){
+      var b = e.target.closest && e.target.closest('button'); if(!b) return;
+      if(b.hasAttribute('data-part')){ mine[b.getAttribute('data-part')] = +b.getAttribute('data-i'); return gvWear(60); }
+      var a = b.getAttribute('data-gv');
+      if(a === 'keep') return keep();
+      if(a === 'name'){ nameIn.value = ghostRollName(); gvNote('KEEP makes it the one.'); return; }
+      if(a === 'roll'){ ghostReroll(); return gvWear(true); }
+      if(a === 'undo'){ ['e', 'm', 'p', 'b', 'g'].forEach(function(k){ mine[k] = gvWas[k]; }); return gvWear(true); }
+      if(a === 'done') ghostLook(false);
+    });
+    d.addEventListener('input', function(e){ var m = /^gvHue-([bg])$/.exec(e.target.id); if(m){ mine[m[1]] = +e.target.value; gvWear(180); } });
+    d.addEventListener('keydown', function(e){
+      if(e.key === 'Escape'){ e.stopPropagation(); e.preventDefault(); return ghostLook(false); }
+      if(e.target === nameIn){ if(e.key === 'Enter'){ e.preventDefault(); keep(); } e.stopPropagation(); return; }
+      var part = e.target.getAttribute && e.target.getAttribute('data-part'), step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+      if(part && step){
+        e.preventDefault(); var all = d.querySelectorAll('[data-part="' + part + '"]'), i = (mine[part] + step + all.length) % all.length;
+        mine[part] = i; gvWear(60); all[i].focus();
+      } else if(e.key === 'Tab'){
+        /* the tab key stays inside */
+        var f = [].filter.call(d.querySelectorAll('button,input'), function(x){ return x.tabIndex >= 0; }), a = f[0], z = f[f.length - 1];
+        if(e.shiftKey && document.activeElement === a){ e.preventDefault(); z.focus(); } else if(!e.shiftKey && document.activeElement === z){ e.preventDefault(); a.focus(); }
+      }
+      e.stopPropagation();
+    });
+    document.addEventListener('pointerdown', function(e){ if(!d.hidden && d.classList.contains('on') && !d.contains(e.target)) ghostLook(false); }, true);
+  }
+  function ghostLook(open){
+    if(!mine) return;
+    if(open){
+      if(!gvBox) gvMake();
+      if(doorsShut) doorsShut(true);
+      gvWas = {}; for(var k in mine) gvWas[k] = mine[k];
+      gvBack = document.activeElement; gvBox.hidden = false; document.getElementById('gvName').value = mine.name; gvNote('mood: ' + mine.mood + '. it keeps that one.');
+      gvPaint(true); gvBox.scrollTop = 0; void gvBox.offsetWidth; gvBox.classList.add('on');
+      setTimeout(function(){ var c = gvBox.querySelector('[data-part="e"][aria-checked=true]'); if(c) c.focus({ preventScroll: true }); }, 40);
+    } else if(gvBox && !gvBox.hidden){
+      gvBox.classList.remove('on'); setTimeout(function(){ if(!gvBox.classList.contains('on')) gvBox.hidden = true; }, 200);
+      if(['e', 'm', 'p', 'b', 'g'].some(function(k){ return mine[k] !== gvWas[k]; })) setTimeout(function(){ if(!talking) speak(pick(gvSay('look', [''])), 2800); }, 350);
+      if(gvBox.contains(document.activeElement)) document.activeElement.blur();
+      if(gvBack && gvBack.focus && gvBack !== document.body && finePointer){ try{ gvBack.focus({ preventScroll: true }); }catch(e){} }
+    }
   }
   var stormMutters = ['i do not like this.', 'it is LOUD out there.', 'hold on to something.',
                       'the sky is doing the thing again.', 'this is fine. this is fine.',
@@ -2888,13 +3290,13 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     gh.classList.toggle('fade', m === 'fade');
     if(m === 'gone' && was !== 'gone') return ghostVanish(quiet);
     if(m !== 'gone' && was === 'gone') return ghostSummon(quiet);
-    if(!quiet && m === 'fade' && was !== 'fade') speak(pick(['half here. better?', 'just the outline. like a rumour.', 'see-through suits me.']), 2600);
-    if(!quiet && m === 'full' && was === 'fade') speak(pick(['solid again.', 'all of me. you missed it.']), 2400);
+    if(!quiet && m === 'fade' && was !== 'fade') speak(pick(gvSay('fade', ['half here. better?', 'just the outline. like a rumour.', 'see-through suits me.'])), 2600);
+    if(!quiet && m === 'full' && was === 'fade') speak(pick(gvSay('solid', ['solid again.', 'all of me. you missed it.'])), 2400);
   }
   function ghostVanish(quiet){
     poofed = true; moonStop();
     if(quiet){ gh.classList.add('poof', 'gone'); return; }
-    clearInterval(flapIv); talking = true; say.textContent = pick(["fine. i'll be in the menu.", 'poof. find me up top.', 'out of sight. not out of reach.']); say.classList.add('on'); gframe('talk');
+    clearInterval(flapIv); talking = true; say.textContent = pick(gvSay('vanish', ["fine. i'll be in the menu.", 'poof. find me up top.', 'out of sight. not out of reach.'])); say.classList.add('on'); gframe('talk');
     /* on the DEAD AIR set she goes into the dial's moon instead of glitching out */
     var onSet = !!(window.daMoonSpot && window.daMoonSpot());
     if(!onSet) gh.classList.add('glitch');
@@ -2975,7 +3377,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       if(at >= 1200 && !open){ open = true; gframe('idle'); }
     }, function(){
       moonStop(); poofed = false;
-      speak(pick(['you rang?', 'missed me. say it.', 'back. the moon was cramped.']), 2600);
+      speak(pick(gvSay('back', ['you rang?', 'missed me. say it.', 'back. the moon was cramped.'])), 2600);
     });
     gh.classList.remove('gone');
   }
@@ -3008,7 +3410,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     gh.classList.remove('poof');
     setTimeout(ghRepaint, 700);
     setTimeout(function(){
-      speak(pick(['you rang?', 'missed me. say it.', 'back. the menu was cramped.']), 2600);
+      speak(pick(gvSay('back', ['you rang?', 'missed me. say it.', 'back. the menu was cramped.'])), 2600);
       if(!stay){
         var sp = haunts(), p = sp[Math.floor(Math.random()*sp.length)];
         var q = placeGhostie(p[0], p[1]);
@@ -3028,7 +3430,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     try{
       if(localStorage.getItem('exiled.readFile') !== '1') return;
       setTimeout(function(){
-        if(talking || poofed) return;               /* busy or sulking: next time, then */
+        if(talking || poofed || mine) return;       /* not their page to bring up. busy or sulking: next time, then */
         try{ if(localStorage.getItem('exiled.readFile') !== '1') return; localStorage.setItem('exiled.readFile', '2'); }catch(e){ return; }
         speak(pick(['you read my file. rude. accurate though.', "saw you on my page. we're even now.",
                     'my page, huh? i hope you skipped the slander.']), 3400);
@@ -3046,6 +3448,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
      whole window */
   function ghostArea(){
     var W = window.innerWidth, H = window.innerHeight;
+    if(mine && document.body.classList.contains('camp')) return { l: 0, t: 0, r: W, b: H };
     var pane = document.getElementById('termPane'), r = pane && pane.getBoundingClientRect();
     if(!r || !r.width || !r.height) return { l: 0, t: 0, r: W, b: H };
     var b = r.bottom;
@@ -3099,7 +3502,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       gPlaced = true;
       var r = gh.getBoundingClientRect();
       try{ localStorage.setItem('exiled.ghostiePos', JSON.stringify({ x: r.left, y: r.top })); }catch(err){}
-      if(!talking) speak(dragLines[Math.floor(Math.random()*dragLines.length)], 2200);
+      if(!talking) speak(pick(gvSay('drag', dragLines)), 2200);
       setTimeout(function(){ gMoved = false; }, 400);   /* swallow the click that follows */
     }
   }
@@ -3174,7 +3577,36 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
 
   /* wander: drift to a random haunt every so often */
   function onPhone(){ return !!(window.matchMedia && window.matchMedia('(max-width:760px)').matches); }
+  /* at the campfire home it keeps to the fire: one side of it, then the other */
+  function fireside(){
+    var f = !document.body.classList.contains('camp') && window.daFireSpot && window.daFireSpot();
+    if(f){
+      var x = f.x + 62 * f.s, w = gh.offsetWidth;
+      if(x + w > f.side - 4) x = f.side - 4 - w;
+      return [[x, f.y - gh.offsetHeight + (f.top ? -14 : 4 * f.s)]];   /* on a phone: perched on the set, over the glass */
+    }
+    var W = window.innerWidth, H = window.innerHeight, gw = gh.offsetWidth, ghh = gh.offsetHeight, tall = H > W;
+    return (tall ? [[.22, .735], [.78, .735]] : [[.39, .83], [.61, .86]]).map(function(p){ return [p[0] * W - gw / 2, p[1] * H - ghh]; });
+  }
+  /* off to a new place now, if nobody is holding it */
+  function ghostGo(){
+    if(gDrag || poofed || tugBusy) return;
+    if(gPlaced) releaseGhostie();
+    var ox = gh.offsetLeft, oy = gh.offsetTop, p = pick(haunts());
+    gh.style.right = 'auto'; gh.style.bottom = 'auto'; gh.style.left = ox + 'px'; gh.style.top = oy + 'px'; void gh.offsetWidth;
+    placeGhostie(p[0], p[1]);
+  }
+  function ghostCamp(on){
+    if(!mine || gPlaced || gDrag) return;
+    if(!on){ gh.classList.remove('flip'); gh.style.left = gh.style.top = 'auto'; gh.style.right = gh.style.bottom = ''; return; }
+    var ox = gh.offsetLeft, oy = gh.offsetTop, p = fireside()[onPhone() ? 1 : 0];
+    gh.style.right = 'auto'; gh.style.bottom = 'auto'; gh.style.left = ox + 'px'; gh.style.top = oy + 'px'; void gh.offsetWidth;
+    placeGhostie(p[0], p[1]);
+  }
   function haunts(){
+    if(mine && document.body.classList.contains('camp')) return fireside();
+    /* on the set: by the fire about every third time, or always when told to sit */
+    if(mine && window.daFireSpot && (ghStay || Math.random() < .34)){ var fs = window.daFireSpot() && fireside(); if(fs) return fs; }
     /* the right-hand side of the terminal: the text runs down the left */
     var a = ghostArea(), gw = gh.offsetWidth, ghh = gh.offsetHeight, m = 14, w = a.r - a.l, h = a.b - a.t;
     var R = a.r - gw - m, T = a.t + 44, B = a.b - ghh - m;
@@ -3213,7 +3645,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   function tugTry(){
     var k = document.getElementById('daPowerK'), kr = k && k.getBoundingClientRect();
     if(!kr || !kr.width || !tugFree()) return false;
-    var tl = tugLines[Math.floor(Math.random() * tugLines.length)];
+    var tl = pick(gvSay('tug', tugLines));
     if(reduce){ speak(tl, 3200); return true; }
     tugBusy = true;
     var g0 = gh.getBoundingClientRect(), keep = { l: gh.style.left, t: gh.style.top, r: gh.style.right, b: gh.style.bottom, f: gh.classList.contains('flip') };
@@ -3231,7 +3663,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       if(done) return; done = true; steps.forEach(clearTimeout);
       gh.classList.remove('phase', 'flop'); ghTug = 0;
       if(gDrag){ gh.classList.remove('dash'); tugBusy = false; return; }
-      if(radio.playing) speak(['there it is.', 'yes. that.', 'thank you.'][Math.floor(Math.random() * 3)], 1800);
+      if(radio.playing) speak(pick(gvSay('tugOn', ['there it is.', 'yes. that.', 'thank you.'])), 1800);
       if(keep.l && keep.l !== 'auto'){ gh.style.left = keep.l; gh.style.top = keep.t; }
       else { gh.style.left = g0.left + 'px'; gh.style.top = g0.top + 'px'; }
       gh.classList.toggle('flip', keep.f);
@@ -3263,9 +3695,9 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       if(intensity >= 100 && Math.random() < .5){
         gh.classList.add('glitch');
         setTimeout(function(){ gh.classList.remove('glitch'); }, 900);
-        return speak(stormMutters[Math.floor(Math.random()*stormMutters.length)], 2700);
+        return speak(pick(gvSay('storm', stormMutters)), 2700);
       }
-      if(Math.random() < .25) speak(mutters[Math.floor(Math.random()*mutters.length)], 2200);
+      if(Math.random() < .25) speak(pick(gvSay('mutter', mutters)), mine ? 3000 : 2200);
     }, 14000);
   }
 
@@ -6856,6 +7288,8 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     },
     ghostie: function(a){
       var k = (a || '').toLowerCase();
+      if(mine) return /^(fade|outline|vanish|gone|poof|summon|back|full|solid|reset|home)$/.test(k) ? CMDS.ghost(a)
+        : tprint('...nobody. ghostie comes and goes. the fire is where they turn up.\n(' + mine.name + ' is the one with you.  // ghost)', 'dim');
       if(k === 'summon' || k === 'back' || k === 'full' || k === 'solid'){
         if(gMode === 'full') return tprint('she is already here. all of her.', 'dim');
         var wasGone = gMode === 'gone';
@@ -6877,6 +7311,39 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       }
       speak('you rang?', 2200);
       tprint('...something is looking at you.\n(tap her for the doors. drag her anywhere. ghostie reset sends her home.)', 'dim');
+    },
+    /* yours */
+    ghost: function(a){
+      if(!mine) return tprint('ghost: command not found. type help.', 'err');
+      var k = (a || '').toLowerCase().trim(), n = mine.name, nm = /^name(?:\s+(.+))?$/i.exec((a || '').trim());
+      if(nm){
+        if(!nm[1]) return tprint('this one is ' + n + '.  // ghost name something_else', 'dim');
+        return ghostRename(nm[1]).then(function(r){ tprint(r.ok ? (r.same ? 'that is already its name.' : n + ' is ' + mine.name + ' now. nobody else has it.') : 'ghost: ' + (gvWhy[r.reason] || gvWhy.down), r.ok ? 'ok' : 'err'); });
+      }
+      if(k === 'look' || k === 'dress' || k === 'customize'){ ghostLook(true); return tprint(n + ' holds still for you.', 'ok'); }
+      if(k === 'roll'){ ghostReroll(); ghostSave(); ghostDress(vibe.sad); return tprint('static. then ' + n + ', but different.', 'ok'); }
+      if(/^(summon|back|full|solid)$/.test(k)){
+        if(gMode === 'full') return tprint(n + ' is already here. all of them.', 'dim');
+        var was = gMode; ghostMode('full');
+        return tprint(was === 'gone' ? '...a puff of static by the menu. ' + n + ' drifts out.' : 'solid again.', 'ok');
+      }
+      if(k === 'fade' || k === 'outline'){
+        if(gMode === 'fade') return tprint(n + ' is already just an outline.', 'dim');
+        ghostMode('fade'); return tprint(n + ' thins to an outline. still there. still listening.', 'ok');
+      }
+      if(/^(vanish|gone|poof)$/.test(k)){
+        if(gMode === 'gone') return tprint('already gone. the doors are under MENU.', 'dim');
+        ghostMode('gone'); return tprint('poof. the doors are under MENU now.  // ghost summon brings ' + n + ' back', 'ok');
+      }
+      if(k === 'reset' || k === 'home'){
+        if(poofed) return tprint('no one answers.  // ghost summon', 'dim');
+        releaseGhostie(); speak(pick(gvSay('home', ['back to my corner, then.'])), 2400);
+        return tprint(n + ' went back to the corner, free to drift again.', 'ok');
+      }
+      if(k === 'sit' || k === 'stay'){ ghStay = true; ghostGo(); speak(pick(gvSay('sit', [''])), 2800); return tprint(n + ' settles by the fire.  // ghost drift', 'ok'); }
+      if(k === 'drift'){ ghStay = false; ghostGo(); return tprint(n + ' wanders off between the trees.', 'ok'); }
+      if(!k){ tprint('this one is yours: ' + n + '. mood: ' + mine.mood + '.', 'ok'); return tprint('ghost look  //  ghost name  //  ghost roll\nghost fade, vanish, summon  //  ghost sit, drift  //  ghost reset', 'dim'); }
+      tprint('ghost: look, name, roll, fade, vanish, summon, sit, drift or reset', 'err');
     },
     unlock: function(a){
       var k = (a||'').toLowerCase();
@@ -7193,6 +7660,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     var id = ++quickId;
     setTimeout(function(){
       if(id !== quickId || vault.step !== 3) return;
+      if(mine){ ghGuest = true; ghostDress(false); }   /* this one is Ghostie's: they step in for it */
       gh.classList.add('beckon');                   /* before the recall, so a poofed ghostie snaps back */
       ghostieRecall();
       quickOpen = true;
@@ -7206,7 +7674,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       }, QUICK_MS);
     }, 900);
   }
-  function quickClose(){ quickOpen = false; gh.classList.remove('beckon'); }
+  function quickClose(){ quickOpen = false; gh.classList.remove('beckon'); if(ghGuest) setTimeout(function(){ if(quickOpen) return; smudgeAt(gh.getBoundingClientRect()); ghGuest = false; ghostDress(vibe.sad); }, 2600); }
   function quickTaken(){
     quickId++; quickClose();
     vault.step = 4;
@@ -9429,10 +9897,28 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       var b = cv.getBoundingClientRect();
       return { x: b.left + setX + (320 + (DA_MOON_GHOST.x - 320) * daDialK) * R, y: b.top + setY + (241 - 128 * daDialK) * R, w: 43 * daDialK * R };
     };
+    /* the flames' foot, in page pixels, the scale there, and where the set starts beside it (or above it, on a phone) */
+    window.daFireSpot = function(){
+      if(!active() || !boxW) return null;
+      var b = cv.getBoundingClientRect();
+      return { x: b.left + fx, y: b.top + fy, s: fR, side: tallBox ? b.right : b.left + setX + 150 * R, top: tallBox };
+    };
     window.daMoonLand = function(){ moonRise = -1; moonLand = reduce ? -1 : t; kick(); };
     /* her way out: the same landing, run backwards and quicker */
     window.daMoonRise = function(){ moonLand = -1; moonRise = reduce ? -1 : t; kick(); };
     /* how much of her face the moon ghost wears, 0..1 */
+    /* whose outline it is: Ghostie's green and purple, or the visitor's ghost, its wisp and its glow */
+    var wispP = null;
+    function moonWho(){
+      var m = mine && !ghGuest;
+      DA_GH_G = m ? hsl(mine.g, 95, 66) : '124,255,178'; DA_GH_P = m ? hsl((mine.g + 55) % 360, 90, 62) : '185,140,255';
+      return m;
+    }
+    function outline(){
+      if(!moonWho()){ ghostPath(4.2, 6.2); c.stroke(); return; }
+      if(!wispP) wispP = new Path2D(GV_BODY);
+      var lw = c.lineWidth; c.save(); c.scale(0.047, 0.047); c.translate(-128, -128); c.lineWidth = lw / 0.047; c.stroke(wispP); c.restore();
+    }
     function moonFace(){
       var gone = ghEl && ghEl.classList.contains('gone');
       if(moonRise >= 0){ var b = t - moonRise; if(b < 2) return clamp(1 - b / 0.4, 0, 1); moonRise = -1; }
@@ -9446,7 +9932,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       if(moonLand < 0 && (up < 0 || up > 1.9)) return;
       var e = up >= 0 ? up + 0.65 : t - moonLand;   /* rising: the rings spread at once */
       if(e > 2.6) return;
-      c.save(); c.lineJoin = 'round';
+      moonWho(); c.save(); c.lineJoin = 'round';
       /* the outline: from her poof size just above the moon down onto the moon ghost */
       var oe = up >= 0 ? (up < 0.85 ? 0.85 - up : 9) : e;   /* the outline: down onto the moon, or up off it */
       if(oe < 1.3){
@@ -9454,7 +9940,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
         c.save(); c.translate(G.x, oy); c.scale(os, os); c.globalAlpha = oe < 0.9 ? 0.95 : 0.95 * (1 - (oe - 0.9) / 0.4);
         var gg = c.createLinearGradient(-4.2, 0, 4.2, 0); gg.addColorStop(0, 'rgb(' + DA_GH_G + ')'); gg.addColorStop(1, 'rgb(' + DA_GH_P + ')');
         if(!LOWPOWER){ c.shadowColor = 'rgba(' + DA_GH_G + ',.9)'; c.shadowBlur = 8 * R * D; }
-        c.strokeStyle = gg; c.lineWidth = 1.3 / os; ghostPath(4.2, 6.2); c.stroke(); c.restore();
+        c.strokeStyle = gg; c.lineWidth = 1.3 / os; outline(); c.restore();
       }
       /* a soft glow where she lands */
       var ga = e < 0.7 ? e / 0.7 : Math.max(0, 1 - (e - 0.7) / 1.6);
@@ -9695,7 +10181,11 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
         /* G2: while Ghostie is vanished the moon ghost wears her face (closed eyes, smile,
            purple tear, green xo), paler than G0; it all follows the lamp like the rest */
         var mf = moonFace();
-        if(mf > 0){
+        if(mf > 0 && moonWho()){
+          /* the visitor's ghost, asleep in the bowl of the moon, as lit as the lamp */
+          var mz = ghImg.closed && ghImg.closed.cv, ml = Math.min(1, parseFloat(paper.match(/[\d.]+\)$/)[0]) / 0.87);
+          if(mz){ c.save(); c.globalAlpha = mf * (0.35 + 0.65 * ml); c.drawImage(mz, DA_MOON_GHOST.x - 7.6, DA_MOON_GHOST.y - 7.6, 15.2, 15.6); c.restore(); }
+        } else if(mf > 0){
           var pa = parseFloat(paper.match(/[\d.]+\)$/)[0]), lk = Math.min(1, pa / 0.87), fk = 0.95;
           c.save(); c.translate(DA_MOON_GHOST.x, DA_MOON_GHOST.y); c.scale(DA_MOON_GHOST.s, DA_MOON_GHOST.s); c.globalAlpha = mf;
           c.fillStyle = 'rgba(255,236,190,' + Math.min(0.95, pa * 1.06).toFixed(3) + ')'; ghostPath(4.2, 6.2); c.fill();
@@ -10877,8 +11367,8 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       if(party){ y -= hop * 26 * R; rot = tilt; if(daFxOn('wobble')) x += Math.sin(t * 3) * 8 * R * (0.5 + beat); s = 1 + 0.06 * beat; }
       c.save(); c.translate(x, y); c.rotate(rot); c.scale(s, s);
       c.globalAlpha = (0.55 + 0.35 * Math.max(warm, 0.3)) * ghFade;
-      if(!LOWPOWER){ c.shadowColor = party ? 'hsl(' + ((hue + 280) % 360) + ',100%,65%)' : 'rgba(200,230,255,.55)'; c.shadowBlur = (party ? 18 + 30 * beat : 14) * R; }
-      c.drawImage(img, -ghBox.w / 2, -ghBox.h / 2, ghBox.w, ghBox.h);
+      if(!LOWPOWER){ c.shadowColor = party ? 'hsl(' + ((hue + 280) % 360) + ',100%,65%)' : mine && !ghGuest ? gvCol(mine.g, 95, 70, .6) : 'rgba(200,230,255,.55)'; c.shadowBlur = (party ? 18 + 30 * beat : 14) * R; }
+      c.drawImage(img.cv || img, -ghBox.w / 2, -ghBox.h / 2, ghBox.w, ghBox.h);
       c.restore();
     }
 
@@ -12402,7 +12892,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     if(sad === vibe.sad) return;
     vibe.sad = sad; gh.classList.toggle('weepy', sad);
     /* the art's smile flipped: every frame has a frowning twin */
-    for(var f in gf) gf[f].src = 'img/ghostie-' + f + (sad ? '-sad' : '') + '.webp';
+    ghostDress(sad);
     clearInterval(vibe.tears);
     if(sad && !reduce) vibe.tears = setInterval(ghostTear, 650);
   }
@@ -12444,12 +12934,12 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     if(poofed) return;
     var now = Date.now();
     /* that song always gets a word out of them */
-    if(vibe.sad){ vibe.first = false; vibe.said = now; setTimeout(function(){ if(!talking) speak(vibeLines.weepy[Math.floor(Math.random() * vibeLines.weepy.length)], 3200); }, 1500); return; }
+    if(vibe.sad){ vibe.first = false; vibe.said = now; setTimeout(function(){ if(!talking) speak(pick(gvSay('sad', vibeLines.weepy)), 3200); }, 1500); return; }
     if(!vibe.first && (now - vibe.said < 90000 || Math.random() < .4)) return;
     var set = vibe.first ? vibeLines.first : radio.src === 'yt' && radio.mine ? vibeLines.mine
             : radio.src === 'juke' || radio.src === 'da' || /jazz|noir|lounge|swing|sax|blues/i.test(title) ? vibeLines.jazz : vibeLines.any;
     vibe.first = false; vibe.said = now;
-    setTimeout(function(){ if(!talking) speak(set[Math.floor(Math.random() * set.length)], 2800); }, 1200);
+    setTimeout(function(){ if(!talking) speak(pick(gvSay('music', set)), 2800); }, 1200);
   }
 
   /* ── a visitor's own pick ──
@@ -13245,6 +13735,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   var tabCmds = ['help', 'tune', 'radio', 'manifesto', 'menu', 'socials', 'chat', 'ls', 'cat', 'whoami', 'rain', 'fire', 'fx', 'ghostie', 'summon', 'unlock', 'backup', 'restore', 'clear', 'exit'];
   var tabArgs = { ghostie: ['fade', 'vanish', 'summon', 'reset'], radio: ['next', 'off'], tune: ['next', 'off'], fx: ['full', 'regular', 'lite', 'cli'], chat: ['off'] }, tabCycle = null, breachWords = null;
   if(wxLive) Object.keys(WX_WORDS).forEach(function(k){ tabArgs[k] = WX_WORDS[k]; if(tabCmds.indexOf(k) < 0) tabCmds.push(k); });
+  if(mine){ tabCmds.push('ghost'); tabArgs.ghost = ['look', 'name', 'roll', 'fade', 'vanish', 'summon', 'sit', 'drift', 'reset']; }
   if(wxLive){ tabCmds.push('fog', 'moon', 'aurora'); tabArgs.aurora = wxGlows.aurora.concat('hue', 'default'); tabArgs.fog = ['default']; tabArgs.moon = wxMoons.concat('default'); }
   function tabOptions(line){
     if(termTrap) return vault.step === 2 && breachWords && /^\S*$/.test(line) ? { head: '', word: line, list: breachWords } : null;
@@ -13346,7 +13837,8 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     return c.contains('focus-da') ? 'deadair' : c.contains('focus-chat') ? 'livechat' : 'terminal';
   }
   function doorsModesPaint(){
-    var b = gMode === 'gone' ? [['summon', 'summon ghostie']] : gMode === 'fade' ? [['full', 'solid'], ['vanish', 'vanish']] : [['fade', 'fade'], ['vanish', 'vanish']];
+    var b = gMode === 'gone' ? [['summon', 'summon ' + ghName()]] : gMode === 'fade' ? [['full', 'solid'], ['vanish', 'vanish']] : [['fade', 'fade'], ['vanish', 'vanish']];
+    if(mine) b.unshift(['look', 'look']);
     doorsModesEl.innerHTML = b.map(function(x){ return '<button type="button" data-mode="' + x[0] + '">' + x[1] + '</button>'; }).join('');
   }
   function doorsPlace(){
@@ -13407,7 +13899,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     if(campLi) campLi.hidden = !campDev();
     doorsReturn = document.activeElement;
     doorsModesPaint();
-    doorsSayEl.textContent = pick(DOORS_HELLO);
+    doorsSayEl.textContent = pick(gvSay('doors', DOORS_HELLO));
     /* whatever she was saying, the bubble becomes the doors */
     ++sayId; clearInterval(flapIv); talking = false; say.classList.remove('on');
     doorsEl.hidden = false; doorsEl.classList.remove('on', 'more');
@@ -13436,7 +13928,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   doorsSpeak = function(text, ms){
     if(!doorsIsOpen() || doorsFrom !== 'ghost') return false;
     doorsSayEl.textContent = text; clearTimeout(doorsSayT);
-    doorsSayT = setTimeout(function(){ doorsSayEl.textContent = pick(DOORS_HELLO); }, ms);
+    doorsSayT = setTimeout(function(){ doorsSayEl.textContent = pick(gvSay('doors', DOORS_HELLO)); }, ms);
     return true;
   };
   menuBtns.forEach(function(b){ b.addEventListener('click', function(){ if(menuAt !== b && doorsIsOpen()) doorsShut(true); menuAt = b; doorsToggle('menu'); }); });
@@ -13473,7 +13965,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       return;
     }
     var mb = e.target.closest && e.target.closest('[data-mode]');
-    if(mb){ var m = mb.getAttribute('data-mode'); ghostMode(m === 'vanish' ? 'gone' : m === 'summon' ? 'full' : m); return; }
+    if(mb){ var m = mb.getAttribute('data-mode'); if(m === 'look') return ghostLook(true); ghostMode(m === 'vanish' ? 'gone' : m === 'summon' ? 'full' : m); return; }
     var a = e.target.closest && e.target.closest('a.node');
     if(!a) return;
     if(a === wikiNode && wikiState < 2){ wikiJolt(); return; }        /* stays open: the taps happen here */
@@ -13493,7 +13985,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   function doorGo(id){
     var d = DOORS.filter(function(x){ return x.id === id; })[0];
     if(!d || !d.el) return;
-    if(id === 'wiki' && wikiState < 2) return tprint(wikiState ? 'wiki: jammed. the door needs hitting. tap ghostie, then WIKI, three times.' : 'wiki: no signal. the channel is sealed.', 'dim');
+    if(id === 'wiki' && wikiState < 2) return tprint(wikiState ? 'wiki: jammed. the door needs hitting. tap ' + ghName() + ', then WIKI, three times.' : 'wiki: no signal. the channel is sealed.', 'dim');
     if(id === 'redacted' && !red.getAttribute('href')) return tprint('[REDACTED]: 404 // this file does not exist', 'err');
     d.el.click();
   }
@@ -13818,8 +14310,8 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     var r = el.getBoundingClientRect();
     campEl.style.setProperty('--cx', Math.round(r.left + r.width / 2) + 'px'); campEl.style.setProperty('--cy', Math.round(r.top + r.height / 2) + 'px');
   }
-  function campShow(){ campEl.hidden = false; document.body.classList.add('camp'); campKick(); }
-  function campHide(){ campEl.hidden = true; document.body.classList.remove('camp'); campEl.className = ''; }
+  function campShow(){ campEl.hidden = false; document.body.classList.add('camp'); campKick(); ghostCamp(true); }
+  function campHide(){ campEl.hidden = true; document.body.classList.remove('camp'); campEl.className = ''; ghostCamp(false); }
   /* where you are when you step out: the radio on DEAD AIR, the arcade in TEKNOA 2D, else the computer */
   function campFrom(){ var c = document.body.classList; return c.contains('focus-da') ? 'radio' : c.contains('page-game') ? 'arcade' : 'pc'; }
   function campOpen(quiet){
