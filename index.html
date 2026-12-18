@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-YNXYKgbT+h4yq7OuetwTb9xCIJSsFHuJtN6I0BYUzuk=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-D1SPj3yAzcpKBdf74ChC6jWR68HXzWP/BVIu4a4wkGU=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -3471,6 +3471,8 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   function ghostArea(){
     var W = window.innerWidth, H = window.innerHeight;
     if(mine && document.body.classList.contains('camp')) return { l: 0, t: 0, r: W, b: H };
+    /* on the DEAD AIR set the pane is the little CMD screen, not her room */
+    if(document.body.classList.contains('da-full')) return { l: 0, t: 0, r: W, b: H };
     var pane = document.getElementById('termPane'), r = pane && pane.getBoundingClientRect();
     if(!r || !r.width || !r.height) return { l: 0, t: 0, r: W, b: H };
     var b = r.bottom;
@@ -5386,6 +5388,16 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     if(cm && ambCustom.moon){ if(!bloodMoon) bloodMoonRise(true); }
     else if(typeof r === 'number' && !isNaN(r) && (r !== intensity || bloodMoon)) setRain(r);
     ambSet(true, true);
+  }
+  /* the sky as a first visit finds it: rain, fire and looks. the sounds keep their switches */
+  function skyReset(){
+    var P = ambPresetMix['default'];
+    if(wxLive){ Object.keys(wx).forEach(function(k){ wx[k] = WX_WORDS[k] ? 'default' : null; }); wxSet('rain', 'default'); }
+    setFire(P.fire); setRain(P.rain); ambCustomMark();
+  }
+  function skyPlain(){
+    var P = ambPresetMix['default'];
+    return !bloodMoon && intensity === P.rain && fireLvl === P.fire && (!wxLive || Object.keys(wx).every(function(k){ return !wx[k] || wx[k] === 'default'; }));
   }
   function ambPaint(){
     var on = ambAll.getAttribute('aria-pressed') === 'true', names = [];
@@ -7383,7 +7395,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   function prompt(){ return (mindscapeOpen ? 'root@mindscape' : whoAmI() + '@exiled') + ':~$'; }
 
   var CMDS = {
-    help: function(){ tprint('commands:\n  help       this\n  tune       DEAD AIR. same as radio\n  radio      tune in  //  radio next, radio off\n  manifesto  the notice, in full\n  menu       the doors, as links\n  socials    where the signal leaks out\n  chat       listen in on the chat\n  ls         list files\n  cat FILE   read a file\n  whoami     identify\n' + (wxLive ? '  rain N     0-100 (75+ lightning, 100 storm)  //  rain blue, rain gold 60\n  fire N     0-100 (0 out, 100 a rage)  //  fire violet, fire black 80\n  lightning  LOOK. the rain decides how much\n  fog N      0-100  //  fog default follows the rain\n  moon       lists them  //  moon 7, moon saturn\n  aurora N   0-100  //  aurora ice, aurora hue 200\n             any of these alone shows its looks\n' : '  rain N     set rain 0-100 (75+ lightning, 100 storm)\n  fire N     set the campfire 0-100 (0 out, 100 a rage)\n') + '  fx MODE    full, regular, lite or cli\n  ghostie    she answers  //  ghostie fade, vanish, summon, reset\n  summon X   ...\n  unlock     ...\n  backup     keep a copy of what you earned\n  restore    bring a copy back\n  clear      wipe\n  exit       leave', 'dim'); },
+    help: function(){ tprint('commands:\n  help       this\n  tune       DEAD AIR. same as radio\n  radio      tune in  //  radio next, radio off\n  manifesto  the notice, in full\n  menu       the doors, as links\n  socials    where the signal leaks out\n  chat       listen in on the chat\n  ls         list files\n  cat FILE   read a file\n  whoami     identify\n' + (wxLive ? '  rain N     0-100 (75+ lightning, 100 storm)  //  rain blue, rain gold 60\n  fire N     0-100 (0 out, 100 a rage)  //  fire violet, fire black 80\n  lightning  LOOK. the rain decides how much\n  fog N      0-100  //  fog default follows the rain\n  moon       lists them  //  moon 7, moon saturn\n  aurora N   0-100  //  aurora ice, aurora hue 200\n             any of these alone shows its looks\n' : '  rain N     set rain 0-100 (75+ lightning, 100 storm)\n  fire N     set the campfire 0-100 (0 out, 100 a rage)\n') + '  background dusk, night, storm, default\n  fx MODE    full, regular, lite or cli\n  ghostie    she answers  //  ghostie fade, vanish, summon, reset\n  summon X   ...\n  unlock     ...\n  backup     keep a copy of what you earned\n  restore    bring a copy back\n  clear      wipe\n  exit       leave', 'dim'); },
     ls: function(a){ var all = /^-\w*a/.test(a || ''); tprint(Object.keys(FILES).filter(function(f){ return f[0] !== '.' || mindscapeOpen || all; }).map(function(f){ return (FILES[f].locked && !mindscapeOpen ? '<span class="err">-r--------</span>  ' : '<span class="ok">-rw-r--r--</span>  ') + f; }).join('\n')); },
     cat: function(a){
       if(!a) return tprint('cat: what file?', 'err');
@@ -7422,6 +7434,15 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       ambSave(); ambCustomMark(); ambTick(); ambPlan();
       tprint('fire set to ' + fireLvl + (fireLvl >= 100 ? '  // A RAGE. stand back.' : fireLvl >= 75 ? '  // roaring' : fireLvl ? '' : '  // out. only the coals.'), 'ok');
     },
+    /* the sky by name, and the way back to how a first visit finds it */
+    background: function(a){
+      var k = String(a || '').toLowerCase().trim(), lv = { dusk: 0, night: 20, storm: 80 };
+      if(k === 'default' || k === 'reset'){ skyReset(); return tprint('background: back to default', 'ok'); }
+      if(!lv.hasOwnProperty(k)) return tprint((k ? 'background: no such sky.' : 'background') + '\n  background default   how it was when you first came\n  background dusk, night or storm\n  rain 0-100 is anything in between', k ? 'err' : 'dim');
+      setRain(lv[k]); ambCustomMark();
+      tprint('background: ' + k, 'ok');
+    },
+    bg: function(a){ CMDS.background(a); },
     lightning: function(a){
       if(!wxLive) return tprint('lightning: command not found. type help.', 'err');
       wxTake('lightning', a);
@@ -8177,13 +8198,13 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     { t: 'Poltergizzard', f: 'jukebox/deadair/poltergizzard.mp3', d: 175, a: 'Gilly' },
     { t: 'Find the Well', f: 'jukebox/deadair/find-the-well.mp3', d: 214, a: 'øms' },
     { t: 'Dead Branch', f: 'jukebox/deadair/dead-branch.mp3', d: 151, a: 'øms' },
-    { t: 'Working for What', f: 'jukebox/deadair/working-for-what.mp3', d: 180, a: 'øms' },
-    { t: 'Son of a Witch', f: 'jukebox/deadair/son-of-a-witch.mp3', d: 255, a: 'øms' },
-    { t: 'Magnetic', f: 'jukebox/deadair/magnetic.mp3', d: 265, a: 'øms' },
-    { t: "Morningstar's Bastard", f: 'jukebox/deadair/morningstars-bastard.mp3', d: 277, a: 'øms' },
-    { t: 'Let It Fall', f: 'jukebox/deadair/let-it-fall.mp3', d: 200, a: 'øms' },
-    { t: 'Porchlight Letters', f: 'jukebox/deadair/porchlight-letters.mp3', d: 96, a: 'øms' },
-    { t: 'After Hours Static', f: 'jukebox/deadair/after-hours-static.mp3', d: 90, a: 'øms' },
+    { t: 'Working for What', f: 'jukebox/deadair/working-for-what.mp3', d: 180, a: 'øms', v: 1 },
+    { t: 'Son of a Witch', f: 'jukebox/deadair/son-of-a-witch.mp3', d: 255, a: 'øms', v: 1 },
+    { t: 'Magnetic', f: 'jukebox/deadair/magnetic.mp3', d: 265, a: 'øms', v: 1 },
+    { t: "Morningstar's Bastard", f: 'jukebox/deadair/morningstars-bastard.mp3', d: 277, a: 'øms', v: 1 },
+    { t: 'Let It Fall', f: 'jukebox/deadair/let-it-fall.mp3', d: 200, a: 'øms', v: 1 },
+    { t: 'Porchlight Letters', f: 'jukebox/deadair/porchlight-letters.mp3', d: 96, a: 'øms', v: 1 },
+    { t: 'After Hours Static', f: 'jukebox/deadair/after-hours-static.mp3', d: 90, a: 'øms', v: 1 },
     { t: 'Afterparty', f: 'jukebox/deadair/afterparty.mp3', d: 210, a: "Ur Mommy's AI" },
     { t: 'Ash Garden', f: 'jukebox/deadair/ash-garden.mp3', d: 210, a: 'Dr. Dank' },
     { t: 'Bass Religion', f: 'jukebox/deadair/bass-religion.mp3', d: 195, a: 'Punkimonkey' },
@@ -8413,7 +8434,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     RADIO_DA_SONGS.forEach(function(t){
       var f = t.f.replace(/^jukebox\//, '');
       if(seen[f]) return; seen[f] = 1;
-      out.push({ t: t.t, f: f, d: t.d, a: t.a });
+      out.push({ t: t.t, f: f, d: t.d, a: t.a, v: t.v });
     });
     return out;
   })();
@@ -8547,7 +8568,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     if(!juke.started) return jukeGo(juke.idx, true);
     var p = jukeAudio().play(); if(p && p.catch) p.catch(function(){});
   }
-  /* the artist under a title. his own songs never show a readable name: the
+  /* the artist under a title. the songs he sings never show a readable name: the
      credit is a .nul, whose text is always nulText (so code that reads it back
      gets the same thing every time) and whose look is drawn in attributes */
   function nulDraw(n){
@@ -8564,9 +8585,11 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     if(document.hidden) return;
     [].filter.call(nulEls, function(n){ var r = n.getBoundingClientRect(); return r.width && r.bottom > 0 && r.top < window.innerHeight; }).forEach(nulDraw);
   }
+  /* a song's credit: the ones he sings (v: 1) are scrambled, his instrumentals aren't */
+  function daWho(t){ return t.v && t.a === 'øms' ? nulText : t.a || ''; }
   function daBy(el, who, pre){
     pre = who ? pre || '' : '';
-    if(who !== 'øms' && who !== nulText){ el.textContent = who ? pre + who : ''; return; }
+    if(who !== nulText){ el.textContent = who ? pre + who : ''; return; }
     if(el.querySelector && el.querySelector('.nul') && el.textContent === pre + nulText) return;
     el.textContent = pre;
     var n = document.createElement('span'), s = document.createElement('s'); n.className = 'nul';
@@ -8580,7 +8603,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   function jukeShow(){
     if(radio.src !== 'juke') return;
     rNow.textContent = juke.started ? RADIO_JUKE[juke.idx].t : jukeOpenCount() ? 'dead air // press tune in' : 'locked // tune in to DEAD AIR';
-    daBy(rBy, juke.started ? RADIO_JUKE[juke.idx].a : '', 'by ');
+    daBy(rBy, juke.started ? daWho(RADIO_JUKE[juke.idx]) : '', 'by ');
     radioPaint();
     ghostVibe(radio.playing, radio.playing && RADIO_JUKE[juke.idx].t);
   }
@@ -8623,7 +8646,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
         return;
       }
       s.textContent = t.t; d.textContent = jukeTime(t.d); p.textContent = '☆';
-      if(t.a){ var by = document.createElement('small'); by.className = 'j-by'; daBy(by, t.a); s.appendChild(by); }
+      if(t.a){ var by = document.createElement('small'); by.className = 'j-by'; daBy(by, daWho(t)); s.appendChild(by); }
       b.appendChild(s); b.appendChild(d);
       b.addEventListener('click', function(){ if(radio.src !== 'juke'){ radioSource('juke'); radioStopBg(); } jukeGo(i, true); });
       p.addEventListener('click', function(){ jukePick(t.f); });
@@ -8789,7 +8812,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     var rk = document.createElement('i'); rk.className = 'ch-rk'; rk.textContent = r.rank;
     var nm = document.createElement('span'); nm.className = 'ch-nm';
     var b = document.createElement('b'); b.textContent = t ? t.t : 'signal lost';
-    var a = document.createElement('small'); daBy(a, t ? (t.a || 'unknown') : 'off the air');
+    var a = document.createElement('small'); daBy(a, t ? (daWho(t) || 'unknown') : 'off the air');
     nm.appendChild(b); nm.appendChild(a);
     var mv = document.createElement('span'); mv.className = 'ch-mv';
     var up = document.createElement('em'), wk = document.createElement('small');
@@ -9260,6 +9283,19 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
      first, the story order never. deal(max, avoid): only a clip that fits,
      and not one in avoid (unless nothing else is left) */
   var DA_LONG = 90, DA_LONG_GAP = 6;
+  /* a deck holds half the long pieces, the other half the next day, and deals
+     them evenly through the short ones. (the whole lot in shuffled order left
+     a few for the end of the deck, where they aired one after the other) */
+  function daTxPool(n){
+    var rank = {};
+    RADIO_DA_TX.filter(function(t){ return t.d >= DA_LONG; }).sort(function(a, b){ return daHash(daId(a)) - daHash(daId(b)); }).forEach(function(t, i){ rank[daId(t)] = i; });
+    return RADIO_DA_TX.filter(function(t){ return t.d < DA_LONG || (rank[daId(t)] + n) % 2 === 0; });
+  }
+  function daSpread(deck){
+    var L = deck.filter(function(t){ return t.d >= DA_LONG; }), out = deck.filter(function(t){ return t.d < DA_LONG; }), step = deck.length / (L.length || 1);
+    L.forEach(function(t, i){ out.splice(Math.floor((i + 0.5) * step), 0, t); });
+    return out;
+  }
   var DA_CHAIN_PREV = (function(){
     var on = {}, m = {};
     RADIO_DA_TX.forEach(function(t){ on[t.t] = 1; });
@@ -9276,7 +9312,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     function spaced(t){ return (!prev || t.cat !== prev.cat) && (t.d < DA_LONG || sinceLong >= DA_LONG_GAP); }
     var longest = false;
     function find(test){ var k = -1; for(var j = at; j < deck.length; j++) if(test(deck[j])){ if(!longest) return j; if(k < 0 || deck[j].d > deck[k].d) k = j; } return k; }
-    function fresh(){ deck = daHoldBack(daWheel(RADIO_DA_TX, d, 'tx', from || 0), recent, DA_TX_HOLD); at = 0; aired = {}; }
+    function fresh(){ deck = daSpread(daHoldBack(daWheel(daTxPool(d + cyc++), d, 'tx', from || 0), recent, DA_TX_HOLD)); at = 0; aired = {}; }
     /* strict: only to fill the end of a part, where a few seconds of dead
        air beat a clip that's kept clear for what follows */
     function took(t){ aired[t.t] = 1; prev = t; sinceLong = t.d >= DA_LONG ? 0 : sinceLong + 1; recent.push(daId(t)); if(recent.length > DA_TX_HOLD) recent.shift(); return t; }
@@ -9305,7 +9341,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       if(!RADIO_DA_TX.length) return [];
       if(at >= deck.length - DA_THIN) fresh();
       var held = {}; recent.forEach(function(x){ held[x] = 1; });
-      return deck.slice(at).filter(function(t){ return !held[daId(t)] && t !== prev && inOrder(t) && !(avoid && avoid[daId(t)]); });
+      return deck.slice(at).filter(function(t){ return !held[daId(t)] && t !== prev && inOrder(t) && (t.d < DA_LONG || sinceLong >= DA_LONG_GAP) && !(avoid && avoid[daId(t)]); });
     };
     next.take = function(t){ var j = deck.indexOf(t); if(j < at) return null; deck.splice(j, 1); deck.splice(at++, 0, t); return took(t); };
     return next;
@@ -11519,7 +11555,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       else if(bi === 0){
         var item = da.started ? da.queue[da.idx] : null;
         if(!da.started) title = 'DEAD AIR';
-        else if(item && item.type === 'song'){ title = item.item.t; by = item.item.a || ''; }
+        else if(item && item.type === 'song'){ title = item.item.t; by = daWho(item.item); }
         else title = 'ON THE MIC';
       } else { title = rNow.textContent || ''; by = (rBy.textContent || '').replace(/^by\s+/i, ''); }
       var key = title + '|' + by;
@@ -12618,6 +12654,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   if(dmVol && dmVol.addEventListener) dmVol.addEventListener('input', function(){ rVol.value = dmVol.value; rVol.dispatchEvent(new Event('input')); if(typeof knobsPaint === 'function') knobsPaint(); });
   var dvResetB = document.getElementById('dvReset'), dvCloseB = document.getElementById('dvClose');
   if(dvResetB && dvResetB.addEventListener) dvResetB.addEventListener('click', function(){
+    if(!skyPlain()) skyReset();   /* the sky behind the set too */
     DA_VFX_KEYS.forEach(function(k){ document.body.classList.remove('vfx-no' + k); });
     daVizStyle = 'mirror';
     if(typeof daMiniSet === 'function') daMiniSet(false);
@@ -12674,7 +12711,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     if(!daOnEl) return;
     var b = daOnEl.firstChild, sm = daOnEl.lastChild;
     if(b.classList) b.classList.remove('rolling');
-    if(item && item.type === 'song'){ b.textContent = item.item.t; daBy(sm, item.item.a, 'by '); }
+    if(item && item.type === 'song'){ b.textContent = item.item.t; daBy(sm, daWho(item.item), 'by '); }
     /* a voice clip: the page heading and the screen's corner already say DEAD AIR */
     else if(item){ b.textContent = 'ON THE MIC'; sm.textContent = ''; }
     else { b.textContent = ''; sm.textContent = ''; }
@@ -12706,7 +12743,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       var song = item.type === 'song';
       navigator.mediaSession.metadata = new MediaMetadata({
         title: song ? item.item.t : 'on the mic',
-        artist: song ? (item.item.a === 'øms' ? nulText : item.item.a || 'DEAD AIR') : 'DEAD AIR',
+        artist: song ? daWho(item.item) || 'DEAD AIR' : 'DEAD AIR',
         album: 'EXiLED RADIO · DEAD AIR',
         artwork: [{ src: 'img/icon-180.png', sizes: '180x180', type: 'image/png' }]
       });
@@ -12719,7 +12756,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     daTagStop();
     var item = da.queue[da.idx];
     if(!item){ if(timer) timer.textContent = ''; radioPaint(); return; }
-    if(item.type === 'song'){ rNow.textContent = item.item.t; daBy(rBy, item.item.a, 'by '); }
+    if(item.type === 'song'){ rNow.textContent = item.item.t; daBy(rBy, daWho(item.item), 'by '); }
     else { rNow.textContent = 'ON THE MIC'; rBy.textContent = ''; if(timer) timer.textContent = ''; }
     var phase = 'DEAD AIR';
     daPhaseEl.textContent = phase;
@@ -13905,8 +13942,8 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
      lists, so the hidden ones stay hidden, and summon / unlock targets are
      never offered. After cat: the files ls would show. During the password
      crack: the words in the dump on screen. */
-  var tabCmds = ['help', 'tune', 'radio', 'manifesto', 'menu', 'socials', 'chat', 'ls', 'cat', 'whoami', 'rain', 'fire', 'fx', 'ghostie', 'summon', 'unlock', 'backup', 'restore', 'clear', 'exit'];
-  var tabArgs = { ghostie: ['fade', 'vanish', 'summon', 'reset'], radio: ['next', 'off'], tune: ['next', 'off'], fx: ['full', 'regular', 'lite', 'cli'], chat: ['off'] }, tabCycle = null, breachWords = null;
+  var tabCmds = ['help', 'tune', 'radio', 'manifesto', 'menu', 'socials', 'chat', 'ls', 'cat', 'whoami', 'rain', 'fire', 'background', 'fx', 'ghostie', 'summon', 'unlock', 'backup', 'restore', 'clear', 'exit'];
+  var tabArgs = { ghostie: ['fade', 'vanish', 'summon', 'reset'], radio: ['next', 'off'], tune: ['next', 'off'], fx: ['full', 'regular', 'lite', 'cli'], chat: ['off'], background: ['default', 'dusk', 'night', 'storm'] }, tabCycle = null, breachWords = null;
   if(wxLive) Object.keys(WX_WORDS).forEach(function(k){ tabArgs[k] = WX_WORDS[k]; if(tabCmds.indexOf(k) < 0) tabCmds.push(k); });
   if(mine){ tabCmds.push('ghost'); tabArgs.ghost = ['look', 'name', 'roll', 'fade', 'vanish', 'summon', 'sit', 'drift', 'reset']; }
   if(wxLive){ tabCmds.push('fog', 'moon', 'aurora'); tabArgs.aurora = wxGlows.aurora.concat('hue', 'default'); tabArgs.fog = ['default']; tabArgs.moon = wxMoons.concat('default'); }
