@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-D1SPj3yAzcpKBdf74ChC6jWR68HXzWP/BVIu4a4wkGU=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Xs+hYE3CKlEXmIoAi0pfLoUFhghSQQAFaQ3nkGk+T44=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -1671,8 +1671,7 @@ body.da-full #gvGuest{z-index:30}
 #gvBox .gv-me{position:relative;width:100%;aspect-ratio:256/263;filter:drop-shadow(0 0 16px var(--gv-glow));animation:bob 4.2s ease-in-out infinite}
 #gvBox .gv-me img,#gvBox .gv-me svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 #gvBox label,#gvBox .gv-h{display:block;font-size:.62rem;letter-spacing:.16em;color:var(--lavender);margin:0 0 .3rem}
-#gvBox .gv-name{display:flex;gap:.35rem}
-#gvBox .gv-name input{flex:1 1 auto;min-width:0;font:inherit;font-size:1rem;color:var(--ice);background:rgba(5,6,11,.9);border:1px solid var(--violet);padding:.42rem .5rem;border-radius:0}
+#gvBox .gv-nm{display:block;font-size:1.05rem;color:var(--ice);overflow-wrap:anywhere}
 #gvBox .gv-b{font-size:.66rem;letter-spacing:.12em;color:var(--lavender);background:none;border:1px solid var(--violet);padding:.5rem .6rem;min-height:2.3rem}
 #gvBox .gv-b:hover{border-color:var(--lavender);color:var(--ice)}
 #gvBox .gv-note{font-size:.66rem;line-height:1.45;min-height:1.95em;margin:.4rem 0 0;color:var(--lavender)}
@@ -2481,7 +2480,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       <form class="chat-say" id="chatSay" hidden autocomplete="off">
         <button type="button" class="bdg" id="chatBadge" aria-label="badge" aria-expanded="false" title="your badge"></button>
         <button type="button" class="c" id="chatCol" aria-label="name colour" aria-expanded="false"></button>
-        <input class="h" id="chatHandle" maxlength="25" placeholder="name" aria-label="your name">
+        <input class="h" id="chatHandle" maxlength="200" placeholder="name" aria-label="your name">
         <input class="m" id="chatInput" maxlength="400" placeholder="say something" aria-label="message">
         <button type="submit">SEND</button>
         <div class="cols" id="chatCols" role="group" aria-label="pick a name colour" hidden></div>
@@ -3185,17 +3184,6 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   }
   function gvWear(thumbs){ ghostSave(); ghostDress(vibe.sad); gvPaint(thumbs); }
   function gvNote(t, cls){ var n = gvBox && gvBox.querySelector('.gv-note'); if(n){ n.textContent = t; n.className = 'gv-note' + (cls ? ' ' + cls : ''); } }
-  var gvWhy = { taken: 'somebody already haunts under that one.', name: '2 to 18 letters and numbers, with a single . _ or - between. not every word is allowed.', slow: 'enough names for one day. try tomorrow.', closed: 'no signal. it keeps its old name for now.', down: 'no signal. it keeps its old name for now.' };
-  /* a new name, held before it is worn. says how it went */
-  function ghostRename(raw){
-    var n = String(raw || '').trim().replace(/\s+/g, '_');
-    if(n === mine.name && mine.kept) return Promise.resolve({ ok: true, name: n, same: true });
-    if(!/^[a-z0-9]+([._-][a-z0-9]+){0,3}$/i.test(n) || n.length < 2 || n.length > 18 || !/[a-z]/i.test(n)) return Promise.resolve({ ok: false, reason: 'name' });
-    return ghostClaim([n]).then(function(d){
-      if(d.ok && d.name){ mine.name = d.name; mine.kept = 1; ghostSave(); ghostTag(); }
-      return d;
-    });
-  }
   function ghostReroll(){ var r = ghostRoll(); ['e', 'm', 'p', 'b', 'g'].forEach(function(k){ mine[k] = r[k]; }); }
   function gvMake(){
     var d = document.createElement('div'), tr = []; d.id = 'gvBox'; d.hidden = true;
@@ -3203,27 +3191,16 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     for(var h = 0; h <= 360; h += 30) tr.push(h);
     function track(s, l){ return 'linear-gradient(90deg,' + tr.map(function(x){ return 'hsl(' + x + ' ' + s + '% ' + l + '%)'; }).join(',') + ')'; }
     d.innerHTML = '<div class="gv-top"><div class="gv-me" aria-hidden="true"><img alt=""><svg viewBox="0 0 256 263"></svg></div><div>' +
-      '<label for="gvName">NAME</label><div class="gv-name"><input id="gvName" maxlength="18" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><button type="button" class="gv-b" data-gv="keep">KEEP</button></div>' +
-      '<p class="gv-note" role="status"></p><button type="button" class="gv-b" data-gv="name">ANOTHER NAME</button></div></div>' +
+      '<span class="gv-h">NAME</span><b class="gv-nm"></b><p class="gv-note" role="status"></p></div></div>' +
       GV_PARTS.map(function(p){ return '<div class="gv-row"><span class="gv-h" id="gvH-' + p[0] + '">' + p[1] + '</span><div class="gv-set' + (p[2].length < 7 ? ' six' : '') + '" role="radiogroup" aria-labelledby="gvH-' + p[0] + '">' +
         p[2].map(function(n, i){ return '<button type="button" role="radio" data-part="' + p[0] + '" data-i="' + i + '" aria-label="' + n + '" title="' + n + '"><img alt=""></button>'; }).join('') + '</div></div>'; }).join('') +
       '<div class="gv-hues"><div><label for="gvHue-b">BODY</label><input type="range" id="gvHue-b" min="0" max="359" style="--gv-track:' + track(64, 79) + '"></div><div><label for="gvHue-g">GLOW</label><input type="range" id="gvHue-g" min="0" max="359" style="--gv-track:' + track(95, 62) + '"></div></div>' +
       '<div class="gv-end"><button type="button" class="gv-b" data-gv="roll">ROLL A LOOK</button><button type="button" class="gv-b" data-gv="undo">UNDO</button><button type="button" class="gv-b go" data-gv="done">DONE</button></div>';
     document.body.appendChild(d); gvBox = d;
-    var nameIn = document.getElementById('gvName');
-    function keep(){
-      gvNote('asking...');
-      ghostRename(nameIn.value).then(function(r){
-        if(r.ok){ nameIn.value = mine.name; gvNote(r.same ? 'that is already its name.' : mine.name + '. nobody else has it.', 'ok'); }
-        else gvNote(gvWhy[r.reason] || gvWhy.down, 'err');
-      });
-    }
     d.addEventListener('click', function(e){
       var b = e.target.closest && e.target.closest('button'); if(!b) return;
       if(b.hasAttribute('data-part')){ mine[b.getAttribute('data-part')] = +b.getAttribute('data-i'); return gvWear(60); }
       var a = b.getAttribute('data-gv');
-      if(a === 'keep') return keep();
-      if(a === 'name'){ nameIn.value = ghostRollName(); gvNote('KEEP makes it the one.'); return; }
       if(a === 'roll'){ ghostReroll(); return gvWear(true); }
       if(a === 'undo'){ ['e', 'm', 'p', 'b', 'g'].forEach(function(k){ mine[k] = gvWas[k]; }); return gvWear(true); }
       if(a === 'done') ghostLook(false);
@@ -3231,7 +3208,6 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     d.addEventListener('input', function(e){ var m = /^gvHue-([bg])$/.exec(e.target.id); if(m){ mine[m[1]] = +e.target.value; gvWear(180); } });
     d.addEventListener('keydown', function(e){
       if(e.key === 'Escape'){ e.stopPropagation(); e.preventDefault(); return ghostLook(false); }
-      if(e.target === nameIn){ if(e.key === 'Enter'){ e.preventDefault(); keep(); } e.stopPropagation(); return; }
       var part = e.target.getAttribute && e.target.getAttribute('data-part'), step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
       if(part && step){
         e.preventDefault(); var all = d.querySelectorAll('[data-part="' + part + '"]'), i = (mine[part] + step + all.length) % all.length;
@@ -3251,7 +3227,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       if(!gvBox) gvMake();
       if(doorsShut) doorsShut(true);
       gvWas = {}; for(var k in mine) gvWas[k] = mine[k];
-      gvBack = document.activeElement; gvBox.hidden = false; document.getElementById('gvName').value = mine.name; gvNote('mood: ' + mine.mood + '. it keeps that one.');
+      gvBack = document.activeElement; gvBox.hidden = false; gvBox.querySelector('.gv-nm').textContent = mine.name; gvNote('mood: ' + mine.mood + '. it keeps both.');
       gvPaint(true); gvBox.scrollTop = 0; void gvBox.offsetWidth; gvBox.classList.add('on');
       setTimeout(function(){ var c = gvBox.querySelector('[data-part="e"][aria-checked=true]'); if(c) c.focus({ preventScroll: true }); }, 40);
     } else if(gvBox && !gvBox.hidden){
@@ -6738,6 +6714,8 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   function liveChat(){
     var say    = document.getElementById('chatSay');
     var hEl    = document.getElementById('chatHandle');
+    /* a name stops at 25 letters. anything after a # isn't part of it and isn't cut */
+    if(hEl && hEl.addEventListener) hEl.addEventListener('input', function(){ if(hEl.value.indexOf('#') < 0 && hEl.value.length > 25) hEl.value = hEl.value.slice(0, 25); });
     if(hEl) hEl.addEventListener('input', function(){
       var v = hEl.value, cut = v.indexOf('#');
       var name = cut >= 0 ? v.slice(0, cut) : v, rest = cut >= 0 ? v.slice(cut) : '';
@@ -7507,10 +7485,9 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     /* yours */
     ghost: function(a){
       if(!mine) return tprint('ghost: command not found. type help.', 'err');
-      var k = (a || '').toLowerCase().trim(), n = mine.name, nm = /^name(?:\s+(.+))?$/i.exec((a || '').trim());
+      var k = (a || '').toLowerCase().trim(), n = mine.name, nm = /^name\b/.test(k);
       if(nm){
-        if(!nm[1]) return tprint('this one is ' + n + '.  // ghost name something_else', 'dim');
-        return ghostRename(nm[1]).then(function(r){ tprint(r.ok ? (r.same ? 'that is already its name.' : n + ' is ' + mine.name + ' now. nobody else has it.') : 'ghost: ' + (gvWhy[r.reason] || gvWhy.down), r.ok ? 'ok' : 'err'); });
+        return tprint('this one is ' + n + '. it came with the name.', 'dim');
       }
       if(k === 'look' || k === 'dress' || k === 'customize'){ ghostLook(true); return tprint(n + ' holds still for you.', 'ok'); }
       if(k === 'roll'){ ghostReroll(); ghostSave(); ghostDress(vibe.sad); return tprint('static. then ' + n + ', but different.', 'ok'); }
@@ -7536,8 +7513,8 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
       if(/^visit/.test(k) && daOwnerKey()) return tprint(ghostieVisit(k.slice(6)) ? 'somebody is coming through the trees.' : 'nobody comes. it takes a fire, and ' + n + ' awake beside it.', 'dim');
       if(k === 'sit' || k === 'stay'){ ghStay = true; ghostGo(); speak(pick(gvSay('sit', [''])), 2800); return tprint(n + ' settles by the fire.  // ghost drift', 'ok'); }
       if(k === 'drift'){ ghStay = false; ghostGo(); return tprint(n + ' wanders off between the trees.', 'ok'); }
-      if(!k){ tprint('this one is yours: ' + n + '. mood: ' + mine.mood + '.', 'ok'); return tprint('ghost look  //  ghost name  //  ghost roll\nghost fade, vanish, summon  //  ghost sit, drift  //  ghost reset', 'dim'); }
-      tprint('ghost: look, name, roll, fade, vanish, summon, sit, drift or reset', 'err');
+      if(!k){ tprint('this one is yours: ' + n + '. mood: ' + mine.mood + '.', 'ok'); return tprint('ghost look  //  ghost roll\nghost fade, vanish, summon  //  ghost sit, drift  //  ghost reset', 'dim'); }
+      tprint('ghost: look, roll, fade, vanish, summon, sit, drift or reset', 'err');
     },
     unlock: function(a){
       var k = (a||'').toLowerCase();
@@ -13945,7 +13922,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   var tabCmds = ['help', 'tune', 'radio', 'manifesto', 'menu', 'socials', 'chat', 'ls', 'cat', 'whoami', 'rain', 'fire', 'background', 'fx', 'ghostie', 'summon', 'unlock', 'backup', 'restore', 'clear', 'exit'];
   var tabArgs = { ghostie: ['fade', 'vanish', 'summon', 'reset'], radio: ['next', 'off'], tune: ['next', 'off'], fx: ['full', 'regular', 'lite', 'cli'], chat: ['off'], background: ['default', 'dusk', 'night', 'storm'] }, tabCycle = null, breachWords = null;
   if(wxLive) Object.keys(WX_WORDS).forEach(function(k){ tabArgs[k] = WX_WORDS[k]; if(tabCmds.indexOf(k) < 0) tabCmds.push(k); });
-  if(mine){ tabCmds.push('ghost'); tabArgs.ghost = ['look', 'name', 'roll', 'fade', 'vanish', 'summon', 'sit', 'drift', 'reset']; }
+  if(mine){ tabCmds.push('ghost'); tabArgs.ghost = ['look', 'roll', 'fade', 'vanish', 'summon', 'sit', 'drift', 'reset']; }
   if(wxLive){ tabCmds.push('fog', 'moon', 'aurora'); tabArgs.aurora = wxGlows.aurora.concat('hue', 'default'); tabArgs.fog = ['default']; tabArgs.moon = wxMoons.concat('default'); }
   function tabOptions(line){
     if(termTrap) return vault.step === 2 && breachWords && /^\S*$/.test(line) ? { head: '', word: line, list: breachWords } : null;
