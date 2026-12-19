@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/d6wSxL2/oDLQo45JjkiEcGvT8Uffq1SvzwGV1ijCjU=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-N/D3F5TDh1YykVy3YZlT/sqQldLOSyS5XpmpdtldLs4=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -2999,7 +2999,8 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   }
   function ghostSave(){ try{ localStorage.setItem('exiled.myGhost', JSON.stringify(mine)); }catch(e){} }
   var gvNew = false; try{ gvNew = !localStorage.getItem('exiled.myGhost'); }catch(e){}
-  if(daOwnerKey()){ try{ mine = ghostRoll(JSON.parse(localStorage.getItem('exiled.myGhost') || 'null')); }catch(e){ mine = ghostRoll(); } ghostSave(); }
+  var gvLive = true;                                /* every visitor has one (Oms 2026-12-18). false: Ghostie is the one on the page again */
+  if(gvLive){ try{ mine = ghostRoll(JSON.parse(localStorage.getItem('exiled.myGhost') || 'null')); }catch(e){ mine = ghostRoll(); } ghostSave(); }
   /* the name on the ghost out there right now */
   function ghName(){ return mine && !ghGuest ? mine.name : 'ghostie'; }
   function ghostId(){
@@ -4159,8 +4160,8 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
      fire blue 80, rain gold, lightning red. each command changes one thing.
      the looks are kept in exiled.wx, and default goes back. lightning has no
      amount of its own (heavy rain brings it) and wears the rain's look until it
-     is given one. at rain 100 both are every colour at once. wxLive: switched
-     on per browser while it is being built; off, nothing here changes anything */
+     is given one. at rain 100 both are every colour at once. wxLive: on for
+     everyone since 2026-12-18; false, and nothing here changes anything */
   var WX_LOOKS = {   /* rain and bolts, then the fire: heart, edge, the colour between */
     red: ['255,84,84', '255,196,160', '226,20,20', '255,74,44'],
     blue: ['92,160,255', '222,243,255', '26,88,255', '84,172,255'],
@@ -4172,7 +4173,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   };
   var WX_WORDS = { fire: ['default', 'red', 'blue', 'green', 'violet', 'gold', 'multicolor', 'black'] };
   WX_WORDS.rain = WX_WORDS.lightning = WX_WORDS.fire.slice(0, 7);
-  var wx = { fire: 'default', rain: 'default', lightning: 'default', fog: null, moon: null, aurora: null, nebula: null }, wxLive = !!daOwnerKey();
+  var wx = { fire: 'default', rain: 'default', lightning: 'default', fog: null, moon: null, aurora: null, nebula: null }, wxLive = true;
   if(wxLive) try {
     var wxSaved = JSON.parse(localStorage.getItem('exiled.wx') || '{}') || {};
     Object.keys(WX_WORDS).forEach(function(k){ if(WX_WORDS[k].indexOf(wxSaved[k]) > 0) wx[k] = wxSaved[k]; });
@@ -7525,7 +7526,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   function prompt(){ return (mindscapeOpen ? 'root@mindscape' : whoAmI() + '@exiled') + ':~$'; }
 
   var CMDS = {
-    help: function(){ tprint('commands:\n  help       this\n  tune       DEAD AIR. same as radio\n  radio      tune in  //  radio next, radio off\n  manifesto  the notice, in full\n  menu       the doors, as links\n  socials    where the signal leaks out\n  chat       listen in on the chat\n  ls         list files\n  cat FILE   read a file\n  whoami     identify\n' + (wxLive ? '  rain N     0-100 (75+ lightning, 100 storm)  //  rain blue, rain gold 60\n  fire N     0-100 (0 out, 100 a rage)  //  fire violet, fire black 80\n  lightning  LOOK. the rain decides how much\n  fog N      0-100  //  fog default follows the rain\n  moon       lists them  //  moon 7, moon saturn\n  aurora N   0-100  //  aurora ice, aurora hue 200\n             any of these alone shows its looks\n' : '  rain N     set rain 0-100 (75+ lightning, 100 storm)\n  fire N     set the campfire 0-100 (0 out, 100 a rage)\n') + '  background dusk, night, storm, default\n  fx MODE    full, regular, lite or cli\n  ghostie    she answers  //  ghostie fade, vanish, summon, reset\n  summon X   ...\n  unlock     ...\n  backup     keep a copy of what you earned\n  restore    bring a copy back\n  clear      wipe\n  exit       leave', 'dim'); },
+    help: function(){ tprint('commands:\n  help       this\n  tune       DEAD AIR. same as radio\n  radio      tune in  //  radio next, radio off\n  manifesto  the notice, in full\n  menu       the doors, as links\n  socials    where the signal leaks out\n  chat       listen in on the chat\n  ls         list files\n  cat FILE   read a file\n  whoami     identify\n' + (wxLive ? '  rain N     0-100 (75+ lightning, 100 storm)  //  rain blue, rain gold 60\n  fire N     0-100 (0 out, 100 a rage)  //  fire violet, fire black 80\n  lightning  LOOK. the rain decides how much\n  fog N      0-100  //  fog default follows the rain\n  moon       lists them  //  moon 7, moon saturn\n  aurora N   0-100  //  aurora ice, aurora hue 200\n             any of these alone shows its looks\n' : '  rain N     set rain 0-100 (75+ lightning, 100 storm)\n  fire N     set the campfire 0-100 (0 out, 100 a rage)\n') + '  background dusk, night, storm, default\n  fx MODE    full, regular, lite or cli\n' + (mine ? '  ghost      yours  //  ghost look, sit, fade, vanish, summon, reset\n' : '  ghostie    she answers  //  ghostie fade, vanish, summon, reset\n') + '  summon X   ...\n  unlock     ...\n  backup     keep a copy of what you earned\n  restore    bring a copy back\n  clear      wipe\n  exit       leave', 'dim'); },
     ls: function(a){ var all = /^-\w*a/.test(a || ''); tprint(Object.keys(FILES).filter(function(f){ return f[0] !== '.' || mindscapeOpen || all; }).map(function(f){ return (FILES[f].locked && !mindscapeOpen ? '<span class="err">-r--------</span>  ' : '<span class="ok">-rw-r--r--</span>  ') + f; }).join('\n')); },
     cat: function(a){
       if(!a) return tprint('cat: what file?', 'err');
@@ -9302,6 +9303,21 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     { t: 'The Spare Chair', f: 'DJ Break _ The Spare Chair [ANY].m4a', cat: 'dj_break', tag: 'ANY', d: 24 },
     { t: 'The Tape', f: 'DJ Break _ The Tape [ANY].m4a', cat: 'dj_break', tag: 'ANY', d: 28 },
     { t: 'House Rules', f: 'DJ Break _ House Rules [ANY].m4a', cat: 'dj_break', tag: 'ANY', d: 79 },
+    { t: 'One Listener', f: 'DJ Break _ One Listener [ANY].m4a', cat: 'dj_break', tag: 'ANY', d: 58 },
+    { t: 'The Baby Monitor', f: 'DJ Break _ The Baby Monitor [ANY].m4a', cat: 'dj_break', tag: 'ANY', d: 36 },
+    { t: 'The Backup Tape', f: 'DJ Break _ The Backup Tape [ANY].m4a', cat: 'dj_break', tag: 'ANY', d: 50 },
+    { t: 'The Cord', f: 'DJ Break _ The Cord [ANY].m4a', cat: 'dj_break', tag: 'ANY', d: 59 },
+    { t: 'The Delay', f: 'DJ Break _ The Delay [ANY].m4a', cat: 'dj_break', tag: 'ANY', d: 33 },
+    { t: 'The Description', f: 'DJ Break _ The Description [ANY].m4a', cat: 'dj_break', tag: 'ANY', d: 57 },
+    { t: 'The Guest Book', f: 'DJ Break _ The Guest Book [ANY].m4a', cat: 'dj_break', tag: 'ANY', d: 43 },
+    { t: 'The Noise That Stopped', f: 'DJ Break _ The Noise That Stopped [ANY].m4a', cat: 'dj_break', tag: 'ANY', d: 30 },
+    { t: 'The Numbers', f: 'DJ Break _ The Numbers [ANY].m4a', cat: 'dj_break', tag: 'ANY', d: 40 },
+    { t: 'The Pet', f: 'DJ Break _ The Pet [ANY].m4a', cat: 'dj_break', tag: 'ANY', d: 38 },
+    { t: 'The Plant', f: 'DJ Break _ The Plant [ANY].m4a', cat: 'dj_break', tag: 'ANY', d: 43 },
+    { t: 'The Scary Story', f: 'DJ Break _ The Scary Story [ANY].m4a', cat: 'dj_break', tag: 'ANY', d: 28 },
+    { t: 'The Support Chat', f: 'DJ Break _ The Support Chat [ANY].m4a', cat: 'dj_break', tag: 'ANY', d: 34 },
+    { t: 'The Tooth', f: 'DJ Break _ The Tooth [ANY].m4a', cat: 'dj_break', tag: 'ANY', d: 51 },
+    { t: 'The Weight Limit', f: 'DJ Break _ The Weight Limit [ANY].m4a', cat: 'dj_break', tag: 'ANY', d: 39 },
     { t: 'Turn Signals', f: 'Monologue _ Turn Signals [ANY].m4a', cat: 'monologue', tag: 'ANY', d: 24 },
     { t: 'Hiccups', f: 'Monologue _ Hiccups [ANY].m4a', cat: 'monologue', tag: 'ANY', d: 26 },
     { t: 'Pens', f: 'Monologue _ Pens [ANY].m4a', cat: 'monologue', tag: 'ANY', d: 21 },
@@ -14113,7 +14129,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
   var tabCmds = ['help', 'tune', 'radio', 'manifesto', 'menu', 'socials', 'chat', 'ls', 'cat', 'whoami', 'rain', 'fire', 'background', 'fx', 'ghostie', 'summon', 'unlock', 'backup', 'restore', 'clear', 'exit'];
   var tabArgs = { ghostie: ['fade', 'vanish', 'summon', 'reset'], radio: ['next', 'off'], tune: ['next', 'off'], fx: ['full', 'regular', 'lite', 'cli'], chat: ['off'], background: ['default', 'dusk', 'night', 'storm'] }, tabCycle = null, breachWords = null;
   if(wxLive) Object.keys(WX_WORDS).forEach(function(k){ tabArgs[k] = WX_WORDS[k]; if(tabCmds.indexOf(k) < 0) tabCmds.push(k); });
-  if(mine){ tabCmds.push('ghost'); tabArgs.ghost = ['look', 'roll', 'fade', 'vanish', 'summon', 'sit', 'drift', 'reset']; }
+  if(mine){ tabCmds[tabCmds.indexOf('ghostie')] = 'ghost'; tabArgs.ghost = ['look', 'roll', 'fade', 'vanish', 'summon', 'sit', 'drift', 'reset']; }
   if(wxLive){ tabCmds.push('fog', 'moon', 'aurora'); tabArgs.aurora = wxGlows.aurora.concat('hue', 'default'); tabArgs.fog = ['default']; tabArgs.moon = wxMoons.concat('default'); }
   function tabOptions(line){
     if(termTrap) return vault.step === 2 && breachWords && /^\S*$/.test(line) ? { head: '', word: line, list: breachWords } : null;
