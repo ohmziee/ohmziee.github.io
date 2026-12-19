@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-oHLxEtj1PxI6/k6VQgt8wAvMsfbh9Qnz0palx2nUB2s=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-pt5g+rMHzWHCQjENWubTpnOCsWw0nW9GuJuFaeL13P8=' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://jmksgecmpzrsivujutma.supabase.co https://www.googleapis.com https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- the shell writes real addresses (/wiki/hex.html) into the address bar
      while this page stays loaded; the base keeps every relative link and
      file on this page resolving from the site root regardless -->
@@ -8335,6 +8335,8 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     { t: 'Let It Fall', f: 'jukebox/deadair/let-it-fall.mp3', d: 200, a: 'øms', v: 1 },
     { t: 'Porchlight Letters', f: 'jukebox/deadair/porchlight-letters.mp3', d: 96, a: 'øms', v: 1 },
     { t: 'After Hours Static', f: 'jukebox/deadair/after-hours-static.mp3', d: 90, a: 'øms', v: 1 },
+    { t: 'FXCKiT', f: 'jukebox/deadair/fxckit.mp3', d: 184, a: 'XoveR' },
+    { t: 'WAvY222', f: 'jukebox/deadair/wavy222.mp3', d: 143, a: 'XoveR' },
     { t: 'Afterparty', f: 'jukebox/deadair/afterparty.mp3', d: 210, a: "Ur Mommy's AI" },
     { t: 'Ash Garden', f: 'jukebox/deadair/ash-garden.mp3', d: 210, a: 'Dr. Dank' },
     { t: 'Bass Religion', f: 'jukebox/deadair/bass-religion.mp3', d: 195, a: 'Punkimonkey' },
@@ -8462,7 +8464,7 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
     { t: 'Genre Clash', f: 'jukebox/deadair/genre-clash.mp3', d: 200, a: 'Ren' },
     { t: 'Mercury Rising', f: 'jukebox/deadair/mercury-rising.mp3', d: 200, a: 'Ren' },
     { t: 'Boiling Point', f: 'jukebox/deadair/boiling-point.mp3', d: 200, a: 'Ren' },
-    { t: 'Paper Moon', f: 'jukebox/deadair/paper-moon.mp3', d: 235, a: 'Ren' },
+    { t: 'Cardboard Moon', f: 'jukebox/deadair/cardboard-moon.mp3', d: 235, a: 'Ren' },
     { t: 'Old Soul', f: 'jukebox/deadair/old-soul.mp3', d: 235, a: 'Ren' },
     { t: 'Lowlife', f: 'jukebox/deadair/lowlife.mp3', d: 210, a: 'Ren' },
     { t: 'Brass Circuit', f: 'jukebox/deadair/brass-circuit.mp3', d: 195, a: 'Ren' },
@@ -8643,6 +8645,20 @@ body.da-full #radio .db-pane:not(.db-cold) > .db-tune,body.da-full #radio .db-pa
         }
       }
       localStorage.setItem('exiled.omsUnrare1', '1');
+    } catch(e){}
+  })();
+  /* one-time move (2026-12-19): Ren's song took a new name and file. saved
+     picks and heard marks follow it. remove after 2027-01-31 along with the
+     exiled.songNames2 flag. */
+  (function(){
+    try {
+      if(localStorage.getItem('exiled.songNames2')) return;
+      var mv = function(p){ return p === 'deadair/paper-moon.mp3' ? 'deadair/cardboard-moon.mp3' : p; };
+      var j = JSON.parse(localStorage.getItem('exiled.juke') || 'null');
+      if(j && Array.isArray(j.picks)){ j.picks = j.picks.map(mv); localStorage.setItem('exiled.juke', JSON.stringify(j)); }
+      var h = JSON.parse(localStorage.getItem('exiled.heard') || 'null');
+      if(Array.isArray(h)) localStorage.setItem('exiled.heard', JSON.stringify(h.map(mv)));
+      localStorage.setItem('exiled.songNames2', '1');
     } catch(e){}
   })();
   try {
